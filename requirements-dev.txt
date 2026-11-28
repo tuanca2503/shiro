@@ -1,0 +1,31 @@
+# -*- coding: utf-8 -*-
+# Công cụ phát triển: test và lint (P2-01, ADR-019).
+#
+# Cài bằng: pip install --require-hashes -r requirements-dev.txt
+# Hash chỉ gồm wheel cho Windows x64 / wheel thuần Python, vì giai đoạn hiện tại chỉ hỗ trợ Windows (ADR-022).
+# Khi nâng version: chạy lại pip install --dry-run --report để lấy version và hash mới, rồi sửa cả khối.
+
+-r requirements.txt
+
+# ---- Công cụ chính ----
+
+# Test runner cho mọi tầng kiểm thử trong docs/testing/strategy.md (unit, contract, scripted-agent, replay...).
+pytest==9.2.0 \
+    --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588
+
+# Lint và format trong một binary, không kéo theo gói nào khác.
+ruff==0.17.6 \
+    --hash=sha256:9cd2fd9923e9806b8b6b67a3469e2258e84bd4d21e45d5a1a690afdfb9c8e57d
+
+# ---- Kéo theo bởi pytest ----
+
+colorama==0.4.6 \
+    --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
+iniconfig==2.3.1 \
+    --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pluggy==1.7.0 \
+    --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+pygments==2.21.0 \
+    --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9

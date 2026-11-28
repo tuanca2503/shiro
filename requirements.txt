@@ -1,0 +1,14 @@
+# -*- coding: utf-8 -*-
+# (Dòng trên bắt buộc: pip cũ trên Windows đọc file này bằng code page hệ thống nếu không khai báo.)
+#
+# Dependency lúc chạy của Shiro.
+#
+# Quy tắc (ADR-019):
+#   - Ghim version (==) và hash (--hash=sha256:...) cho mọi gói, kể cả gói kéo theo.
+#   - Mỗi gói mới phải có một dòng chú thích nêu lý do.
+#   - Cài bằng: pip install --require-hashes -r requirements.txt
+#
+# Hiện chưa có gói nào. Các dependency đầu tiên được thêm cùng task tương ứng:
+#   - P2-04 / P2-05: HTTP client hoặc SDK cho adapter provider (ADR-007).
+#   - P2-14: HTTP server cho HTTP API (ADR-022), sau khi chốt OQ-25.
+#   - Định dạng cấu hình và manifest: sau khi chốt OQ-09.

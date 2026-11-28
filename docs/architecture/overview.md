@@ -175,15 +175,29 @@ Chi tiết trong `security.md`. Tóm tắt:
 
 ```
 shiro/                      # package Python (tên theo OQ-18)
+├── core/                   # Agent Core
+├── runtime/                # Agent Runtime
+├── providers/              # Model Provider
+├── context/                # Context & Memory
+├── planning/               # Planning & Workflow Engine
+├── tools/                  # Tool System
+├── skills/                 # Skills System
+├── execution/              # Execution Engine
+├── evaluation/             # Evaluation Engine
+├── security/               # Permission Gate, redaction
+├── multi_agent/            # Multi-Agent (Phase 6)
 ├── interfaces/
 │   ├── http/               # giao diện hiện tại (P2-14)
 │   └── cli/                # DỰ TRÙ — chỉ có README cảnh báo, không can thiệp
 └── platform/
     ├── windows/            # nền tảng hiện tại (P2-09)
     └── posix/              # DỰ TRÙ (Linux, macOS, WSL2) — chỉ có README cảnh báo, không can thiệp
+tests/                      # pytest; test_skeleton.py chặn việc thêm file vào thư mục dự trù
 ```
 
-Các thư mục còn lại của package được chốt ở P2-01.
+- Mỗi subpackage ứng với một tài liệu thành phần; docstring của `__init__.py` trỏ tới tài liệu đó.
+- `cli/` và `posix/` không có `__init__.py`, nên không import được.
+- Dependency: `requirements.txt` (lúc chạy) và `requirements-dev.txt` (test, lint), ghim version và hash theo ADR-019.
 
 ## 11. Open Questions
 

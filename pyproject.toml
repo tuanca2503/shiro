@@ -1,0 +1,25 @@
+[project]
+name = "shiro"
+version = "0.0.1"
+description = "Harness cho autonomous coding agent dùng nội bộ"
+readme = "README.md"
+requires-python = ">=3.12"
+# Dependency được ghim version và hash trong requirements.txt / requirements-dev.txt (ADR-019).
+dependencies = []
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".shiro"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle · F: pyflakes · I: sắp xếp import · B: bugbear · UP: pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"

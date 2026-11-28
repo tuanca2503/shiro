@@ -1,0 +1,47 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# ---- Packaging / build ----
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+
+# ---- Test, lint, coverage caches ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ---- Environment / secrets ----
+# Key lấy từ env hoặc keychain, không lưu trong repo (docs/architecture/security.md §4.5)
+.env
+.env.*
+!.env.example
+
+# ---- Shiro runtime state ----
+# Chỉ ignore sessions/; phần còn lại của .shiro/ là cấu hình dự án (security.md §10)
+.shiro/sessions/
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- Claude Code (cài đặt cá nhân) ----
+.claude/settings.local.json
