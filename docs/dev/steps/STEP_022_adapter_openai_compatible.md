@@ -9,7 +9,7 @@
 
 ## 2. Description
 
-ADR-023: cấu hình là danh sách provider, mỗi provider có `base_url`, `model` và đúng một `api_key` dạng tham chiếu `env:NAME`; model local chỉ là một provider. Phần cập nhật 2026-11-28 của ADR-023 chốt trường `adapter` với mặc định `openai_compatible`, vì phần lớn model local và nhiều dịch vụ cloud có endpoint tương thích ([ISSUES I-20](../ISSUES.md#i-20)). Vì vậy adapter này là đường chính cho cả OpenAI lẫn vLLM nội bộ. [model-provider](../../architecture/model-provider.md) §10 lưu ý parser tool call của vLLM phụ thuộc chat template của từng model; model gọi tool yếu dùng chế độ `text` ([Step 025](STEP_025_text_tool_calling.md)).
+ADR-023: cấu hình là danh sách provider, mỗi provider có `base_url`, `model` và đúng một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME`; model local chỉ là một provider. Phần cập nhật 2026-11-28 của ADR-023 chốt trường `adapter` với mặc định `openai_compatible`, vì phần lớn model local và nhiều dịch vụ cloud có endpoint tương thích ([ISSUES I-20](../ISSUES.md#i-20)). Vì vậy adapter này là đường chính cho cả OpenAI lẫn vLLM nội bộ. [model-provider](../../architecture/model-provider.md) §10 lưu ý parser tool call của vLLM phụ thuộc chat template của từng model; model gọi tool yếu dùng chế độ `text` ([Step 025](STEP_025_text_tool_calling.md)).
 
 Adapter được dựng từ một `ProviderProfile` (Step 016, 020) và giá trị key đã đọc qua SecretStore (Step 026 làm việc này). Năng lực (`tool_calling`, `parallel_tool_calls`, `strict_schema`, `prompt_cache`) đọc từ hồ sơ, không suy từ tên model. Thiết lập riêng của adapter nằm trong `adapter_options` `[ĐỀ XUẤT]`, chốt ở contracts v1:
 

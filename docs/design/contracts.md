@@ -1,6 +1,6 @@
 # Interface & Contract
 
-> Draft 0.1 · 2026-11-28 · Mọi schema ở đây là `[ĐỀ XUẤT]`. Ví dụ viết bằng YAML/JSON để minh hoạ; định dạng file chính thức chờ OQ-09.
+> Draft 0.1 · 2026-11-28 · Mọi schema ở đây là `[ĐỀ XUẤT]`. Ví dụ viết bằng YAML/JSON để minh hoạ; định dạng file chính thức là JSON (ADR-031), contracts v1 chuyển ví dụ sang JSON.
 > Version hợp đồng: `shiro_api: "0.1"`. Trước 1.0, mọi thay đổi không tương thích làm tăng version minor.
 
 ## 1. Tool group manifest
@@ -146,7 +146,7 @@ Cấu hình là danh sách provider do người dùng khai báo (ADR-023). Mỗi
 id: "<registry-id>"
 base_url: "<URL API của provider>"   # API cloud, hoặc URL vLLM / model local
 model: "<tên model của provider>"
-api_key: "env:<TÊN_BIẾN>"            # mỗi provider một key, chỉ nhận tham chiếu env:NAME, không ghi giá trị (ADR-023)
+api_key: "env:<TÊN_BIẾN>"            # mỗi provider một key, chỉ nhận tham chiếu env:NAME hoặc secret:NAME, không ghi giá trị (ADR-023, ADR-032)
 adapter: openai_compatible           # openai_compatible (mặc định) | anthropic | gemini (ADR-023, ADR-007)
 tier: large                    # large | medium | small
 roles: [planning, review, coding]

@@ -116,7 +116,7 @@ flowchart TB
 
 - **Client ↔ Runtime:** HTTP API (ADR-022). `[THỐNG NHẤT · ADR-024]`: bind `127.0.0.1`; SSE cho event; phê duyệt bằng `POST` riêng; bắt buộc token cho mọi endpoint (process do agent chạy không đọc được token); bắt buộc kiểm tra `Origin`/`Host`.
 - **Trong lõi:** lời gọi Python qua interface tường minh (`design/contracts.md`).
-- **Lõi ↔ plugin:** manifest + JSON Schema. Plugin chạy trong process (Python) hoặc ngoài process qua MCP `[ĐỀ XUẤT · ADR-006]`. Định dạng manifest: `[CHƯA QUYẾT · OQ-09]`.
+- **Lõi ↔ plugin:** manifest + JSON Schema. Plugin chạy trong process (Python) hoặc ngoài process qua MCP `[ĐỀ XUẤT · ADR-006]`. Định dạng manifest: JSON `[THỐNG NHẤT · ADR-031]`.
 - **Agent ↔ agent:** chỉ qua Job (delegate) và artifact `[ĐỀ XUẤT · ADR-012]`.
 - **Quan sát:** mọi thay đổi trạng thái được ghi thành event; hook đăng ký trên Hook Bus `[ĐỀ XUẤT · ADR-015]`.
 
@@ -206,4 +206,4 @@ python/                     # package `shiro` (tên theo ADR-029, bố cục the
 
 ## 11. Open Questions
 
-OQ-09, OQ-17, OQ-20. (Đã đóng: OQ-01, OQ-02, OQ-03, OQ-25, OQ-04 bằng ADR-023, ADR-005, ADR-010, ADR-024, ADR-026.)
+OQ-17, OQ-20. (Đã đóng: OQ-01, OQ-02, OQ-03, OQ-25, OQ-04, OQ-09 bằng ADR-023, ADR-005, ADR-010, ADR-024, ADR-026, ADR-031.)

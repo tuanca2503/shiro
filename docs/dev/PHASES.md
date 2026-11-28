@@ -32,7 +32,7 @@ Quy tắc cổng: Step thuộc phase N chờ Step kết thúc phase N-1, trừ S
 | OQ-01..OQ-05 đã đóng (đã đóng hết ngày 2026-11-28: ADR-023, 005, 010, 026, 027) | [002](steps/STEP_002_owner_decisions.md) |
 | ADR-005 và ADR-010 có trạng thái cuối (cả hai Accepted ngày 2026-11-28) | [002](steps/STEP_002_owner_decisions.md) |
 | Có số baseline trên eval v0 | [012](steps/STEP_012_baseline_and_thresholds.md) |
-| OQ-08 và OQ-09 đã đóng | [004](steps/STEP_004_research_agent_loop_state.md), [010](steps/STEP_010_contracts_v1_config_format.md) |
+| OQ-08 và OQ-09 đã đóng (OQ-09 đóng bằng ADR-031 ngày 2026-11-28) | [004](steps/STEP_004_research_agent_loop_state.md) |
 | OQ-25 đã đóng (bổ sung bởi ADR-022; đã đóng bằng ADR-024 ngày 2026-11-28) | [002](steps/STEP_002_owner_decisions.md) |
 
 **Làm song song:** Bắt đầu được ngay (Step 002 đã xong): 001, 003, 004, 005, 006, 007, 008, 009. Sau 009: 011. Sau 008 + 011: 012. Ngoài điều kiện của roadmap, Step 013 kiểm thêm các tiền đề Phase 2 cần (OQ-12, ADR chọn stack HTTP); chủ dự án có thể bỏ qua từng mục và ghi lý do.
@@ -50,7 +50,7 @@ Quy tắc cổng: Step thuộc phase N chờ Step kết thúc phase N-1, trừ S
 | [007](steps/STEP_007_research_security_windows.md) | Nghiên cứu T6: bảo mật và sandbox trên Windows | Core | NOT_STARTED |
 | [008](steps/STEP_008_research_provider_tool_calling.md) | Nghiên cứu T7: khả năng gọi tool của các model dự kiến | Core | NOT_STARTED |
 | [009](steps/STEP_009_research_evaluation_method.md) | Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows | Core | NOT_STARTED |
-| [010](steps/STEP_010_contracts_v1_config_format.md) | Contracts v1 và chốt định dạng cấu hình (OQ-09) | Core | NOT_STARTED |
+| [010](steps/STEP_010_contracts_v1_config_format.md) | Contracts v1 và schema cấu hình (P1-10) | Core | NOT_STARTED |
 | [011](steps/STEP_011_eval_v0_dataset.md) | Xây eval v0: bộ task nội bộ (P1-08) | Core | NOT_STARTED |
 | [012](steps/STEP_012_baseline_and_thresholds.md) | Baseline mini-swe-agent, ngưỡng chuyển phase và giá trị mặc định (P1-09, P1-11) | Core | NOT_STARTED |
 | [013](steps/STEP_013_phase1_exit_review.md) | Kết thúc Phase 1: kiểm tra điều kiện và nâng tài liệu lên v1 (M1) | Core | NOT_STARTED |

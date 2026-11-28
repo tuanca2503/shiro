@@ -41,7 +41,7 @@ Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác
 1. Chốt ba điểm cần bổ sung của ADR-010 trước khi code:
    - Phương án: đề xuất của multi-agent §4.8 (bảng ở mục 2); các biến thể cần chủ dự án chọn: `max_depth` mặc định 2 hay 3; `max_active_jobs` đếm job chưa ở trạng thái cuối hay chỉ job đang `running` (đề xuất: chưa ở trạng thái cuối, vì kiểm lúc tạo job); áp quy tắc ⊆ cho cả `scope.read` hay chỉ `scope.write` (đề xuất: cả hai).
    - Dữ liệu cần: độ sâu tối thiểu của tổ chức PM → manager → worker; ngân sách mặc định (OQ-12, Step 012); kết quả của kịch bản e2e ở mục 8.
-   - Người quyết định: chủ dự án. Kết quả: ghi vào decisions.md theo quy tắc của file đó (ADR mới — số kế tiếp — hoặc cập nhật mục "Cần bổ sung" của ADR-010), đổi nhãn multi-agent §4.8 thành THỐNG NHẤT, giá trị mặc định vào `python/runtime/defaults/config.<định dạng>`. `max_children` và `max_active_jobs` lấy giá trị tạm theo OQ-12; ADR đóng OQ-14 ở Step 074 rà lại `max_active_jobs`.
+   - Người quyết định: chủ dự án. Kết quả: ghi vào decisions.md theo quy tắc của file đó (ADR mới — số kế tiếp — hoặc cập nhật mục "Cần bổ sung" của ADR-010), đổi nhãn multi-agent §4.8 thành THỐNG NHẤT, giá trị mặc định vào `python/runtime/defaults/config.json`. `max_children` và `max_active_jobs` lấy giá trị tạm theo OQ-12; ADR đóng OQ-14 ở Step 074 rà lại `max_active_jobs`.
 2. Đọc JobSpec, JobResult, AgentSpec, Event và Protocol `RuntimeHandle` trong contracts v1 (Step 016). Nếu Protocol chưa có thao tác chờ job con, hoặc payload `job_created` chưa có `parent` và `depth`, đề xuất bổ sung contracts (tăng version theo quy tắc của contracts.md) và cập nhật [agent-runtime](../../architecture/agent-runtime.md) §5 trước khi viết code. Không tự thêm trường ngoài contracts.
 3. Tạo `python/multi_agent/delegate.py` gồm:
    - `DELEGATE_SPEC`, `AWAIT_JOBS_SPEC`: `ToolSpec` của tool kernel (Step 031); input schema ở `python/multi_agent/schemas/delegate.json`, `await_jobs.json`.
@@ -148,7 +148,7 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 | Module | `python/multi_agent/delegate.py` | Tool kernel `delegate`, `await_jobs`; `effective_permissions`, `check_child_envelope` |
 | Schema | `python/multi_agent/schemas/delegate.json`, `await_jobs.json` | Input schema của hai tool |
 | Module | `python/runtime/handle.py`, `python/runtime/jobs.py`, `python/runtime/resume.py` | `spawn_child`, chờ job con, bộ chạy tuần tự, huỷ dây chuyền, resume cây có job con |
-| Cấu hình | `python/runtime/defaults/config.<định dạng>` | `max_depth`, `max_children`, `max_active_jobs` |
+| Cấu hình | `python/runtime/defaults/config.json` | `max_depth`, `max_children`, `max_active_jobs` |
 | Test | `python/tests/unit/multi_agent/test_delegate.py`, `test_envelope.py` | Schema, đích, kế thừa quyền, ngân sách, giới hạn, truyền context |
 | Test | `python/tests/unit/runtime/test_job_tree.py` | Huỷ dây chuyền, reducer cây job, replay |
 | Test | `python/tests/e2e/test_delegate.py` | Kịch bản qua HTTP API với ScriptedProvider |

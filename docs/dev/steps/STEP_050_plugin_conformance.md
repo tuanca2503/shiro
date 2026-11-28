@@ -120,7 +120,7 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/tools/conformance/` (`__init__.py`, `static.py`, `workspace.py`, `effects.py`, `runner.py`, `worker.py`, `__main__.py`) | Bộ conformance và module dev |
-| Manifest | `python/tools/builtin/*/manifest.<định dạng>` | Ví dụ cho mọi tool của 4 group lõi |
+| Manifest | `python/tools/builtin/*/manifest.json` | Ví dụ cho mọi tool của 4 group lõi |
 | Test | `python/tests/unit/tools/test_conformance.py`, `python/tests/conformance_helpers.py` | Test và helper dùng chung |
 | Fixture | `python/tests/fixtures/plugins/conformance/`, `python/tests/fixtures/mcp_server_fake.py` | Plugin khai sai effects và chế độ mới của server giả |
 | Tài liệu | `docs/testing/strategy.md` §5, `docs/architecture/tool-system.md` §9 | Mã kiểm, giới hạn |

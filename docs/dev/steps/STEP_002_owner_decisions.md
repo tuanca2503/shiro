@@ -27,7 +27,7 @@ Kế hoạch ban đầu có khảo sát máy của team (version PowerShell, Git
 - OQ-01, OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (phần còn lại sau ADR-022), OQ-05, OQ-11, OQ-18: ghi ADR, đánh dấu OQ, cập nhật tài liệu thành phần.
 
 **Ngoài phạm vi:**
-- OQ-25: đã đóng bằng ADR-024; đặc tả ở [Step 003](STEP_003_http_api_design.md). OQ-08: [Step 004](STEP_004_research_agent_loop_state.md). OQ-09: [Step 010](STEP_010_contracts_v1_config_format.md). OQ-12: [Step 012](STEP_012_baseline_and_thresholds.md).
+- OQ-25: đã đóng bằng ADR-024; đặc tả ở [Step 003](STEP_003_http_api_design.md). OQ-08: [Step 004](STEP_004_research_agent_loop_state.md). OQ-09: đóng sau đó bằng ADR-031 (2026-11-28). OQ-12: [Step 012](STEP_012_baseline_and_thresholds.md).
 - Phần "cần bổ sung" của ADR-010 (giới hạn độ sâu và số agent con, truyền context, quyền kế thừa — [multi-agent](../../architecture/multi-agent.md) §4.8): [Step 072](STEP_072_delegate_subjobs.md).
 - Cơ chế `pinned_extra`: đo ở [Step 008](STEP_008_research_provider_tool_calling.md), hiện thực ở [Step 048](STEP_048_tool_discovery.md). Bảng trường của `api_key`, `adapter` và cấu hình shell: ghi vào contracts v1 ở [Step 010](STEP_010_contracts_v1_config_format.md).
 - Nghiên cứu sandbox: [Step 007](STEP_007_research_security_windows.md); nâng cấp sandbox: [Step 087](STEP_087_sandbox_windows.md).

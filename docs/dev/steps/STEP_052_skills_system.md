@@ -32,7 +32,7 @@ Hai điểm cần giải quyết so với kiến trúc hiện tại `[ĐỀ XU�
 
 1. Đọc skills-system, contracts v1 §10, ADR OQ-15 (Step 046), quyết định ngôn ngữ prompt của Step 041 (ISSUES I-16), và phần phân tích lỗi của báo cáo M2 (Step 045). Kiểm lại spec Agent Skills tại thời điểm làm (ràng buộc `name`, `description`, kiểu của `metadata`) và ghi version/ngày tra cứu vào docstring đầu `python/skills/loader.py`.
 2. Trong `python/skills/loader.py`, hiện thực `parse_skill_dir(path) -> SkillMeta`:
-   - Tách frontmatter giữa hai dòng `---` ở đầu file. Nếu định dạng OQ-09 là YAML và đã có thư viện YAML thì dùng hàm load an toàn; nếu không, viết parser cho tập con dùng trong frontmatter (cặp `key: value` một cấp, chuỗi có/không ngoặc, map `metadata:` một cấp, list dạng `[a, b]`) và từ chối mọi cú pháp khác `[ĐỀ XUẤT]` (không thêm dependency chỉ để đọc frontmatter — ADR-019).
+   - Tách frontmatter giữa hai dòng `---` ở đầu file. Cấu hình dùng JSON (ADR-031) nên dự án không có thư viện YAML; viết parser cho tập con dùng trong frontmatter (cặp `key: value` một cấp, chuỗi có/không ngoặc, map `metadata:` một cấp, list dạng `[a, b]`) và từ chối mọi cú pháp khác `[ĐỀ XUẤT]` (không thêm dependency chỉ để đọc frontmatter — ADR-019).
    - Validate theo spec: `name` 1–64 ký tự, chữ thường/số/gạch nối, không bắt đầu/kết thúc bằng gạch nối, trùng tên thư mục; `description` 1–1024 ký tự.
    - `metadata.shiro-roles`: nhận list hoặc chuỗi các id cách nhau bởi khoảng trắng; vì spec có thể quy định giá trị `metadata` là chuỗi, skill mẫu viết dạng chuỗi để tương thích công cụ kiểm của hệ sinh thái `[ĐỀ XUẤT · ISSUES I-23]`.
    - Liệt kê tài nguyên trong `scripts/`, `references/`, `assets/` (độ sâu ≤3, ≤200 file), bỏ file khớp `is_secret_path` (Step 017).
@@ -111,7 +111,7 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 | Module | `python/runtime/skill_tools.py` | Tool kernel `skill_list`, `skill_load` |
 | Module | `python/execution/workspace.py` | `extra_read_roots` chỉ đọc |
 | Skill | `python/skills/builtin/<skill>/SKILL.md` (+ `references/`, `scripts/` nếu cần) | 3–5 skill đầu tiên |
-| Cấu hình | `python/runtime/defaults/agents/default.<định dạng>` | Thêm skill vào AgentSpec mặc định |
+| Cấu hình | `python/runtime/defaults/agents/default.json` | Thêm skill vào AgentSpec mặc định |
 | Test | `python/tests/unit/skills/`, `python/tests/unit/runtime/test_skill_tools.py` | Unit và scripted-agent test |
 | Fixture | `python/tests/fixtures/skills/` | Skill hợp lệ và skill lỗi |
 | Tài liệu | `docs/architecture/skills-system.md`, `execution-engine.md` §4.1 | Định dạng trả về, root chỉ đọc |

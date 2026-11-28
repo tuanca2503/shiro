@@ -30,9 +30,9 @@ Chọn stack theo ADR-019 và [ISSUES I-09](../ISSUES.md#i-09): server cần asy
 
 ## 3. Tasks
 
-1. Đọc đầu vào: ADR-024, ADR-023, ADR-025, ADR-028 (chế độ mặc định `ask`, UX phê duyệt), ADR-029 (thư mục `~/.shiro/`); agent-runtime §4.1, §4.3, §5; security §4.1 (các dòng về HTTP API), §4.2, §4.3, §4.4, §4.5; [lifecycle](../../design/lifecycle-and-data-flow.md) §1–§3, §6; [contracts](../../design/contracts.md) §7, §9, §11; ISSUES I-21.
+1. Đọc đầu vào: ADR-024, ADR-023, ADR-025, ADR-028 (chế độ mặc định `ask`, UX phê duyệt), ADR-029 (thư mục `~/.shiro/`), ADR-031 (JSON), ADR-032 (`config.json`, `secrets.json`, `secret:NAME`); agent-runtime §4.1, §4.3, §5; security §4.1 (các dòng về HTTP API), §4.2, §4.3, §4.4, §4.5; [lifecycle](../../design/lifecycle-and-data-flow.md) §1–§3, §6; [contracts](../../design/contracts.md) §7, §9, §11; ISSUES I-21.
 2. Tạo `docs/design/http-api.md` với các mục: Phạm vi và nguyên tắc; Quy ước chung (tiền tố `/v0`, JSON UTF-8, định dạng lỗi, giới hạn); Bind và xác thực; Sinh và phân phối token; Bảng endpoint; SSE; Luồng phê duyệt; Mã lỗi; Launcher; Bảo mật (mối đe doạ → biện pháp); Giới hạn đã biết; Việc để Step sau. Mọi điểm trong đặc tả phải khớp ADR-024; chỗ nào cần khác thì đề nghị ADR mới, không tự đổi.
-3. Bảng endpoint: một dòng cho mỗi thao tác của agent-runtime §5 (7 thao tác, `approve`/`deny` tính là một). Cột: thao tác Runtime, method + path, request mẫu (có header `Authorization`), response mẫu kèm mã thành công, mã lỗi có thể trả (luôn có 401), idempotent hay không. Response của `status` có provider đang dùng (`id` trong danh sách provider) và `model` (ADR-023). Điểm xuất phát `[ĐỀ XUẤT]` ở mục 4.
+3. Bảng endpoint: một dòng cho mỗi thao tác của agent-runtime §5 (7 thao tác, `approve`/`deny` tính là một). Cột: thao tác Runtime, method + path, request mẫu (có header `Authorization`), response mẫu kèm mã thành công, mã lỗi có thể trả (luôn có 401), idempotent hay không. Response của `status` có provider đang dùng (`id` trong danh sách provider) và `model` (ADR-023). Điểm xuất phát `[ĐỀ XUẤT]` ở mục 4. Thêm các endpoint cho giao diện quản lý provider và key (ADR-032) `[ĐỀ XUẤT]`: đọc danh sách provider (không có giá trị key); thêm, sửa, xoá provider trong `~/.shiro/config.json`; đặt, xoá key trong `~/.shiro/secrets.json` (ví dụ `PUT` / `DELETE /v0/secrets/{name}`). Không endpoint nào trả giá trị key, chỉ trả tên và trạng thái đã đặt hay chưa; body của request đặt key không ghi vào log hay event; ghi file bằng file tạm rồi đổi tên; thay đổi có hiệu lực cho session mới mà không khởi động lại server.
 4. SSE: `GET /v0/sessions/{session_id}/events`, cũng bắt buộc token. Mỗi event SSE có `id` = `seq`, `event` = `type`, `data` = envelope contracts §9 trên một dòng JSON. Hỗ trợ header `Last-Event-ID` và tham số `from_seq`; server đọc lại từ event store rồi stream tiếp (dùng `subscribe` của [Step 019](STEP_019_session_store.md)); heartbeat bằng dòng comment định kỳ; quy định hành vi khi client đọc chậm (buffer có giới hạn, đóng kết nối, client nối lại bằng `Last-Event-ID`).
 5. Luồng phê duyệt theo ADR-028 và security §4.4:
    - Event `approval_requested` mang `approval_id`, tool, tham số đã redact, lý do, phạm vi ảnh hưởng (security §4.4).
@@ -127,6 +127,7 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 - [ ] AC9. ADR chọn stack ở trạng thái `Accepted`, có bảng so sánh 4 phương án (stdlib, aiohttp, Starlette + uvicorn, FastAPI) với số gói kéo theo đo được, và danh sách gói của phương án được chọn kèm version.
 - [ ] AC10. `git grep -n "OQ-25\]" -- docs/architecture docs/design docs/testing` → rỗng; agent-runtime §5 có link tới `design/http-api.md`; nếu đặc tả chọn lưu token ra file, security §4.5 có đường dẫn file đó trong danh sách mẫu file bí mật.
 - [ ] AC11. Mục Launcher liệt kê đóng các tham số; không có lệnh con hay tham số thao tác agent.
+- [ ] AC12. Bảng endpoint có các endpoint quản lý provider và key theo ADR-032; response mẫu của chúng không chứa giá trị key (chỉ tên và trạng thái đã đặt); đặc tả ghi rõ cách ghi file (file tạm rồi đổi tên, quyền chỉ cho user hiện tại) và việc không ghi body đặt key vào log hay event; mọi endpoint này yêu cầu token.
 
 ## 8. Testing
 
@@ -143,3 +144,4 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-28 | NOT_STARTED | Theo ADR-031, ADR-032: thêm endpoint cho giao diện quản lý provider và key (`secrets.json`), AC12 |

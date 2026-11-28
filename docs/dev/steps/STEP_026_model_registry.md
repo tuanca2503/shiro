@@ -9,7 +9,7 @@
 
 ## 2. Description
 
-ADR-023 (đóng OQ-01): agent chạy cục bộ; cấu hình là danh sách provider (`base_url`, `model`, `api_key`); model local chỉ là một provider; người dùng chọn provider và qua đó kiểm soát việc gửi code ra ngoài. Không có `data_policy`, registry không lọc theo chính sách dữ liệu. Provider và model đang dùng phải hiện trong `status()`, trong event `model_called` và khi bắt đầu session ([model-provider](../../architecture/model-provider.md) §9). Phần cập nhật 2026-11-28 của ADR-023 chốt hai điểm: mỗi provider đúng một `api_key` dạng tham chiếu `env:NAME`, giá trị literal bị từ chối ở mọi lớp cấu hình ([ISSUES I-19](../ISSUES.md#i-19)); mỗi provider có trường `adapter`, vắng thì là `openai_compatible` ([ISSUES I-20](../ISSUES.md#i-20)). ADR-008: chọn model dựa trên dữ liệu trong registry, không dựa trên hiểu biết của model.
+ADR-023 (đóng OQ-01): agent chạy cục bộ; cấu hình là danh sách provider (`base_url`, `model`, `api_key`); model local chỉ là một provider; người dùng chọn provider và qua đó kiểm soát việc gửi code ra ngoài. Không có `data_policy`, registry không lọc theo chính sách dữ liệu. Provider và model đang dùng phải hiện trong `status()`, trong event `model_called` và khi bắt đầu session ([model-provider](../../architecture/model-provider.md) §9). Phần cập nhật 2026-11-28 của ADR-023 chốt hai điểm: mỗi provider đúng một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME`, giá trị literal bị từ chối ở mọi lớp cấu hình ([ISSUES I-19](../ISSUES.md#i-19)); mỗi provider có trường `adapter`, vắng thì là `openai_compatible` ([ISSUES I-20](../ISSUES.md#i-20)). ADR-008: chọn model dựa trên dữ liệu trong registry, không dựa trên hiểu biết của model.
 
 Nguồn dữ liệu (cấu hình của Step 018):
 - `providers`: danh sách provider của người dùng; tối thiểu `id`, `base_url`, `model`, `api_key`, có thể thêm mọi trường của contracts §7.
@@ -35,7 +35,7 @@ Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `s
    - Lấy mục catalog có `model` trùng khớp chính xác; trường khai ở provider thắng trường của catalog. Không có mục catalog và thiếu trường bắt buộc → `RegistryError(invalid_profile)` liệt kê các trường thiếu.
    - `adapter` vắng → `openai_compatible` (ADR-023). Nếu khi đó host của `base_url` là `api.anthropic.com` hoặc `generativelanguage.googleapis.com`, ghi cảnh báo gợi ý khai báo `adapter: anthropic` hoặc `gemini` để dùng được cache và tính năng riêng `[ĐỀ XUẤT]`; không tự đổi giá trị.
    - Dựng `ProviderProfile` (Step 016) và validate bằng `provider_profile.json` của contracts (mục cấu hình đã qua `provider_config.json` ở Step 018).
-3. Kiểm ngữ nghĩa; lỗi → `RegistryError(invalid_profile, provider_id, field)`: `id` duy nhất, khớp `^[a-z0-9][a-z0-9_.-]{0,63}$`; `base_url` có scheme `http`/`https`, không có thông tin đăng nhập; `api_key` bắt buộc và là tham chiếu `env:NAME` (thiếu → `invalid_profile`; literal → `secret_literal`, kiểm lại dù Step 018 đã chặn); `context_window > 0`; `0 < max_output ≤ context_window`; mọi giá ≥ 0; `tier` ∈ {`large`, `medium`, `small`}; `roles` không rỗng; giá trị `capabilities` thuộc enum của contracts; `pinned_extra` là danh sách tên dạng `group.tool` (Tool Registry kiểm tool có tồn tại, Step 048); `tool_calling: text` mà không nạp được `shiro.providers.text_tools` (Step 025) → `capability_unsupported`.
+3. Kiểm ngữ nghĩa; lỗi → `RegistryError(invalid_profile, provider_id, field)`: `id` duy nhất, khớp `^[a-z0-9][a-z0-9_.-]{0,63}$`; `base_url` có scheme `http`/`https`, không có thông tin đăng nhập; `api_key` bắt buộc và là tham chiếu `env:NAME` hoặc `secret:NAME` (thiếu → `invalid_profile`; literal → `secret_literal`, kiểm lại dù Step 018 đã chặn); `context_window > 0`; `0 < max_output ≤ context_window`; mọi giá ≥ 0; `tier` ∈ {`large`, `medium`, `small`}; `roles` không rỗng; giá trị `capabilities` thuộc enum của contracts; `pinned_extra` là danh sách tên dạng `group.tool` (Tool Registry kiểm tool có tồn tại, Step 048); `tool_calling: text` mà không nạp được `shiro.providers.text_tools` (Step 025) → `capability_unsupported`.
 4. `selected` và mọi id trong `fallbacks` phải có trong `providers`; sai → `RegistryError(unknown_provider)`. `session_providers()` = `[selected] + fallbacks` theo thứ tự, bỏ trùng.
 5. `get(id)` → hồ sơ (mọi provider đã cấu hình); id lạ → `unknown_provider`. `list(*, tier=None, role=None, adapter=None)` → hồ sơ theo thứ tự khai báo.
 6. `resolve(selector, role=None)` chỉ chọn trong `session_providers()`:
@@ -50,7 +50,7 @@ Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `s
    - Chọn constructor trong `adapter_factories` theo `profile.adapter`. Mặc định là bảng tên module nạp lười: `openai_compatible` → `shiro.providers.openai_compatible:OpenAICompatibleAdapter`, `anthropic` → `shiro.providers.anthropic:AnthropicAdapter`, `gemini` → `shiro.providers.gemini:GeminiAdapter`. Không nạp được → `RegistryError(adapter_unavailable)`.
    - `tool_calling: text` → bọc bằng `wrap_text_mode` của Step 025.
 10. `cost_usd(id, usage) -> float` = `((input − cache_read − cache_write) × input_per_mtok + cache_read × cache_read_per_mtok + cache_write × cache_write_per_mtok + output × output_per_mtok) / 1_000_000`; `cache_write_per_mtok` vắng → bằng `input_per_mtok` `[ĐỀ XUẤT]`. Provider local có giá 0 thì chi phí 0; ngân sách token và thời gian vẫn áp dụng (Step 027).
-11. Thêm `model_catalog` v0 vào `python/runtime/defaults/config.<ext>` (file của Step 018) từ bảng của Step 008; mỗi mục có `source` ghi nguồn số liệu ("đo ngày …" hoặc "tài liệu provider ngày …") `[ĐỀ XUẤT]`. Cập nhật schema của Step 018 cho `model_catalog` nếu cần.
+11. Thêm `model_catalog` v0 vào `python/runtime/defaults/config.json` (file của Step 018) từ bảng của Step 008; mỗi mục có `source` ghi nguồn số liệu ("đo ngày …" hoặc "tài liệu provider ngày …") `[ĐỀ XUẤT]`. Cập nhật schema của Step 018 cho `model_catalog` nếu cần.
 12. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -109,7 +109,7 @@ class ModelRegistry:
 
 **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
 
-**Quyết định cần có:** ADR-023 (đã chốt, gồm `api_key` dạng `env:NAME` và `adapter` mặc định `openai_compatible`); ADR-008; OQ-16 phần v0 (id > tier/role), đầy đủ ở Step 079. Các điểm `[ĐỀ XUẤT]` (catalog, cảnh báo khi thiếu `adapter`, giá ghi cache, `session.fallback_providers`) cần chủ dự án chấp nhận.
+**Quyết định cần có:** ADR-023 (đã chốt, gồm `api_key` dạng `env:NAME` hoặc `secret:NAME` và `adapter` mặc định `openai_compatible`); ADR-008; OQ-16 phần v0 (id > tier/role), đầy đủ ở Step 079. Các điểm `[ĐỀ XUẤT]` (catalog, cảnh báo khi thiếu `adapter`, giá ghi cache, `session.fallback_providers`) cần chủ dự án chấp nhận.
 
 **Công cụ / môi trường:** Không có yêu cầu riêng; test không cần mạng.
 
@@ -118,7 +118,7 @@ class ModelRegistry:
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/providers/registry.py` | `ModelRegistry`, `Selector`, `ActiveProvider`, `RegistryError`, factory adapter, `cost_usd` |
-| Dữ liệu | `python/runtime/defaults/config.<ext>` (mục `model_catalog`) | Hồ sơ v0 theo tên model, có nguồn số liệu |
+| Dữ liệu | `python/runtime/defaults/config.json` (mục `model_catalog`) | Hồ sơ v0 theo tên model, có nguồn số liệu |
 | Test | `python/tests/unit/providers/test_registry.py` | Dựng hồ sơ, validate, resolve, fallback, active, factory, chi phí |
 | Fixture | `python/tests/fixtures/providers/registry/` | Bộ cấu hình provider mẫu, hợp lệ và không hợp lệ |
 
@@ -139,7 +139,7 @@ class ModelRegistry:
 
 - **Unit:** gộp catalog; `adapter` mặc định và cảnh báo; bảng validate; `get`, `list`; `resolve` theo id, theo tier/role, ngoài tập cho phép; `fallback`; `active`, `switch_active`; factory với `ScriptedProvider` và constructor giả; `secret_missing`; `cost_usd`; property test có seed cho AC5.
 - **Lệnh:** `python -m pytest python/tests/unit/providers/test_registry.py -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** khai hai provider (một cloud, một vLLM local) trong `~/.shiro/config.<ext>`, dựng registry trong REPL, in `active()` và `session_providers()`, đối chiếu với cấu hình.
+- **Kiểm tra thủ công:** khai hai provider (một cloud, một vLLM local) trong `~/.shiro/config.json`, dựng registry trong REPL, in `active()` và `session_providers()`, đối chiếu với cấu hình.
 
 ## 9. Status
 

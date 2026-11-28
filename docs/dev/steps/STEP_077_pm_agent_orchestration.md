@@ -32,7 +32,7 @@ Mặc định vẫn là cấp thấp nhất đủ dùng (ADR-011; multi-agent §
 2. Option request `[ĐỀ XUẤT tên khoá]`: `orchestration.mode` (`off` | `auto` | `0` | `1` | `2`), `orchestration.teams` (danh sách tên team), `orchestration.pm_model` (id của một provider thuộc `session.allowed_providers`). Thêm đúng ba khoá này vào allowlist; các khoá nhạy cảm khác (`providers`, chế độ tự chủ, allowlist plugin) vẫn bị chặn, `session.allowed_providers` chỉ thu hẹp được (Step 079), và test của Step 018 vẫn pass. Cập nhật `docs/design/http-api.md`.
 3. Phân giải model PM (`resolve_pm_model`) chỉ từ lựa chọn của người dùng: `orchestration.pm_model` trong request, hoặc khoá tương ứng trong cấu hình người dùng ở `~/.shiro/` (kể cả thiết lập theo dự án ở phía agent). Shiro không đọc cấu hình từ repo đích (ADR-025), nên repo không chọn được model PM, tức không chọn được nơi gửi code. Không có → từ chối request trước khi tạo job, lỗi rõ ràng (`pm_model_required` `[ĐỀ XUẤT]`). Id không thuộc `session.allowed_providers` ([ISSUES I-23](../ISSUES.md#i-23)) → từ chối và nêu các id hợp lệ (không kèm `api_key`). Không bao giờ tự chọn hay thay model cho PM.
 4. Hiển thị provider (ADR-023): provider và model của PM có trong payload `job_created` của job PM, trong `status()` của Runtime và trong event đầu tiên của request; dùng `ModelRegistry.active()`.
-5. Template PM `python/runtime/defaults/agents/pm.<định dạng>` và prompt `python/runtime/defaults/prompts/pm.md` (dữ liệu, không có code riêng):
+5. Template PM `python/runtime/defaults/agents/pm.json` và prompt `python/runtime/defaults/prompts/pm.md` (dữ liệu, không có code riêng):
    - `delegate_targets: ["team:*"]` `[ĐỀ XUẤT]`: ký hiệu chung (agent nào cũng dùng được) nghĩa là mọi team trong TeamRegistry, giao với `orchestration.teams` nếu có. `spawn_child`/Runtime phân giải ký hiệu này lúc tạo job; kết quả cố định trong suốt job (ADR-005).
    - `permissions.write: from_job` để giao được việc ghi, vì quyền của job con là phần giao với quyền của cha ([multi-agent](../../architecture/multi-agent.md) §4.8, mục "Quyền khác với tool"); `tools.groups` không có nhóm ghi nên PM không tự sửa file.
    - L2 của PM có danh mục team (`name`, `summary`, `accepts`, `produces`) theo thứ tự của `TeamRegistry.list()`.
@@ -101,10 +101,10 @@ def resolve_delegate_targets(spec: AgentSpec, teams: TeamRegistry,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Template | `python/runtime/defaults/agents/pm.<định dạng>` | AgentSpec mẫu của PM |
+| Template | `python/runtime/defaults/agents/pm.json` | AgentSpec mẫu của PM |
 | Prompt | `python/runtime/defaults/prompts/pm.md` | Prompt vai trò PM |
 | Module | `python/planning/decision.py`, `python/runtime/` | Ghi đè, định tuyến theo cấp, `resolve_pm_model`, `team:*`, allowlist khoá request |
-| Workflow | `python/planning/workflows/small_task.<định dạng>` | Stage `implement` → `team: code` |
+| Workflow | `python/planning/workflows/small_task.json` | Stage `implement` → `team: code` |
 | Test | `python/tests/unit/planning/test_orchestration_decision.py`, `python/tests/unit/runtime/test_pm_model.py` | Validate quyết định, ghi đè, phân giải model PM, `team:*` |
 | Test | `python/tests/e2e/test_pm_levels.py` | Cấp 0, cấp 1, ghi đè, hiển thị provider qua HTTP API |
 | Tài liệu | `docs/design/http-api.md` | Ba khoá `orchestration.*` |
@@ -112,7 +112,7 @@ def resolve_delegate_targets(spec: AgentSpec, teams: TeamRegistry,
 ## 7. Acceptance Criteria
 
 - [ ] AC1. Request có `orchestration.mode: auto` mà không có model PM (cả request lẫn cấu hình) → HTTP 4xx với mã lỗi rõ ràng; không có `job_created`.
-- [ ] AC2. `orchestration.pm_model` không thuộc `session.allowed_providers` → bị từ chối, thông báo liệt kê id hợp lệ và không chứa `api_key`; không có model thay thế nào được dùng. Repo fixture chứa file cấu hình đặt model PM (ví dụ `<repo>/.shiro/config.<định dạng>`) → file bị bỏ qua, request vẫn báo `pm_model_required` (ADR-025).
+- [ ] AC2. `orchestration.pm_model` không thuộc `session.allowed_providers` → bị từ chối, thông báo liệt kê id hợp lệ và không chứa `api_key`; không có model thay thế nào được dùng. Repo fixture chứa file cấu hình đặt model PM (ví dụ `<repo>/.shiro/config.json`) → file bị bỏ qua, request vẫn báo `pm_model_required` (ADR-025).
 - [ ] AC3. Ba khoá `orchestration.*` được chấp nhận từ request; test khoá nhạy cảm của Step 018 vẫn pass.
 - [ ] AC4. Provider và model của PM xuất hiện trong `job_created` của job PM, trong `status()` và trong event đầu tiên của request (test e2e đọc cả ba).
 - [ ] AC5. ScriptedProvider cho PM đề xuất cấp 0 với request "tạo file hello_world.py" → bản ghi quyết định có `level: 0`, `reasons` khác rỗng, `source: pm`; job chạy `small_task`; request gửi provider của manager team `code` không có `delegate`.

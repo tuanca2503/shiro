@@ -146,10 +146,10 @@ sequenceDiagram
 | Event log | `~/.shiro/sessions/<id>/events` | Runtime | Runtime, HTTP API, eval |
 | Artifact | `~/.shiro/sessions/<id>/artifacts/` | Agent (qua tool), Execution Engine | Agent, người dùng |
 | Worktree | Thư mục do git quản lý, ngoài cây làm việc chính | Execution Engine | Worker |
-| Cấu hình | `~/.shiro/` (kể cả thiết lập theo từng dự án); không đọc từ repo đích (ADR-025) | Người dùng | Runtime |
+| Cấu hình | `~/.shiro/config.json` và `~/.shiro/projects/<dự án>/` (JSON, ADR-031); không đọc từ repo đích (ADR-025) | Người dùng, giao diện qua HTTP API | Runtime |
 | Plugin | Thư mục plugin được cấu hình | Người phát triển plugin | Plugin loader |
 | Project instructions | `AGENTS.md` | Người dùng | Context Manager |
-| Secrets | Env / keychain | Người dùng | Provider adapter |
+| Secrets | Biến môi trường; `~/.shiro/secrets.json` (ADR-032) | Người dùng, giao diện qua HTTP API | Provider adapter |
 
 ## 7. Resume
 

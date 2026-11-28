@@ -5,13 +5,13 @@
 
 ## 1. Objective
 
-Secret chỉ được đọc từ biến môi trường qua `SecretStore`, và mọi giá trị đã đọc đều được đăng ký với `Redactor`. Không đường đầu ra nào (log, event, artifact, context) mang giá trị secret; env của process con chỉ có key provider khi người dùng cấu hình rõ từng biến, và không bao giờ có token của HTTP API. File bí mật (`.env`, khoá riêng…) được nhận diện bằng một hàm dùng chung để tool mặc định bỏ qua. Log được ghi thành JSON lines có session và job, luôn qua bộ lọc redaction. Step 018, 019, 021, 028 và 049 dùng trực tiếp các phần này; Step 030, 032, 033, 034 và 036 dùng phần nhận diện file bí mật.
+Secret chỉ được đọc từ biến môi trường hoặc từ `~/.shiro/secrets.json` (ADR-032) qua `SecretStore`, và mọi giá trị đã đọc đều được đăng ký với `Redactor`. Không đường đầu ra nào (log, event, artifact, context) mang giá trị secret; env của process con chỉ có key provider khi người dùng cấu hình rõ từng biến, và không bao giờ có token của HTTP API. File bí mật (`.env`, khoá riêng…) được nhận diện bằng một hàm dùng chung để tool mặc định bỏ qua. Log được ghi thành JSON lines có session và job, luôn qua bộ lọc redaction. Step 018, 019, 021, 028 và 049 dùng trực tiếp các phần này; Step 030, 032, 033, 034 và 036 dùng phần nhận diện file bí mật.
 
 ## 2. Description
 
-[security](../../architecture/security.md) §4.5: key lấy từ env hoặc keychain, không nằm trong file cấu hình của repo; process con chỉ nhận biến môi trường trong allowlist; redaction chạy trước khi ghi event và trước khi đưa nội dung vào context. [agent-runtime](../../architecture/agent-runtime.md) §9 và [model-provider](../../architecture/model-provider.md) §9 nhắc lại rằng API key không bao giờ xuất hiện trong context, event log hay artifact; [testing/strategy](../../testing/strategy.md) §6 coi đây là bất biến phải luôn được kiểm thử.
+[security](../../architecture/security.md) §4.5: key lấy từ biến môi trường hoặc `~/.shiro/secrets.json` (ADR-032), không nằm trong file cấu hình; process con chỉ nhận biến môi trường trong allowlist; redaction chạy trước khi ghi event và trước khi đưa nội dung vào context. [agent-runtime](../../architecture/agent-runtime.md) §9 và [model-provider](../../architecture/model-provider.md) §9 nhắc lại rằng API key không bao giờ xuất hiện trong context, event log hay artifact; [testing/strategy](../../testing/strategy.md) §6 coi đây là bất biến phải luôn được kiểm thử.
 
-ADR-023 (đóng OQ-01) để người dùng chọn provider và giữ hai biện pháp, trong đó có "mặc định bỏ qua file bí mật": tool đọc, liệt kê, tìm kiếm không trả nội dung của file khớp danh sách mẫu bí mật. Mỗi provider có đúng một `api_key` dạng tham chiếu `env:NAME`, giá trị literal bị từ chối ở mọi lớp cấu hình (ADR-023, [ISSUES I-19](../ISSUES.md#i-19) đã chốt); `SecretRef` của Step này là cú pháp chung cho tham chiếu đó. Bỏ qua file bí mật ở tool không chặn được lệnh shell như `type .env` ([ISSUES I-22](../ISSUES.md#i-22)); Gate (Step 030) dùng cùng hàm `is_secret_path` của Step này trên từng token của lệnh để hỏi lại, và luật allow không ghi đè được (ADR-023, I-22 đã chốt); output của mọi tool luôn đi qua Redactor.
+ADR-023 (đóng OQ-01) để người dùng chọn provider và giữ hai biện pháp, trong đó có "mặc định bỏ qua file bí mật": tool đọc, liệt kê, tìm kiếm không trả nội dung của file khớp danh sách mẫu bí mật. Mỗi provider có đúng một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME` (ADR-032), giá trị literal bị từ chối ở mọi lớp cấu hình (ADR-023, [ISSUES I-19](../ISSUES.md#i-19) đã chốt); `SecretRef` của Step này là cú pháp chung cho tham chiếu đó. Bỏ qua file bí mật ở tool không chặn được lệnh shell như `type .env` ([ISSUES I-22](../ISSUES.md#i-22)); Gate (Step 030) dùng cùng hàm `is_secret_path` của Step này trên từng token của lệnh để hỏi lại, và luật allow không ghi đè được (ADR-023, I-22 đã chốt); output của mọi tool luôn đi qua Redactor.
 
 Token của HTTP API (bắt buộc cho mọi endpoint theo ADR-024; [ISSUES I-21](../ISSUES.md#i-21)) cũng là một secret: được đăng ký với Redactor, không bao giờ nằm trong env của process con hay trong workspace; nếu lưu ra file thì file nằm trong `~/.shiro/`, chỉ user hiện tại đọc được, và tên file nằm trong danh sách mẫu file bí mật mặc định.
 
@@ -19,10 +19,10 @@ Theo ADR-025, cấu hình và state nằm ở phía agent trong `~/.shiro/`, nê
 
 Vị trí theo quy tắc phân lớp (Step 016): `secrets.py`, `redaction.py`, `env.py`, `secret_files.py` ở `python/security/` (L1) để mọi lớp trên dùng được. `python/runtime/logging.py` (L6) chỉ cấu hình handler; module ở lớp dưới chỉ gọi `logging.getLogger(__name__)` và không import `shiro.runtime`. Tên module `logging.py` trùng tên module stdlib, nên luôn dùng import tuyệt đối.
 
-Keychain của Windows (Credential Manager) để sau: cần dependency `keyring`, chỉ làm khi có ADR.
+Theo ADR-032, `secret:NAME` đọc khoá `NAME` trong `~/.shiro/secrets.json` (object JSON `{tên: key}`); không dùng kho bí mật chỉ có trên một hệ điều hành (Credential Manager, Keychain…). Ghi `secrets.json` khi giao diện đặt key và đặt quyền chỉ cho user hiện tại thuộc [Step 040](STEP_040_http_api_v0.md), vì cần lớp `shiro.platforms` của Step 028.
 
 **Trong phạm vi:**
-- `SecretRef`, `SecretValue`, Protocol `SecretStore`, `EnvSecretStore`.
+- `SecretRef`, `SecretValue`, Protocol `SecretStore`, `EnvSecretStore`, `FileSecretStore` (đọc `secrets.json`).
 - `Redactor`: giá trị đã đăng ký (gồm token HTTP API) và mẫu key phổ biến (gồm khối khoá riêng PEM), trong một regex hợp nhất; `StreamRedactor` cho output đọc tăng dần.
 - `child_env`: env cho process con theo allowlist; key provider của Shiro bị loại trừ khi được cấu hình rõ từng biến; token HTTP API không bao giờ được truyền.
 - `is_secret_path` và `SecretFileMatcher`: nhận diện file bí mật theo danh sách mẫu cấu hình được.
@@ -37,10 +37,11 @@ Keychain của Windows (Credential Manager) để sau: cần dependency `keyring
 ## 3. Tasks
 
 1. `python/security/secrets.py`:
-   - `SecretRef.parse(ref)` chấp nhận đúng dạng `env:NAME` với `NAME` khớp `[A-Za-z_][A-Za-z0-9_]*`. Scheme khác (ví dụ `keychain:`) → `UnsupportedSecretScheme`; chuỗi sai cú pháp → `ValueError`.
+   - `SecretRef.parse(ref)` chấp nhận đúng hai dạng `env:NAME` và `secret:NAME` (ADR-032) với `NAME` khớp `[A-Za-z_][A-Za-z0-9_]*`. Scheme khác (ví dụ `keychain:`) → `UnsupportedSecretScheme`; chuỗi sai cú pháp → `ValueError`.
    - `SecretValue`: giữ giá trị và nhãn; `reveal()` trả chuỗi thật; `__repr__` và `__str__` trả `[REDACTED:<nhãn>]` để giá trị không lọt qua f-string hay traceback.
    - Protocol `SecretStore` với `get(ref) -> SecretValue` và `referenced_names() -> frozenset[str]`.
    - `EnvSecretStore(environ, redactor)`: đọc biến (Windows không phân biệt hoa thường tên biến). Biến thiếu hoặc rỗng → `SecretNotFoundError(name)`, thông báo chỉ có tên. Trước khi trả về, đăng ký giá trị với `redactor` dưới nhãn là tên biến.
+   - `FileSecretStore(path, redactor)` cho `secret:NAME` (mặc định `path = ~/.shiro/secrets.json`): đọc lại file mỗi lần `get` (có thể bỏ qua khi `mtime` và kích thước không đổi), nên key giao diện vừa đặt có hiệu lực ngay, không cần khởi động lại. File thiếu, JSON hỏng, không phải object hoặc thiếu tên → `SecretNotFoundError(name)`, thông báo không chứa nội dung file. Đăng ký giá trị với `redactor` dưới nhãn `secret:<tên>`. Một `SecretStore` gộp chọn store theo scheme, và `referenced_names()` chỉ trả tên biến môi trường.
 2. `python/security/redaction.py`, lớp `Redactor`:
    - `register(value, *, label, exportable=True) -> bool`: chuỗi dưới 8 ký tự không được đăng ký (trả `False`, ghi cảnh báo chỉ có nhãn, không có giá trị). `exportable=False` đánh dấu secret không bao giờ được đưa vào env của process con.
    - `scan(text) -> tuple[SecretHit, ...]`: các đoạn khớp kèm nhãn và cờ `exportable` (mẫu dựng sẵn tính là `exportable=True`), cho `child_env` dùng.
@@ -60,7 +61,7 @@ Keychain của Windows (Credential Manager) để sau: cần dependency `keyring
      4. Thêm `overrides`: giá trị chứa secret không xuất được → `ValueError`; chứa secret khác → `ValueError` trừ khi tên nằm trong `pass_through`.
    - `pass_through` là danh sách tên biến do người dùng cấu hình rõ (`security.env_pass_through` của Step 018, nằm trong cấu hình ở phía agent — ADR-025), không bao giờ lấy từ manifest plugin hay tham số của tool; mỗi biến secret được truyền thì ghi một cảnh báo nêu tên biến (không có giá trị). Biến của người dùng không phải secret của Shiro đi qua `allowlist` (ví dụ `ORACLE_DSN` khai trong `env_allowlist` của manifest MCP); tên khớp mẫu cấm (ví dụ `NPM_TOKEN`) cần có trong `pass_through`.
 4. `python/security/secret_files.py`:
-   - `DEFAULT_SECRET_FILE_PATTERNS` `[ĐỀ XUẤT]`: `.env`, `.env.*`, `*.pem`, `*.key`, `*.pfx`, `*.p12`, `id_rsa*`, `id_ed25519*`, `*.kdbx`, `credentials*.json`; `DEFAULT_SECRET_FILE_EXCEPTIONS`: `.env.example`, `.env.sample`. Nếu đặc tả HTTP API (Step 003, có trước cổng Step 013) chọn lưu token ra file (nằm dưới `~/.shiro/`, ACL chỉ cho user), thêm tên file đó vào `DEFAULT_SECRET_FILE_PATTERNS` dưới dạng mẫu không có `/`, để Gate hỏi lại khi lệnh shell nhắc tới nó. Danh sách thật lấy từ cấu hình (Step 018); các hằng này là giá trị mặc định.
+   - `DEFAULT_SECRET_FILE_PATTERNS` `[ĐỀ XUẤT]`: `.env`, `.env.*`, `*.pem`, `*.key`, `*.pfx`, `*.p12`, `id_rsa*`, `id_ed25519*`, `*.kdbx`, `credentials*.json`, `secrets.json` (file key của Shiro, ADR-032); `DEFAULT_SECRET_FILE_EXCEPTIONS`: `.env.example`, `.env.sample`. Nếu đặc tả HTTP API (Step 003, có trước cổng Step 013) chọn lưu token ra file (nằm dưới `~/.shiro/`, ACL chỉ cho user), thêm tên file đó vào `DEFAULT_SECRET_FILE_PATTERNS` dưới dạng mẫu không có `/`, để Gate hỏi lại khi lệnh shell nhắc tới nó. Danh sách thật lấy từ cấu hình (Step 018); các hằng này là giá trị mặc định.
    - `SecretFileMatcher(patterns, exceptions)` (biên dịch một lần, dùng lại) và hàm `is_secret_path(path, *, patterns=None, exceptions=None) -> bool` (`None` thì dùng mặc định). Chuẩn hoá trước khi so: đổi `\` thành `/`, bỏ `./` đầu, `casefold()` (Windows không phân biệt hoa thường), bỏ dấu chấm và khoảng trắng ở cuối mỗi thành phần khác `.` và `..` (Windows coi `.env.` là `.env`), bỏ hậu tố alternate data stream (`.env::$DATA`, `.env:x`).
    - Mẫu không chứa `/` khớp với tên của bất kỳ thành phần nào trong đường dẫn (cả thư mục, cho an toàn); mẫu chứa `/` khớp với cả đường dẫn tương đối. Mẫu ngoại lệ khớp với tên file và thắng mẫu bí mật. So khớp bằng `fnmatch.fnmatchcase` trên chuỗi đã `casefold`.
    - Docstring ghi rõ: caller truyền đường dẫn **sau** `resolve_path` của Step 029 (tên dài, không phải tên 8.3 như `ENV~1`).
@@ -138,7 +139,7 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 
 **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
 
-**Quyết định cần có:** ADR-023 (đã chốt: mặc định bỏ qua file bí mật; output của mọi tool đi qua Redactor; I-22); quy tắc truyền key cho process con theo execution-engine §9 (mặc định loại, cấu hình rõ từng biến, token HTTP không bao giờ); nguồn của `pass_through` chỉ là cấu hình người dùng ở phía agent (ADR-025); token bắt buộc của HTTP API (ADR-024; cách lưu và phân phối token ở đặc tả của Step 003); vị trí log và state trong `~/.shiro/` (ADR-025). Danh sách mẫu file bí mật mặc định và cách mở ngoại lệ còn `[ĐỀ XUẤT]` ([security](../../architecture/security.md) §4.5). Danh sách allowlist env và mẫu key bổ sung lấy từ kết quả Step 007 khi có. Keychain cần ADR mới.
+**Quyết định cần có:** ADR-023 (đã chốt: mặc định bỏ qua file bí mật; output của mọi tool đi qua Redactor; I-22); quy tắc truyền key cho process con theo execution-engine §9 (mặc định loại, cấu hình rõ từng biến, token HTTP không bao giờ); nguồn của `pass_through` chỉ là cấu hình người dùng ở phía agent (ADR-025); token bắt buộc của HTTP API (ADR-024; cách lưu và phân phối token ở đặc tả của Step 003); vị trí log và state trong `~/.shiro/` (ADR-025). Danh sách mẫu file bí mật mặc định và cách mở ngoại lệ còn `[ĐỀ XUẤT]` ([security](../../architecture/security.md) §4.5). Danh sách allowlist env và mẫu key bổ sung lấy từ kết quả Step 007 khi có. Theo ADR-032, key thứ hai đến từ `~/.shiro/secrets.json` (`secret:NAME`); không dùng kho bí mật chỉ có trên một hệ điều hành.
 
 **Công cụ / môi trường:** Windows (tên biến môi trường không phân biệt hoa thường); không cần mạng.
 
@@ -146,7 +147,7 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/security/secrets.py` | `SecretRef`, `SecretValue`, `SecretStore`, `EnvSecretStore`, các lỗi |
+| Module | `python/security/secrets.py` | `SecretRef`, `SecretValue`, `SecretStore`, `EnvSecretStore`, `FileSecretStore`, các lỗi |
 | Module | `python/security/redaction.py` | `Redactor`, mẫu dựng sẵn |
 | Module | `python/security/env.py` | `DEFAULT_ENV_ALLOWLIST`, `ALWAYS_DENY_PATTERNS`, `child_env` |
 | Module | `python/security/secret_files.py` | Mẫu mặc định, `SecretFileMatcher`, `is_secret_path` |
@@ -161,12 +162,12 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 - [ ] AC3. `StreamRedactor`: một secret đã đăng ký và một khối PEM được cắt ở mọi vị trí có thể thành 2 chunk (và thành chunk 1 ký tự) → nối output của `feed` và `flush` bằng `redact` của toàn văn, không có lúc nào một phần secret lọt ra khỏi `feed`.
 - [ ] AC4. `register("abc1234")` (7 ký tự) trả `False`, chuỗi không bị che, log cảnh báo không chứa chuỗi đó.
 - [ ] AC5. Secret A là chuỗi con của secret B: văn bản chứa B được che trọn, không còn đuôi nào của B.
-- [ ] AC6. `EnvSecretStore.get("env:X")` trả `SecretValue`; `repr`, `str` và f-string của nó không chứa giá trị; sau lời gọi, `redactor.redact` che giá trị đó. Biến thiếu → `SecretNotFoundError` có `X` nhưng không có giá trị; `get("keychain:x")` → `UnsupportedSecretScheme`.
+- [ ] AC6. `EnvSecretStore.get("env:X")` trả `SecretValue`; `repr`, `str` và f-string của nó không chứa giá trị; sau lời gọi, `redactor.redact` che giá trị đó. Biến thiếu → `SecretNotFoundError` có `X` nhưng không có giá trị; `get("keychain:x")` → `UnsupportedSecretScheme`. `FileSecretStore.get("secret:openai")` trả giá trị trong file tạm; sửa file rồi gọi lại → giá trị mới mà không tạo lại store; file thiếu hoặc JSON hỏng → `SecretNotFoundError` không chứa nội dung file.
 - [ ] AC7. Mặc định: `base_env` gồm `Path`, `SystemRoot`, `OPENAI_API_KEY` (đã đọc qua `EnvSecretStore` nên có trong `referenced_names()`) và một biến tên lạ có giá trị là secret đã đăng ký; `allowlist` có cả `OPENAI_API_KEY` → kết quả có `Path`, `SystemRoot`, không có hai biến còn lại.
 - [ ] AC8. Cấu hình rõ từng biến: cùng đầu vào với `pass_through=["OPENAI_API_KEY"]` → kết quả có `OPENAI_API_KEY` với đúng giá trị, có một cảnh báo nêu tên biến và không có giá trị; `ANTHROPIC_API_KEY` (cũng là secret của Shiro, không có trong `pass_through`) vẫn bị loại.
 - [ ] AC9. Token HTTP API: biến `SHIRO_*` chứa token đăng ký với `exportable=False` không có trong kết quả, kể cả khi tên biến nằm trong cả `allowlist` lẫn `pass_through`, và có cảnh báo; đưa token vào `overrides` → `ValueError`.
 - [ ] AC10. Process con thật (`subprocess.run` chạy `python -c` in `json.dumps(dict(os.environ))`) nhận env từ `child_env`: output không chứa tên và giá trị của các secret bị loại ở AC7 và AC9, và có `OPENAI_API_KEY` khi chạy với `pass_through` của AC8.
-- [ ] AC11. `is_secret_path` với mẫu mặc định, bảng ít nhất 20 trường hợp: đúng với `.env`, `.ENV`, `config\.env.local`, `.env.` (dấu chấm cuối), `.env::$DATA`, `certs/server.PEM`, `keys\deploy.key`, `id_ed25519`, `vault.kdbx`, `credentials-prod.json`; sai với `.env.example`, `.Env.Sample`, `src/main.py`, `monkey.keyboard`, `docs/env.md`. Có ký tự đại diện: `*.pem`, `.env*`, `*` → đúng; `*.md`, `src/*.py` → sai. `patterns=("*.secret",)` thay danh sách mặc định: `a.secret` đúng, `.env` sai.
+- [ ] AC11. `is_secret_path` với mẫu mặc định, bảng ít nhất 20 trường hợp: đúng với `.env`, `.ENV`, `config\.env.local`, `.env.` (dấu chấm cuối), `.env::$DATA`, `certs/server.PEM`, `keys\deploy.key`, `id_ed25519`, `vault.kdbx`, `credentials-prod.json`, `C:/Users/u/.shiro/secrets.json`; sai với `.env.example`, `.Env.Sample`, `src/main.py`, `monkey.keyboard`, `docs/env.md`. Có ký tự đại diện: `*.pem`, `.env*`, `*` → đúng; `*.md`, `src/*.py` → sai. `patterns=("*.secret",)` thay danh sách mặc định: `a.secret` đúng, `.env` sai.
 - [ ] AC12. Mỗi dòng log là JSON hợp lệ có `ts`, `level`, `logger`, `session`, `job`, `msg`. Record trong `log_context(session="s1", job="job_0001")`, kể cả từ task asyncio tạo bên trong, có đúng hai giá trị đó; ngoài ngữ cảnh thì là `null`.
 - [ ] AC13. Record của session `s1` chỉ có trong file của `s1`; record của `s2` không xuất hiện ở đó; record không có session chỉ ra stderr.
 - [ ] AC14. `redact` 1 MiB văn bản với 10 secret đã đăng ký mất dưới 1 giây; số đo được ghi trong docstring.
@@ -188,3 +189,4 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-28 | NOT_STARTED | Theo ADR-032: thêm `secret:NAME` và `FileSecretStore` đọc `~/.shiro/secrets.json`; bỏ hướng keychain của hệ điều hành |

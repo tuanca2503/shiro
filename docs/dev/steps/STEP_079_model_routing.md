@@ -9,7 +9,7 @@
 
 ## 2. Description
 
-ADR-008: agent không tự đánh giá model bằng hiểu biết nội tại; chọn model dựa trên dữ liệu trong registry. [model-provider](../../architecture/model-provider.md) §4.4: nguồn của registry là danh sách provider do người dùng cấu hình (ADR-023, Accepted) — mỗi mục có `base_url`, `model`, `api_key` (chỉ dạng `env:NAME`), `adapter` (mặc định `openai_compatible`) và các trường hồ sơ tier, roles, context window, giá, năng lực, `eval`, `pinned_extra` ([contracts](../../design/contracts.md) §7). Không có `data_policy`: người dùng kiểm soát việc gửi code ra ngoài bằng cách chọn provider, và Shiro luôn hiển thị provider đang dùng ([security](../../architecture/security.md) §4.7). model-provider §4.5: PM do người dùng chọn (THỐNG NHẤT); các vai trò khác theo OQ-16 (ĐỀ XUẤT). [multi-agent](../../architecture/multi-agent.md) §3: dùng model mạnh cho dự án lớn, model nhỏ cho việc đơn giản; chạy được với một hoặc nhiều provider.
+ADR-008: agent không tự đánh giá model bằng hiểu biết nội tại; chọn model dựa trên dữ liệu trong registry. [model-provider](../../architecture/model-provider.md) §4.4: nguồn của registry là danh sách provider do người dùng cấu hình (ADR-023, Accepted) — mỗi mục có `base_url`, `model`, `api_key` (chỉ dạng `env:NAME` hoặc `secret:NAME`), `adapter` (mặc định `openai_compatible`) và các trường hồ sơ tier, roles, context window, giá, năng lực, `eval`, `pinned_extra` ([contracts](../../design/contracts.md) §7). Không có `data_policy`: người dùng kiểm soát việc gửi code ra ngoài bằng cách chọn provider, và Shiro luôn hiển thị provider đang dùng ([security](../../architecture/security.md) §4.7). model-provider §4.5: PM do người dùng chọn (THỐNG NHẤT); các vai trò khác theo OQ-16 (ĐỀ XUẤT). [multi-agent](../../architecture/multi-agent.md) §3: dùng model mạnh cho dự án lớn, model nhỏ cho việc đơn giản; chạy được với một hoặc nhiều provider.
 
 ADR-025: Shiro không đọc cấu hình từ repo đích; nguồn "dự án" trong thứ tự trên là thiết lập theo dự án của chính người dùng, đặt ở phía agent trong `~/.shiro/` (cách định danh dự án theo [ISSUES I-23](../ISSUES.md#i-23)). Vì không còn lớp cấu hình trong repo, repo đích không tự chọn được provider hay model.
 
@@ -85,7 +85,7 @@ class ModelRegistry:                        # bổ sung vào Step 026
 
 **Bảo mật:**
 - Người dùng quyết định code được gửi tới đâu qua danh sách provider và `session.allowed_providers`; resolver không mở rộng được tập này (ADR-023). Repo đích không đặt được các khoá này vì Shiro không đọc cấu hình từ repo (ADR-025).
-- `api_key` chỉ là tham chiếu `env:NAME` (ADR-023, [ISSUES I-19](../ISSUES.md#i-19)); không xuất hiện trong `Resolution`, event, `status()` hay tool `model_registry_list`.
+- `api_key` chỉ là tham chiếu `env:NAME` hoặc `secret:NAME` (ADR-023, [ISSUES I-19](../ISSUES.md#i-19)); không xuất hiện trong `Resolution`, event, `status()` hay tool `model_registry_list`.
 
 **Giới hạn và hiệu năng:**
 - `resolve_for_role` O(số provider); gọi một lần khi tạo job, kết quả cố định trong job (danh sách tool và prefix không đổi, ADR-005).
@@ -99,7 +99,7 @@ class ModelRegistry:                        # bổ sung vào Step 026
 
 **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
-**Quyết định cần có:** OQ-16 (chốt trong Step này bằng ADR); ADR-023 (Accepted: danh sách provider do người dùng cấu hình và chọn); ADR-008; `api_key` dạng `env:NAME` và trường `adapter` mặc định `openai_compatible` đã chốt trong ADR-023 ([ISSUES I-19](../ISSUES.md#i-19), [I-20](../ISSUES.md#i-20)); tên khoá `session.provider`, `session.fallback_providers`, `session.allowed_providers` ([ISSUES I-23](../ISSUES.md#i-23), chốt ở contracts v1); ADR-025 (cấu hình chỉ ở `~/.shiro/`, không đọc từ repo đích).
+**Quyết định cần có:** OQ-16 (chốt trong Step này bằng ADR); ADR-023 (Accepted: danh sách provider do người dùng cấu hình và chọn); ADR-008; `api_key` dạng `env:NAME` hoặc `secret:NAME` và trường `adapter` mặc định `openai_compatible` đã chốt trong ADR-023 ([ISSUES I-19](../ISSUES.md#i-19), [I-20](../ISSUES.md#i-20)); tên khoá `session.provider`, `session.fallback_providers`, `session.allowed_providers` ([ISSUES I-23](../ISSUES.md#i-23), chốt ở contracts v1); ADR-025 (cấu hình chỉ ở `~/.shiro/`, không đọc từ repo đích).
 
 **Công cụ / môi trường:** Không có yêu cầu riêng; unit test dùng dữ liệu registry giả, không gọi model thật.
 

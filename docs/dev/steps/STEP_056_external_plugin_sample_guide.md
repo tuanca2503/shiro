@@ -38,7 +38,7 @@ Nơi đặt: một repo riêng (đề xuất tên `shiro-tools-sample`), hoặc 
 2. Tạo repo/thư mục mẫu với cấu trúc:
    ```
    shiro-tools-sample/
-   ├── manifest.<định dạng OQ-09>   # kind: tool-group, runtime mcp, command dotnet
+   ├── manifest.json   # kind: tool-group, runtime mcp, command dotnet
    ├── schemas/                     # input schema của 3 tool (manifest liệt kê đủ tool)
    ├── src/DotnetInspect/           # MCP server C#
    ├── tests/DotnetInspect.Tests/   # test xUnit cho phần đọc sln/csproj
@@ -61,7 +61,7 @@ Nơi đặt: một repo riêng (đề xuất tên `shiro-tools-sample`), hoặc 
 
 ## 4. Technical Requirements
 
-**Manifest mẫu** (minh hoạ; viết bằng định dạng đã chốt ở OQ-09):
+**Manifest mẫu** (minh hoạ; file thật là JSON theo ADR-031, ví dụ dưới viết dạng YAML để dễ đọc và được chuyển sang JSON ở Step 010):
 
 ```yaml
 kind: tool-group
@@ -106,7 +106,7 @@ tools:
 
 **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
 
-**Quyết định cần có:** ADR OQ-15 (nguồn plugin, bản ghim); ADR-027 (C#/.NET là stack MVP); định dạng manifest (OQ-09).
+**Quyết định cần có:** ADR OQ-15 (nguồn plugin, bản ghim); ADR-027 (C#/.NET là stack MVP); định dạng manifest JSON (ADR-031).
 
 **Công cụ / môi trường:** Windows; .NET SDK (version team dùng); git; model thật cho kịch bản `live`; mạng chỉ để restore NuGet lần đầu cho repo mẫu.
 

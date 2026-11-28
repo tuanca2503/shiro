@@ -26,8 +26,8 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
 
 ## 3. Tasks
 
-1. Đọc contracts v1 mục AgentSpec và định dạng cấu hình (OQ-09, Step 010), ADR đóng OQ-12 (giá trị mặc định, Step 012), ADR-026 (shell profile: `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn) và ADR-028 (chế độ mặc định `ask`). Chế độ tự chủ không nằm trong AgentSpec: nó là khoá cấu hình mặc định của Step 018 (`ask`); prompt chỉ mô tả hệ quả của chế độ cho agent.
-2. Tạo `python/runtime/defaults/agents/default.<định dạng OQ-09>`:
+1. Đọc contracts v1 mục AgentSpec và định dạng cấu hình JSON (ADR-031), ADR đóng OQ-12 (giá trị mặc định, Step 012), ADR-026 (shell profile: `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn) và ADR-028 (chế độ mặc định `ask`). Chế độ tự chủ không nằm trong AgentSpec: nó là khoá cấu hình mặc định của Step 018 (`ask`); prompt chỉ mô tả hệ quả của chế độ cho agent.
+2. Tạo `python/runtime/defaults/agents/default.json`:
    - `id: default`, `role_prompt_ref: prompts/default.md`.
    - `model: {tier: <theo Step 012>, role: coding}`: selector chỉ chọn trong danh sách provider người dùng đã cấu hình và chọn (ADR-023).
    - `tools.groups: [operating_system, search, shell, git]`.
@@ -36,7 +36,7 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
    - `skills: []`, `delegate_targets: []`, `permissions: {write: from_job, network: deny}`.
    - `limits: {max_turns, max_tokens, max_cost_usd, timeout_s}` lấy đúng giá trị của ADR đóng OQ-12.
    - `prompt_version` và `prompt_sha256` `[ĐỀ XUẤT]`: version và hash nội dung prompt đang dùng.
-3. Nạp qua lớp cấu hình (Step 018): khoá `agents.default` trỏ tới file mặc định. Người dùng ghi đè cho một dự án bằng thiết lập theo dự án ở phía agent, ví dụ `~/.shiro/projects/<dự án>/agents/default.<định dạng>` và `~/.shiro/projects/<dự án>/prompts/default.md` `[ĐỀ XUẤT đường dẫn; cách định danh dự án theo Step 018]`. Shiro không đọc agent hay prompt từ repo đích (ADR-025). Đánh dấu `agents.*` và `prompts.*` là khoá nhạy cảm: `options` của request không ghi đè được.
+3. Nạp qua lớp cấu hình (Step 018): khoá `agents.default` trỏ tới file mặc định. Người dùng ghi đè cho một dự án bằng thiết lập theo dự án ở phía agent, ví dụ `~/.shiro/projects/<dự án>/agents/default.json` và `~/.shiro/projects/<dự án>/prompts/default.md` `[ĐỀ XUẤT đường dẫn; cách định danh dự án theo Step 018]`. Shiro không đọc agent hay prompt từ repo đích (ADR-025). Đánh dấu `agents.*` và `prompts.*` là khoá nhạy cảm: `options` của request không ghi đè được.
 4. Viết `python/runtime/defaults/prompts/default.md` bằng tiếng Anh. Dòng đầu: `<!-- shiro-prompt: default; version: 0.1.0; lang: en -->`. Mỗi quy tắc là một mục có marker riêng ngay trước tiêu đề, theo đúng thứ tự:
    1. `<!-- rule:role -->` vai trò: coding agent cấp 0 làm việc trong một repo trên Windows.
    2. `<!-- rule:tool-usage -->` cách dùng tool: đọc theo dải dòng, `search.grep` trước khi đọc nhiều file, `edit` cho thay đổi nhỏ, `write` cho file mới; một tool call cho mỗi hành động.
@@ -87,7 +87,7 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 010 – Contracts v1 và chốt định dạng cấu hình (OQ-09)](STEP_010_contracts_v1_config_format.md): schema AgentSpec, định dạng file agent.
+- [Step 010 – Contracts v1 và schema cấu hình (P1-10)](STEP_010_contracts_v1_config_format.md): schema AgentSpec, định dạng file agent.
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): nạp mặc định, thiết lập theo dự án của người dùng trong `~/.shiro/`, khoá nhạy cảm.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): kiểm tool pinned tồn tại, tool kernel trong L0, `registry.list()`.
 - [Step 032 – Tool group operating_system (P2-10 phần)](STEP_032_tools_operating_system.md): 7 tool `operating_system.*`, cách ẩn file bí mật.
@@ -97,7 +97,7 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 
 **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
 
-**Quyết định cần có:** OQ-12 (Step 012); OQ-09 (Step 010); ADR-026 (shell profile); ADR-028 (chế độ mặc định `ask`); ADR-005, ADR-010, ADR-023, ADR-025; ngôn ngữ prompt ([I-16](../ISSUES.md#i-16)); danh sách pin ở P2 ([I-27](../ISSUES.md#i-27)).
+**Quyết định cần có:** OQ-12 (Step 012); ADR-031 (JSON, đã chốt); ADR-026 (shell profile); ADR-028 (chế độ mặc định `ask`); ADR-005, ADR-010, ADR-023, ADR-025; ngôn ngữ prompt ([I-16](../ISSUES.md#i-16)); danh sách pin ở P2 ([I-27](../ISSUES.md#i-27)).
 
 **Công cụ / môi trường:** Không có yêu cầu riêng.
 
@@ -105,7 +105,7 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Dữ liệu | `python/runtime/defaults/agents/default.<định dạng>` | AgentSpec mặc định |
+| Dữ liệu | `python/runtime/defaults/agents/default.json` | AgentSpec mặc định |
 | Dữ liệu | `python/runtime/defaults/prompts/default.md` | Prompt vai trò v0 có marker và version |
 | Module | `python/runtime/agents.py` `[ĐỀ XUẤT]` | `load_default_agent`, `RULE_MARKERS` |
 | Test | `python/tests/unit/runtime/test_default_agent.py` | Schema, tool, marker, khoá version, ghi đè |
@@ -117,7 +117,7 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 - [ ] AC3. Prompt có đúng 11 marker của `RULE_MARKERS`, mỗi marker một lần, đúng thứ tự; dòng đầu có `version` và `lang: en`.
 - [ ] AC4. Khoá version: sửa một ký tự thân prompt trong bản sao tạm → test khoá báo lỗi; cập nhật `prompt_sha256` → pass.
 - [ ] AC5. Thay biến với profile `powershell` → mục `shell-syntax` có "PowerShell 5.1", nêu không có `&&`, `||`, toán tử ba ngôi, `??`, có hướng dẫn `;` và `if ($?) {`, và không nhắc `pwsh`; với cả `git_bash` được bật → nêu cả hai; mục `ask-when-blocked` nêu chế độ mặc định `ask`; kết quả tất định.
-- [ ] AC6. Thiết lập theo dự án của người dùng trong `~/.shiro/` (thư mục home tạm của test) có `prompts/default.md` → prompt đó được dùng; repo đích có `.shiro/prompts/default.md` và `.shiro/agents/default.<định dạng>` → bị bỏ qua, AgentSpec và prompt mặc định không đổi (ADR-025); `options` của request cố ghi đè `agents.default` → bị từ chối theo Step 018.
+- [ ] AC6. Thiết lập theo dự án của người dùng trong `~/.shiro/` (thư mục home tạm của test) có `prompts/default.md` → prompt đó được dùng; repo đích có `.shiro/prompts/default.md` và `.shiro/agents/default.json` → bị bỏ qua, AgentSpec và prompt mặc định không đổi (ADR-025); `options` của request cố ghi đè `agents.default` → bị từ chối theo Step 018.
 - [ ] AC7. `job_created` của một job mẫu (Runtime giả) có `agent.id == "default"` và `prompt_version == "0.1.0"`.
 - [ ] AC8. `python -m pytest python/tests/unit/runtime/test_default_agent.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 

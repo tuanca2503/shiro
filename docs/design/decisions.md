@@ -34,6 +34,8 @@
 | ADR-028 | Chế độ tự chủ mặc định `ask`; UX phê duyệt | Accepted (đóng OQ-11, 2026-11-28) |
 | ADR-029 | Tên package `shiro`, thư mục cấu hình và state `~/.shiro/` | Accepted (đóng OQ-18, 2026-11-28) |
 | ADR-030 | Bố cục repo: project Python đặt phẳng trong `python/`, tên import vẫn là `shiro` | Accepted (2026-11-28) |
+| ADR-031 | JSON cho cấu hình, manifest và artifact có cấu trúc | Accepted (đóng OQ-09, 2026-11-28) |
+| ADR-032 | Bố cục `~/.shiro/`; API key trong `secrets.json`, tham chiếu `secret:NAME`; không khoá vào một hệ điều hành | Accepted (2026-11-28) |
 
 ---
 
@@ -178,7 +180,7 @@
   - Provider và model đang dùng phải hiện rõ cho người dùng: trong `status()` của Runtime, trong event `model_called` và khi bắt đầu session.
   - Tool đọc, liệt kê và tìm kiếm mặc định bỏ qua file bí mật theo danh sách mẫu cấu hình được (`architecture/security.md` §4.5).
 - **Cập nhật 2026-11-28 (chủ dự án chấp nhận các đề xuất I-19, I-20, I-22 trong `dev/ISSUES.md`):**
-  - Mỗi provider một `api_key` dạng tham chiếu `env:NAME`. Giá trị literal bị từ chối ở mọi lớp cấu hình (giữ quy tắc của security.md §4.5).
+  - Mỗi provider một `api_key` dạng tham chiếu `env:NAME`. Giá trị literal bị từ chối ở mọi lớp cấu hình (giữ quy tắc của security.md §4.5). Bổ sung bởi ADR-032: thêm tham chiếu `secret:NAME`, trỏ vào `~/.shiro/secrets.json`.
   - Mỗi provider có trường `adapter`: `openai_compatible` (mặc định), `anthropic` hoặc `gemini` (ADR-007), vì chỉ từ `base_url` không biết định dạng API.
   - Lệnh shell nhắc tới tên file bí mật thì Gate hỏi lại, và luật allow không ghi đè được; output của mọi lệnh luôn đi qua bước che secret (security.md §4.2, §4.5).
 
@@ -264,3 +266,45 @@
   - Thư mục dự trù của ADR-022 nay là `python/interfaces/cli/` và `python/platforms/posix/`; lớp phụ thuộc hệ điều hành là `shiro.platforms`.
   - setuptools là build backend. Bản cài editable hiện dùng build isolation của pip; Step 015 ghim version và hash của setuptools cho CI rồi cài với `--no-build-isolation` (ADR-019).
   - Pytest không thêm `python/` vào `sys.path` và chạy với `--import-mode=importlib`, để không có hai bản của cùng một module (`core` và `shiro.core`).
+
+### ADR-031 — JSON cho cấu hình, manifest và artifact có cấu trúc · Accepted
+
+- **Bối cảnh:** OQ-09 hỏi chọn YAML, TOML hay JSON. Giao diện (client của HTTP API) cần đọc và ghi cấu hình, kể cả thêm hoặc sửa API key trong lúc Shiro đang chạy.
+- **Quyết định (2026-11-28, đóng OQ-09):**
+  - Một định dạng chung là JSON (UTF-8, phần mở rộng `.json`) cho cấu hình (`~/.shiro/config.json`, thiết lập theo dự án), manifest (tool group, team, workflow, agent) và artifact có cấu trúc.
+  - Đọc và ghi bằng module `json` của thư viện chuẩn, không thêm dependency (ADR-019). Validate bằng JSON Schema (Step 016).
+  - Shiro ghi file cấu hình bằng cách ghi file tạm rồi đổi tên, để giao diện không làm hỏng file đang dùng. File sai cú pháp thì báo lỗi kèm dòng và cột, không chạy tiếp với cấu hình hỏng.
+- **Hệ quả:**
+  - File JSON không có comment: mô tả từng khoá nằm trong JSON Schema và tài liệu cấu hình (Step 090).
+  - Ví dụ trong contracts.md bản 0.1 viết dạng YAML cho dễ đọc; contracts v1 (Step 010) chuyển sang JSON.
+  - `SKILL.md` theo chuẩn Agent Skills (ADR-016) giữ frontmatter của chuẩn đó, không thuộc phạm vi ADR này.
+  - Không chọn TOML vì thư viện chuẩn chỉ đọc được (`tomllib`), giao diện muốn ghi phải thêm gói; không chọn YAML vì phải thêm gói.
+
+### ADR-032 — Bố cục `~/.shiro/`; API key trong `secrets.json`; không khoá vào một hệ điều hành · Accepted
+
+- **Bối cảnh:** giao diện cần thêm, sửa API key trong lúc Shiro đang chạy. Biến môi trường (`env:NAME`) chỉ được nạp lúc khởi động và giao diện không ghi được. Chủ dự án không dùng cơ chế chỉ có trên một hệ điều hành (ví dụ Windows Credential Manager).
+- **Quyết định (2026-11-28, bổ sung ADR-023 và ADR-025):**
+  - Bố cục thư mục phía agent (vị trí theo ADR-025, tên theo ADR-029):
+
+    ```
+    ~/.shiro/
+    ├── config.json              # cấu hình người dùng; giao diện sửa được
+    ├── secrets.json             # API key; chỉ user hiện tại đọc, ghi được
+    ├── projects/<dự án>/        # thiết lập riêng theo dự án
+    ├── sessions/<session_id>/   # event log và artifacts/ của từng phiên
+    ├── cache/<dự án>/
+    ├── memory/<dự án>/
+    ├── worktrees/<session>/<job>/
+    └── logs/
+    ```
+
+  - `api_key` của provider nhận một trong hai tham chiếu: `env:NAME` (biến môi trường) hoặc `secret:NAME` (khoá `NAME` trong `~/.shiro/secrets.json`). Giá trị literal vẫn bị từ chối trong mọi file cấu hình (ADR-023).
+  - `secrets.json` là một object JSON `{tên: key}`. Giao diện thêm, sửa, xoá key qua HTTP API (token theo ADR-024); Shiro ghi file tạm rồi đổi tên. Shiro đọc lại file mỗi lần cần key, nên thay đổi có hiệu lực ngay, không cần khởi động lại.
+  - Không API nào trả key về, chỉ trả tên và trạng thái đã đặt hay chưa. Nội dung request đặt key không ghi vào log hay event; mọi key được đăng ký với Redactor.
+  - Chỉ user hiện tại đọc, ghi được `secrets.json`. Cách đặt quyền khác nhau theo hệ điều hành nên nằm trong `shiro.platforms` (ACL trên Windows; `chmod 600` khi có POSIX).
+  - `secrets.json` và file token của HTTP API (nếu có) thuộc danh sách mẫu file bí mật: tool bỏ qua, Gate hỏi lại khi lệnh nhắc tới tên file (ADR-023).
+  - Không dùng cơ chế chỉ có trên một hệ điều hành (Credential Manager, DPAPI, Keychain…) cho các tính năng của lõi. Phần phụ thuộc hệ điều hành chỉ nằm sau interface trung lập của `shiro.platforms` (ADR-022).
+- **Hệ quả:**
+  - Key nằm trong file dạng chữ thường. Rủi ro còn lại: process cùng user cố ý đọc file, giống rủi ro của token (I-21 trong `dev/ISSUES.md`); giảm bằng Gate, Redactor và sandbox (Step 087).
+  - Có thể thêm sau một kiểu lưu mã hoá bằng mật khẩu nhập lúc khởi động (cần gói `cryptography`) mà không đổi `config.json` hay giao diện.
+  - Đặc tả endpoint quản lý key thuộc Step 003; đọc tham chiếu ở Step 018 và 026; endpoint ở Step 040; test bảo mật ở Step 043.

@@ -82,10 +82,10 @@ Khi chạy không giám sát, mọi `ask` chuyển thành `blocked` và hệ th�
 
 ### 4.5 Secrets
 
-- Key lấy từ env hoặc keychain; file cấu hình chỉ chứa tham chiếu `env:NAME`, không chứa giá trị (ADR-023).
+- Key lấy từ biến môi trường (`env:NAME`) hoặc từ `~/.shiro/secrets.json` (`secret:NAME`); file cấu hình chỉ chứa tham chiếu, không chứa giá trị (ADR-023, ADR-032). Giao diện đặt key qua HTTP API; không API nào trả key về. Chỉ user hiện tại đọc, ghi được `secrets.json`; cách đặt quyền nằm trong `shiro.platforms`. Không dùng kho bí mật chỉ có trên một hệ điều hành (ADR-032).
 - Process con chỉ nhận các biến môi trường nằm trong allowlist.
 - Redaction được áp dụng trước khi ghi event và trước khi đưa nội dung vào context.
-- Mặc định bỏ qua file bí mật `[THỐNG NHẤT · ADR-023]`: tool đọc, liệt kê và tìm kiếm không trả nội dung của file khớp danh sách mẫu bí mật. Danh sách mẫu (ví dụ `.env`, `.env.*` trừ `.env.example`, `*.pem`, `*.key`, `*.pfx`, `id_rsa*`) và cách mở ngoại lệ: `[ĐỀ XUẤT]`.
+- Mặc định bỏ qua file bí mật `[THỐNG NHẤT · ADR-023]`: tool đọc, liệt kê và tìm kiếm không trả nội dung của file khớp danh sách mẫu bí mật. Danh sách mẫu (ví dụ `.env`, `.env.*` trừ `.env.example`, `*.pem`, `*.key`, `*.pfx`, `id_rsa*`) và cách mở ngoại lệ: `[ĐỀ XUẤT]`. Danh sách luôn có `~/.shiro/secrets.json` và file token của HTTP API (ADR-024, ADR-032).
 - Lệnh shell vẫn có thể đọc file bí mật, nên Gate hỏi lại khi lệnh nhắc tới tên file bí mật (§4.2 bước 3), và output của mọi tool, kể cả `shell.run`, luôn đi qua Redactor trước khi vào context, event hoặc artifact `[THỐNG NHẤT · ADR-023]`. Đây là heuristic, không phải bảo đảm tuyệt đối.
 
 ### 4.6 Plugin trust `[ĐỀ XUẤT · OQ-15]`

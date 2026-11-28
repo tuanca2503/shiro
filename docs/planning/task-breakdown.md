@@ -16,7 +16,7 @@
 | P1-07 | Nghiên cứu T7: thử khả năng gọi tool của các model dự kiến (gồm vLLM nếu dùng) | P1-02 | Model Registry v0 (dữ liệu) |
 | P1-08 | Xây eval v0: 20–30 task từ repo nội bộ theo stack ở OQ-05, theo format Harbor | P1-02, P1-12 | Bộ task + tài liệu mô tả |
 | P1-09 | Chạy baseline: mini-swe-agent với 2 model trên eval v0, mỗi cấu hình ≥3 lần | P1-08 | Báo cáo baseline |
-| P1-10 | Review `contracts.md`; chốt OQ-08 và OQ-09 | P1-03 | `contracts.md` v1 |
+| P1-10 | Review `contracts.md`; chốt OQ-08 và OQ-09 (OQ-09 đã chốt bằng ADR-031) | P1-03 | `contracts.md` v1 |
 | P1-11 | Đặt ngưỡng cho điều kiện chuyển phase dựa trên baseline | P1-09 | Cập nhật `roadmap.md` |
 | P1-12 | Nghiên cứu T2: cách đo tác động của mỗi thay đổi; format task và cách chạy của Harbor, Terminal-Bench 2.0 | — | Đề xuất format và quy trình chạy cho eval v0 |
 

@@ -13,7 +13,7 @@ Gemini mô tả tham số function bằng một tập con của OpenAPI Schema, 
 
 Quy ước usage ([model-provider](../../architecture/model-provider.md) §4.2): `promptTokenCount` đã gồm `cachedContentTokenCount` → `input`; `cachedContentTokenCount` → `cache_read`.
 
-Provider khai báo rõ `adapter: gemini` (mặc định của trường này là `openai_compatible`) cùng `base_url` (ví dụ `https://generativelanguage.googleapis.com/v1beta`), `model` và đúng một `api_key: env:NAME` (ADR-023, cập nhật 2026-11-28). Key gửi bằng header `x-goog-api-key`, không bao giờ qua tham số `?key=` của URL, để key không lọt vào log, exception hay cassette. `adapter_options` `[ĐỀ XUẤT]`: `schema_field` (`parameters` | `parametersJsonSchema`), `headers` (không chứa secret).
+Provider khai báo rõ `adapter: gemini` (mặc định của trường này là `openai_compatible`) cùng `base_url` (ví dụ `https://generativelanguage.googleapis.com/v1beta`), `model` và đúng một `api_key: env:NAME` hoặc `api_key: secret:NAME` (ADR-023, cập nhật 2026-11-28). Key gửi bằng header `x-goog-api-key`, không bao giờ qua tham số `?key=` của URL, để key không lọt vào log, exception hay cassette. `adapter_options` `[ĐỀ XUẤT]`: `schema_field` (`parameters` | `parametersJsonSchema`), `headers` (không chứa secret).
 
 Phân loại Important: thiếu adapter này agent vẫn chạy với hai adapter còn lại.
 

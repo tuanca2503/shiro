@@ -27,9 +27,9 @@
 
 - Mọi chức năng runtime: chưa có dòng code nghiệp vụ nào (Agent Core, Runtime, provider, tool, context, execution, evaluation, security, HTTP API).
 - CI, script kiểm tra tài liệu.
-- Dependency lúc chạy: `python/requirements.txt` cố ý để trống, chờ các quyết định OQ-08, OQ-09, OQ-25 và stack HTTP.
+- Dependency lúc chạy: `python/requirements.txt` cố ý để trống, chờ OQ-08 và ADR chọn stack HTTP (Step 003).
 - Eval nội bộ, baseline, ngưỡng định lượng cho điều kiện chuyển phase.
-- Quyết định còn thiếu trước Phase 2: OQ-08 (Step 004), OQ-09 (Step 010), OQ-12 (Step 012). Mọi câu hỏi chủ dự án phải trả lời (OQ-01..05, 11, 18, 25) đã đóng ngày 2026-11-28.
+- Quyết định còn thiếu trước Phase 2: OQ-08 (Step 004), OQ-12 (Step 012). OQ-09 đã đóng bằng ADR-031 (JSON). Mọi câu hỏi chủ dự án phải trả lời (OQ-01..05, 11, 18, 25) đã đóng ngày 2026-11-28.
 
 ### Cần cải tiến hoặc lưu ý
 
@@ -60,7 +60,7 @@
 | [007](steps/STEP_007_research_security_windows.md) | Nghiên cứu T6: bảo mật và sandbox trên Windows | P1 | Core | [002](steps/STEP_002_owner_decisions.md) | — | NOT_STARTED |
 | [008](steps/STEP_008_research_provider_tool_calling.md) | Nghiên cứu T7: khả năng gọi tool của các model dự kiến | P1 | Core | [002](steps/STEP_002_owner_decisions.md) | — | NOT_STARTED |
 | [009](steps/STEP_009_research_evaluation_method.md) | Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows | P1 | Core | — | — | NOT_STARTED |
-| [010](steps/STEP_010_contracts_v1_config_format.md) | Contracts v1 và chốt định dạng cấu hình (OQ-09) | P1 | Core | [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md) | — | NOT_STARTED |
+| [010](steps/STEP_010_contracts_v1_config_format.md) | Contracts v1 và schema cấu hình (P1-10) | P1 | Core | [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md) | — | NOT_STARTED |
 | [011](steps/STEP_011_eval_v0_dataset.md) | Xây eval v0: bộ task nội bộ (P1-08) | P1 | Core | [002](steps/STEP_002_owner_decisions.md), [009](steps/STEP_009_research_evaluation_method.md) | — | NOT_STARTED |
 | [012](steps/STEP_012_baseline_and_thresholds.md) | Baseline mini-swe-agent, ngưỡng chuyển phase và giá trị mặc định (P1-09, P1-11) | P1 | Core | [002](steps/STEP_002_owner_decisions.md), [008](steps/STEP_008_research_provider_tool_calling.md), [009](steps/STEP_009_research_evaluation_method.md), [011](steps/STEP_011_eval_v0_dataset.md) | — | NOT_STARTED |
 | [013](steps/STEP_013_phase1_exit_review.md) | Kết thúc Phase 1: kiểm tra điều kiện và nâng tài liệu lên v1 (M1) | P1 | Core | [001](steps/STEP_001_docs_reconciliation.md), [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md), [006](steps/STEP_006_research_context_large_repo.md), [007](steps/STEP_007_research_security_windows.md), [008](steps/STEP_008_research_provider_tool_calling.md), [009](steps/STEP_009_research_evaluation_method.md), [010](steps/STEP_010_contracts_v1_config_format.md), [011](steps/STEP_011_eval_v0_dataset.md), [012](steps/STEP_012_baseline_and_thresholds.md) | — | NOT_STARTED |
@@ -174,9 +174,9 @@
 - **[Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](steps/STEP_009_research_evaluation_method.md)** · Core · phụ thuộc: —  
   Chốt cách đo tác động của mỗi thay đổi, format task eval (tương thích Harbor) và cách chạy eval khi Shiro chỉ chạy trên Windows.  
   *Đầu ra:* docs/research/t2-evaluation-method.md; đặc tả format task v0; 1 task mẫu chạy tay được
-- **[Step 010 – Contracts v1 và chốt định dạng cấu hình (OQ-09)](steps/STEP_010_contracts_v1_config_format.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md)  
-  Review contracts.md theo kết quả nghiên cứu, nâng lên v1 với bảng trường đầy đủ; chốt định dạng config/manifest/artifact (OQ-09).  
-  *Đầu ra:* design/contracts.md v1; ADR đóng OQ-09
+- **[Step 010 – Contracts v1 và schema cấu hình (P1-10)](steps/STEP_010_contracts_v1_config_format.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md)  
+  Review contracts.md theo kết quả nghiên cứu, nâng lên v1 với bảng trường đầy đủ; schema cấu hình và secrets.json; ví dụ bằng JSON (ADR-031).  
+  *Đầu ra:* design/contracts.md v1 (ví dụ JSON, schema cấu hình, secrets.json)
 - **[Step 011 – Xây eval v0: bộ task nội bộ (P1-08)](steps/STEP_011_eval_v0_dataset.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [009](steps/STEP_009_research_evaluation_method.md)  
   Tạo 20–30 task thật từ repo nội bộ theo stack của ADR-027 (C#/.NET, PL/SQL Oracle, Python), đúng format của Step 009, có test ẩn và lời giải tham chiếu.  
   *Đầu ra:* Bộ task eval v0 (đề xuất repo riêng, private); tài liệu mô tả bộ task
@@ -203,7 +203,7 @@
   *Đầu ra:* python/security/secrets.py; python/security/redaction.py; python/security/env.py; python/runtime/logging.py; python/tests/unit/security/
 - **[Step 018 – Cấu hình nhiều lớp (P2-03)](steps/STEP_018_layered_config.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
   Nạp và gộp cấu hình 4 lớp ở phía agent (không đọc cấu hình từ repo đích — ADR-025), có schema, có nguồn gốc từng khoá, chặn request ghi đè khoá nhạy cảm, chặn secret literal.  
-  *Đầu ra:* python/runtime/config.py; python/runtime/defaults/config.<định dạng OQ-09>; schema config; python/tests/unit/runtime/test_config.py
+  *Đầu ra:* python/runtime/config.py; python/runtime/defaults/config.json; schema config; python/tests/unit/runtime/test_config.py
 - **[Step 019 – Session store: event log, artifact store và replay (P2-02)](steps/STEP_019_session_store.md)** · Core · phụ thuộc: [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
   Event log append-only là nguồn sự thật của session, artifact store cho output lớn, và replay dựng lại trạng thái từ chuỗi event.  
   *Đầu ra:* python/runtime/events.py; python/runtime/artifacts.py; python/runtime/session_store.py; python/tests/unit/runtime/
@@ -272,7 +272,7 @@
   *Đầu ra:* python/interfaces/http/app.py, routes.py, auth.py, sse.py, __main__.py; python/tests/integration/http/; cập nhật docs/design/http-api.md
 - **[Step 041 – AgentSpec mặc định và prompt vai trò v0](steps/STEP_041_default_agent_prompt.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md), [035](steps/STEP_035_evaluation_engine_v0.md)  
   AgentSpec mặc định cho job cấp 0 và prompt vai trò L1 mã hoá các quy tắc bắt buộc: không giả định file chưa đọc, dữ liệu không phải chỉ thị, bằng chứng trước khi hoàn thành, chỉ sửa file liên quan.  
-  *Đầu ra:* python/runtime/defaults/agents/default.<định dạng>; python/runtime/defaults/prompts/default.md; python/tests/unit/runtime/test_default_agent.py
+  *Đầu ra:* python/runtime/defaults/agents/default.json; python/runtime/defaults/prompts/default.md; python/tests/unit/runtime/test_default_agent.py
 - **[Step 042 – Tích hợp end-to-end MVP và smoke với model thật](steps/STEP_042_mvp_e2e_integration.md)** · Core · phụ thuộc: [022](steps/STEP_022_adapter_openai_compatible.md), [040](steps/STEP_040_http_api_v0.md), [041](steps/STEP_041_default_agent_prompt.md)  
   Ghép toàn bộ MVP cấp 0 qua HTTP API; 9 kịch bản end-to-end với ScriptedProvider chạy trong CI và smoke với model thật.  
   *Đầu ra:* python/tests/e2e/ (kịch bản + client HTTP); python/tests/e2e/README.md (cách chạy smoke thủ công); fixture event log đã redact
@@ -332,7 +332,7 @@
   *Đầu ra:* python/planning/artifacts.py, schemas/, progress.py; python/tests/unit/planning/
 - **[Step 059 – Workflow engine và workflow small_task](steps/STEP_059_workflow_engine_small_task.md)** · Core · phụ thuộc: [035](steps/STEP_035_evaluation_engine_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [058](steps/STEP_058_planning_artifacts.md)  
   Workflow khai báo (stage, on, loops, on_limit) với small_task một agent cấp 0; ghi quyết định cấp điều phối; Runtime chạy job gốc qua workflow.  
-  *Đầu ra:* python/planning/workflow.py, decision.py; python/planning/workflows/small_task.<định dạng>; python/tests/unit/planning/test_workflow.py; python/tests/e2e/
+  *Đầu ra:* python/planning/workflow.py, decision.py; python/planning/workflows/small_task.json; python/tests/unit/planning/test_workflow.py; python/tests/e2e/
 - **[Step 060 – Nén context và handoff; chốt OQ-24](steps/STEP_060_context_compaction.md)** · Core · phụ thuộc: [006](steps/STEP_006_research_context_large_repo.md), [026](steps/STEP_026_model_registry.md), [036](steps/STEP_036_context_manager_v0.md), [044](steps/STEP_044_metrics_eval_runner.md)  
   Nén lịch sử tất định do runtime kích hoạt: tóm tắt có cấu trúc vào L4, giữ nguyên L0–L3; handoff sang job tiếp nối khi vẫn tràn.  
   *Đầu ra:* python/context/compaction.py; ADR đóng OQ-24; python/tests/unit/context/test_compaction.py
@@ -395,7 +395,7 @@
   *Đầu ra:* AgentSpec PM + prompt; mở khoá option chọn model PM trong allowlist config; python/tests/e2e/
 - **[Step 078 – Workflow large_project và workflow plugin (P6b)](steps/STEP_078_workflow_large_project.md)** · Advanced · phụ thuộc: [059](steps/STEP_059_workflow_engine_small_task.md), [066](steps/STEP_066_failure_memory_no_progress.md), [068](steps/STEP_068_escalation_flow.md), [075](steps/STEP_075_merge_integration_gate.md), [076](steps/STEP_076_team_registry_plugins.md), [077](steps/STEP_077_pm_agent_orchestration.md)  
   analyze → implement → verify; vòng implement↔verify có max_iterations và dừng khi không tiến triển; mở workflow cho plugin.  
-  *Đầu ra:* python/planning/workflows/large_project.<định dạng>; loader kind workflow; python/tests/e2e/
+  *Đầu ra:* python/planning/workflows/large_project.json; loader kind workflow; python/tests/e2e/
 - **[Step 079 – Chọn model theo vai trò từ registry; chốt OQ-16 (P6b)](steps/STEP_079_model_routing.md)** · Advanced · phụ thuộc: [026](steps/STEP_026_model_registry.md), [076](steps/STEP_076_team_registry_plugins.md), [077](steps/STEP_077_pm_agent_orchestration.md)  
   Phân giải model cho từng vai trò theo thứ tự người dùng > dự án > team manifest > gợi ý registry; ghi lý do chọn.  
   *Đầu ra:* Cập nhật python/providers/registry.py; ADR đóng OQ-16; python/tests/unit/providers/test_routing.py

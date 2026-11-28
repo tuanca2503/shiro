@@ -17,9 +17,9 @@ Bố cục template builtin ([ISSUES I-06](../ISSUES.md#i-06)) — chỉ có fil
 
 ```
 python/multi_agent/teams/<team>/
-├── team.<định dạng OQ-09>        # manifest kind: team (contracts §5)
-├── agents/manager.<định dạng>    # AgentSpec mẫu, delegate_targets: [<team>.worker]
-├── agents/worker.<định dạng>     # nếu team có worker
+├── team.json        # manifest kind: team (contracts §5)
+├── agents/manager.json    # AgentSpec mẫu, delegate_targets: [<team>.worker]
+├── agents/worker.json     # nếu team có worker
 ├── prompts/manager.md, worker.md
 └── skills/                       # skills_dir: skill riêng của team
 ```
@@ -120,7 +120,7 @@ class TeamRegistry:
 
 **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
-**Quyết định cần có:** OQ-19 (chốt trong Step này bằng ADR); tên team (chủ dự án, multi-agent §4.2); ADR-010 (Accepted: chỉ template, không code theo vai trò); định dạng manifest (OQ-09, Step 010); ngôn ngữ prompt vai trò (Step 041).
+**Quyết định cần có:** OQ-19 (chốt trong Step này bằng ADR); tên team (chủ dự án, multi-agent §4.2); ADR-010 (Accepted: chỉ template, không code theo vai trò); định dạng manifest JSON (ADR-031); ngôn ngữ prompt vai trò (Step 041).
 
 **Công cụ / môi trường:** Không có yêu cầu riêng; test dùng ScriptedProvider, không gọi model thật.
 

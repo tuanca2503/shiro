@@ -93,7 +93,7 @@ class TaskRunResult:
 
 **Bảo mật:**
 - Event log và session report của task private ghi ra `--sessions-out` ngoài repo; `bench/results/` chỉ có số liệu và id task, không có code (I-12).
-- Key của provider chỉ qua `env:NAME` (I-19); event log đã redact (Step 019).
+- Key của provider chỉ qua `env:NAME` hoặc `secret:NAME` (I-19); event log đã redact (Step 019).
 
 **Giới hạn và hiệu năng:**
 - `compute_session_metrics` cho 10 000 event < 1 giây.

@@ -58,7 +58,7 @@ flowchart TB
   S007["007 · T6 bảo mật Windows"]:::todo
   S008["008 · T7 provider & tool calling"]:::todo
   S009["009 · T2 phương pháp eval"]:::todo
-  S010["010 · Contracts v1 + OQ-09"]:::todo
+  S010["010 · Contracts v1"]:::todo
   S011["011 · Eval v0 dataset"]:::todo
   S012["012 · Baseline + ngưỡng"]:::todo
   S013["013 · Kết thúc P1 (M1)"]:::todo
@@ -91,7 +91,7 @@ flowchart TB
 flowchart TB
   S007(["007 · T6 bảo mật Windows"]):::ext
   S008(["008 · T7 provider & tool calling"]):::ext
-  S010(["010 · Contracts v1 + OQ-09"]):::ext
+  S010(["010 · Contracts v1"]):::ext
   S011(["011 · Eval v0 dataset"]):::ext
   S012(["012 · Baseline + ngưỡng"]):::ext
   S014["014 · Khung project"]:::done
@@ -424,7 +424,7 @@ flowchart TB
 | OQ-06 | Định dạng sửa code (edit) | Mở | [005](steps/STEP_005_research_tool_interface_edit.md) | [061](steps/STEP_061_edit_format_final.md) | [032](steps/STEP_032_tools_operating_system.md) |
 | OQ-07 | Cách hiểu repo lớn | Mở | [006](steps/STEP_006_research_context_large_repo.md) | [062](steps/STEP_062_code_intel.md) | [033](steps/STEP_033_tools_search_git_read.md), [067](steps/STEP_067_test_selection.md) |
 | OQ-08 | Lưu event log: JSONL hay SQLite | Mở | — | [004](steps/STEP_004_research_agent_loop_state.md) | [019](steps/STEP_019_session_store.md), [039](steps/STEP_039_resume_recovery.md) |
-| OQ-09 | Định dạng config, manifest, artifact | Mở | — | [010](steps/STEP_010_contracts_v1_config_format.md) | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md), [058](steps/STEP_058_planning_artifacts.md), [059](steps/STEP_059_workflow_engine_small_task.md) |
+| OQ-09 | Định dạng config, manifest, artifact | Đã chốt (ADR-031) | — | Chủ dự án, 2026-11-28 (ADR-031) | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md), [058](steps/STEP_058_planning_artifacts.md), [059](steps/STEP_059_workflow_engine_small_task.md) |
 | OQ-10 | Memory dài hạn do agent ghi | Mở | — | [088](steps/STEP_088_long_term_memory.md) | — |
 | OQ-11 | Chế độ tự chủ mặc định và UX phê duyệt | Đã chốt (ADR-028) | — | [002](steps/STEP_002_owner_decisions.md) | [003](steps/STEP_003_http_api_design.md), [030](steps/STEP_030_permission_gate.md), [038](steps/STEP_038_agent_runtime_v0.md), [040](steps/STEP_040_http_api_v0.md) |
 | OQ-12 | Ngân sách và ngưỡng mặc định | Mở | — | [012](steps/STEP_012_baseline_and_thresholds.md) | [027](steps/STEP_027_budget_manager.md), [036](steps/STEP_036_context_manager_v0.md), [037](steps/STEP_037_agent_core_v0.md), [041](steps/STEP_041_default_agent_prompt.md), [060](steps/STEP_060_context_compaction.md), [066](steps/STEP_066_failure_memory_no_progress.md), [072](steps/STEP_072_delegate_subjobs.md), [074](steps/STEP_074_parallel_scheduler.md) |
@@ -496,7 +496,7 @@ Thay đổi thứ tự phụ thuộc so với task-breakdown, kèm lý do ([ISSU
 | P2-13 Budget manager phụ thuộc P2-07 (Core) | Step 027 đứng trước Step 037 (Agent Core) | Core cần điều kiện dừng `budget_exhausted` |
 | P2-12 Evaluation phụ thuộc P2-09 | Step 035 phụ thuộc thêm Gate (030) và checkpoint (029); đứng trước Core | `finish` gọi `verify`; lệnh gate đi qua Gate; scope gate cần diff từ checkpoint |
 | P2-14 CLI v0 | Step 040 HTTP API phụ thuộc thêm đặc tả (003) và resume (039) | ADR-022; API phải có resume |
-| P1-10 chốt OQ-08 và OQ-09 | OQ-08 chốt ở Step 004 (cùng nghiên cứu T1, P1-03); Step 010 chỉ chốt OQ-09 và phụ thuộc thêm Step 003 (nhóm cấu hình `http`) | Prototype event store gắn với nghiên cứu vòng lặp và state |
+| P1-10 chốt OQ-08 và OQ-09 | OQ-08 chốt ở Step 004 (cùng nghiên cứu T1, P1-03); Step 010 không còn chốt OQ-09 (đã đóng bằng ADR-031) và phụ thuộc thêm Step 003 (nhóm cấu hình `http`) | Prototype event store gắn với nghiên cứu vòng lặp và state |
 | (không có) | Nghiên cứu T5, T8, T10 gộp vào Step 066, 058 và 074/083 | Có trong research/landscape.md §3 nhưng chưa có task; đặt vào Step đầu tiên cần kết quả |
 | (không có) | Step 015, 016, 017, 025, 041, 042, 043, 044 | Công việc cần thiết nhưng chưa có task riêng: CI, contracts thành code, secrets/logging, chế độ `text`, prompt mặc định, tích hợp e2e, bộ test bảo mật, eval runner |
 
@@ -513,7 +513,7 @@ Thay đổi thứ tự phụ thuộc so với task-breakdown, kèm lý do ([ISSU
 | [007](steps/STEP_007_research_security_windows.md) T6 bảo mật Windows | [002](steps/STEP_002_owner_decisions.md) | — | [013](steps/STEP_013_phase1_exit_review.md), [028](steps/STEP_028_process_runner_windows.md), [030](steps/STEP_030_permission_gate.md), [087](steps/STEP_087_sandbox_windows.md) |
 | [008](steps/STEP_008_research_provider_tool_calling.md) T7 provider & tool calling | [002](steps/STEP_002_owner_decisions.md) | — | [012](steps/STEP_012_baseline_and_thresholds.md), [013](steps/STEP_013_phase1_exit_review.md), [022](steps/STEP_022_adapter_openai_compatible.md), [025](steps/STEP_025_text_tool_calling.md), [026](steps/STEP_026_model_registry.md) |
 | [009](steps/STEP_009_research_evaluation_method.md) T2 phương pháp eval | — | — | [011](steps/STEP_011_eval_v0_dataset.md), [012](steps/STEP_012_baseline_and_thresholds.md), [013](steps/STEP_013_phase1_exit_review.md), [044](steps/STEP_044_metrics_eval_runner.md), [085](steps/STEP_085_terminal_bench.md) |
-| [010](steps/STEP_010_contracts_v1_config_format.md) Contracts v1 + OQ-09 | [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md) | — | [013](steps/STEP_013_phase1_exit_review.md), [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md) |
+| [010](steps/STEP_010_contracts_v1_config_format.md) Contracts v1 | [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md) | — | [013](steps/STEP_013_phase1_exit_review.md), [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md) |
 | [011](steps/STEP_011_eval_v0_dataset.md) Eval v0 dataset | [002](steps/STEP_002_owner_decisions.md), [009](steps/STEP_009_research_evaluation_method.md) | — | [012](steps/STEP_012_baseline_and_thresholds.md), [013](steps/STEP_013_phase1_exit_review.md), [044](steps/STEP_044_metrics_eval_runner.md), [084](steps/STEP_084_eval_v1.md) |
 | [012](steps/STEP_012_baseline_and_thresholds.md) Baseline + ngưỡng | [002](steps/STEP_002_owner_decisions.md), [008](steps/STEP_008_research_provider_tool_calling.md), [009](steps/STEP_009_research_evaluation_method.md), [011](steps/STEP_011_eval_v0_dataset.md) | — | [013](steps/STEP_013_phase1_exit_review.md), [045](steps/STEP_045_phase2_exit_m2.md) |
 | [013](steps/STEP_013_phase1_exit_review.md) Kết thúc P1 (M1) | [001](steps/STEP_001_docs_reconciliation.md), [002](steps/STEP_002_owner_decisions.md), [003](steps/STEP_003_http_api_design.md), [004](steps/STEP_004_research_agent_loop_state.md), [005](steps/STEP_005_research_tool_interface_edit.md), [006](steps/STEP_006_research_context_large_repo.md), [007](steps/STEP_007_research_security_windows.md), [008](steps/STEP_008_research_provider_tool_calling.md), [009](steps/STEP_009_research_evaluation_method.md), [010](steps/STEP_010_contracts_v1_config_format.md), [011](steps/STEP_011_eval_v0_dataset.md), [012](steps/STEP_012_baseline_and_thresholds.md) | — | — |

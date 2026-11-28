@@ -13,7 +13,7 @@ ADR-005 (Accepted) giữ danh sách tool cố định suốt phiên vì với An
 
 Quy ước usage ([model-provider](../../architecture/model-provider.md) §4.2): `input` = `input_tokens` + `cache_read_input_tokens` + `cache_creation_input_tokens`, vì `input_tokens` của Anthropic không gồm phần cache.
 
-Provider khai báo rõ `adapter: anthropic` (mặc định của trường này là `openai_compatible`) cùng `base_url`, `model` và đúng một `api_key: env:NAME` (ADR-023, cập nhật 2026-11-28). `adapter_options` `[ĐỀ XUẤT]`: `anthropic_version` (mặc định `2023-06-01`), `headers` (không chứa secret; secret duy nhất là `api_key`).
+Provider khai báo rõ `adapter: anthropic` (mặc định của trường này là `openai_compatible`) cùng `base_url`, `model` và đúng một `api_key: env:NAME` hoặc `api_key: secret:NAME` (ADR-023, cập nhật 2026-11-28). `adapter_options` `[ĐỀ XUẤT]`: `anthropic_version` (mặc định `2023-06-01`), `headers` (không chứa secret; secret duy nhất là `api_key`).
 
 **Trong phạm vi:**
 - Chuyển canonical ↔ Messages API: system, message, `tool_use`, `tool_result` (có `is_error`), ảnh base64, tool.

@@ -126,4 +126,4 @@ Yêu cầu → PM → quyết định cấp → workflow → stage → job của
 
 ## 11. Open Questions
 
-OQ-09 (định dạng artifact). (OQ-03 đã đóng bằng ADR-010.)
+(OQ-09 đã đóng bằng ADR-031: artifact có cấu trúc dùng JSON; ví dụ YAML ở trên chỉ để minh hoạ.) (OQ-03 đã đóng bằng ADR-010.)

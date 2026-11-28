@@ -9,7 +9,7 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
 
 ## 2. Description
 
-[planning-engine.md](../../architecture/planning-engine.md) §1 phân vai: agent viết nội dung kế hoạch; engine định nghĩa khuôn, kiểm tra tính hợp lệ và thực thi luồng. ADR-012 yêu cầu chia sẻ trạng thái qua artifact có cấu trúc thay vì diễn giải lại qua từng tầng. Bảng artifact ở §4.1 đang là `[ĐỀ XUẤT]`; Step này biến nó thành schema có version, định dạng file theo ADR đóng OQ-09 (Step 010).
+[planning-engine.md](../../architecture/planning-engine.md) §1 phân vai: agent viết nội dung kế hoạch; engine định nghĩa khuôn, kiểm tra tính hợp lệ và thực thi luồng. ADR-012 yêu cầu chia sẻ trạng thái qua artifact có cấu trúc thay vì diễn giải lại qua từng tầng. Bảng artifact ở §4.1 đang là `[ĐỀ XUẤT]`; Step này biến nó thành schema có version, định dạng file JSON (ADR-031).
 
 Ở Phase 4 chỉ có agent đơn cấp 0, nên artifact chủ yếu giúp agent tự theo dõi task nhiều file, và để Step 060 đưa trạng thái task vào L4. Từ Phase 6, TaskGraph là đầu vào của scheduler: tập file sở hữu trở thành ràng buộc quyền của job tương ứng (planning-engine §9). Vì vậy validator phải chặt ngay từ đầu, kể cả các kiểm tra chỉ phát huy ở Phase 6.
 
@@ -29,7 +29,7 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
 ## 3. Tasks
 
 1. Nghiên cứu T8 (research/landscape.md §3: spec, plan mode, task tracker; đối tượng chính Kiro, OpenCode, OpenHands), vì T8 không có Step riêng (DEPENDENCIES.md §6). Câu hỏi: mỗi hệ thống tách requirements / design / tasks thế nào, trường nào bắt buộc, task tracker được cập nhật bởi ai và lúc nào, plan mode chặn hành động gì, re-plan được ghi lại ra sao. Ghi kết quả vào `docs/research/t8-planning.md` kèm nguồn, bảng so sánh và đề xuất trường cho 4 artifact; các Task sau dùng báo cáo này làm căn cứ cho schema, chỗ khác planning-engine §4.1 ghi `[ĐỀ XUẤT]`.
-2. Đọc ADR đóng OQ-09 và mục event của contracts v1 trong `python/contracts` (Step 016). Nếu contracts v1 đã có schema cho artifact kế hoạch thì dùng lại, không tạo bản sao. Ghi quyết định vào docstring đầu `python/planning/artifacts.py`.
+2. Đọc ADR-031 (JSON) và mục event của contracts v1 trong `python/contracts` (Step 016). Nếu contracts v1 đã có schema cho artifact kế hoạch thì dùng lại, không tạo bản sao. Ghi quyết định vào docstring đầu `python/planning/artifacts.py`.
 3. Viết schema trong `python/planning/schemas/`: `requirements.schema.json`, `plan.schema.json`, `task_graph.schema.json`, `progress.schema.json`, mỗi schema có `schema_version`. Trường bắt buộc tối thiểu (planning-engine §4.1, điều chỉnh theo báo cáo T8 của Task 1):
    - Requirements: `goal`, `acceptance[]` (≥1; mỗi tiêu chí có `text`, tuỳ chọn `gate`), `constraints[]`, `out_of_scope[]`, `assumptions[]`.
    - Plan: `approach`, `risks[]`, `affected_modules[]`.
@@ -117,7 +117,7 @@ class PlanningEngine:
 
 **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
-**Quyết định cần có:** OQ-09 (định dạng artifact, Step 010); ngưỡng N lần nộp lỗi liên tiếp (OQ-12, Step 012); chấp nhận hoặc bỏ tool `submit_artifact` và event cập nhật task ([ISSUES I-23](../ISSUES.md#i-23), Step 010).
+**Quyết định cần có:** ADR-031 (artifact là JSON, đã chốt); ngưỡng N lần nộp lỗi liên tiếp (OQ-12, Step 012); chấp nhận hoặc bỏ tool `submit_artifact` và event cập nhật task ([ISSUES I-23](../ISSUES.md#i-23), Step 010).
 
 **Công cụ / môi trường:** Windows (test mẫu đường dẫn đặc thù); truy cập tài liệu và mã nguồn công khai cho T8; phần code không cần mạng, không cần model thật.
 
@@ -154,7 +154,7 @@ class PlanningEngine:
 - **Unit:** schema đúng/sai theo bảng fixture; DAG (chu trình, phụ thuộc lạ, tự phụ thuộc, id trùng); DAG ngẫu nhiên có seed cố định (không thêm thư viện property-based, ADR-019); bảng mẫu đường dẫn Windows; cảnh báo `owned_files_overlap`; re-plan (xoá âm thầm, xoá có khai báo, `version` sai); reducer Progress; chuyển trạng thái `update_task`; bộ đếm nộp lỗi và tái dựng sau replay.
 - **Integration:** `PlanningEngine` với `EventStore` và `ArtifactStore` thật trong thư mục tạm: nộp → đóng → mở lại → replay → so sánh Progress.
 - **Lệnh:** `python -m pytest python/tests/unit/planning -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** mở một artifact `task_graph` mẫu trong `~/.shiro/sessions/<id>/artifacts/` (ADR-025), xác nhận đọc được, đúng định dạng của OQ-09, và repo đích không có file mới (`git status --porcelain` sạch).
+- **Kiểm tra thủ công:** mở một artifact `task_graph` mẫu trong `~/.shiro/sessions/<id>/artifacts/` (ADR-025), xác nhận đọc được, là JSON hợp lệ (ADR-031), và repo đích không có file mới (`git status --porcelain` sạch).
 
 ## 9. Status
 

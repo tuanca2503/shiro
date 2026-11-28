@@ -48,7 +48,7 @@ Thứ tự ưu tiên (lớp sau ghi đè lớp trước):
 
 Shiro không đọc cấu hình từ repo đích (ADR-025). Thông tin của dự án như lệnh test và quy ước lấy từ `AGENTS.md`, đọc như dữ liệu.
 
-Định dạng: OQ-09.
+Định dạng: JSON (ADR-031). File cấu hình người dùng là `~/.shiro/config.json`; API key nằm riêng trong `~/.shiro/secrets.json`, cấu hình chỉ ghi tham chiếu `env:NAME` hoặc `secret:NAME` (ADR-032). Shiro ghi file cấu hình bằng cách ghi file tạm rồi đổi tên.
 
 ### 4.4 Plugin loader `[yêu cầu THỐNG NHẤT · cơ chế ĐỀ XUẤT ADR-006]`
 
@@ -115,4 +115,4 @@ Agent Core, Planning Engine, Execution Engine, các registry, filesystem cho sta
 
 ## 11. Open Questions
 
-OQ-08, OQ-09, OQ-12, OQ-14, OQ-15. (Đã đóng: OQ-25 bằng ADR-024, OQ-18 bằng ADR-029.)
+OQ-08, OQ-12, OQ-14, OQ-15. (Đã đóng: OQ-25 bằng ADR-024, OQ-18 bằng ADR-029, OQ-09 bằng ADR-031.)

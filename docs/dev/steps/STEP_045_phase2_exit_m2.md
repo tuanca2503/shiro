@@ -31,7 +31,7 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 
 - **Giao thức:** theo [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §6 và runner của Step 044; không đổi task, ngân sách hay model giữa Shiro và baseline.
 - **Tính toán:** success rate = số lần chạy có test ẩn pass / tổng số lần chạy (không tính lần `error` hạ tầng, nhưng báo cáo số lần `error`); false completion rate = số lần job `succeeded` mà test ẩn fail / tổng số lần chạy.
-- **Bảo mật:** key provider chỉ qua `env:NAME`; báo cáo không chứa secret, token hay code nội bộ.
+- **Bảo mật:** key provider chỉ qua `env:NAME` hoặc `secret:NAME`; báo cáo không chứa secret, token hay code nội bộ.
 
 ## 5. Dependencies
 

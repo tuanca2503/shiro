@@ -11,7 +11,7 @@ Workflow khai báo `large_project` (analyze → implement → verify) chạy đ�
 
 ADR-014: model quyết định làm gì; runtime kiểm soát thứ tự, số vòng lặp và khi nào dừng. Hành vi của luồng dự án lớn là THỐNG NHẤT (yêu cầu của chủ dự án: phân tích → code → test, test lỗi thì quay lại code, lặp tới khi hết vấn đề); định dạng là ĐỀ XUẤT ([planning-engine](../../architecture/planning-engine.md) §4.3). Workflow engine (stage, `on`, `loops`, `on_limit`) đã có từ Step 059. planning-engine §10: bắt đầu với hai workflow cố định rồi mới mở cho plugin; Step này làm cả hai việc theo thứ tự đó.
 
-Định nghĩa (theo planning-engine §4.3; định dạng file theo OQ-09):
+Định nghĩa (theo planning-engine §4.3; file thật là JSON theo ADR-031; ví dụ dưới viết dạng YAML để dễ đọc và được chuyển sang JSON ở Step 010):
 
 ```yaml
 kind: workflow
@@ -41,7 +41,7 @@ Luồng (lifecycle §5): team analysis tạo Requirements, Plan, TaskGraph → m
 ## 3. Tasks
 
 1. Đọc workflow engine (Step 059), chữ ký lỗi và failure memory (Step 066), định dạng báo cáo escalate và luồng phản hồi của người (Step 068), `integrate` (Step 075), TeamRegistry (Step 076), định tuyến cấp 2 (Step 077).
-2. Viết `python/planning/workflows/large_project.<định dạng OQ-09>` đúng planning-engine §4.3. `max_iterations` lấy giá trị trong tài liệu làm mặc định, ghi đè được bằng cấu hình (hiệu chỉnh theo OQ-12).
+2. Viết `python/planning/workflows/large_project.json` đúng planning-engine §4.3. `max_iterations` lấy giá trị trong tài liệu làm mặc định, ghi đè được bằng cấu hình (hiệu chỉnh theo OQ-12).
 3. Đầu vào/đầu ra của stage, chỉ truyền bằng `context_refs` (ADR-012):
    - `analyze` → artifact `requirements`, `plan`, `task_graph`; validate bằng Step 058 trước khi chuyển stage. Không hợp lệ → trả lỗi cho team analysis; quá N lần (cấu hình) → escalate, không chạy `implement`.
    - `implement` → `change_set` = nhánh tích hợp + tham chiếu diff; job của worker dùng trường `task` (Step 074) để `scope.write` ⊆ tập file sở hữu của task.
@@ -97,7 +97,7 @@ def progress_made(prev: frozenset[str], curr: frozenset[str], threshold: int) ->
 
 **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
-**Quyết định cần có:** định dạng workflow (OQ-09, Step 010); ngưỡng không tiến triển và giá trị vòng lặp (OQ-12, Step 012).
+**Quyết định cần có:** ADR-031 (workflow là JSON, đã chốt); ngưỡng không tiến triển và giá trị vòng lặp (OQ-12, Step 012).
 
 **Công cụ / môi trường:** Windows, git (worktree); test dùng ScriptedProvider; không gọi model thật.
 
@@ -105,7 +105,7 @@ def progress_made(prev: frozenset[str], curr: frozenset[str], threshold: int) ->
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Workflow | `python/planning/workflows/large_project.<định dạng>` | Định nghĩa theo planning-engine §4.3 |
+| Workflow | `python/planning/workflows/large_project.json` | Định nghĩa theo planning-engine §4.3 |
 | Module | `python/planning/workflow.py`, `python/planning/workflow_plugins.py` | Handler `kind: workflow`, validate, so tiến triển giữa các vòng |
 | Module | `python/runtime/` | Nối `team_of` vào scheduler |
 | Fixture | `python/tests/fixtures/workflows/fixture_review_loop/` | Workflow plugin ngoài lõi |

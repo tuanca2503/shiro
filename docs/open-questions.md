@@ -20,7 +20,7 @@
 | OQ-06 | Định dạng sửa code: search/replace, unified patch hay ghi lại toàn file? | Tool `edit`, Eval | Nghiên cứu T3, thử trên eval với ≥2 model |
 | OQ-07 | Cách hiểu repo lớn: repo map (tree-sitter), LSP, index/embedding hay chỉ grep? | Context, `code_intel` | Nghiên cứu T4. MVP dùng grep + đọc file theo dải dòng |
 | OQ-08 | Lưu event log/state bằng JSONL hay SQLite? | Runtime | Prototype cả hai cho resume và truy vấn |
-| OQ-09 | Định dạng cấu hình, manifest và artifact: YAML, TOML hay JSON? | Runtime, Plugin | Chọn một định dạng thống nhất cho config và manifest |
+| OQ-09 | Định dạng cấu hình, manifest và artifact: YAML, TOML hay JSON? | Runtime, Plugin | **Đã chốt** (ADR-031): JSON cho cấu hình, manifest và artifact có cấu trúc; đọc ghi bằng module `json` của thư viện chuẩn |
 | OQ-10 | Memory dài hạn do agent tự ghi có thuộc MVP không? | Context & Memory | Khuyến nghị: ngoài MVP |
 | OQ-11 | Chế độ tự chủ mặc định và UX phê duyệt qua HTTP API | Security, HTTP API | **Đã chốt** (ADR-028): 3 chế độ `plan` / `ask` / `auto` như `security.md` §4.3, mặc định `ask`; UX phê duyệt theo §4.4, qua HTTP API (ADR-024) |
 | OQ-12 | Ngân sách và ngưỡng mặc định: token, chi phí, thời gian, số lượt, ngưỡng nén, ngưỡng không tiến triển | Runtime, Eval | Đặt sau khi có số liệu baseline |

@@ -76,7 +76,7 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 | Báo cáo | `docs/testing/reports/m6.md` | Số liệu 3 cấp, conflict, phân tích lỗi, bảng điều kiện |
 | Kết quả máy | `bench/results/` | Output của eval runner cho 3 cấp × ≥3 lần |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR mặc định đa tác nhân; ADR đóng OQ-23 |
-| Cấu hình | `python/runtime/defaults/config.<định dạng>` | Mặc định `orchestration.mode` theo ADR |
+| Cấu hình | `python/runtime/defaults/config.json` | Mặc định `orchestration.mode` theo ADR |
 | Tài liệu | `docs/planning/roadmap.md`, `docs/dev/PROGRESS.md`, `docs/architecture/planning-engine.md`, `docs/architecture/multi-agent.md` | Trạng thái Phase 6, mặc định đã chốt |
 
 ## 7. Acceptance Criteria

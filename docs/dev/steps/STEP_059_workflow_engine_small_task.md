@@ -14,7 +14,7 @@ ADR-014: model quyết định làm gì; runtime kiểm soát thứ tự, số v
 Engine là hàm thuần trên (định nghĩa, trạng thái run, kết quả stage). Trạng thái run là hàm của event `workflow_stage_changed`, nên resume (Step 039) dựng lại được. Agent Core không biết workflow (agent-core §6, §10): Runtime gọi engine, engine không gọi Core. Theo ADR-010, lõi không có khái niệm PM hay team cố định: người ra quyết định điều phối chỉ là "một agent" hoặc "người dùng", danh tính lấy từ cấu hình.
 
 **Trong phạm vi:**
-- Loader và validator định nghĩa workflow (định dạng OQ-09); workflow dựng sẵn `small_task`.
+- Loader và validator định nghĩa workflow (JSON, ADR-031); workflow dựng sẵn `small_task`.
 - `start_workflow`, `on_stage_finished` → `NextAction`; bộ đếm vòng, `max_iterations`, `on_limit`.
 - `record_decision(OrchestrationDecision)`; event `workflow_stage_changed`.
 - Gate theo stage, gộp với nguồn gate của Step 035.
@@ -29,14 +29,14 @@ Engine là hàm thuần trên (định nghĩa, trạng thái run, kết quả st
 
 ## 3. Tasks
 
-1. Đọc mục Workflow và Event của contracts v1 (Step 016) và ADR đóng OQ-09. Trường `stages[].gates` (evaluation-engine §4.2: gate có thể lấy từ stage của workflow) đã được đề xuất ở [ISSUES I-23](../ISSUES.md#i-23); dùng đúng kết quả Step 010 chốt và sửa contracts.md §8 nếu còn thiếu.
+1. Đọc mục Workflow và Event của contracts v1 (Step 016) và ADR-031 (JSON). Trường `stages[].gates` (evaluation-engine §4.2: gate có thể lấy từ stage của workflow) đã được đề xuất ở [ISSUES I-23](../ISSUES.md#i-23); dùng đúng kết quả Step 010 chốt và sửa contracts.md §8 nếu còn thiếu.
 2. Trong `python/planning/workflow.py`, hiện thực `WorkflowDef`, `StageDef`, `LoopDef`, `load_workflow(source)` và `validate_workflow(defn) -> ValidationReport` (dùng lại `ValidationReport` của Step 058). Quy tắc:
    - `name` và `stages[].id` duy nhất, khớp regex id của Step 058; stage đầu tiên là stage vào.
    - Mỗi stage có đúng một trong `agent` / `team` (contracts §8). Stage dùng `team` khi chưa có Team Registry (trước Step 076) → lỗi `team_registry_unavailable`.
    - Khoá của `on` thuộc `{succeeded, failed, escalated}` `[ĐỀ XUẤT]`; giá trị là id stage có thật, `done` hoặc `escalate`. Từ stage vào phải tới được `done`.
    - `loops[].between` là cặp stage có thật; `max_iterations ≥ 1`; `on_limit ∈ {escalate, fail}`.
    - Mọi chu trình trong đồ thị `on` (kể cả stage tự trỏ về chính nó) phải đi qua một cặp khai trong `loops`; nếu không → lỗi `unbounded_cycle`, vì không được có vòng lặp vô hạn (overview §8).
-3. Viết `python/planning/workflows/small_task.<định dạng OQ-09>` đúng planning-engine §4.3: một stage `implement`, `agent: default`, `on: {succeeded: done, failed: escalate}`, không có `loops`.
+3. Viết `python/planning/workflows/small_task.json` đúng planning-engine §4.3: một stage `implement`, `agent: default`, `on: {succeeded: done, failed: escalate}`, không có `loops`.
 4. Hiện thực `WorkflowEngine.start_workflow(name, inputs) -> WorkflowRun`: tạo `run_id`, phát `workflow_stage_changed{run, workflow, from: null, to: <stage vào>, action: "start_stage", iteration: 1}`, trả stage cần chạy kèm gate của stage.
 5. Hiện thực `on_stage_finished(run, stage, result: JobResult) -> NextAction` theo bảng ở mục 4. Hàm chỉ được gọi khi job của stage ở trạng thái cuối `succeeded`, `failed` hoặc `escalated`. Job `blocked` chưa kết thúc stage. Huỷ do Runtime xử lý trực tiếp: run kết thúc `cancelled`, không đi qua hàm này.
 6. Đếm vòng: với `loops[].between = [a, b]`, mỗi lần bắt đầu lại stage `a` sau khi `b` đã chạy trong cùng run là một vòng mới. Lần chuyển làm số vòng vượt `max_iterations` không được thực hiện; engine áp `on_limit`: `escalate` → `NextAction("escalate", reason="loop_limit")`; `fail` → `NextAction("done", outcome="failed", reason="loop_limit")` `[ĐỀ XUẤT · ISSUES I-23]`, vì planning-engine §5 chỉ có 4 loại NextAction.
@@ -124,7 +124,7 @@ class WorkflowEngine:
 
 **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
-**Quyết định cần có:** OQ-09 (định dạng file workflow); `stages[].gates`, NextAction cho `on_limit: fail` và event quyết định điều phối ([ISSUES I-23](../ISSUES.md#i-23), Step 010 chốt). ADR-011 và ADR-014 vẫn ở trạng thái Proposed; Step này hiện thực đúng nội dung đề xuất, không đổi chúng.
+**Quyết định cần có:** ADR-031 (workflow là JSON, đã chốt); `stages[].gates`, NextAction cho `on_limit: fail` và event quyết định điều phối ([ISSUES I-23](../ISSUES.md#i-23), Step 010 chốt). ADR-011 và ADR-014 vẫn ở trạng thái Proposed; Step này hiện thực đúng nội dung đề xuất, không đổi chúng.
 
 **Công cụ / môi trường:** Windows; ScriptedProvider (Step 020) cho e2e; không cần model thật.
 
@@ -134,7 +134,7 @@ class WorkflowEngine:
 |---|---|---|
 | Module | `python/planning/workflow.py` | `WorkflowDef`, loader, validator, `WorkflowEngine`, reducer `WorkflowRun` |
 | Module | `python/planning/decision.py` | `OrchestrationDecision`, `record_decision` |
-| Workflow | `python/planning/workflows/small_task.<định dạng>` | Workflow mặc định cấp 0 |
+| Workflow | `python/planning/workflows/small_task.json` | Workflow mặc định cấp 0 |
 | Module | `python/runtime/` (cập nhật) | Runtime chạy job gốc qua workflow |
 | Test | `python/tests/unit/planning/test_workflow.py`, `test_decision.py` | Unit test engine, validator, quyết định |
 | Test | `python/tests/e2e/test_small_task_workflow.py` | E2E qua HTTP, so sánh với bản ghi đối chứng |

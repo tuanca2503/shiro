@@ -31,7 +31,7 @@ Kiểm giao nhau giữa hai tập glob theo hướng an toàn `[ĐỀ XUẤT]`: 
 1. Chốt OQ-14 trước khi code:
    - Phương án: giới hạn toàn cục mặc định 2 hoặc 3 (khuyến nghị trong [open-questions](../../open-questions.md)); giới hạn theo provider (mỗi mục trong danh sách provider người dùng cấu hình — ADR-023); giới hạn theo team; cách xử lý `rate_limit` (cooldown theo `retry-after`, hay tạm giảm giới hạn của provider). Rà lại giá trị tạm của `max_active_jobs` do Step 072 đặt ([multi-agent](../../architecture/multi-agent.md) §4.8: giá trị mặc định chốt theo OQ-12 và OQ-14), giữ `global_max ≤ max_active_jobs`.
    - Dữ liệu cần: rate limit thực tế của các provider đang cấu hình (Step 008, Model Registry); số task song song hoá được trong eval (nhãn của Step 011); chi phí ước tính theo số worker; nghiên cứu T10 ([landscape](../../research/landscape.md) §3: khi nào đa tác nhân có lợi hơn chi phí; Claude Code, Cline, Cursor) — T10 được gộp vào quyết định này và quyết định OQ-23 ở Step 083, không có Step riêng ([DEPENDENCIES.md](../DEPENDENCIES.md) §6).
-   - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)), đóng OQ-14 trong open-questions, giá trị mặc định (`global_max`, `per_provider`, `per_team`, `max_active_jobs`) ghi vào `python/runtime/defaults/config.<định dạng>`.
+   - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)), đóng OQ-14 trong open-questions, giá trị mặc định (`global_max`, `per_provider`, `per_team`, `max_active_jobs`) ghi vào `python/runtime/defaults/config.json`.
 2. Trong `python/runtime/scheduler.py`, hiện thực `Scheduler` theo interface ở mục 4. Bộ chạy tuần tự của Step 072 trở thành một cấu hình của scheduler (`global_max = 1`); test của Step 072 giữ nguyên.
 3. Sẵn sàng và chặn: job `ready` khi mọi `depends_on` đã `succeeded`. Phụ thuộc `failed`, `cancelled`, `escalated` hoặc `blocked` → job chuyển `pending → blocked` với lý do `dependency_failed` và id phụ thuộc. Kết quả của job qua `await_jobs` có `status: blocked` để cha (manager hoặc PM) re-plan bằng cơ chế của Step 058. Sau event `plan_revised`: phụ thuộc đã thoả → `blocked → ready`; task bị bỏ → `cancelled`.
 4. Liên kết TaskGraph `[ĐỀ XUẤT]`: `delegate` nhận thêm trường tuỳ chọn `task` (id task trong TaskGraph đã validate của Step 058). Khi có `task`: `scope.write` của job phải ⊆ tập file sở hữu của task; `depends_on` của job được suy ra từ phụ thuộc của task (job của task phụ thuộc). Vi phạm → `delegate` trả `invalid_arguments`. Cập nhật schema `delegate.json` của Step 072.
@@ -117,7 +117,7 @@ def may_overlap(a: Sequence[str], b: Sequence[str], files: Iterable[str]) -> boo
 |---|---|---|
 | Module | `python/runtime/scheduler.py` | `Scheduler`, `Limits`, `JobMeta`, trạng thái hàng đợi |
 | Module | `python/runtime/ownership.py` | `may_overlap` |
-| Cấu hình | `python/runtime/defaults/config.<định dạng>` | Giá trị mặc định theo ADR đóng OQ-14 |
+| Cấu hình | `python/runtime/defaults/config.json` | Giá trị mặc định theo ADR đóng OQ-14 |
 | Test | `python/tests/unit/runtime/test_scheduler.py`, `test_ownership.py` | Bảng tình huống và property test |
 | Test | `python/tests/integration/runtime/test_parallel_jobs.py` | 2–3 job ghi chạy song song thật, có worktree |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-14 |

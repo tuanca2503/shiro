@@ -58,7 +58,7 @@ Step chưa bắt đầu có mọi phụ thuộc đã COMPLETED:
 | [007](steps/STEP_007_research_security_windows.md) | Nghiên cứu T6: bảo mật và sandbox trên Windows | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [008](steps/STEP_008_research_provider_tool_calling.md) | Nghiên cứu T7: khả năng gọi tool của các model dự kiến | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [009](steps/STEP_009_research_evaluation_method.md) | Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows | P1 | Core | NOT_STARTED | 2026-11-28 | — |
-| [010](steps/STEP_010_contracts_v1_config_format.md) | Contracts v1 và chốt định dạng cấu hình (OQ-09) | P1 | Core | NOT_STARTED | 2026-11-28 | — |
+| [010](steps/STEP_010_contracts_v1_config_format.md) | Contracts v1 và schema cấu hình (P1-10) | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [011](steps/STEP_011_eval_v0_dataset.md) | Xây eval v0: bộ task nội bộ (P1-08) | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [012](steps/STEP_012_baseline_and_thresholds.md) | Baseline mini-swe-agent, ngưỡng chuyển phase và giá trị mặc định (P1-09, P1-11) | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [013](steps/STEP_013_phase1_exit_review.md) | Kết thúc Phase 1: kiểm tra điều kiện và nâng tài liệu lên v1 (M1) | P1 | Core | NOT_STARTED | 2026-11-28 | — |

@@ -49,7 +49,7 @@ Token là cách chặn lệnh do chính agent chạy (`shell.run`, script test, 
    - Không đặt token vào `os.environ` của server; allowlist env của process con (Step 017) không chứa tên biến nào mang token.
    - Phân phối theo đặc tả của Step 003. Nếu đặc tả dùng file: ghi trong `~/.shiro/` (ADR-024), đường dẫn thuộc danh sách mẫu file bí mật (ví dụ hậu tố `.key`), ACL chỉ cho user hiện tại (hàm trong `python/platforms/windows/`), ghi đè mỗi lần khởi động, xoá khi shutdown. `start_session` với workspace chứa file token (ví dụ workspace là `~` hoặc `~/.shiro/`) → từ chối session (`400 invalid_workspace`), vì token không bao giờ được nằm trong workspace.
    - Không ghi token vào log, event, artifact, response (trừ kênh phân phối của Step 003).
-6. `routes.py`: mỗi route chỉ parse JSON (schema của Step 003), gọi đúng một thao tác của `Runtime`, chuyển kết quả thành JSON. Không import `shiro.core`, `shiro.tools`, `shiro.security.gate`. `GET /v0/status` và `GET /v0/sessions/{id}` trả provider và model đang dùng (ADR-023).
+6. `routes.py`: mỗi route chỉ parse JSON (schema của Step 003), gọi đúng một thao tác của `Runtime`, chuyển kết quả thành JSON. Không import `shiro.core`, `shiro.tools`, `shiro.security.gate`. `GET /v0/status` và `GET /v0/sessions/{id}` trả provider và model đang dùng (ADR-023). Route quản lý provider và key theo đặc tả Step 003 (ADR-031, ADR-032): ghi `~/.shiro/config.json` và `~/.shiro/secrets.json` bằng file tạm rồi `os.replace`, đặt quyền chỉ cho user hiện tại qua `shiro.platforms`; đăng ký key mới với Redactor ngay khi nhận; không response nào chứa giá trị key; body của request đặt key không vào log hay event; sau khi ghi, nạp lại cấu hình cho session mới (Step 018).
 7. `sse.py`: `text/event-stream`; mỗi event gửi `id: <seq>`, `event: <type>`, `data: <envelope JSON>`; nhận `Last-Event-ID` (hoặc `from_seq` nếu đặc tả có) → `subscribe_events(from_seq = last + 1)`; comment keep-alive mỗi 15 giây; hàng đợi giới hạn mỗi client, client chậm vượt giới hạn → đóng stream để client nối lại bằng `Last-Event-ID`; client ngắt → huỷ subscription.
 8. Giới hạn body `http.max_body_bytes` (mặc định 1 MiB) → `413`. Mã lỗi: `NotFoundError` → 404 `not_found`; `InvalidTransitionError` → 409 `invalid_state`; `InvalidApprovalScopeError` → 422 `invalid_scope`; body sai schema → 400 `invalid_request`; `UnsupportedSchemaError` → 409 `unsupported_schema`; lỗi khác → 500 `internal_error` không kèm traceback. Định dạng `{"error": {"code", "message"}}`; tên mã cuối cùng theo Step 003.
 9. Graceful shutdown: bắt Ctrl+C / Ctrl+Break trên Windows → ngừng nhận kết nối, đóng stream SSE, gọi `runtime.close()` (Step 038: không đánh dấu `cancelled`, flush event, `session_ended`), xoá file token nếu có, thoát trong ≤ 10 giây.
@@ -115,7 +115,7 @@ class HttpConfig:
 | Module | `python/interfaces/http/auth.py` | Kiểm `Host`/`Origin`, sinh/kiểm/phân phối token |
 | Module | `python/interfaces/http/sse.py` | Stream event, `Last-Event-ID`, keep-alive |
 | Module | `python/interfaces/http/__main__.py` | Launcher chỉ khởi động server |
-| Module | `python/platforms/windows/` (file mới) | Ghi file chỉ user hiện tại đọc được (nếu dùng file token) |
+| Module | `python/platforms/windows/` (file mới) | Ghi file chỉ user hiện tại đọc được (file token nếu có, `secrets.json`) |
 | Dependency | `python/requirements.txt` | Gói server, version + hash + lý do |
 | Test | `python/tests/integration/http/` | Endpoint, token, `Origin`/`Host`, SSE, launcher, shutdown |
 | Tài liệu | `docs/design/http-api.md` | Hành vi đã hiện thực, rủi ro còn lại |
@@ -130,8 +130,9 @@ class HttpConfig:
 - [ ] AC6. SSE: nhận 50 event, ngắt kết nối, nối lại với `Last-Event-ID: 30` → nhận đúng `seq` 31..cuối, không lặp, không thiếu; có keep-alive khi không có event (đo với `sse_keepalive_s` nhỏ trong test).
 - [ ] AC7. `GET /v0/status` trả `provider.id` và `provider.model` của session; body 2 MiB → 413.
 - [ ] AC8. Launcher: test duyệt các action của argparse chỉ thấy `--config`, `--host`, `--port` (và `-h`), không có subparser; Ctrl+Break gửi tới process server → có `session_ended{reason: "shutdown"}`, file token (nếu có) bị xoá và process thoát trong ≤ 10 giây.
-- [ ] AC9. Test AST: `python/interfaces/http` không import `shiro.core`, `shiro.tools`, `shiro.security.gate`; không thêm file nào vào `python/interfaces/cli/` (test của Step 014 pass).
-- [ ] AC10. `python -m pytest python/tests/integration/http -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. Test AST: `python/interfaces/http` không import `shiro.core`, `shiro.tools`, `shiro.security.gate`; không thêm file nào vào `python/interfaces/cli/` (`git ls-files python/interfaces/cli` chỉ có `README.md`).
+- [ ] AC10. Đặt key qua endpoint của ADR-032 → `secrets.json` có key, `icacls` chỉ cho user hiện tại; endpoint đọc chỉ trả tên và trạng thái đã đặt; quét log, event log, response và SSE → giá trị key 0 lần; session mới sau khi đặt key gọi được provider giả bằng key mới mà không khởi động lại server.
+- [ ] AC11. `python -m pytest python/tests/integration/http -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
@@ -149,3 +150,4 @@ class HttpConfig:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-28 | NOT_STARTED | Theo ADR-031, ADR-032: route quản lý provider và key, ghi `config.json`/`secrets.json`; thêm AC10 (AC cũ AC10 thành AC11) |

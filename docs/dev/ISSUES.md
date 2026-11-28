@@ -24,7 +24,7 @@
 | [I-16](#i-16) | Ngôn ngữ của prompt vai trò chưa chốt | Thấp | Step 041 | Đề xuất |
 | [I-17](#i-17) | `.venv` đang hỏng; phiên bản Python của dự án chưa thống nhất | Cao | Step 015 | Đã chốt (ADR-030) |
 | [I-18](#i-18) | JSON Schema 2020-12 cần thư viện ngoài | Thấp | Step 016 | Đề xuất |
-| [I-19](#i-19) | `api_key` trong danh sách provider: giá trị hay tham chiếu | Trung bình | Step 010, 018, 026 | Đã chốt (ADR-023) |
+| [I-19](#i-19) | `api_key` trong danh sách provider: giá trị hay tham chiếu | Trung bình | Step 010, 018, 026 | Đã chốt (ADR-023, ADR-032) |
 | [I-20](#i-20) | Bộ ba `base_url` + `model` + `api_key` chưa nói định dạng API của provider | Thấp | Step 010, 026 | Đã chốt (ADR-023) |
 | [I-21](#i-21) | HTTP API không token: process do chính agent chạy có thể tự duyệt | Cao | Step 003, 007, 040, 043, 087 | Đã xử lý: bắt buộc token (ADR-024) |
 | [I-22](#i-22) | "Bỏ qua file bí mật" không chặn được lệnh shell đọc file đó | Trung bình | Step 007, 017, 030, 033, 034, 043 | Đã chốt (ADR-023) |
@@ -192,6 +192,7 @@
 - **Ảnh hưởng:** Step 010, 017, 018, 026.
 - **Đề xuất:** trường `api_key` chỉ nhận tham chiếu (`env:NAME`, sau này `keychain:NAME`). Giá trị literal trong config dự án bị từ chối; trong config người dùng (`~/.shiro/`) cũng nên từ chối để tránh lộ qua backup hoặc chia sẻ file. Chốt ở contracts v1 (Step 010).
 - **Kết quả (2026-11-28):** chủ dự án giữ nguyên đề xuất: mỗi provider một `api_key` dạng `env:NAME`; giá trị literal bị từ chối ở mọi lớp cấu hình. Đã ghi vào ADR-023. Thêm `keychain:` về sau cần ADR mới.
+- **Cập nhật (2026-11-28, ADR-032):** để giao diện thêm và sửa key trong lúc chạy, `api_key` nhận thêm tham chiếu `secret:NAME`, trỏ vào khoá `NAME` trong `~/.shiro/secrets.json`; giao diện đặt key qua HTTP API. Không dùng keychain hay kho bí mật chỉ có trên một hệ điều hành. Giá trị literal vẫn bị từ chối trong file cấu hình.
 
 ## I-20
 
@@ -246,7 +247,7 @@
   - Khoá cấu hình chọn provider: `session.provider`, `session.fallback_providers`, `session.allowed_providers` (Step 018, 026, 079), vì `providers` giờ là danh sách.
   - Cách định danh dự án cho thiết lập theo dự án ở phía agent (ADR-025): ví dụ đường dẫn gốc repo đã chuẩn hoá, hoặc URL remote của git (Step 018).
   - Đọc artifact: từ ADR-025, artifact nằm ở `~/.shiro/sessions/<id>/artifacts/`, ngoài `workspace_root`, nên chính sách đường dẫn sẽ chặn nếu agent đọc bằng đường dẫn. Đề xuất: `operating_system.read` nhận `artifact` (id) thay cho `path` và đọc qua artifact store; context chỉ chứa id, không chứa đường dẫn tuyệt đối (Step 032, 036).
-  - Nếu OQ-09 chọn TOML thì không dùng được `null` để xoá khoá khi gộp lớp; cần dấu xoá riêng (Step 018).
+  - OQ-09 đã chọn JSON (ADR-031), nên có thể dùng `null` để xoá khoá khi gộp lớp; quy tắc cụ thể chốt ở Step 018.
   - ToolResult (§3): mã lỗi `unknown_outcome` cho tool call có hiệu ứng chưa rõ kết quả sau crash (agent-runtime §8, Step 039). Event: `session_resumed`; `approval_resolved` cần kết quả `expired` (Step 038, 039).
   - PermissionRequest/Decision (§11): thêm `targets`, `command`, `shell`, `job_scope`, `rule_id` (Step 030).
   - RuntimeHandle: thêm `job_events()` để Core dựng lại lịch sử từ event log mà không import `shiro.runtime` (Step 037); thao tác Runtime để trả lời `ask_user` khi có người theo dõi, đề xuất dùng lại luồng approve với lý do là câu trả lời (Step 038, 068).

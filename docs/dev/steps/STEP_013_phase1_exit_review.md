@@ -11,7 +11,7 @@ Mỗi điều kiện chuyển Phase 1 được đối chiếu với bằng chứ
 
 Step này là cổng phase của mọi Step P2 (dòng "Cổng phase: Step 013"); ngoại lệ đã ghi nhận là [Step 014](STEP_014_project_skeleton.md) ([ISSUES I-03](../ISSUES.md#i-03)). Điều kiện chuyển phase lấy từ [roadmap](../../planning/roadmap.md) Phase 1: OQ-01..05 đã đóng; ADR-005 và ADR-010 có trạng thái cuối; có số baseline trên eval v0; OQ-08, OQ-09 và OQ-25 đã đóng. Đầu ra của Phase 1 theo roadmap: tài liệu v1, contracts.md v1, eval v0, báo cáo baseline.
 
-Hiện trạng ngày 2026-11-28: OQ-01..05, 11, 18, 25 đã đóng (ADR-005, 010, 023, 024, 026, 027, 028, 029); ADR-005 và ADR-010 `Accepted`. Còn thiếu: OQ-08 ([Step 004](STEP_004_research_agent_loop_state.md)), OQ-09 ([Step 010](STEP_010_contracts_v1_config_format.md)), baseline ([Step 012](STEP_012_baseline_and_thresholds.md)); OQ-12 (Step 012) và ADR stack HTTP ([Step 003](STEP_003_http_api_design.md)) là tiền đề bổ sung. Step 001 và Step 002 đã `COMPLETED`. [ISSUES I-21](../ISSUES.md#i-21) đã xử lý bằng token (ADR-024); I-19, I-20, I-22 đã chốt trong ADR-023; I-26 không còn cần nhờ ADR-025. Cột "Hiện trạng" của bảng M1 (mục 4) ghi lại điểm xuất phát này; khi làm Step, điền cột bằng chứng theo thực tế lúc kiểm.
+Hiện trạng ngày 2026-11-28: OQ-01..05, 11, 18, 25 đã đóng (ADR-005, 010, 023, 024, 026, 027, 028, 029); ADR-005 và ADR-010 `Accepted`. OQ-09 đã đóng bằng ADR-031 (2026-11-28). Còn thiếu: OQ-08 ([Step 004](STEP_004_research_agent_loop_state.md)), baseline ([Step 012](STEP_012_baseline_and_thresholds.md)); OQ-12 (Step 012) và ADR stack HTTP ([Step 003](STEP_003_http_api_design.md)) là tiền đề bổ sung. Step 001 và Step 002 đã `COMPLETED`. [ISSUES I-21](../ISSUES.md#i-21) đã xử lý bằng token (ADR-024); I-19, I-20, I-22 đã chốt trong ADR-023; I-26 không còn cần nhờ ADR-025. Cột "Hiện trạng" của bảng M1 (mục 4) ghi lại điểm xuất phát này; khi làm Step, điền cột bằng chứng theo thực tế lúc kiểm.
 
 Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp: OQ-11, OQ-12, OQ-18 đã đóng (OQ-11 và OQ-18 đã đạt ngày 2026-11-28; còn OQ-12 ở Step 012); roadmap có ngưỡng định lượng (I-13); stack HTTP đã chọn bằng ADR của Step 003. Chủ dự án có thể miễn từng điều kiện bổ sung, có ghi lý do (Task 4). Step này chỉ kiểm, đổi header và cập nhật trạng thái. Nó không làm thay phần việc còn thiếu của Step khác và không sửa nội dung quyết định.
 
@@ -50,7 +50,7 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 | 2 | ADR-005, ADR-010 có trạng thái cuối | roadmap P1 | Cả hai `Accepted` | `Accepted` hoặc `Superseded bởi …` ở bảng đầu và tiêu đề mục chi tiết | 002 |
 | 3 | Có eval v0 | roadmap P1 (đầu ra) | Chưa có | 20–30 task, version, held-out; `docs/testing/eval-v0.md` | 011 |
 | 4 | Có số baseline trên eval v0 | roadmap P1 | Chưa có | Báo cáo baseline v0: 2 model × ≥3 lần, version bộ task | 012 |
-| 5 | OQ-08, OQ-09, OQ-25 đã đóng | roadmap P1 | OQ-08, 09 mở; OQ-25 đã chốt (ADR-024; I-21 đã xử lý bằng token) | "**Đã chốt**" + ADR `Accepted` cho OQ-08, OQ-09; ADR-024 cho OQ-25 (đã có) | 004, 010 |
+| 5 | OQ-08, OQ-09, OQ-25 đã đóng | roadmap P1 | OQ-08 mở; OQ-09 đã chốt (ADR-031); OQ-25 đã chốt (ADR-024; I-21 đã xử lý bằng token) | "**Đã chốt**" + ADR `Accepted` cho OQ-08 (OQ-09 đã có ADR-031); ADR-024 cho OQ-25 (đã có) | 004, 010 |
 | 6 | contracts.md v1 đã duyệt | roadmap P1 (đầu ra) | Draft 0.1 (§7 đã sửa theo ADR-023) | Header v1; nhật ký Step 010 có ngày duyệt | 010 |
 | 7 | OQ-11, OQ-12, OQ-18 đã đóng | kế hoạch (bổ sung, chủ dự án có thể miễn) | OQ-11 đã chốt (ADR-028); OQ-18 đã chốt (ADR-025, ADR-029); OQ-12 mở | "**Đã chốt**" + ADR `Accepted` | 002 (xong), 012 |
 | 8 | Ngưỡng P2–P3 định lượng, P4–P6 tương đối | [I-13](../ISSUES.md#i-13) (bổ sung, chủ dự án có thể miễn) | Chưa có | roadmap.md, mỗi ngưỡng dẫn số liệu nguồn | 012 |
@@ -60,7 +60,7 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 **Tiêu chí "đã chốt" để một tài liệu lên v1:**
 - Không còn nhãn `[CHƯA QUYẾT · OQ-xx]` hay `[ĐỀ XUẤT · OQ-xx]` của các OQ chặn Phase 2: OQ-01..05, 08, 09, 11, 12, 18, 25.
 - Mọi `[ĐỀ XUẤT]` còn lại hoặc không chặn Phase 2, hoặc có OQ hay Step xử lý được ghi kèm.
-- Ví dụ cấu hình và manifest dùng định dạng đã chốt ở OQ-09.
+- Ví dụ cấu hình và manifest viết bằng JSON (ADR-031).
 
 **Quy tắc:**
 - Điều kiện chỉ được đánh "đạt" khi có bằng chứng kiểm chứng được ([README](../README.md) §3). Cột "Hiện trạng" không phải bằng chứng.
@@ -78,7 +78,7 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 - [Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows](STEP_007_research_security_windows.md): báo cáo T6, security.md cập nhật (điều kiện 10).
 - [Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](STEP_008_research_provider_tool_calling.md): báo cáo T7 và dữ liệu hồ sơ provider (điều kiện 10).
 - [Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](STEP_009_research_evaluation_method.md): phương pháp eval, format task, kết luận I-01/I-02 (điều kiện 3, 4, 10).
-- [Step 010 – Contracts v1 và chốt định dạng cấu hình (OQ-09)](STEP_010_contracts_v1_config_format.md): contracts.md v1 đã duyệt, ADR đóng OQ-09 (điều kiện 5, 6).
+- [Step 010 – Contracts v1 và schema cấu hình (P1-10)](STEP_010_contracts_v1_config_format.md): contracts.md v1 đã duyệt (điều kiện 6); OQ-09 đã đóng bằng ADR-031 (điều kiện 5).
 - [Step 011 – Xây eval v0: bộ task nội bộ (P1-08)](STEP_011_eval_v0_dataset.md): bộ task eval v0 và tài liệu mô tả (điều kiện 3).
 - [Step 012 – Baseline mini-swe-agent, ngưỡng chuyển phase và giá trị mặc định (P1-09, P1-11)](STEP_012_baseline_and_thresholds.md): báo cáo baseline, ngưỡng trong roadmap, ADR đóng OQ-12 (điều kiện 4, 7, 8).
 

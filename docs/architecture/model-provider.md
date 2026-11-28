@@ -84,7 +84,7 @@ Agent **không** tự đánh giá các model khác bằng hiểu biết nội t�
 
 ## 6. Dependencies
 
-SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets lấy từ env hoặc keychain.
+SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets lấy từ biến môi trường hoặc `~/.shiro/secrets.json` (ADR-032).
 
 ## 7. Data Flow
 
@@ -104,7 +104,7 @@ SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets 
 
 - API key không bao giờ xuất hiện trong context, event log hay artifact.
 - Người dùng chọn provider và qua đó quyết định code được gửi tới đâu (ADR-023). Shiro không tự lọc theo chính sách dữ liệu, nhưng luôn hiển thị provider và model đang dùng: trong `status()`, trong event `model_called` và khi bắt đầu session.
-- Mỗi provider một `api_key` dạng tham chiếu `env:NAME`; giá trị literal trong cấu hình bị từ chối (ADR-023). Mỗi provider có trường `adapter` (mặc định `openai_compatible`).
+- Mỗi provider một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME` (khoá trong `~/.shiro/secrets.json`); giá trị literal trong cấu hình bị từ chối (ADR-023, ADR-032). Mỗi provider có trường `adapter` (mặc định `openai_compatible`).
 
 ## 10. Implementation Considerations
 

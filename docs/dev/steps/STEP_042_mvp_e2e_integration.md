@@ -13,7 +13,7 @@ Các Step trước kiểm thử từng thành phần. Step này chạy server th
 
 Để server trong process con dùng được ScriptedProvider, cấu hình test khai báo một provider có `adapter: scripted` và đường dẫn script. `[ĐỀ XUẤT]` Model Registry (Step 026) chỉ nhận `adapter: scripted` khi file cấu hình người dùng truyền qua `--config` có `testing.allow_scripted_provider: true`. Repo đích không bật được khoá này (Shiro không đọc cấu hình trong repo — ADR-025), `options` của request cũng không. Công tắc chỉ dành cho test này đã được gom vào [ISSUES I-23](../ISSUES.md#i-23); nếu Step 020/026 đã có cơ chế tương đương thì dùng cơ chế đó.
 
-Smoke thật dùng danh sách provider của người dùng (ADR-023): mỗi provider có `base_url`, `model`, `api_key` dạng `env:NAME` và `adapter` (mặc định `openai_compatible` — I-19, I-20 đã chấp nhận). Test bị bỏ qua khi biến env tương ứng không có.
+Smoke thật dùng danh sách provider của người dùng (ADR-023): mỗi provider có `base_url`, `model`, `api_key` dạng `env:NAME` hoặc `secret:NAME` và `adapter` (mặc định `openai_compatible` — I-19, I-20 đã chấp nhận). Test bị bỏ qua khi biến env tương ứng không có.
 
 | # | Kịch bản | Điểm kiểm |
 |---|---|---|
