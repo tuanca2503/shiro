@@ -42,7 +42,7 @@ Không tuyên bố hoàn thành khi chưa có bằng chứng: `[THỐNG NHẤT]`
 | `tests_selected` | Chỉ chạy các test liên quan tới file đã thay đổi (Phase 5) |
 | `review` | Review của agent, chỉ mang tính tư vấn |
 
-Gate được lấy từ JobSpec, từ stage của workflow, hoặc từ cấu hình dự án.
+Gate được lấy từ JobSpec, từ stage của workflow, từ thiết lập theo dự án của người dùng (trong `~/.shiro/`), hoặc từ lệnh test trong `AGENTS.md` (§10). Shiro không đọc cấu hình từ repo đích (ADR-025).
 
 ### 4.3 Verdict
 

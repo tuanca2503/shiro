@@ -27,7 +27,7 @@
 | Replay | Event log | Phát lại log thật, trạng thái tái dựng phải khớp | Mỗi commit |
 | Integration | Execution Engine với git, worktree, process trên Windows | Dùng repo mẫu tạm | Mỗi PR |
 | HTTP API | Endpoint, stream event, luồng phê duyệt, resume | Gọi API thật trên Runtime chạy với provider giả | Mỗi PR |
-| Security | Path traversal, symlink, lệnh phá huỷ, redaction, prompt injection mẫu, gọi HTTP API khi thiếu token hoặc sai `Origin` | Bộ tình huống tấn công | Mỗi PR |
+| Security | Path traversal, symlink, lệnh phá huỷ, redaction, prompt injection mẫu, gọi HTTP API thiếu hoặc sai token, `Origin`/`Host` sai, process do agent chạy tìm cách lấy token, đọc file bí mật bằng tool hoặc bằng lệnh shell | Bộ tình huống tấn công | Mỗi PR |
 | Smoke eval | 5–10 task nhỏ chạy với model thật | Xem `benchmark-and-metrics.md` | Hằng ngày hoặc trước release |
 
 ## 4. Provider giả (scripted model)
@@ -66,4 +66,4 @@ Mọi tool group phải qua bộ kiểm tra sau trước khi được nạp:
 ## 8. Open Questions
 
 - Công cụ đã chọn ở P2-01, theo ADR-019: `pytest` (test runner) và `ruff` (lint + format). Version, hash và lý do nằm trong `requirements-dev.txt`. Thêm công cụ khác (coverage, property-based testing…) cần ghi lý do tương tự.
-- OQ-04.
+- OQ-04 đã đóng bằng ADR-026: test tích hợp chạy với `powershell.exe` 5.1 có sẵn trên runner Windows.

@@ -26,7 +26,7 @@ Môi trường chạy bao quanh Agent Core: quản lý session và job, lưu tr�
 
 ### 4.1 Session và Job
 
-- Session gắn với một workspace (repo) và một thư mục state `.shiro/sessions/<id>/` `[ĐỀ XUẤT · OQ-18]`.
+- Session gắn với một workspace (repo) và một thư mục state `~/.shiro/sessions/<id>/` ở phía agent; Shiro không ghi state vào repo đích (ADR-025).
 - Mỗi job chạy bởi đúng một agent và có thể sinh job con.
 - Trạng thái job: `pending → ready → running ⇄ waiting_approval → succeeded | failed | cancelled | escalated | blocked` (state machine: `design/lifecycle-and-data-flow.md`).
 
@@ -42,10 +42,11 @@ Môi trường chạy bao quanh Agent Core: quản lý session và job, lưu tr�
 Thứ tự ưu tiên (lớp sau ghi đè lớp trước):
 
 1. Mặc định
-2. Người dùng (`~/.shiro/`)
-3. Dự án (`<repo>/.shiro/`)
-4. Biến môi trường
-5. Tuỳ chọn gửi kèm request qua HTTP API (`options` của `submit`). Khi có CLI, cờ CLI thuộc lớp này.
+2. Người dùng (`~/.shiro/`), gồm cả thiết lập riêng theo từng dự án đặt ở phía agent `[ĐỀ XUẤT về cách định danh dự án]`
+3. Biến môi trường
+4. Tuỳ chọn gửi kèm request qua HTTP API (`options` của `submit`). Khi có CLI, cờ CLI thuộc lớp này.
+
+Shiro không đọc cấu hình từ repo đích (ADR-025). Thông tin của dự án như lệnh test và quy ước lấy từ `AGENTS.md`, đọc như dữ liệu.
 
 Định dạng: OQ-09.
 
@@ -78,7 +79,8 @@ Thứ tự ưu tiên (lớp sau ghi đè lớp trước):
 
 - **Client → Runtime (qua HTTP API, ADR-022):** `start_session`, `submit(request, options)`, `approve` / `deny(request_id, reason)`, `cancel(job_id)`, `resume(session_id)`, `status()`, `subscribe_events()`.
   - Tập thao tác này độc lập với transport. Lớp HTTP chỉ ánh xạ thao tác sang endpoint; CLI sau này dùng lại đúng tập này.
-  - Ánh xạ endpoint, xác thực và cách stream event: OQ-25.
+  - Ánh xạ endpoint, xác thực và cách stream event: ADR-024; đặc tả chi tiết ở `design/http-api.md` (viết ở Step 003 của `docs/dev/`).
+  - `status()` trả cả provider và model đang dùng (ADR-023).
 - **Runtime → Core:** `run(job, agent_spec, handle)`.
 - **`RuntimeHandle`:** `emit`, `request_approval`, `spawn_child`, `budget_remaining`.
 
@@ -102,7 +104,7 @@ Agent Core, Planning Engine, Execution Engine, các registry, filesystem cho sta
 ## 9. Security Considerations
 
 - Thư mục plugin là ranh giới tin cậy (OQ-15).
-- `.shiro/sessions/` chứa event log, artifact và output, nên được thêm vào `.gitignore`. Phần còn lại của `<repo>/.shiro/` là cấu hình dự án và được commit cùng repo. `.shiro/memory/` xử lý theo OQ-10. Secrets được lọc trước khi ghi.
+- Cấu hình và state (event log, artifact, log, cache, memory theo OQ-10) nằm trong `~/.shiro/`, không nằm trong repo đích, nên không cần thêm gì vào `.gitignore` của repo (ADR-025). Ngoại lệ do git quản lý: ref checkpoint và metadata worktree trong `.git` của repo. Secrets được lọc trước khi ghi.
 - Yêu cầu phê duyệt không bao giờ tự động "đồng ý" khi hết thời gian chờ.
 
 ## 10. Implementation Considerations
@@ -113,4 +115,4 @@ Agent Core, Planning Engine, Execution Engine, các registry, filesystem cho sta
 
 ## 11. Open Questions
 
-OQ-08, OQ-09, OQ-12, OQ-14, OQ-15, OQ-18, OQ-25.
+OQ-08, OQ-09, OQ-12, OQ-14, OQ-15. (Đã đóng: OQ-25 bằng ADR-024, OQ-18 bằng ADR-029.)

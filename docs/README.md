@@ -39,6 +39,14 @@ docs/
 │   ├── decisions.md                # ADR log
 │   ├── contracts.md                # Schema và interface
 │   └── lifecycle-and-data-flow.md  # State machine, sequence, luồng dữ liệu
+├── dev/                            # Kế hoạch phát triển chi tiết theo Step
+│   ├── README.md                   # Cách dùng, quy ước trạng thái và phân loại
+│   ├── DEVELOPMENT_PLAN.md         # Hiện trạng dự án + toàn bộ Step theo thứ tự
+│   ├── PHASES.md                   # 7 phase, điều kiện chuyển phase, milestone
+│   ├── DEPENDENCIES.md             # Phụ thuộc, OQ ↔ Step, đường găng, sơ đồ
+│   ├── PROGRESS.md                 # Trạng thái từng Step
+│   ├── ISSUES.md                   # Vấn đề phát hiện và đề xuất
+│   └── steps/                      # Một file cho mỗi Step
 ├── planning/
 │   ├── roadmap.md                  # Phase, milestone, điều kiện chuyển phase
 │   └── task-breakdown.md           # Phân rã công việc Phase 1–3
@@ -59,6 +67,7 @@ docs/
 5. Tài liệu thành phần, theo nhu cầu
 6. `planning/roadmap.md`
 7. `open-questions.md`
+8. `dev/README.md` — khi bắt đầu triển khai
 
 ## Thuật ngữ
 

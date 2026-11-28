@@ -29,6 +29,8 @@ stateDiagram-v2
   ready --> cancelled
   running --> cancelled
   waiting_approval --> cancelled
+  running --> ready: resume sau khi dừng hoặc crash (§7)
+  waiting_approval --> ready: resume, approval cũ hết hiệu lực (§7)
   succeeded --> [*]
   failed --> [*]
   escalated --> [*]
@@ -139,12 +141,12 @@ sequenceDiagram
 
 ## 6. Dữ liệu nằm ở đâu
 
-| Dữ liệu | Vị trí `[ĐỀ XUẤT · OQ-18]` | Ghi bởi | Đọc bởi |
+| Dữ liệu | Vị trí (ADR-025, ADR-029) | Ghi bởi | Đọc bởi |
 |---|---|---|---|
-| Event log | `.shiro/sessions/<id>/events` | Runtime | Runtime, HTTP API, eval |
-| Artifact | `.shiro/sessions/<id>/artifacts/` | Agent (qua tool), Execution Engine | Agent, người dùng |
+| Event log | `~/.shiro/sessions/<id>/events` | Runtime | Runtime, HTTP API, eval |
+| Artifact | `~/.shiro/sessions/<id>/artifacts/` | Agent (qua tool), Execution Engine | Agent, người dùng |
 | Worktree | Thư mục do git quản lý, ngoài cây làm việc chính | Execution Engine | Worker |
-| Cấu hình | `~/.shiro/`, `<repo>/.shiro/` | Người dùng | Runtime |
+| Cấu hình | `~/.shiro/` (kể cả thiết lập theo từng dự án); không đọc từ repo đích (ADR-025) | Người dùng | Runtime |
 | Plugin | Thư mục plugin được cấu hình | Người phát triển plugin | Plugin loader |
 | Project instructions | `AGENTS.md` | Người dùng | Context Manager |
 | Secrets | Env / keychain | Người dùng | Provider adapter |

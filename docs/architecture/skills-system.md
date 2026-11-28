@@ -55,7 +55,7 @@ Theo chuẩn mở Agent Skills: thư mục chứa `SKILL.md` (frontmatter `name`
 | B. Dependency planning, progress tracking | Planning Engine | Core |
 | C. Code generation, editing | Năng lực nền của model + tool fs; không cần skill | Core |
 | C. Refactoring | Skill `safe-refactoring` | Important |
-| C. API, database, frontend, backend, integration | Skill theo stack: `dotnet-webapi`, `plsql-oracle`, `postgresql`, `react`, `react-native`, `python-service`… | Important, chọn theo OQ-05 |
+| C. API, database, frontend, backend, integration | Skill theo stack: `dotnet-webapi`, `plsql-oracle`, `postgresql`, `react`, `react-native`, `python-service`… | Important. MVP: `dotnet-webapi`, `plsql-oracle`, `python-service` (ADR-027); các stack khác hoãn |
 | D. Error analysis, log analysis, debugging | Skill `systematic-debugging` | Core |
 | D. Unit, integration, regression testing | Skill theo framework + tool `build_test` | Core |
 | D. End-to-end testing, performance testing | Skill + tool chuyên dụng | Advanced |
@@ -101,4 +101,4 @@ Skill là văn bản được đưa thẳng vào context, vì vậy chỉ nạp 
 
 ## 11. Open Questions
 
-OQ-05, OQ-15.
+OQ-15. (OQ-05 đã đóng bằng ADR-027.)

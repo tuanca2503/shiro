@@ -27,7 +27,7 @@
 
 ## 4. Architecture
 
-### 4.1 AgentSpec `[ĐỀ XUẤT · ADR-010]`
+### 4.1 AgentSpec `[THỐNG NHẤT · ADR-010]`
 
 Agent là một **cấu hình**, không phải một lớp con trong code. Mỗi agent được định nghĩa bởi:
 
@@ -143,4 +143,4 @@ Lịch sử hội thoại của agent được tái dựng từ event log; Core 
 
 ## 11. Open Questions
 
-OQ-03, OQ-12.
+OQ-12. (OQ-03 đã đóng bằng ADR-010.)

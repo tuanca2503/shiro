@@ -53,7 +53,7 @@ Quy tắc:
   "ok": false,
   "content": "Văn bản ngắn gọn cho model",
   "data": {},
-  "artifacts": [{"id": "art_0042", "path": ".shiro/sessions/s1/artifacts/art_0042.log", "kind": "log", "bytes": 182334}],
+  "artifacts": [{"id": "art_0042", "path": "~/.shiro/sessions/s1/artifacts/art_0042.log", "kind": "log", "bytes": 182334}],
   "truncated": true,
   "error": {"code": "invalid_arguments", "message": "…", "hint": "…", "field": "/path"}
 }
@@ -138,13 +138,16 @@ open_issues: []
 usage: { input_tokens: 182000, output_tokens: 9100, cache_read_tokens: 150000, cost_usd: 0.84 }   # input_tokens đã gồm cache_read_tokens (model-provider.md §4.2)
 ```
 
-## 7. Hồ sơ trong Model Registry
+## 7. Provider và hồ sơ trong Model Registry
+
+Cấu hình là danh sách provider do người dùng khai báo (ADR-023). Mỗi mục:
 
 ```yaml
 id: "<registry-id>"
-adapter: anthropic             # anthropic | openai_compatible | gemini
-endpoint: default              # hoặc URL vLLM nội bộ
-model_name: "<tên model của provider>"
+base_url: "<URL API của provider>"   # API cloud, hoặc URL vLLM / model local
+model: "<tên model của provider>"
+api_key: "env:<TÊN_BIẾN>"            # mỗi provider một key, chỉ nhận tham chiếu env:NAME, không ghi giá trị (ADR-023)
+adapter: openai_compatible           # openai_compatible (mặc định) | anthropic | gemini (ADR-023, ADR-007)
 tier: large                    # large | medium | small
 roles: [planning, review, coding]
 context_window: 0              # điền theo tài liệu của provider
@@ -155,7 +158,7 @@ capabilities:
   parallel_tool_calls: true
   strict_schema: true
   prompt_cache: explicit       # explicit | automatic | none
-data_policy: cloud             # cloud | on_prem
+pinned_extra: []               # tool nạp thêm trực tiếp cho provider này (theo dõi của ADR-005) [ĐỀ XUẤT]
 eval: { suite: null, success_rate: null, tool_call_error_rate: null, updated: null }
 ```
 

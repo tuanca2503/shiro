@@ -34,7 +34,7 @@ Cho phép dùng số lượng lớn tool, mỗi nhóm tool là một plugin đ�
   4. Gọi tool.
 - Hỗ trợ tool riêng của tổ chức.
 
-### 4.2 Giao thức khám phá — phương án A `[ĐỀ XUẤT · ADR-005 · OQ-02]`
+### 4.2 Giao thức khám phá — phương án A `[THỐNG NHẤT · ADR-005]`
 
 Danh sách tool gửi tới provider **cố định trong suốt phiên**:
 
@@ -45,13 +45,15 @@ Danh sách tool gửi tới provider **cố định trong suốt phiên**:
 | `tool_describe(tool)` | Tầng 3: mô tả, `input_schema`, effects, ví dụ |
 | `tool_search(query, limit)` | Đường tắt: tìm theo tên và mô tả (BM25) |
 | `tool_call(tool, arguments)` | Gọi tool đã khám phá |
-| Tool pinned | 5–7 tool dùng nhiều nhất, có schema đầy đủ, gọi native |
+| Nhóm tool lõi nạp sẵn (pinned) | Đọc/ghi/sửa file, chạy lệnh, tìm kiếm; có schema đầy đủ, gọi native |
 
 Lý do:
 1. Thay đổi danh sách tool giữa phiên làm mất toàn bộ prompt cache.
 2. Đi ba lượt khám phá cho các tool dùng thường xuyên là lãng phí.
 
 Đánh đổi: `tool_call` nhận `arguments` là object chung, nên provider không ép được schema; lõi tự validate và trả lỗi chi tiết. Adapter có thể ánh xạ giao thức này sang cơ chế native của provider khi có.
+
+Theo dõi (ADR-005): nếu model local hay lỗi ở bước khám phá, cho phép nạp thêm tool trực tiếp theo từng provider. Danh sách nạp thêm khai báo trong cấu hình provider (`pinned_extra`, contracts §7), nên vẫn cố định trong suốt phiên `[ĐỀ XUẤT về cơ chế]`.
 
 Phương án B (chèn schema vào danh sách tools mỗi khi khám phá): chính xác tham số hơn nhưng mất cache mỗi lần thêm. Không khuyến nghị làm mặc định.
 
@@ -106,6 +108,8 @@ Mọi tool trả về `ToolResult` (`contracts.md` §3). Lỗi là dữ liệu d
 | `browser` | Kiểm thử UI | exec / network | — | Advanced |
 | `database` | Truy vấn Oracle/PostgreSQL, mặc định chỉ đọc | read / write | — | Advanced (ứng viên MCP) |
 
+Tool `shell` có `profile`: mặc định `powershell.exe` 5.1 có sẵn trên Windows, Git Bash tuỳ chọn; mô tả tool nêu rõ shell đang dùng, kể cả việc PowerShell 5.1 không có `&&`/`||` `[THỐNG NHẤT · ADR-026]`.
+
 Thao tác worktree và merge **không** phải là tool cho model; chúng do Execution Engine thực hiện theo lệnh của runtime.
 
 ## 5. Interfaces
@@ -137,13 +141,14 @@ Manifest → Registry → model khám phá → `tool_call` → validate → Perm
 - Effects do manifest khai báo, nhưng lõi mới là bên áp chính sách. Khai báo sai effects bị coi là lỗi nghiêm trọng (kiểm tra bằng conformance test).
 - Mô tả tool được đưa thẳng vào context. Vì vậy chỉ nạp plugin từ nguồn tin cậy (OQ-15).
 - Biến môi trường truyền cho MCP server phải được lọc qua allowlist.
+- Tool đọc, liệt kê và tìm kiếm mặc định bỏ qua file bí mật (ADR-023, `security.md` §4.5).
 
 ## 10. Implementation Considerations
 
 - Mô tả ngắn chính là bộ định tuyến. Mỗi plugin cần kèm bộ kiểm thử chọn tool (`testing/strategy.md` §5).
 - Giới hạn độ dài: `summary` ≤ 120 ký tự.
-- Danh sách tool pinned được chốt dựa trên số liệu sử dụng thực tế sau Phase 2.
+- Nhóm tool lõi đã chốt theo chức năng (ADR-005). Tool cụ thể trong nhóm được rà lại theo số liệu sử dụng thực tế sau Phase 2.
 
 ## 11. Open Questions
 
-OQ-02, OQ-04 (`shell` trên Windows), OQ-06 (định dạng `edit`), OQ-07, OQ-13, OQ-15.
+OQ-06 (định dạng `edit`), OQ-07, OQ-13, OQ-15. (Đã đóng: OQ-02 bằng ADR-005, OQ-04 bằng ADR-026.)

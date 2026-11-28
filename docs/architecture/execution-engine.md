@@ -57,7 +57,8 @@ flowchart LR
 
 ### 4.4 Process runner
 
-- Nền tảng hiện tại: Windows (ADR-022). Shell: `[CHƯA QUYẾT · OQ-04]`. Lõi trừu tượng hoá thành khái niệm "shell profile".
+- Nền tảng hiện tại: Windows (ADR-022). Lõi trừu tượng hoá thành khái niệm "shell profile".
+- Shell `[THỐNG NHẤT · ADR-026]`: profile mặc định `powershell`, chạy `powershell.exe` 5.1 có sẵn trên Windows, không cài thêm gì; Git Bash tuỳ chọn. Output của PowerShell 5.1 mặc định không phải UTF-8, nên runner đặt encoding cho output trước khi chạy lệnh.
 - Mọi lời gọi phụ thuộc OS (spawn process, kill cây process, encoding, đường dẫn) nằm trong `platform/windows/`. `platform/posix/` là thư mục dự trù, chưa có code.
 - Mỗi lệnh ghi nhận: `cwd`, env (theo allowlist), timeout, giới hạn output, mã thoát, thời gian chạy.
 - Process nền (dev server, watcher): đăng ký với engine, đọc output tăng dần, tự dừng khi job kết thúc.
@@ -92,7 +93,7 @@ Tool plugin → Execution Engine → hệ điều hành → `ExecResult` → art
 
 - Kiểm tra đường dẫn sau khi resolve để chặn `..` và symlink trỏ ra ngoài.
 - Không truyền API key của Shiro cho process con, trừ khi được cấu hình rõ.
-- Cô lập thực sự (sandbox) phụ thuộc OQ-04. Lưu ý: trên Windows có ít lựa chọn hơn so với Linux hay macOS.
+- Sandbox `[THỐNG NHẤT · ADR-026]`: giai đoạn đầu chỉ có xin phép trước lệnh + Job Object, không phải cô lập thật; nâng lên restricted token hoặc tài khoản riêng khi public (`security.md` §4.8). Trên Windows có ít lựa chọn hơn so với Linux hay macOS.
 
 ## 10. Implementation Considerations
 
@@ -102,4 +103,4 @@ Tool plugin → Execution Engine → hệ điều hành → `ExecResult` → art
 
 ## 11. Open Questions
 
-OQ-04, OQ-21, OQ-22.
+OQ-21, OQ-22. (OQ-04 đã đóng bằng ADR-026.)

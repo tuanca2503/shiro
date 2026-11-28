@@ -1,12 +1,13 @@
 # Task Breakdown
 
 > Draft 0.1 · 2026-11-28 · Chi tiết cho Phase 1–2; Phase 3 ở mức thô. Các phase sau sẽ được phân rã khi tới gần.
+> Bản chi tiết hoá thành Step cho mọi phase, kèm ánh xạ task → Step: [docs/dev/](../dev/README.md) (xem DEPENDENCIES.md §6).
 
 ## Phase 1
 
 | ID | Công việc | Phụ thuộc | Đầu ra |
 |---|---|---|---|
-| P1-01 | Đối chiếu bộ tài liệu này với nội dung hiện có trong repo; hợp nhất hoặc ghi nhận mâu thuẫn | — | Ghi chú đối chiếu; cập nhật tài liệu |
+| P1-01 | Rà soát tính nhất quán của bộ tài liệu; sửa hoặc ghi nhận mâu thuẫn | — | Tài liệu đã sửa; mâu thuẫn còn lại được ghi nhận |
 | P1-02 | Chủ dự án trả lời OQ-01..05; chốt ADR-005 và ADR-010 | — | Cập nhật ADR và OQ |
 | P1-03 | Nghiên cứu T1: agent loop của Codex core, OpenHands SDK, pi, mini-swe-agent | — | Cập nhật `agent-core.md`, `agent-runtime.md` |
 | P1-04 | Nghiên cứu T3: tool interface và định dạng edit | — | Đề xuất cho OQ-06 |

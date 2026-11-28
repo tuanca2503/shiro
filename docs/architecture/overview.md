@@ -23,6 +23,7 @@ Ngoài phạm vi:
 - Giao diện hiện tại là HTTP API, nền tảng hiện tại là Windows. CLI và đa nền tảng làm sau (ADR-022).
 - Tự viết lõi (ADR-001). Dùng Python để dựng khung (ADR-003).
 - Hỗ trợ nhiều provider, không phụ thuộc cố định vào Claude hay GPT, đổi model theo từng nhiệm vụ.
+- Agent chạy cục bộ. Cấu hình là danh sách provider (`base_url`, `model`, `api_key`); model local chỉ là một provider. Người dùng chọn provider để kiểm soát việc gửi code; Shiro hiển thị provider đang dùng và mặc định bỏ qua file bí mật (ADR-023).
 - Tool là plugin phát triển độc lập. Lõi chỉ nạp metadata. Model khám phá tool theo tầng: nhóm → danh sách tool → schema chi tiết (ADR-004).
 - Hỗ trợ tool riêng của tổ chức.
 - Đa tác nhân phân cấp PM → team → worker. Team là plugin. Người dùng có thể chỉ định team (ADR-009).
@@ -113,7 +114,7 @@ flowchart TB
 
 ## 5. Interfaces
 
-- **Client ↔ Runtime:** HTTP API (ADR-022). Địa chỉ bind, xác thực, cách stream event: `[CHƯA QUYẾT · OQ-25]`.
+- **Client ↔ Runtime:** HTTP API (ADR-022). `[THỐNG NHẤT · ADR-024]`: bind `127.0.0.1`; SSE cho event; phê duyệt bằng `POST` riêng; bắt buộc token cho mọi endpoint (process do agent chạy không đọc được token); bắt buộc kiểm tra `Origin`/`Host`.
 - **Trong lõi:** lời gọi Python qua interface tường minh (`design/contracts.md`).
 - **Lõi ↔ plugin:** manifest + JSON Schema. Plugin chạy trong process (Python) hoặc ngoài process qua MCP `[ĐỀ XUẤT · ADR-006]`. Định dạng manifest: `[CHƯA QUYẾT · OQ-09]`.
 - **Agent ↔ agent:** chỉ qua Job (delegate) và artifact `[ĐỀ XUẤT · ADR-012]`.
@@ -170,11 +171,11 @@ Chi tiết trong `security.md`. Tóm tắt:
 
 - Xây theo thứ tự: agent đơn → tool plugin → delegate một tầng → team/PM (`planning/roadmap.md`).
 - Mọi thành phần phải kiểm thử được với provider giả.
-- Lõi không gọi API riêng của hệ điều hành; mọi thao tác phụ thuộc OS đi qua lớp `platform/`. Hiện chỉ hiện thực Windows (ADR-022, OQ-04).
+- Lõi không gọi API riêng của hệ điều hành; mọi thao tác phụ thuộc OS đi qua lớp `platform/`. Hiện chỉ hiện thực Windows, shell mặc định `powershell.exe` 5.1 (ADR-022, ADR-026).
 - Bố cục khung code, gồm các thư mục dự trù `[THỐNG NHẤT · ADR-022]`:
 
 ```
-shiro/                      # package Python (tên theo OQ-18)
+shiro/                      # package Python (tên theo ADR-029)
 ├── core/                   # Agent Core
 ├── runtime/                # Agent Runtime
 ├── providers/              # Model Provider
@@ -201,4 +202,4 @@ tests/                      # pytest; test_skeleton.py chặn việc thêm file 
 
 ## 11. Open Questions
 
-OQ-01, OQ-02, OQ-03, OQ-04, OQ-09, OQ-17, OQ-20, OQ-25.
+OQ-09, OQ-17, OQ-20. (Đã đóng: OQ-01, OQ-02, OQ-03, OQ-25, OQ-04 bằng ADR-023, ADR-005, ADR-010, ADR-024, ADR-026.)

@@ -28,12 +28,12 @@ Nguồn: `research/reference-systems.md` §2.
 | Hạng mục | Nội dung |
 |---|---|
 | Quy mô | v0: 20–30 task (Phase 1). v1: từ 50 task trở lên (Phase 7) |
-| Nguồn task | Bug, feature, refactor thật từ repo nội bộ, theo stack ở OQ-05 |
+| Nguồn task | Bug, feature, refactor thật từ repo nội bộ, theo stack MVP: C#/.NET, PL/SQL Oracle, Python (ADR-027) |
 | Mỗi task gồm | Snapshot repo, mô tả công việc, test kiểm chứng (ẩn với agent), tiêu chí, nhãn (stack, loại, độ khó, song song hoá được hay không) |
 | Phân loại | Sửa bug, feature nhỏ, refactor, viết test, thay đổi nhiều file, tác vụ dài, database (PL/SQL, PostgreSQL), câu hỏi định vị code |
 | Định dạng | Format task của Harbor `[ĐỀ XUẤT]`, để chạy được cả các agent khác |
 | Chống nhiễm dữ liệu | Lấy task từ repo không công khai; giữ riêng một tập held-out |
-| Baseline | mini-swe-agent với cùng model. Có thể thêm một agent thương mại nếu chính sách dữ liệu cho phép (OQ-01) |
+| Baseline | mini-swe-agent với cùng model. Có thể thêm một agent thương mại nếu người dùng cho phép gửi code tới provider đó (ADR-023) |
 
 ## 5. Chỉ số
 
@@ -71,5 +71,5 @@ Chạy cấp 0, 1 và 2 trên cùng tập task song song hoá được, so sánh
 
 ## 8. Open Questions
 
-- OQ-05, OQ-12.
+- OQ-12. (OQ-05 đã đóng bằng ADR-027.)
 - Ngưỡng mục tiêu cho từng phase sẽ được đặt sau baseline (P1-11).

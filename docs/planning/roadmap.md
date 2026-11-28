@@ -3,6 +3,7 @@
 > Draft 0.1 · 2026-11-28
 > Cấu trúc 7 phase lấy theo tài liệu gốc của dự án `[THỐNG NHẤT]`. Nội dung và điều kiện chuyển phase là `[ĐỀ XUẤT]`.
 > Ngưỡng định lượng sẽ được đặt sau khi có số liệu baseline (P1-09); không đặt trước.
+> Kế hoạch thực thi chi tiết theo Step và tiến độ: [docs/dev/](../dev/README.md).
 
 ## Nguyên tắc
 

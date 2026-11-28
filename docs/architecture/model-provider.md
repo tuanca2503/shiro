@@ -1,6 +1,6 @@
 # Model Provider System
 
-> Draft 0.1 · 2026-11-28 · Liên quan: ADR-005, ADR-007, ADR-008
+> Draft 0.1 · 2026-11-28 · Liên quan: ADR-005, ADR-007, ADR-008, ADR-023
 
 ## 1. Purpose
 
@@ -51,14 +51,16 @@ Không dùng thư viện gộp nhiều provider. Lý do:
 
 ### 4.4 Model Registry `[ĐỀ XUẤT · ADR-008]`
 
-Mỗi model có một hồ sơ cấu hình (schema trong `contracts.md` §7), gồm: tier, vai trò phù hợp, context window, giá, năng lực, chính sách dữ liệu, chỉ số từ eval nội bộ.
+Nguồn của registry là danh sách provider do người dùng cấu hình `[THỐNG NHẤT · ADR-023]`: mỗi provider gồm `base_url`, `model`, `api_key`; model local (ví dụ qua vLLM) chỉ là một provider trong danh sách. Người dùng chọn provider, và qua đó kiểm soát việc gửi code ra ngoài.
+
+Mỗi provider có một hồ sơ cấu hình (schema trong `contracts.md` §7), gồm thêm: tier, vai trò phù hợp, context window, giá, năng lực, chỉ số từ eval nội bộ. Không có `data_policy` (ADR-023).
 
 Agent **không** tự đánh giá các model khác bằng hiểu biết nội tại của nó, vì hiểu biết đó bị giới hạn bởi thời điểm huấn luyện. Việc chọn model dựa trên dữ liệu trong registry.
 
 ### 4.5 Phân giải model
 
 - Model cho PM do người dùng chọn. `[THỐNG NHẤT]`
-- Các vai trò khác theo thứ tự ưu tiên: người dùng trong phiên → cấu hình dự án → team manifest → registry gợi ý theo tier và vai trò. `[ĐỀ XUẤT · OQ-16]`
+- Các vai trò khác theo thứ tự ưu tiên: người dùng trong phiên → thiết lập theo dự án của người dùng (trong `~/.shiro/`, ADR-025) → team manifest → registry gợi ý theo tier và vai trò. `[ĐỀ XUẤT · OQ-16]`
 
 ### 4.6 Prompt caching `[ĐỀ XUẤT · ADR-005]`
 
@@ -78,7 +80,7 @@ Agent **không** tự đánh giá các model khác bằng hiểu biết nội t�
 | `estimate_tokens(request)` | Ước lượng số token |
 | `normalize_error(exc)` | Phân loại lỗi: `rate_limit`, `overloaded`, `context_overflow`, `auth`, `invalid_request`, `server`, `network` |
 
-**`ModelRegistry`:** `get(id)`, `resolve(selector, role, data_policy)`, `list(filter)`.
+**`ModelRegistry`:** `get(id)`, `resolve(selector, role)`, `list(filter)`, `active()` (provider và model đang dùng, để hiển thị cho người dùng — ADR-023).
 
 ## 6. Dependencies
 
@@ -101,7 +103,8 @@ SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets 
 ## 9. Security Considerations
 
 - API key không bao giờ xuất hiện trong context, event log hay artifact.
-- `data_policy` của dự án có thể cấm provider cloud (OQ-01); khi đó registry chỉ trả về model hợp lệ.
+- Người dùng chọn provider và qua đó quyết định code được gửi tới đâu (ADR-023). Shiro không tự lọc theo chính sách dữ liệu, nhưng luôn hiển thị provider và model đang dùng: trong `status()`, trong event `model_called` và khi bắt đầu session.
+- Mỗi provider một `api_key` dạng tham chiếu `env:NAME`; giá trị literal trong cấu hình bị từ chối (ADR-023). Mỗi provider có trường `adapter` (mặc định `openai_compatible`).
 
 ## 10. Implementation Considerations
 
@@ -111,4 +114,4 @@ SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets 
 
 ## 11. Open Questions
 
-OQ-01, OQ-12, OQ-16.
+OQ-12, OQ-16. (OQ-01 đã đóng bằng ADR-023.)

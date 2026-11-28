@@ -126,4 +126,4 @@ Yêu cầu → PM → quyết định cấp → workflow → stage → job của
 
 ## 11. Open Questions
 
-OQ-03, OQ-09 (định dạng artifact).
+OQ-09 (định dạng artifact). (OQ-03 đã đóng bằng ADR-010.)

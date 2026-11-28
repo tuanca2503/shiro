@@ -33,7 +33,7 @@ Cơ chế này chỉ được dùng khi đa tác nhân thực sự có lợi.
 
 ## 4. Architecture
 
-### 4.1 Agent là đơn vị duy nhất, giao việc là tool `[ĐỀ XUẤT · ADR-010 · OQ-03]`
+### 4.1 Agent là đơn vị duy nhất, giao việc là tool `[THỐNG NHẤT · ADR-010]`
 
 ```mermaid
 flowchart TB
@@ -60,6 +60,8 @@ Manifest của team (`contracts.md` §5) khai báo:
 - Số instance tối đa của mỗi worker (`workers[].max_instances`) và ngân sách mặc định (`default_budget`).
 
 Team dự kiến: `analysis`, `code`, `test`, `review`. Tên cuối cùng do chủ dự án quyết định.
+
+Lõi không cứng hoá PM, team hay worker. Shiro chỉ cung cấp template cấu hình (AgentSpec và team manifest mẫu) cho các vai trò này `[THỐNG NHẤT · ADR-010]`.
 
 ### 4.3 Cấp điều phối `[ĐỀ XUẤT · ADR-011]`
 
@@ -91,6 +93,27 @@ Cần hai lớp bảo vệ:
 ### 4.7 Giao tiếp
 
 Các agent chỉ giao tiếp qua job và artifact. MVP không có kênh nhắn tin tự do giữa các agent (OQ-23).
+
+### 4.8 Giới hạn, truyền context và kế thừa quyền `[ĐỀ XUẤT · ADR-010 "cần bổ sung"]`
+
+**Giới hạn:**
+- `max_depth`: độ sâu tối đa của cây job (job gốc có độ sâu 0). Đề xuất mặc định 2, đủ cho PM → manager → worker.
+- `max_children`: số job con trực tiếp tối đa của một job.
+- `max_active_jobs`: tổng số job đang chạy trong một session (liên quan OQ-14).
+- Vượt giới hạn thì `delegate` trả ToolResult lỗi có cấu trúc, không tạo job. Giá trị mặc định chốt theo OQ-12 và OQ-14.
+
+**Truyền context:**
+- Job con chỉ nhận `JobSpec` (mục tiêu, tiêu chí, phạm vi, gate, ngân sách) và `context_refs` (tham chiếu tới artifact hoặc file). Job con không nhận lịch sử hội thoại của job cha.
+- Context của job con do Context Manager lắp mới: L0–L2 theo AgentSpec của con, L3 từ JobSpec.
+- Kết quả trả về cho cha là `JobResult` cùng tham chiếu artifact, không phải toàn bộ lịch sử của con.
+
+**Kế thừa quyền:**
+- Quyền hiệu lực của job con là phần giao của: quyền của job cha, quyền ghi trong JobSpec, và quyền trong AgentSpec của con.
+- `scope.write` của con ⊆ `scope.write` của cha. Effects được phép của con ⊆ của cha.
+- Chế độ tự chủ của con không cao hơn của cha.
+- Luật "duyệt cho cả phiên" do người dùng tạo áp cho mọi job trong session, nhưng vẫn bị giới hạn bởi phạm vi của từng job.
+- Ngân sách của con không vượt phần còn lại của cha (`agent-runtime.md` §4.6).
+- Quyền khác với tool: agent điều phối (PM, manager) không có tool ghi nhưng vẫn cần quyền ghi trong phạm vi job (ví dụ `permissions.write: from_job`) để giao được việc ghi cho job con, vì quyền của con là phần giao với quyền của cha.
 
 ## 5. Interfaces
 
@@ -128,4 +151,4 @@ Agent Core, Runtime, Planning Engine, Execution Engine, Model Registry, Evaluati
 
 ## 11. Open Questions
 
-OQ-03, OQ-14, OQ-16, OQ-19, OQ-21, OQ-23.
+OQ-14, OQ-16, OQ-19, OQ-21, OQ-23. (OQ-03 đã đóng bằng ADR-010.)

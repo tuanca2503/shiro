@@ -43,7 +43,7 @@ Schema tool vừa khám phá và nội dung skill vừa nạp được đưa và
 ### 4.2 Output lớn `[ĐỀ XUẤT]`
 
 - Toàn bộ output được lưu vào artifact.
-- Context chỉ nhận: phần đầu, phần cuối, các dòng lỗi được trích ra, và đường dẫn artifact để agent đọc thêm theo dải dòng.
+- Context chỉ nhận: phần đầu, phần cuối, các dòng lỗi được trích ra, và id của artifact để agent đọc thêm theo dải dòng. Artifact nằm ở `~/.shiro/` ngoài workspace (ADR-025), nên agent đọc bằng id qua artifact store chứ không bằng đường dẫn `[ĐỀ XUẤT]`.
 
 ### 4.3 Nén lịch sử `[ĐỀ XUẤT]`
 
@@ -65,9 +65,9 @@ Schema tool vừa khám phá và nội dung skill vừa nạp được đưa và
 |---|---|---|---|
 | Lịch sử phiên | Event log | Phiên | Có |
 | Failure memory | L4, nguồn từ Evaluation Engine | Job | Không; làm ở Phase 5 cùng chữ ký lỗi và phát hiện không tiến triển |
-| Artifact làm việc | `.shiro/sessions/<id>/artifacts/` | Phiên | Có |
+| Artifact làm việc | `~/.shiro/sessions/<id>/artifacts/` | Phiên | Có |
 | Project instructions | `AGENTS.md` (do người viết) | Lâu dài | Có, chỉ đọc |
-| Memory dài hạn do agent ghi | `.shiro/memory/` | Lâu dài | `[CHƯA QUYẾT · OQ-10]` |
+| Memory dài hạn do agent ghi | `~/.shiro/memory/` (theo dự án, ADR-025) | Lâu dài | `[CHƯA QUYẾT · OQ-10]` |
 
 Mỗi mục failure memory gồm: chữ ký lỗi, cách sửa đã thử, kết quả. Mục đích là để agent không lặp lại cách sửa đã thất bại.
 
@@ -100,6 +100,7 @@ Model Registry (context window, ước lượng token), event log, Evaluation En
 - Nội dung file và output tool được đóng khung, ghi rõ nguồn, coi là dữ liệu không tin cậy.
 - Chỉ nạp project instructions từ vị trí tin cậy (gốc repo hoặc đường dẫn được cấu hình).
 - Lọc secrets trước khi đưa vào context.
+- Nội dung file bí mật mặc định không được đưa vào context (ADR-023, `security.md` §4.5).
 
 ## 10. Implementation Considerations
 

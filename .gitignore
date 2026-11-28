@@ -32,8 +32,8 @@ htmlcov/
 .env.*
 !.env.example
 
-# ---- Shiro runtime state ----
-# Chỉ ignore sessions/; phần còn lại của .shiro/ là cấu hình dự án (security.md §10)
+# ---- Shiro state (phòng hờ) ----
+# Shiro lưu cấu hình và state ở ~/.shiro/, không ghi vào repo (ADR-025); dòng dưới chỉ để phòng hờ.
 .shiro/sessions/
 
 # ---- IDE / OS ----
