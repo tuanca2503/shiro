@@ -1,0 +1,149 @@
+# Tool System
+
+> Draft 0.1 · 2026-11-28 · Liên quan: ADR-004, ADR-005, ADR-006
+
+## 1. Purpose
+
+Cho phép dùng số lượng lớn tool, mỗi nhóm tool là một plugin độc lập, trong khi vẫn giữ lượng token tối thiểu và giao diện đơn giản cho model.
+
+## 2. Scope
+
+- **Trong:** hợp đồng plugin, registry, giao thức khám phá, validate tham số, dispatch, kết quả có cấu trúc, danh mục tool.
+- **Ngoài:** chạy process, quyết định quyền, skill.
+
+## 3. Responsibilities
+
+1. Chỉ nạp manifest, không nạp code.
+2. Cung cấp giao thức khám phá cho model.
+3. Validate tham số theo JSON Schema.
+4. Kích hoạt plugin khi cần và dispatch lời gọi.
+5. Chuẩn hoá kết quả và lỗi.
+6. Công bố effects của từng tool cho Permission Gate.
+7. Gọi Permission Gate sau khi validate, trước khi thực thi. Đây là điểm gọi Gate duy nhất cho mọi tool call của model, cả tool pinned lẫn `tool_call`, vì chỉ Registry biết effects của tool thật nằm bên trong `tool_call`.
+
+## 4. Architecture
+
+### 4.1 Yêu cầu đã thống nhất `[THỐNG NHẤT · ADR-004]`
+
+- Mỗi tool group là một plugin, phát triển độc lập, không phải sửa lõi.
+- Lõi chỉ nạp metadata.
+- Khám phá theo tầng:
+  1. Danh sách nhóm + mô tả ngắn.
+  2. Danh sách tool trong nhóm (`name`, mô tả ngắn).
+  3. Mô tả đầy đủ và tham số của tool đã chọn.
+  4. Gọi tool.
+- Hỗ trợ tool riêng của tổ chức.
+
+### 4.2 Giao thức khám phá — phương án A `[ĐỀ XUẤT · ADR-005 · OQ-02]`
+
+Danh sách tool gửi tới provider **cố định trong suốt phiên**:
+
+| Tool | Vai trò |
+|---|---|
+| `tool_groups()` | Tầng 1. Nhóm có ≤3 tool trả kèm luôn danh sách tool |
+| `tool_list(group)` | Tầng 2 |
+| `tool_describe(tool)` | Tầng 3: mô tả, `input_schema`, effects, ví dụ |
+| `tool_search(query, limit)` | Đường tắt: tìm theo tên và mô tả (BM25) |
+| `tool_call(tool, arguments)` | Gọi tool đã khám phá |
+| Tool pinned | 5–7 tool dùng nhiều nhất, có schema đầy đủ, gọi native |
+
+Lý do:
+1. Thay đổi danh sách tool giữa phiên làm mất toàn bộ prompt cache.
+2. Đi ba lượt khám phá cho các tool dùng thường xuyên là lãng phí.
+
+Đánh đổi: `tool_call` nhận `arguments` là object chung, nên provider không ép được schema; lõi tự validate và trả lỗi chi tiết. Adapter có thể ánh xạ giao thức này sang cơ chế native của provider khi có.
+
+Phương án B (chèn schema vào danh sách tools mỗi khi khám phá): chính xác tham số hơn nhưng mất cache mỗi lần thêm. Không khuyến nghị làm mặc định.
+
+Ví dụ "tạo cho tôi file abc.py":
+- `operating_system.write` là tool pinned → gọi trực tiếp, 1 lượt.
+- Nếu là tool không pinned → `tool_groups` → `tool_list` → `tool_describe` → `tool_call`.
+
+### 4.3 Đặt tên tool
+
+- Tên đầy đủ có dạng `group.tool`, ví dụ `operating_system.write`.
+- Tool pinned có thể có alias ngắn hơn khi gửi cho model. `[ĐỀ XUẤT]`
+
+### 4.4 Runtime plugin `[ĐỀ XUẤT · ADR-006]`
+
+| Runtime | Dùng cho | Đặc điểm |
+|---|---|---|
+| `python` (trong process) | Tool lõi, tool cần hiệu năng | Import khi dùng lần đầu; lỗi được bắt tại ranh giới plugin |
+| `mcp` (ngoài process) | Tool viết bằng ngôn ngữ bất kỳ (C#, Node…), hệ thống ngoài | Một MCP server = một tool group; khởi động khi dùng lần đầu; transport theo OQ-13 |
+
+Không tạo thêm giao thức plugin thứ ba.
+
+### 4.5 Kết quả tool
+
+Mọi tool trả về `ToolResult` (`contracts.md` §3). Lỗi là dữ liệu dành cho model, không phải exception lan ra Core.
+
+### 4.6 Danh mục tool dự kiến
+
+**Tool kernel** (thuộc lõi):
+
+| Tool | Mục đích | Ưu tiên |
+|---|---|---|
+| Các meta-tool ở §4.2 | Khám phá và gọi tool | Core |
+| `finish(summary)` | Kết thúc job, kích hoạt verification | Core |
+| `ask_user(question)` | Hỏi người | Core |
+| `update_task`, `get_progress` | Theo dõi tiến độ | Core |
+| `skill_list`, `skill_load` | Nạp skill | Important |
+| `delegate`, `await_jobs` | Giao việc và chờ kết quả | Advanced (Phase 6) |
+
+**Tool group plugin:**
+
+| Group | Tool tiêu biểu | Effects | Pinned | Ưu tiên |
+|---|---|---|---|---|
+| `operating_system` | `read` (theo dải dòng), `write`, `edit`, `list_dir`, `glob`, `move`, `delete` | read / write / destructive | `read`, `write`, `edit`, `list_dir` | Core |
+| `search` | `grep`, `find_files` | read | `grep` | Core |
+| `shell` | `run`, `start_background`, `read_output`, `stop` | exec | `run` | Core |
+| `git` | `status`, `diff`, `log`, `show`, `blame`, `commit` | read / write | — | Core |
+| `build_test` | `detect_commands`, `run_tests` (kết quả có cấu trúc), `run_build`, `run_lint` | exec | — | Important |
+| `code_intel` | `repo_map`, `symbols`, `references`, `definition` | read | — | Important (OQ-07) |
+| `package` | Cài hoặc khôi phục dependency | exec / network | — | Important |
+| MCP do người dùng cấu hình | Tuỳ server | Khai báo trong cấu hình | — | Important |
+| `web` | `fetch` tài liệu | network | — | Advanced |
+| `browser` | Kiểm thử UI | exec / network | — | Advanced |
+| `database` | Truy vấn Oracle/PostgreSQL, mặc định chỉ đọc | read / write | — | Advanced (ứng viên MCP) |
+
+Thao tác worktree và merge **không** phải là tool cho model; chúng do Execution Engine thực hiện theo lệnh của runtime.
+
+## 5. Interfaces
+
+- **`ToolRegistry`:** `groups()`, `list(group)`, `describe(tool)`, `search(q)`, `dispatch(tool, args, ctx)`, `effects(tool)`.
+- **Plugin Python** cung cấp `describe()` và `invoke(tool, args, ctx)`. Plugin chỉ được truy cập hệ thống qua `ctx` (Execution Engine), không tự gọi subprocess. `[ĐỀ XUẤT]`
+- Schema manifest và meta-tool: `contracts.md`.
+
+## 6. Dependencies
+
+Plugin loader, Execution Engine, Permission Gate, MCP Python SDK chính thức.
+
+## 7. Data Flow
+
+Manifest → Registry → model khám phá → `tool_call` → validate → Permission Gate → kích hoạt plugin (lần đầu) → invoke → Execution Engine → ToolResult → Context Manager.
+
+## 8. Failure Handling
+
+| Tình huống | `error.code` | Xử lý |
+|---|---|---|
+| Tool không tồn tại | `unknown_tool` | Gợi ý tên gần nhất hoặc dùng `tool_search` |
+| Tham số sai | `invalid_arguments` | Trả về đường dẫn trường lỗi + schema rút gọn |
+| Plugin không khởi động được | `tool_unavailable` | Đánh dấu group không dùng được trong phiên |
+| Timeout | `timeout` | Kèm output một phần |
+| Plugin crash | `internal_error` | Bắt tại ranh giới, ghi event |
+
+## 9. Security Considerations
+
+- Effects do manifest khai báo, nhưng lõi mới là bên áp chính sách. Khai báo sai effects bị coi là lỗi nghiêm trọng (kiểm tra bằng conformance test).
+- Mô tả tool được đưa thẳng vào context. Vì vậy chỉ nạp plugin từ nguồn tin cậy (OQ-15).
+- Biến môi trường truyền cho MCP server phải được lọc qua allowlist.
+
+## 10. Implementation Considerations
+
+- Mô tả ngắn chính là bộ định tuyến. Mỗi plugin cần kèm bộ kiểm thử chọn tool (`testing/strategy.md` §5).
+- Giới hạn độ dài: `summary` ≤ 120 ký tự.
+- Danh sách tool pinned được chốt dựa trên số liệu sử dụng thực tế sau Phase 2.
+
+## 11. Open Questions
+
+OQ-02, OQ-04 (`shell` trên Windows), OQ-06 (định dạng `edit`), OQ-07, OQ-13, OQ-15.
