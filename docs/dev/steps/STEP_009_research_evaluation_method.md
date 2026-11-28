@@ -32,7 +32,7 @@ Step nằm trên đường găng ([DEPENDENCIES](../DEPENDENCIES.md) §3: 009 �
 6. Quy định cách giữ test ẩn khỏi agent (mục 4).
 7. Giao thức chạy (benchmark §6): ≥3 lần mỗi cấu hình; bản ghi cấu hình gồm commit Shiro, provider (`id` trong danh sách provider, ADR-023), model và version trả về, version registry, ngân sách, chế độ tự chủ, OS, shell (PowerShell hay Git Bash, I-02), nhiệt độ hoặc seed nếu provider hỗ trợ, thời điểm chạy, version bộ task; báo cáo tách cột "tự đo" và "bên thứ ba công bố".
 8. Baseline mini-swe-agent trên Windows: chạy thử trên task mẫu (Task 9) qua Git Bash hoặc phương án thay thế; ghi cấu hình cần thiết (chỉ cấu hình, không sửa mã upstream) và giới hạn gặp phải. Theo hiểu biết hiện tại mini-swe-agent gọi model qua LiteLLM — kiểm lại. Nếu đúng: cài trong venv riêng cho eval, ghim version và hash, tránh 1.82.7 và 1.82.8 ([reference-systems](../../research/reference-systems.md) §2), không thêm vào requirements của Shiro.
-9. Tạo một task mẫu không chứa code nội bộ: một project Python nhỏ chỉ dùng stdlib, đặt ở `bench/tasks/sample_001/` `[ĐỀ XUẤT]`, đúng đặc tả Task 5 (snapshot, mô tả, test ẩn, lời giải tham chiếu, metadata). Kèm hướng dẫn chạy tay trong PowerShell: chép snapshot ra thư mục tạm → chạy test ẩn → FAIL; áp lời giải → chạy lại → PASS.
+9. Tạo một task mẫu không chứa code nội bộ: một project Python nhỏ chỉ dùng stdlib, đặt ở `python/bench/tasks/sample_001/` `[ĐỀ XUẤT]`, đúng đặc tả Task 5 (snapshot, mô tả, test ẩn, lời giải tham chiếu, metadata). Kèm hướng dẫn chạy tay trong PowerShell: chép snapshot ra thư mục tạm → chạy test ẩn → FAIL; áp lời giải → chạy lại → PASS.
 10. Viết báo cáo `docs/research/t2-evaluation-method.md`. Cập nhật I-01 và I-02 trong [ISSUES.md](../ISSUES.md) (kết luận, link báo cáo); nếu kết luận khác giả định của I-01, cập nhật lý do `BLOCKED` trong file Step 085. Nếu tạo `docs/testing/eval-task-format.md`, thêm vào cây "Cấu trúc" của [docs/README.md](../../README.md) và link từ benchmark §4.
 
 ## 4. Technical Requirements
@@ -80,7 +80,7 @@ Step nằm trên đường găng ([DEPENDENCIES](../DEPENDENCIES.md) §3: 009 �
 |---|---|---|
 | Tài liệu | `docs/research/t2-evaluation-method.md` | Kết luận I-01, I-02; bảng phương án; phương pháp đo tác động; giao thức chạy; cách chạy baseline trên Windows |
 | Tài liệu | `docs/testing/eval-task-format.md` `[ĐỀ XUẤT]` | Đặc tả format task v0 và cách giữ test ẩn |
-| Task mẫu | `bench/tasks/sample_001/` `[ĐỀ XUẤT]` | Task mẫu stdlib, chạy tay được |
+| Task mẫu | `python/bench/tasks/sample_001/` `[ĐỀ XUẤT]` | Task mẫu stdlib, chạy tay được |
 | Tài liệu | `docs/dev/ISSUES.md`, `docs/dev/steps/STEP_085_terminal_bench.md`, `docs/README.md`, `docs/testing/benchmark-and-metrics.md` | Kết luận I-01/I-02, lý do BLOCKED của Step 085, link tới đặc tả |
 
 ## 7. Acceptance Criteria
@@ -97,7 +97,7 @@ Step nằm trên đường găng ([DEPENDENCIES](../DEPENDENCIES.md) §3: 009 �
 
 - **Unit:** Không áp dụng (Step nghiên cứu).
 - **Integration:** chạy task mẫu theo hướng dẫn trong PowerShell, ví dụ `python -m pytest <thư mục tạm>\tests -q` trên snapshot gốc → exit code khác 0; sau khi áp lời giải → `0`. Chạy mini-swe-agent trên task mẫu một lần với một provider trong danh sách dự kiến của team.
-- **Lệnh:** `ruff check bench`; `git status --porcelain` → chỉ có file dưới `docs/` và `bench/tasks/`.
+- **Lệnh:** `ruff check bench`; `git status --porcelain` → chỉ có file dưới `docs/` và `python/bench/tasks/`.
 - **Kiểm tra thủ công:** một người không tham gia viết task mẫu làm theo hướng dẫn và lặp lại được kết quả FAIL/PASS.
 
 ## 9. Status

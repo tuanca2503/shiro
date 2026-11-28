@@ -32,7 +32,7 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 6. Phân tích lỗi của cấp 1–2: phân loại mỗi task fail (chia việc sai, xung đột ngữ nghĩa, mất thông tin qua tầng, quyết định ngầm mâu thuẫn, vượt ngân sách, chạm giới hạn của multi-agent §4.8, lỗi hạ tầng). Đếm riêng các trường hợp mà một kênh nhắn tin trực tiếp giữa agent có thể đã tránh được lỗi (đầu vào cho OQ-23).
 7. Quyết định mặc định: dựa trên số đo, chủ dự án chọn mặc định của `orchestration.mode` (`0` hoặc `auto`); ghi bằng ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)); cập nhật cấu hình mặc định, planning-engine §4.2 và multi-agent §10 trong cùng thay đổi.
 8. OQ-23: phương án (a) chỉ job + artifact như hiện tại (khuyến nghị trong [open-questions](../../open-questions.md)); (b) kênh hạn chế (ví dụ ghi chú chung dạng artifact do manager phát cho các worker); (c) nhắn tin tự do giữa agent. Dữ liệu cần: số trường hợp ở task 6, chi phí token ước tính của mỗi phương án, và phần OQ-23 của nghiên cứu T10 ([landscape](../../research/landscape.md) §3) — T10 được gộp vào quyết định này và OQ-14 ở Step 074, không có Step riêng ([DEPENDENCIES.md](../DEPENDENCIES.md) §6). Người quyết định: chủ dự án. Kết quả: ADR mới đóng OQ-23; nếu chọn (b) hoặc (c) thì thêm Step mới (hậu tố chữ), không làm trong Step này.
-9. Báo cáo M6 ở `docs/testing/reports/m6.md` (quy ước của [docs/dev/README.md](../README.md) §7); kết quả máy của eval runner ở `bench/results/`. Báo cáo tách cột "tự đo" và "bên thứ ba" (benchmark §6), không chứa code nội bộ ([ISSUES I-12](../ISSUES.md#i-12)).
+9. Báo cáo M6 ở `docs/testing/reports/m6.md` (quy ước của [docs/dev/README.md](../README.md) §7); kết quả máy của eval runner ở `python/bench/results/`. Báo cáo tách cột "tự đo" và "bên thứ ba" (benchmark §6), không chứa code nội bộ ([ISSUES I-12](../ISSUES.md#i-12)).
 10. Điền bảng ở mục 4; cập nhật PROGRESS.md và roadmap.md (trạng thái Phase 6). Điều kiện không đạt → ghi Step phải làm lại, Phase 7 chưa mở.
 
 ## 4. Technical Requirements
@@ -74,7 +74,7 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | `docs/testing/reports/m6.md` | Số liệu 3 cấp, conflict, phân tích lỗi, bảng điều kiện |
-| Kết quả máy | `bench/results/` | Output của eval runner cho 3 cấp × ≥3 lần |
+| Kết quả máy | `python/bench/results/` | Output của eval runner cho 3 cấp × ≥3 lần |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR mặc định đa tác nhân; ADR đóng OQ-23 |
 | Cấu hình | `python/runtime/defaults/config.json` | Mặc định `orchestration.mode` theo ADR |
 | Tài liệu | `docs/planning/roadmap.md`, `docs/dev/PROGRESS.md`, `docs/architecture/planning-engine.md`, `docs/architecture/multi-agent.md` | Trạng thái Phase 6, mặc định đã chốt |

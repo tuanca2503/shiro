@@ -23,7 +23,7 @@ Phát hành nội bộ (ADR-002); không publish lên kho gói công khai `[Đ�
 ## 3. Tasks
 
 1. Kiểm trước: Step 084, 086, 089, 090 COMPLETED; ghi trạng thái Step 085, 087, 088 vào báo cáo (không chặn phát hành, nhưng mỗi mục phải có trạng thái và lý do).
-2. Báo cáo M7: eval v1 tập chính và tập held-out (lần đầu dùng held-out), ≥3 lần, so với baseline mini-swe-agent cùng model (Step 012) và với M2–M6; kết quả tối ưu (Step 086); quyết định OQ-20 (Step 089); Terminal-Bench (Step 085) ở cột tự đo/bên thứ ba, hoặc ghi `BLOCKED` kèm [ISSUES I-01](../ISSUES.md#i-01). Báo cáo ở `docs/testing/reports/m7.md` (quy ước của [docs/dev/README.md](../README.md) §7), kết quả máy của eval runner ở `bench/results/`; tách cột "tự đo" và "bên thứ ba"; không chứa code nội bộ.
+2. Báo cáo M7: eval v1 tập chính và tập held-out (lần đầu dùng held-out), ≥3 lần, so với baseline mini-swe-agent cùng model (Step 012) và với M2–M6; kết quả tối ưu (Step 086); quyết định OQ-20 (Step 089); Terminal-Bench (Step 085) ở cột tự đo/bên thứ ba, hoặc ghi `BLOCKED` kèm [ISSUES I-01](../ISSUES.md#i-01). Báo cáo ở `docs/testing/reports/m7.md` (quy ước của [docs/dev/README.md](../README.md) §7), kết quả máy của eval runner ở `python/bench/results/`; tách cột "tự đo" và "bên thứ ba"; không chứa code nội bộ.
 3. Contracts 1.0: rà contracts.md và schema trong `python/contracts/`; đổi `shiro_api` thành `"1.0"`. Cách xử lý manifest `0.x` (chấp nhận kèm cảnh báo hay từ chối) ghi trong ADR ở task 4 và áp trong plugin loader (Step 047).
 4. ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)) về chính sách version: `shiro_api` theo semver (MAJOR không tương thích, MINOR thêm tương thích, PATCH sửa lỗi); event schema là số nguyên tăng dần, mỗi lần tăng có hàm migration từ version trước, replay log cũ qua migration, log mới hơn bản hỗ trợ → `UnsupportedSchemaError`; version gói Python.
 5. Migration event: `python/runtime/migrations.py` `[ĐỀ XUẤT]` — registry migration theo version, gọi trước reducer khi replay; fixture event schema cũ trong `python/tests/fixtures/events/`.
@@ -76,7 +76,7 @@ Phát hành nội bộ (ADR-002); không publish lên kho gói công khai `[Đ�
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | `docs/testing/reports/m7.md` | Eval v1 + held-out, tối ưu, OQ-20, Terminal-Bench |
-| Kết quả máy | `bench/results/` | Output của eval runner cho tập chính và held-out |
+| Kết quả máy | `python/bench/results/` | Output của eval runner cho tập chính và held-out |
 | Contracts | `docs/design/contracts.md`, `python/contracts/` | `shiro_api: "1.0"` |
 | Module | `python/runtime/migrations.py` | Migration event schema |
 | Gói | `dist/shiro-1.0.0-*.whl` (không commit) | Wheel nội bộ |
@@ -93,14 +93,14 @@ Phát hành nội bộ (ADR-002); không publish lên kho gói công khai `[Đ�
 - [ ] AC5. Wheel `shiro-1.0.0-*.whl` build được; cài trên Windows sạch theo `installation.md`; log smoke qua HTTP (server, request không token bị từ chối, session, job cấp 0, `status()` có provider, dừng) được lưu và dẫn trong nhật ký; log không chứa giá trị token.
 - [ ] AC6. `CHANGELOG.md` có mục `1.0.0` với phần giới hạn đã biết; `docs/dev/RELEASE.md` có checklist và mọi mục đã đánh dấu cho bản 1.0.
 - [ ] AC7. `git cat-file -t v1.0.0` trả `tag` (tag annotated) trên commit phát hành; nhật ký ghi hash commit và phê duyệt push của chủ dự án.
-- [ ] AC8. Trên commit phát hành: `python -m pytest python -q` (không gồm `live`) pass; `ruff check .` và `ruff format --check .` sạch; `python scripts/check_docs.py` sạch; test phân lớp của Step 016 và test thư mục dự trù của Step 014 pass.
+- [ ] AC8. Trên commit phát hành: `python -m pytest python -q` (không gồm `live`) pass; `ruff check .` và `ruff format --check .` sạch; `python python/scripts/check_docs.py` sạch; test phân lớp của Step 016 và thư mục dự trù chỉ có `README.md`.
 
 ## 8. Testing
 
 - **Unit / contract:** migration event với fixture; plugin loader với manifest `0.x` và `1.0`.
 - **Cài sạch:** cài wheel trên Windows sạch, chạy smoke qua HTTP.
 - **Đo:** eval runner trên eval v1 tập chính và held-out, ≥3 lần.
-- **Lệnh:** `python -m pytest python -q`; `ruff check .`; `ruff format --check .`; `python scripts/check_docs.py`; `pip wheel . --no-deps -w dist`.
+- **Lệnh:** `python -m pytest python -q`; `ruff check .`; `ruff format --check .`; `python python/scripts/check_docs.py`; `python -m pip wheel python --no-deps -w python/dist`.
 
 ## 9. Status
 

@@ -34,7 +34,7 @@ Lưu ý: plugin `runtime: python` chạy trong process của lõi. Nếu lõi đ
 
 **Giao thức đo:**
 - Thời gian đo ≥3 lần trên cùng máy Windows, ghi cấu hình (commit, version Python, provider/model, OS, phần cứng).
-- Số đo tính bằng script đặt trong `bench/` hoặc `scripts/`, chạy lại được, đọc dữ liệu từ event log đã lưu (không gọi model khi tính lại).
+- Số đo tính bằng script đặt trong `python/bench/` hoặc `python/scripts/`, chạy lại được, đọc dữ liệu từ event log đã lưu (không gọi model khi tính lại).
 
 **Bảo mật:**
 - Báo cáo không chứa code của repo nội bộ hay giá trị secret.
@@ -56,8 +56,8 @@ Lưu ý: plugin `runtime: python` chạy trong process của lõi. Nếu lõi đ
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | `docs/testing/reports/oq20-core-language.md` | 5 nhóm chỉ số, tiêu chí, phân tích phương án |
-| Kết quả máy | `bench/results/` | Số đo thô do script sinh ra |
-| Script | `bench/` hoặc `scripts/` | Script tính overhead, bộ nhớ, khởi động, lỗi hệ thống |
+| Kết quả máy | `python/bench/results/` | Số đo thô do script sinh ra |
+| Script | `python/bench/` hoặc `python/scripts/` | Script tính overhead, bộ nhớ, khởi động, lỗi hệ thống |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-20 |
 
 ## 7. Acceptance Criteria

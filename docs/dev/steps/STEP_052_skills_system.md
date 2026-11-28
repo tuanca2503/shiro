@@ -9,7 +9,7 @@ Agent nạp được tri thức và quy trình theo nhu cầu bằng skill theo 
 
 ## 2. Description
 
-[skills-system](../../architecture/skills-system.md) §4.2–§4.3 (ADR-016): skill là thư mục có `SKILL.md` (frontmatter `name`, `description`, `metadata.shiro-roles`) và tuỳ chọn `scripts/`, `references/`, `assets/`; skill không tự thực thi; tài nguyên phụ đọc bằng `operating_system.read`; script chạy bằng `shell.run` qua Permission Gate và không tự chạy khi nạp. §10: viết skill theo lỗi thực tế trong eval, không viết trước theo cảm tính.
+[skills-system](../../architecture/skills-system.md) §4.2–§4.3 (ADR-016): skill là thư mục có `SKILL.md` (frontmatter `name`, `description`, `metadata.shiro-roles`) và tuỳ chọn `python/scripts/`, `references/`, `assets/`; skill không tự thực thi; tài nguyên phụ đọc bằng `operating_system.read`; script chạy bằng `shell.run` qua Permission Gate và không tự chạy khi nạp. §10: viết skill theo lỗi thực tế trong eval, không viết trước theo cảm tính.
 
 Stack của skill theo ADR-027 (đóng OQ-05): C#/.NET, PL/SQL Oracle (stack đặc thù của team), Python; hoãn PostgreSQL, React/React Native, C++. Ở MVP danh sách skill dùng chung với danh sách eval; tách danh sách hoặc đổi stack cần ADR mới.
 
@@ -35,7 +35,7 @@ Hai điểm cần giải quyết so với kiến trúc hiện tại `[ĐỀ XU�
    - Tách frontmatter giữa hai dòng `---` ở đầu file. Cấu hình dùng JSON (ADR-031) nên dự án không có thư viện YAML; viết parser cho tập con dùng trong frontmatter (cặp `key: value` một cấp, chuỗi có/không ngoặc, map `metadata:` một cấp, list dạng `[a, b]`) và từ chối mọi cú pháp khác `[ĐỀ XUẤT]` (không thêm dependency chỉ để đọc frontmatter — ADR-019).
    - Validate theo spec: `name` 1–64 ký tự, chữ thường/số/gạch nối, không bắt đầu/kết thúc bằng gạch nối, trùng tên thư mục; `description` 1–1024 ký tự.
    - `metadata.shiro-roles`: nhận list hoặc chuỗi các id cách nhau bởi khoảng trắng; vì spec có thể quy định giá trị `metadata` là chuỗi, skill mẫu viết dạng chuỗi để tương thích công cụ kiểm của hệ sinh thái `[ĐỀ XUẤT · ISSUES I-23]`.
-   - Liệt kê tài nguyên trong `scripts/`, `references/`, `assets/` (độ sâu ≤3, ≤200 file), bỏ file khớp `is_secret_path` (Step 017).
+   - Liệt kê tài nguyên trong `python/scripts/`, `references/`, `assets/` (độ sâu ≤3, ≤200 file), bỏ file khớp `is_secret_path` (Step 017).
 3. Đăng ký `KindHandler` cho `skill` vào loader của Step 047: thư mục có `SKILL.md` trong nguồn được phép; digest và bản ghim như plugin khác; skill lỗi bị bỏ kèm `plugin_failed` và lý do.
 4. Trong `python/skills/registry.py`, hiện thực `SkillRegistry` (interface ở mục 4). Skill hiển thị với agent khi: tên có trong `AgentSpec.skills`, và `shiro-roles` rỗng hoặc chứa `agent.id`. `catalog(agent)` trả tên + mô tả, sắp theo tên, tổng không vượt trần token cho L2 (mặc định 2.000 token ước lượng `[ĐỀ XUẤT]`); vượt thì cắt mô tả và thêm "…".
 5. Nối danh mục skill vào L2 qua dữ liệu Core truyền cho Context Manager (Step 036), cùng chỗ với danh mục tool group; nội dung `SKILL.md` không bao giờ vào L0–L4.
@@ -110,7 +110,7 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 | Module | `python/skills/loader.py`, `python/skills/registry.py` | Đọc `SKILL.md`, `SkillRegistry`, handler `kind: skill` |
 | Module | `python/runtime/skill_tools.py` | Tool kernel `skill_list`, `skill_load` |
 | Module | `python/execution/workspace.py` | `extra_read_roots` chỉ đọc |
-| Skill | `python/skills/builtin/<skill>/SKILL.md` (+ `references/`, `scripts/` nếu cần) | 3–5 skill đầu tiên |
+| Skill | `python/skills/builtin/<skill>/SKILL.md` (+ `references/`, `python/scripts/` nếu cần) | 3–5 skill đầu tiên |
 | Cấu hình | `python/runtime/defaults/agents/default.json` | Thêm skill vào AgentSpec mặc định |
 | Test | `python/tests/unit/skills/`, `python/tests/unit/runtime/test_skill_tools.py` | Unit và scripted-agent test |
 | Fixture | `python/tests/fixtures/skills/` | Skill hợp lệ và skill lỗi |
@@ -123,7 +123,7 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 - [ ] AC3. Kịch bản 10 lượt có `skill_list` và 2 lần `skill_load`: sha256 của tool definitions giống nhau ở cả 10 request; nội dung skill nằm trong tool result.
 - [ ] AC4. Agent không có skill trong `AgentSpec.skills`: `skill_list` không trả skill đó, `skill_load` → `permission_denied`. Skill có `shiro-roles: "test.worker"` với agent `code.worker` → cùng kết quả. Tên lạ → `invalid_arguments` có gợi ý.
 - [ ] AC5. `operating_system.read` đọc được một file trong `references/` của skill theo đường dẫn trong `resources`; `operating_system.write` vào thư mục skill → bị chặn bởi chính sách đường dẫn; file `.env` đặt trong thư mục skill không có trong `resources` và không đọc được.
-- [ ] AC6. `skill_load` một skill có `scripts/`: bộ đếm spawn của runner = 0. Chạy script đó bằng `shell.run` ở chế độ `ask` → có event `approval_requested`.
+- [ ] AC6. `skill_load` một skill có `python/scripts/`: bộ đếm spawn của runner = 0. Chạy script đó bằng `shell.run` ở chế độ `ask` → có event `approval_requested`.
 - [ ] AC7. Thân `SKILL.md` 50.000 ký tự → `content` ≤20.000 ký tự, `truncated: true`, `hint` có đường dẫn và `start_line`.
 - [ ] AC8. `python/skills/builtin/` có 3–5 skill qua được loader; mỗi skill có `metadata.shiro-target-failure` trỏ tới một mục lỗi trong báo cáo M2; bảng "skill → lỗi M2" ghi trong bằng chứng ở mục 9; AgentSpec mặc định liệt kê các skill này.
 - [ ] AC9. Smoke eval (Step 044) chạy ≥3 lần với skill bật; tỷ lệ thành công không thấp hơn kết quả smoke của M2 quá biên dao động đặt ở Step 012; số liệu ghi trong bằng chứng.

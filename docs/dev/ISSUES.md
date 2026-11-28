@@ -81,7 +81,7 @@
 
 **Thư mục mới ngoài bố cục overview §10**
 
-- **Mô tả:** kế hoạch cần thêm: `bench/` (eval runner, test chọn tool), `scripts/` (kiểm tra, script nghiên cứu), `.github/workflows/`, `docs/guides/`, `python/runtime/defaults/` (cấu hình, agent và prompt mặc định), `python/tools/builtin/`, `python/skills/builtin/`, `python/multi_agent/teams/`, `python/tests/{unit,integration,e2e,security,fixtures}/`.
+- **Mô tả:** kế hoạch cần thêm: `python/bench/` (eval runner, test chọn tool), `python/scripts/` (kiểm tra, script nghiên cứu), `.github/workflows/`, `docs/guides/`, `python/runtime/defaults/` (cấu hình, agent và prompt mặc định), `python/tools/builtin/`, `python/skills/builtin/`, `python/multi_agent/teams/`, `python/tests/{unit,integration,e2e,security,fixtures}/`.
 - **Ảnh hưởng:** Step 015, 016, 041, 044, 047, 052, 076.
 - **Đề xuất:** chấp nhận; mỗi Step tạo thư mục mới cập nhật overview §10 trong cùng thay đổi.
 

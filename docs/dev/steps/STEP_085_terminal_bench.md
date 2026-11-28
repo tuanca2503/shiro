@@ -26,10 +26,10 @@ Có số tham khảo của Shiro trên Terminal-Bench 2.0 chạy qua Harbor đ�
 
 1. Kiểm điều kiện gỡ: có ADR mở phạm vi hoặc kết luận của Step 009. Chưa có → giữ `BLOCKED`, không làm các task sau.
 2. Đọc tài liệu Harbor và Terminal-Bench 2.0 tại thời điểm làm (version, cách đăng ký agent, cách chấm); ghi version ghim vào báo cáo; kiểm lại các giả định của I-01.
-3. Dựng môi trường đúng phạm vi ADR (ví dụ máy hoặc VM Linux chỉ dùng cho eval). Không thêm code vào `python/platforms/posix/` hay `python/interfaces/cli/` trừ khi ADR mở lại tường minh (test của Step 014 kiểm điều này).
-4. Viết adapter trong `bench/terminal_bench/` `[ĐỀ XUẤT]`: Harbor gọi Shiro qua HTTP API (không qua CLI, ADR-022), chuyển mô tả task thành request, thu kết quả; cấu hình (provider và model theo ADR-023, ngân sách, chế độ tự chủ) ghi đầy đủ.
+3. Dựng môi trường đúng phạm vi ADR (ví dụ máy hoặc VM Linux chỉ dùng cho eval). Không thêm code vào `python/platforms/posix/` hay `python/interfaces/cli/` trừ khi ADR mở lại tường minh (hai thư mục này chỉ có `README.md`, kiểm bằng `git ls-files`).
+4. Viết adapter trong `python/bench/terminal_bench/` `[ĐỀ XUẤT]`: Harbor gọi Shiro qua HTTP API (không qua CLI, ADR-022), chuyển mô tả task thành request, thu kết quả; cấu hình (provider và model theo ADR-023, ngân sách, chế độ tự chủ) ghi đầy đủ.
 5. Chạy toàn bộ task ≥3 lần (benchmark §6) với cùng model của một agent tham chiếu có số công bố (nếu có); ghi đủ cấu hình.
-6. Báo cáo `docs/testing/reports/terminal-bench.md` (quy ước của [docs/dev/README.md](../README.md) §7): bảng tách cột "tự đo" và "bên thứ ba công bố" (nguồn, ngày); phân loại lỗi. Kết quả máy của Harbor ở `bench/results/`.
+6. Báo cáo `docs/testing/reports/terminal-bench.md` (quy ước của [docs/dev/README.md](../README.md) §7): bảng tách cột "tự đo" và "bên thứ ba công bố" (nguồn, ngày); phân loại lỗi. Kết quả máy của Harbor ở `python/bench/results/`.
 
 ## 4. Technical Requirements
 
@@ -57,9 +57,9 @@ Có số tham khảo của Shiro trên Terminal-Bench 2.0 chạy qua Harbor đ�
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Code | `bench/terminal_bench/` | Adapter Harbor → HTTP API của Shiro (chỉ khi đã gỡ chặn) |
+| Code | `python/bench/terminal_bench/` | Adapter Harbor → HTTP API của Shiro (chỉ khi đã gỡ chặn) |
 | Báo cáo | `docs/testing/reports/terminal-bench.md` | Cột tự đo / bên thứ ba, cấu hình, phân loại lỗi |
-| Kết quả máy | `bench/results/` | Output của Harbor cho từng lần chạy |
+| Kết quả máy | `python/bench/results/` | Output của Harbor cho từng lần chạy |
 
 ## 7. Acceptance Criteria
 

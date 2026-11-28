@@ -255,13 +255,14 @@
 
 - **Bối cảnh:** chủ dự án chuyển khung code vào thư mục `python/` (2026-11-28) và chọn giữ dạng phẳng: nội dung package nằm thẳng trong `python/`, không có thư mục `shiro/` bên trong. Ở dạng này `import shiro` không chạy được nếu không khai ánh xạ. Thư mục con `platform/` còn che module chuẩn `platform` của Python mỗi khi `python/` nằm trên `sys.path` (ví dụ chạy `python -m pytest` trong `python/`), làm pytest và nhiều thư viện lỗi.
 - **Quyết định (2026-11-28):**
-  - Project Python nằm trong `python/`: `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`, venv `python/.venv`.
+  - Project Python nằm trong `python/`: `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`, `README.md` (cài đặt, lệnh kiểm tra), `.gitignore` của project, venv `python/.venv`.
   - Bố cục phẳng: thư mục `python/` chính là package. Tên import vẫn là `shiro` (ADR-029), nhờ khai `package-dir = {"shiro" = "."}` cho setuptools; khi dev, package được cài ở chế độ editable. Mỗi package con mới phải thêm vào danh sách `packages` trong `pyproject.toml`.
   - Đổi `platform/` thành `platforms/`. Tên package con không được trùng tên module chuẩn của Python (`sys.stdlib_module_names`).
   - Test nằm trong `python/tests/`, không phải package con (không có `__init__.py`, không vào wheel). Bỏ test khung kiểm cấu trúc package của Step 014.
   - Python 3.15 là bản dùng lâu dài cho dev và CI; `requires-python = ">=3.15"`. Đóng I-17 trong `dev/ISSUES.md`.
   - Đường dẫn trong tài liệu tính từ gốc repo (`python/core/…`, `python/tests/…`). Lệnh chạy ở gốc repo, dùng Python của `python/.venv`. Tên module viết theo tên import (`shiro.core`, `shiro.platforms.windows`).
-  - Công cụ dev không thuộc package (`bench/`, `scripts/`) đặt ở gốc repo `[ĐỀ XUẤT]`.
+  - Công cụ dev viết bằng Python nhưng không thuộc package (`python/bench/`, `python/scripts/`) cũng nằm trong `python/`; chúng không có trong danh sách `packages` nên không vào wheel.
+  - Gốc repo chỉ còn `docs/`, `python/`, `.github/` (CI, đường dẫn do GitHub quy định), một `README.md` ngắn và một `.gitignore` cho file dùng chung toàn repo (`.env*`, file IDE/OS, `.claude/settings.local.json`).
 - **Hệ quả:**
   - Thư mục dự trù của ADR-022 nay là `python/interfaces/cli/` và `python/platforms/posix/`; lớp phụ thuộc hệ điều hành là `shiro.platforms`.
   - setuptools là build backend. Bản cài editable hiện dùng build isolation của pip; Step 015 ghim version và hash của setuptools cho CI rồi cài với `--no-build-isolation` (ADR-019).

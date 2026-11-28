@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Có `docs/research/t7-provider-tool-calling.md` với số đo cho từng provider trong danh sách mà team dự định dùng (ADR-023), gồm ít nhất một model local nếu team có: tỷ lệ tool call đúng schema, gọi song song, strict schema, hành vi khi có 50+ tool, khả năng đi hết chuỗi khám phá qua meta-tool, cache, parser tool call của vLLM, context window và max output thực tế, giá. Báo cáo kết luận model nào cần chế độ `text` ([Step 025](STEP_025_text_tool_calling.md)), model local nào hay lỗi ở bước khám phá tool và cần `pinned_extra` ([Step 048](STEP_048_tool_discovery.md)), và có bảng hồ sơ provider theo contracts §7 làm dữ liệu cho Model Registry v0 ([Step 026](STEP_026_model_registry.md)). Script thăm dò nằm ở `scripts/research/t7/`, chỉ dùng stdlib.
+Có `docs/research/t7-provider-tool-calling.md` với số đo cho từng provider trong danh sách mà team dự định dùng (ADR-023), gồm ít nhất một model local nếu team có: tỷ lệ tool call đúng schema, gọi song song, strict schema, hành vi khi có 50+ tool, khả năng đi hết chuỗi khám phá qua meta-tool, cache, parser tool call của vLLM, context window và max output thực tế, giá. Báo cáo kết luận model nào cần chế độ `text` ([Step 025](STEP_025_text_tool_calling.md)), model local nào hay lỗi ở bước khám phá tool và cần `pinned_extra` ([Step 048](STEP_048_tool_discovery.md)), và có bảng hồ sơ provider theo contracts §7 làm dữ liệu cho Model Registry v0 ([Step 026](STEP_026_model_registry.md)). Script thăm dò nằm ở `python/scripts/research/t7/`, chỉ dùng stdlib.
 
 ## 2. Description
 
@@ -27,7 +27,7 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 ## 3. Tasks
 
 1. Lập danh sách provider dự kiến của team, do chủ dự án cung cấp và xác nhận: `id`, `base_url` (URL nội bộ chỉ ghi dạng tên cấu hình), `model`, `adapter` dự kiến, tên biến môi trường chứa key. Với model local qua vLLM: version vLLM, `--tool-call-parser`, chat template.
-2. Viết script trong `scripts/research/t7/`, chỉ dùng stdlib (`urllib.request`, `json`, `ssl`, `time`, `argparse`): một module gọi từng định dạng API; một bộ kịch bản thăm dò; mỗi lần chạy ghi một file kết quả JSON. Có `README.md` ghi cách chạy và tên biến môi trường chứa key.
+2. Viết script trong `python/scripts/research/t7/`, chỉ dùng stdlib (`urllib.request`, `json`, `ssl`, `time`, `argparse`): một module gọi từng định dạng API; một bộ kịch bản thăm dò; mỗi lần chạy ghi một file kết quả JSON. Có `README.md` ghi cách chạy và tên biến môi trường chứa key.
 3. Kịch bản thăm dò, dữ liệu tổng hợp, mỗi model ≥20 lượt gọi tool cho mỗi kịch bản chính:
    - **Đúng schema:** 5–8 tool có schema khác nhau (enum, object lồng, array, `required`); đếm lời gọi sai schema và lời gọi tool không tồn tại (Tool call error rate, [benchmark](../../testing/benchmark-and-metrics.md) §5).
    - **Gọi song song:** yêu cầu cần ≥2 tool độc lập; model có trả nhiều tool call trong một lượt không; có tôn trọng tuỳ chọn tắt song song không.
@@ -44,18 +44,18 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
    - Model nào đặt `tool_calling: text` (ví dụ tỷ lệ lỗi schema vượt X% — X do Step này đề xuất).
    - Model local nào cần `pinned_extra` và tool nào nên nạp thêm (ví dụ tỷ lệ đi hết chuỗi khám phá dưới Y% — Y do Step này đề xuất).
    - Khuyến nghị cho Step 022 (tham số vLLM, Chat Completions hay Responses), Step 025, Step 026, Step 048; chọn 2 model cho baseline ở Step 012 từ danh sách (gồm một model local nếu team dùng).
-8. Trước khi commit: chạy kiểm tra secret ở AC7 trên `scripts/research/t7/`, kể cả thư mục kết quả.
+8. Trước khi commit: chạy kiểm tra secret ở AC7 trên `python/scripts/research/t7/`, kể cả thư mục kết quả.
 
 ## 4. Technical Requirements
 
 **Script:**
-- Chạy bằng `python -I scripts/research/t7/<script>.py`; không import `shiro`; không thêm dependency.
+- Chạy bằng `python -I python/scripts/research/t7/<script>.py`; không import `shiro`; không thêm dependency.
 - Tham số: `id` provider, kịch bản, số lượt, thư mục kết quả. `--dry-run` in request đã che key và không gọi mạng.
 - Retry tối thiểu cho 429 và 5xx, có backoff, tôn trọng `retry-after`; dừng khi vượt ngân sách đã duyệt.
 
 **Dữ liệu:**
 - Prompt, tool và nội dung đều tổng hợp; không có code hay dữ liệu nội bộ ([ISSUES I-12](../ISSUES.md#i-12)).
-- Kết quả thô lưu ở `scripts/research/t7/results/` dạng JSON: request đã che header, response, usage, độ trễ, thời điểm, `id` provider.
+- Kết quả thô lưu ở `python/scripts/research/t7/results/` dạng JSON: request đã che header, response, usage, độ trễ, thời điểm, `id` provider.
 
 **Bảo mật:**
 - Key chỉ đọc từ biến môi trường theo tham chiếu trong danh sách provider. Không ghi key, header `Authorization` / `x-api-key` hay query chứa key ra file, log, stdout hoặc thông điệp exception. Khi lỗi HTTP chỉ ghi status và body đã che.
@@ -79,8 +79,8 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Tài liệu | `docs/research/t7-provider-tool-calling.md` | Số đo từng model, bảng hồ sơ theo contracts §7, kết luận `native`/`text` và `pinned_extra`, khuyến nghị cho Step 012, 022, 025, 026, 048 |
-| Script | `scripts/research/t7/` | Script thăm dò chỉ dùng stdlib, kèm `README.md` |
-| Dữ liệu | `scripts/research/t7/results/*.json` | Kết quả thô từng lần chạy, không có key |
+| Script | `python/scripts/research/t7/` | Script thăm dò chỉ dùng stdlib, kèm `README.md` |
+| Dữ liệu | `python/scripts/research/t7/results/*.json` | Kết quả thô từng lần chạy, không có key |
 
 ## 7. Acceptance Criteria
 
@@ -89,15 +89,15 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 - [ ] AC3. Bảng hồ sơ có một dòng cho mỗi provider với đủ trường của contracts §7 (trừ `eval`); `api_key` chỉ ở dạng `env:<TÊN_BIẾN>`; mỗi giá trị có nguồn.
 - [ ] AC4. Báo cáo ghi ngày đo, version model trả về và tổng chi phí thực tế; tổng chi phí ≤ ngân sách đã duyệt.
 - [ ] AC5. Mỗi model có kết luận `native` hoặc `text`; mỗi model local có kết luận cần hay không cần `pinned_extra` (kèm danh sách tool nếu cần); mọi kết luận có ngưỡng và số liệu dẫn tới.
-- [ ] AC6. `python -I scripts/research/t7/<script>.py --dry-run …` chạy được khi không có mạng và không in giá trị key.
-- [ ] AC7. `git grep -n -i -E "(sk-[a-z0-9_-]{10,}|aiza[0-9a-z_-]{20,}|bearer [a-z0-9._-]{20,})" -- scripts/research/t7` → rỗng.
+- [ ] AC6. `python -I python/scripts/research/t7/<script>.py --dry-run …` chạy được khi không có mạng và không in giá trị key.
+- [ ] AC7. `git grep -n -i -E "(sk-[a-z0-9_-]{10,}|aiza[0-9a-z_-]{20,}|bearer [a-z0-9._-]{20,})" -- python/scripts/research/t7` → rỗng.
 - [ ] AC8. Script chỉ import module stdlib (kiểm danh sách import); `python/` và `python/requirements*.txt` không đổi.
 
 ## 8. Testing
 
 - **Unit:** Không bắt buộc (script nghiên cứu). Nếu có hàm che key, kiểm bằng vài assert trong chính script ở chế độ `--self-check` `[ĐỀ XUẤT]`.
 - **Integration:** `--dry-run` cho từng định dạng API; một lần chạy thật với 1 provider × 1 kịch bản × 3 lượt trước khi chạy đủ.
-- **Lệnh:** `ruff check scripts/research/t7`; lệnh `git grep` ở AC7.
+- **Lệnh:** `ruff check python/scripts/research/t7`; lệnh `git grep` ở AC7.
 - **Kiểm tra thủ công:** mở ngẫu nhiên 3 file kết quả, xác nhận không có header bí mật và số liệu trong báo cáo tính đúng từ file thô.
 
 ## 9. Status

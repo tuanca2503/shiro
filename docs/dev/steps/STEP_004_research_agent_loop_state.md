@@ -28,7 +28,7 @@ Kết quả đọc mã còn là đầu vào cho Agent Core (điều kiện dừn
 1. Đọc nguồn ở [landscape](../../research/landscape.md) §4 (Codex agent loop, OpenHands SDK paper và repo, pi repo và bài viết, mini-swe-agent repo), [reference-systems](../../research/reference-systems.md) §1 (Codex, OpenHands, pi, mini-swe-agent) và §3 (arXiv 2609.20804, 2604.03515), cùng nghiên cứu harness 11 hệ thống (arXiv 2609.00006). Với mỗi nguồn mã, ghi commit hoặc version và ngày đọc.
 2. Với mỗi hệ thống, trả lời 5 câu hỏi: (a) cấu trúc vòng lặp (đơn vị lượt, ai quyết định dừng); (b) điều kiện dừng (số lượt, ngân sách, lỗi, người dùng); (c) lưu state và resume (định dạng, thời điểm ghi, cái gì tái dựng được); (d) tool call song song (khi nào, ràng buộc thứ tự); (e) cancellation (huỷ lời gọi model, huỷ tool, dọn state). Ghi thành bảng hệ thống × câu hỏi, mỗi ô dẫn nguồn (file và dòng, hoặc mục tài liệu).
 3. So sánh với [agent-core](../../architecture/agent-core.md) §4.2–§4.4 và agent-runtime §4.2, §7, §8: điểm khớp, điểm thiếu, đề xuất `[ĐỀ XUẤT]` (ví dụ quy tắc "song song chỉ khi đều chỉ đọc").
-4. Viết prototype tạm ở `scripts/research/t1/` `[ĐỀ XUẤT]`, chỉ dùng stdlib (`json`, `sqlite3`, `os`, `time`, `subprocess`, `asyncio`). Hai backend cùng interface ở mục 4. Envelope theo [contracts](../../design/contracts.md) §9. Payload tổng hợp, seed cố định, phân bố kích thước cố định (ví dụ 70% khoảng 200 B, 25% khoảng 2 KiB, 5% khoảng 32 KiB `[ĐỀ XUẤT]`).
+4. Viết prototype tạm ở `python/scripts/research/t1/` `[ĐỀ XUẤT]`, chỉ dùng stdlib (`json`, `sqlite3`, `os`, `time`, `subprocess`, `asyncio`). Hai backend cùng interface ở mục 4. Envelope theo [contracts](../../design/contracts.md) §9. Payload tổng hợp, seed cố định, phân bố kích thước cố định (ví dụ 70% khoảng 200 B, 25% khoảng 2 KiB, 5% khoảng 32 KiB `[ĐỀ XUẤT]`).
 5. Đo cho cả hai backend. Mỗi phép đo chạy ≥3 lần, báo trung vị và min–max:
    - Append 10k event với fsync mỗi event (`always`) và không fsync hoặc fsync theo chu kỳ (`interval`): throughput; latency p50/p95/p99 của mỗi append. Với SQLite: `journal_mode=WAL`, thử `synchronous=FULL` và `NORMAL`.
    - Replay 10k event (đọc + parse): tổng thời gian.
@@ -37,7 +37,7 @@ Kết quả đọc mã còn là đầu vào cho Agent Core (điều kiện dừn
    - Kích thước file trên đĩa cho 10k event.
    - Ghi đồng thời từ nhiều job (chuẩn bị Phase 6): N = 1, 4, 16 coroutine trong cùng process, ghi qua một writer có khoá (mô hình của Step 019). Ghi nhận thêm hành vi khi 2 process cùng ghi một file, chỉ để biết rủi ro.
 6. Ghi cấu hình máy vào báo cáo: CPU, RAM, loại ổ (SSD/HDD), hệ thống file, bản Windows, version Python, `sqlite3.sqlite_version`, trạng thái quét real-time của Defender trên thư mục đo.
-7. Commit prototype và kết quả thô (JSON hoặc CSV, không có dữ liệu thật) trong một commit, ghi hash vào báo cáo để tái hiện được; xoá `scripts/research/t1/` ở commit kế tiếp.
+7. Commit prototype và kết quả thô (JSON hoặc CSV, không có dữ liệu thật) trong một commit, ghi hash vào báo cáo để tái hiện được; xoá `python/scripts/research/t1/` ở commit kế tiếp.
 8. Viết `docs/research/t1-agent-loop-state.md`: nguồn; bảng 5 câu hỏi; bảng số đo cho cả hai backend; phân tích; khuyến nghị cho Step 019, 037, 039.
 9. Trình chủ dự án kết quả. Viết ADR mới (số kế tiếp trong decisions.md) đóng OQ-08, ghi: backend được chọn và lý do; chiến lược fsync (mặc định `always` hay `interval`, chu kỳ, cam kết với event đã trả về cho caller); cách phát hiện đuôi hỏng (JSONL: dòng cuối không trọn hoặc JSON lỗi; SQLite: dựa vào transaction) và cách xử lý (cắt về bản ghi hợp lệ cuối, báo `repaired`); ngưỡng hiệu năng tham chiếu cho Step 019 (append p95, replay 10k). Trong [open-questions.md](../../open-questions.md), đổi ô "Cách quyết định / khuyến nghị" của OQ-08 thành `**Đã chốt** (ADR-xxx): <tóm tắt>`, giống các dòng OQ-01..03.
 10. Cập nhật agent-runtime §4.2 (thay `[CHƯA QUYẾT · OQ-08]` bằng tham chiếu ADR mới), [lifecycle](../../design/lifecycle-and-data-flow.md) §6 (tên file event log), và agent-core.md nếu đề xuất ở Task 3 được chủ dự án chấp nhận.
@@ -85,7 +85,7 @@ class Store(Protocol):
 | Tài liệu | `docs/research/t1-agent-loop-state.md` | Bảng 4 hệ thống × 5 câu hỏi, số đo JSONL/SQLite, cấu hình máy, khuyến nghị |
 | ADR | `docs/design/decisions.md` | ADR mới đóng OQ-08: backend, fsync, xử lý đuôi hỏng, ngưỡng hiệu năng |
 | Tài liệu | `docs/open-questions.md`, `docs/architecture/agent-runtime.md`, `docs/design/lifecycle-and-data-flow.md`, `docs/architecture/agent-core.md` (nếu cần) | Đóng OQ-08, cập nhật tham chiếu |
-| Script tạm | `scripts/research/t1/` | Prototype + kết quả thô; xoá sau khi có số đo, hash commit ghi trong báo cáo |
+| Script tạm | `python/scripts/research/t1/` | Prototype + kết quả thô; xoá sau khi có số đo, hash commit ghi trong báo cáo |
 
 ## 7. Acceptance Criteria
 
@@ -95,13 +95,13 @@ class Store(Protocol):
 - [ ] AC4. Test kill 20 lần: báo cáo số event đã xác nhận bị mất theo từng chính sách fsync và số lần có đuôi hỏng. ADR ghi rõ cam kết của chính sách mặc định với event đã trả về cho caller, trong hai trường hợp: process bị kill và máy mất điện.
 - [ ] AC5. ADR đóng OQ-08 ở trạng thái `Accepted`, có đủ: lựa chọn và lý do, chiến lược fsync, cách phát hiện và xử lý đuôi hỏng, ngưỡng hiệu năng tham chiếu.
 - [ ] AC6. Dòng OQ-08 trong open-questions.md có "**Đã chốt**" và ID ADR; `git grep -n "OQ-08\]" -- docs/architecture docs/design` → rỗng.
-- [ ] AC7. Hash commit chứa prototype có trong báo cáo; ở HEAD không còn `scripts/research/t1/`; `python/` và `python/requirements*.txt` không đổi.
+- [ ] AC7. Hash commit chứa prototype có trong báo cáo; ở HEAD không còn `python/scripts/research/t1/`; `python/` và `python/requirements*.txt` không đổi.
 
 ## 8. Testing
 
 - **Unit:** Không áp dụng (prototype tạm, không vào codebase).
-- **Integration:** chạy từng phép đo của prototype, ví dụ `python -I scripts/research/t1/bench_store.py --backend jsonl --events 10000 --fsync always` (tên script `[ĐỀ XUẤT]`), tương tự cho `sqlite`, `interval` và chế độ kill.
-- **Lệnh:** `ruff check scripts/research/t1` sạch trước khi commit prototype; `git grep` ở AC6.
+- **Integration:** chạy từng phép đo của prototype, ví dụ `python -I python/scripts/research/t1/bench_store.py --backend jsonl --events 10000 --fsync always` (tên script `[ĐỀ XUẤT]`), tương tự cho `sqlite`, `interval` và chế độ kill.
+- **Lệnh:** `ruff check python/scripts/research/t1` sạch trước khi commit prototype; `git grep` ở AC6.
 - **Kiểm tra thủ công:** checkout hash đã ghi vào một thư mục tạm, chạy lại một phép đo append; kết quả cùng bậc độ lớn với báo cáo.
 
 ## 9. Status

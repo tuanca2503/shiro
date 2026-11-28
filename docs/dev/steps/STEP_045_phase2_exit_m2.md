@@ -19,11 +19,11 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 
 1. Kiểm điều kiện tiên quyết: Step 039, 042, 043, 044 ở `COMPLETED`; CI trên Windows (Step 015) xanh tại commit dùng để chạy eval; ghi commit đó.
 2. Cố định cấu hình: danh sách provider gồm đúng các model của baseline Step 012, `prompt_version` (Step 041), ngân sách bằng ngân sách baseline, chế độ `auto` + không giám sát theo giao thức của Step 044, shell profile, OS, version Python.
-3. Chạy `python -m bench --tasks <eval v0> --config <cfg> --runs 3 --out bench/results/<run_id> --sessions-out <thư mục ngoài repo>` cho từng model (và từng shell profile nếu áp dụng I-02). Kết quả máy sinh ra nằm ở `bench/results/<run_id>/`; event log và session report của task private nằm ngoài repo (Step 044).
+3. Chạy `python python/bench --tasks <eval v0> --config <cfg> --runs 3 --out python/bench/results/<run_id> --sessions-out <thư mục ngoài repo>` cho từng model (và từng shell profile nếu áp dụng I-02). Kết quả máy sinh ra nằm ở `python/bench/results/<run_id>/`; event log và session report của task private nằm ngoài repo (Step 044).
 4. So với báo cáo baseline của Step 012 theo từng model: success rate (trung bình và min–max), false completion rate, regression rate, scope violation rate, token, cache hit rate, chi phí trên task thành công, human intervention rate, thời gian trung vị và p90.
 5. Điền bảng điều kiện ở mục 7 kèm bằng chứng (đường dẫn báo cáo, lệnh và kết quả, hash commit).
 6. Phân tích lỗi: phân loại mọi lần chạy không thành công (ví dụ hiểu sai yêu cầu, tìm sai file, sửa file lỗi, dùng tool sai schema, không chạy kiểm chứng, dừng vì ngân sách/lượt, lỗi môi trường), mỗi loại có số lần, id task và đường dẫn session report, tách theo stack (ADR-027: C#/.NET, PL/SQL Oracle, Python). Chọn 3–5 loại phổ biến nhất làm đầu vào cho skill của Step 052.
-7. Viết báo cáo M2 tại `docs/testing/reports/m2.md` (quy ước của [README](../README.md) §7). Báo cáo chỉ có số liệu tổng hợp, id task và đường dẫn `bench/results/<run_id>/`, không có code nội bộ ([ISSUES I-12](../ISSUES.md#i-12)). Báo cáo có một mục về ngôn ngữ prompt: theo [I-16](../ISSUES.md#i-16), eval ở Step này là căn cứ giữ hay đổi ngôn ngữ của prompt Step 041 (cùng với smoke của Step 042).
+7. Viết báo cáo M2 tại `docs/testing/reports/m2.md` (quy ước của [README](../README.md) §7). Báo cáo chỉ có số liệu tổng hợp, id task và đường dẫn `python/bench/results/<run_id>/`, không có code nội bộ ([ISSUES I-12](../ISSUES.md#i-12)). Báo cáo có một mục về ngôn ngữ prompt: theo [I-16](../ISSUES.md#i-16), eval ở Step này là căn cứ giữ hay đổi ngôn ngữ của prompt Step 041 (cùng với smoke của Step 042).
 8. Nếu mọi điều kiện đạt: cập nhật PROGRESS.md (Step 045, M2, các Step có cổng Step 045 chuyển sang sẵn sàng) và roadmap.md (Phase 2 đã kết thúc, link báo cáo M2).
 9. Nếu có điều kiện không đạt: ghi nguyên nhân trong báo cáo; tạo việc sửa trong Step sở hữu (đưa Step đó về `IN_PROGRESS` kèm lý do) hoặc tạo Step chèn có hậu tố chữ theo [README](../README.md) §6 (cập nhật DEVELOPMENT_PLAN.md, DEPENDENCIES.md, PROGRESS.md, ISSUES.md); giữ Step này `IN_PROGRESS`, chạy lại từ task 3 sau khi sửa.
 
@@ -56,7 +56,7 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | `docs/testing/reports/m2.md` | Số liệu so với baseline, bảng điều kiện, phân tích lỗi, kết luận ngôn ngữ prompt (I-16) |
-| Dữ liệu | `bench/results/<run_id>/` | `results.json`, `summary.md` của từng cấu hình (không chứa code) |
+| Dữ liệu | `python/bench/results/<run_id>/` | `results.json`, `summary.md` của từng cấu hình (không chứa code) |
 | Dữ liệu | `--sessions-out` (ngoài repo) | Event log và session report của từng lần chạy trên task private |
 | Tài liệu | `docs/dev/PROGRESS.md`, `docs/planning/roadmap.md` | Trạng thái M2 (chỉ khi đạt) |
 
@@ -79,7 +79,7 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 
 ## 8. Testing
 
-- **Eval:** `python -m bench --tasks <eval v0> --config <cfg> --runs 3 --out <dir>` cho từng cấu hình.
+- **Eval:** `python python/bench --tasks <eval v0> --config <cfg> --runs 3 --out <dir>` cho từng cấu hình.
 - **Kiểm lại bằng chứng:** `python -m pytest python/tests/security -q` và `python -m pytest python/tests/e2e -q` tại commit chạy eval; CI xanh.
 - **Kiểm tra thủ công:** chủ dự án đọc báo cáo M2 và xác nhận kết luận trong nhật ký Step.
 

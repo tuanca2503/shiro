@@ -110,7 +110,7 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 ## 8. Testing
 
 - **Unit / Integration:** Không áp dụng (Step kiểm tra milestone).
-- **Lệnh:** lệnh `git grep` ở AC3; `git grep -n -E "OQ-(0[1-5]|08|09|11|12|18|25)( \(c\))?\]" -- docs/architecture docs/design docs/planning docs/testing` → rỗng; `git grep -n "Draft 0.1" -- docs/README.md docs/open-questions.md docs/architecture docs/design docs/planning docs/research docs/testing` → chỉ còn ở tài liệu được ghi lý do giữ version cũ. Nếu script `scripts/check_docs.py` của Step 015 đã có, chạy và ghi kết quả.
+- **Lệnh:** lệnh `git grep` ở AC3; `git grep -n -E "OQ-(0[1-5]|08|09|11|12|18|25)( \(c\))?\]" -- docs/architecture docs/design docs/planning docs/testing` → rỗng; `git grep -n "Draft 0.1" -- docs/README.md docs/open-questions.md docs/architecture docs/design docs/planning docs/research docs/testing` → chỉ còn ở tài liệu được ghi lý do giữ version cũ. Nếu script `python/scripts/check_docs.py` của Step 015 đã có, chạy và ghi kết quả.
 - **Kiểm tra thủ công:** đọc dòng "Quyết định cần có" của Step 016, 018, 019, 028, 030, 040 và xác nhận mỗi quyết định được nêu đã có ADR `Accepted`.
 
 ## 9. Status

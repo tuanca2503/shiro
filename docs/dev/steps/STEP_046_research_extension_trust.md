@@ -34,7 +34,7 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 4. Đề xuất cấu trúc thư mục: một plugin một thư mục; tên file manifest (JSON theo ADR-031); giá trị `kind` cho từng loại; ngoại lệ cho skill theo chuẩn Agent Skills (thư mục có `SKILL.md`, không cần manifest Shiro); vị trí mặc định từng nguồn (`python/tools/builtin/`, `python/skills/builtin/`, `~/.shiro/plugins/`); khoá cấu hình `plugins.dirs` chỉ ở cấu hình phía agent (`~/.shiro/` hoặc biến môi trường; Step 018 cấm options của request ghi đè; ADR-025 bỏ lớp cấu hình trong repo).
 5. So sánh phương án tin cậy cho OQ-15: (a) allowlist thư mục; (b) allowlist + ghim version và digest sha256 trong file do Shiro quản lý; (c) ký số. Tiêu chí: chống plugin bị sửa lén, chống plugin đi kèm repo lạ, chi phí vận hành, số dependency (ADR-019), trải nghiệm khi cập nhật plugin. Kết luận phải nêu đủ 6 điểm: (1) nguồn được phép: chỉ thư mục builtin của Shiro và `plugins.dirs` trong cấu hình người dùng `~/.shiro/`; theo ADR-025 Shiro không đọc cấu hình từ repo đích, nên repo không thêm được thư mục plugin, hook hay skill; (2) digest tính trên file nào và bỏ thư mục nào (`__pycache__`, `bin/`, `obj/`, `node_modules/`); (3) bản ghim lưu ở đâu trong `~/.shiro/`, định dạng gì; (4) digest hoặc version đổi thì cảnh báo và vẫn nạp, hay không nạp cho tới khi người dùng xác nhận; (5) áp dụng cho hook; (6) áp dụng cho skill.
 6. Đo dependency của MCP Python SDK: trong venv tạm ngoài repo, chạy `python -m pip install --dry-run --ignore-installed --report t9-mcp-sdk.json mcp==<version mới nhất>`. Đếm số gói, liệt kê tên + version, đánh dấu gói có wheel biên dịch. Ghi version SDK, ngày đo, version Python. Không cài vào `python/.venv` của dự án.
-7. Viết prototype client tối thiểu trong `scripts/research/t9/` (chỉ stdlib, ngoài `python/`): JSON-RPC 2.0 qua stdio, `initialize` → `notifications/initialized` → `tools/list` (có `cursor`) → `tools/call`, timeout từng request, đóng server. Chạy với một MCP server giả viết bằng Python; nếu có thì thêm một server tham chiếu đã ghim version. Ghi số dòng code, version giao thức MCP, lỗi đã gặp.
+7. Viết prototype client tối thiểu trong `python/scripts/research/t9/` (chỉ stdlib, ngoài `python/`): JSON-RPC 2.0 qua stdio, `initialize` → `notifications/initialized` → `tools/list` (có `cursor`) → `tools/call`, timeout từng request, đóng server. Chạy với một MCP server giả viết bằng Python; nếu có thì thêm một server tham chiếu đã ghim version. Ghi số dòng code, version giao thức MCP, lỗi đã gặp.
 8. So sánh SDK với client tối thiểu theo: số gói kéo theo, tính năng Phase 3 cần (chỉ stdio, chỉ tools), chi phí theo kịp version giao thức, rủi ro supply chain, khả năng kiểm thử trên Windows. Ghi kết luận thành ADR mới (số kế tiếp trong decisions.md), kèm điều kiện xem lại (khi cần HTTP transport, resources, sampling).
 9. Ghi khuyến nghị OQ-13 và lý do vào `t9-extension.md`. Không đóng OQ-13 ở đây.
 10. Viết `docs/research/t9-extension.md` theo bố cục ở mục 4. Chủ dự án duyệt mục 5 và mục 6; sau đó viết ADR đóng OQ-15 (số kế tiếp trong decisions.md) và ghi "Đóng bởi ADR-xxx" vào OQ-15 trong open-questions.md.
@@ -51,7 +51,7 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 
 **Ràng buộc:**
 - Chỉ Windows native (ADR-022). Không thêm dependency vào `python/requirements*.txt` ở Step này.
-- Prototype chỉ dùng stdlib, nằm ngoài `python/`, xoá hoặc giữ trong `scripts/research/t9/` có README nói rõ "không phải code sản phẩm".
+- Prototype chỉ dùng stdlib, nằm ngoài `python/`, xoá hoặc giữ trong `python/scripts/research/t9/` có README nói rõ "không phải code sản phẩm".
 
 **Bảo mật:**
 - Không chạy MCP server tải từ nguồn không ghim version. Server tham chiếu (nếu dùng) chạy trong thư mục tạm, env tối thiểu.
@@ -74,14 +74,14 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 | Tài liệu | `docs/research/t9-extension.md` | Báo cáo nghiên cứu T9 theo bố cục mục 4 |
 | ADR | `docs/design/decisions.md` | ADR đóng OQ-15; ADR chọn client MCP |
 | Tài liệu | `docs/open-questions.md` | OQ-15 đóng; OQ-13 có khuyến nghị |
-| Script | `scripts/research/t9/` | Prototype client tối thiểu, server giả, file `--report` của pip |
+| Script | `python/scripts/research/t9/` | Prototype client tối thiểu, server giả, file `--report` của pip |
 | Tài liệu | `docs/architecture/security.md`, `agent-runtime.md`, `tool-system.md`, `skills-system.md`; `docs/dev/ISSUES.md` | Cập nhật theo ADR |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. `docs/research/t9-extension.md` có đủ 9 mục ở mục 4; bảng so sánh có 4 hệ thống × 7 câu hỏi (a)–(g), mỗi ô có nguồn kèm ngày hoặc ghi "không tìm thấy".
 - [ ] AC2. Bảng ranh giới có đủ 7 loại plugin với 6 cột ở Task 3; người review xác nhận không mâu thuẫn ADR-006, ADR-016 và ghi tên vào nhật ký mục 9.
-- [ ] AC3. Mục 6 của báo cáo có version SDK, ngày đo, số gói kéo theo và danh sách tên + version lấy từ file `--report` (lưu trong `scripts/research/t9/`); prototype chạy đủ `initialize` → `tools/list` → `tools/call` với server giả, lệnh và output ghi trong báo cáo.
+- [ ] AC3. Mục 6 của báo cáo có version SDK, ngày đo, số gói kéo theo và danh sách tên + version lấy từ file `--report` (lưu trong `python/scripts/research/t9/`); prototype chạy đủ `initialize` → `tools/list` → `tools/call` với server giả, lệnh và output ghi trong báo cáo.
 - [ ] AC4. decisions.md có ADR mới đóng OQ-15, trạng thái Accepted sau khi chủ dự án duyệt, nêu đủ 6 điểm ở Task 5; open-questions.md ghi OQ-15 "Đóng bởi ADR-xxx".
 - [ ] AC5. decisions.md có ADR mới chọn client MCP, có lý do theo ADR-019 và điều kiện xem lại; I-08 trong ISSUES.md đổi trạng thái và trỏ tới ADR này.
 - [ ] AC6. OQ-13 có khuyến nghị kèm lý do trong báo cáo và vẫn ở trạng thái mở.
@@ -91,7 +91,7 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 
 - **Unit:** không có code sản phẩm.
 - **Kiểm tra prototype:** chạy client với server giả: liệt kê tool, gọi một tool thành công, gọi tool lỗi (`isError`), server treo (timeout), server thoát giữa chừng (lỗi được báo, không treo client).
-- **Lệnh:** `python -m pip install --dry-run --ignore-installed --report t9-mcp-sdk.json mcp==<version>` trong venv tạm; `python scripts/research/t9/<client>.py`; nếu script kiểm tra tài liệu của Step 015 đã có thì chạy để kiểm link và số ADR/OQ.
+- **Lệnh:** `python -m pip install --dry-run --ignore-installed --report t9-mcp-sdk.json mcp==<version>` trong venv tạm; `python python/scripts/research/t9/<client>.py`; nếu script kiểm tra tài liệu của Step 015 đã có thì chạy để kiểm link và số ADR/OQ.
 - **Kiểm tra thủ công:** chủ dự án đọc mục 5–6 của báo cáo trước khi ADR chuyển Accepted.
 
 ## 9. Status

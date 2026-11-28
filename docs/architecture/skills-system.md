@@ -33,7 +33,7 @@ Không mặc định biến mọi chức năng thành skill.
 
 ### 4.2 Định dạng `[ĐỀ XUẤT]`
 
-Theo chuẩn mở Agent Skills: thư mục chứa `SKILL.md` (frontmatter `name`, `description`), kèm tuỳ chọn các thư mục `scripts/`, `references/`, `assets/`. Nhờ đó tái dùng được skill từ hệ sinh thái.
+Theo chuẩn mở Agent Skills: thư mục chứa `SKILL.md` (frontmatter `name`, `description`), kèm tuỳ chọn các thư mục `python/scripts/`, `references/`, `assets/`. Nhờ đó tái dùng được skill từ hệ sinh thái.
 
 ### 4.3 Nạp theo nhu cầu
 

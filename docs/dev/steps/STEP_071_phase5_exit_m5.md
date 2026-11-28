@@ -57,7 +57,7 @@ Phase 4 chưa ghi `attempt_recorded` (có từ Step 066), nên repeated-fix rate
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | Báo cáo M5 (theo quy ước báo cáo của Step 044) | Số liệu, bảng điều kiện, cách tính lại Phase 4, no-progress stop accuracy |
-| Script | Script tính lại chỉ số Phase 4 từ event log (trong `bench/`) | Chạy lại được, cho cùng kết quả |
+| Script | Script tính lại chỉ số Phase 4 từ event log (trong `python/bench/`) | Chạy lại được, cho cùng kết quả |
 | Tài liệu | `docs/planning/roadmap.md`, `docs/dev/PROGRESS.md`, `docs/dev/DEVELOPMENT_PLAN.md` | Cập nhật khi đạt |
 
 ## 7. Acceptance Criteria

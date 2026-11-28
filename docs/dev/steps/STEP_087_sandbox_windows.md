@@ -98,7 +98,7 @@ class ProcessLauncher(Protocol):
 - [ ] AC5. Lệnh build/test mẫu của ba stack ADR-027 (.NET, PL/SQL Oracle, Python) chạy pass khi bật sandbox, qua cả profile `powershell` (5.1) và `git_bash`.
 - [ ] AC6. Báo cáo overhead có số đo bật/tắt (≥3 lần mỗi bên).
 - [ ] AC7. Máy không hỗ trợ cơ chế đã chọn (giả lập bằng lỗi khởi tạo) → hành vi đúng phương án dự phòng của ADR.
-- [ ] AC8. `python -m pytest python/tests/integration/execution python/tests/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 và test thư mục dự trù của Step 014 pass (không có code mới trong `python/platforms/posix/`).
+- [ ] AC8. `python -m pytest python/tests/integration/execution python/tests/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 và thư mục dự trù chỉ có `README.md` (không có code mới trong `python/platforms/posix/`).
 
 ## 8. Testing
 

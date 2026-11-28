@@ -71,7 +71,7 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 - **Kiểm thử:** unit và contract test không gọi API thật. Test cần model thật đánh dấu `@pytest.mark.live` và bị bỏ qua mặc định.
 - **Bảo mật:** không đưa secret vào code, fixture, log, event hay tài liệu.
 - **Ngôn ngữ:** tài liệu bằng tiếng Việt, thuật ngữ kỹ thuật giữ tiếng Anh như phần còn lại của `docs/`.
-- **Báo cáo:** báo cáo cho người đọc (baseline, milestone M1–M7, so sánh thử nghiệm) đặt ở `docs/testing/reports/<tên>.md`; kết quả máy sinh ra của eval runner đặt ở `bench/results/`. Báo cáo không chứa code nội bộ của task eval ([ISSUES I-12](ISSUES.md#i-12)).
+- **Báo cáo:** báo cáo cho người đọc (baseline, milestone M1–M7, so sánh thử nghiệm) đặt ở `docs/testing/reports/<tên>.md`; kết quả máy sinh ra của eval runner đặt ở `python/bench/results/`. Báo cáo không chứa code nội bộ của task eval ([ISSUES I-12](ISSUES.md#i-12)).
 
 ## 8. Quy chuẩn một file Step
 

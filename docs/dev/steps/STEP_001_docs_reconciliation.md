@@ -81,7 +81,7 @@ Việc rà soát đã làm trong ngày 2026-11-28: đọc toàn bộ 24 file tro
 ## 8. Testing
 
 - **Unit / Integration:** Không áp dụng (tài liệu).
-- **Kiểm tra thủ công:** đã đọc chéo các file. Kiểm tra tự động (ADR/OQ được nhắc tới, link, trạng thái file Step) sẽ chạy trong CI khi có `scripts/check_docs.py` của Step 015.
+- **Kiểm tra thủ công:** đã đọc chéo các file. Kiểm tra tự động (ADR/OQ được nhắc tới, link, trạng thái file Step) sẽ chạy trong CI khi có `python/scripts/check_docs.py` của Step 015.
 
 ## 9. Status
 

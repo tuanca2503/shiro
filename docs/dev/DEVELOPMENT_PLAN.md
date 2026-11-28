@@ -170,7 +170,7 @@
   *Đầu ra:* docs/research/t6-security-windows.md; cập nhật security.md §4.1, §4.8
 - **[Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](steps/STEP_008_research_provider_tool_calling.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md)  
   Đo khả năng gọi tool, gọi song song, strict schema, cache của các provider trong danh sách dự kiến của team (gồm model local nếu dùng — ADR-023) → dữ liệu cho Model Registry v0.  
-  *Đầu ra:* docs/research/t7-provider-tool-calling.md; scripts/research/t7/ (chỉ stdlib); bảng hồ sơ model theo contracts §7
+  *Đầu ra:* docs/research/t7-provider-tool-calling.md; python/scripts/research/t7/ (chỉ stdlib); bảng hồ sơ model theo contracts §7
 - **[Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](steps/STEP_009_research_evaluation_method.md)** · Core · phụ thuộc: —  
   Chốt cách đo tác động của mỗi thay đổi, format task eval (tương thích Harbor) và cách chạy eval khi Shiro chỉ chạy trên Windows.  
   *Đầu ra:* docs/research/t2-evaluation-method.md; đặc tả format task v0; 1 task mẫu chạy tay được
@@ -194,7 +194,7 @@
   *Đầu ra:* .gitignore; pyproject.toml; requirements.txt; requirements-dev.txt; shiro/*/__init__.py; tests/test_skeleton.py; README.md
 - **[Step 015 – CI trên Windows, script kiểm tra và kiểm tra tài liệu](steps/STEP_015_ci_and_checks.md)** · Core · phụ thuộc: [014](steps/STEP_014_project_skeleton.md)  
   GitHub Actions trên runner Windows, script kiểm tra cục bộ chạy đúng các bước như CI, và script kiểm tra tính nhất quán docs (ADR/OQ, link, docs/dev).  
-  *Đầu ra:* .github/workflows/ci.yml; scripts/check.ps1; scripts/check_docs.py; tests cho check_docs
+  *Đầu ra:* .github/workflows/ci.yml; python/scripts/check.ps1; python/scripts/check_docs.py; tests cho check_docs
 - **[Step 016 – Contracts as code và quy tắc phân lớp package](steps/STEP_016_contracts_as_code.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [014](steps/STEP_014_project_skeleton.md), [015](steps/STEP_015_ci_and_checks.md)  
   Hiện thực contracts v1 thành dataclass + JSON Schema trong `python/contracts/`, chọn thư viện validate, và test tự động cho quy tắc phân lớp import.  
   *Đầu ra:* python/contracts/ (types, ids, schemas/*.json, serialization); python/tests/unit/test_layering.py; python/requirements.txt (thư viện JSON Schema)
@@ -281,7 +281,7 @@
   *Đầu ra:* python/tests/security/; python/tests/security/README.md (bảng mối đe doạ ↔ test)
 - **[Step 044 – Chỉ số từ event log và eval runner](steps/STEP_044_metrics_eval_runner.md)** · Core · phụ thuộc: [009](steps/STEP_009_research_evaluation_method.md), [011](steps/STEP_011_eval_v0_dataset.md), [019](steps/STEP_019_session_store.md), [040](steps/STEP_040_http_api_v0.md)  
   Tính chỉ số từ event log (token, cache hit, chi phí, lỗi tool, can thiệp người), session report để debug, và eval runner chạy Shiro trên eval v0 theo giao thức.  
-  *Đầu ra:* python/runtime/metrics.py; bench/ (runner, report); python/tests/unit/runtime/test_metrics.py; python/tests/integration/bench/
+  *Đầu ra:* python/runtime/metrics.py; python/bench/ (runner, report); python/tests/unit/runtime/test_metrics.py; python/tests/integration/bench/
 - **[Step 045 – Kết thúc Phase 2: eval v0 so với baseline (P2-15, M2)](steps/STEP_045_phase2_exit_m2.md)** · Core · phụ thuộc: [012](steps/STEP_012_baseline_and_thresholds.md), [015](steps/STEP_015_ci_and_checks.md), [023](steps/STEP_023_adapter_anthropic.md), [024](steps/STEP_024_adapter_gemini.md), [039](steps/STEP_039_resume_recovery.md), [042](steps/STEP_042_mvp_e2e_integration.md), [043](steps/STEP_043_security_test_suite.md), [044](steps/STEP_044_metrics_eval_runner.md)  
   Chạy eval v0 với Shiro, so sánh baseline cùng model, kiểm tra từng điều kiện chuyển Phase 2 và phân tích lỗi làm đầu vào cho Phase 3.  
   *Đầu ra:* docs/testing/reports/m2.md (số liệu + phân tích lỗi); PROGRESS.md, roadmap.md cập nhật
@@ -323,7 +323,7 @@
   *Đầu ra:* Repo/thư mục mẫu ngoài repo lõi (đề xuất `shiro-tools-sample`); docs/guides/plugin-authoring.md
 - **[Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](steps/STEP_057_phase3_exit_m3.md)** · Core · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [048](steps/STEP_048_tool_discovery.md), [050](steps/STEP_050_plugin_conformance.md), [051](steps/STEP_051_hook_bus.md), [052](steps/STEP_052_skills_system.md), [053](steps/STEP_053_tools_build_test.md), [054](steps/STEP_054_background_processes.md), [055](steps/STEP_055_tools_package.md), [056](steps/STEP_056_external_plugin_sample_guide.md)  
   Bộ test chọn tool 20–30 yêu cầu cho mỗi group, đo tool selection accuracy và cache hit rate khi bật khám phá; kiểm tra điều kiện M3.  
-  *Đầu ra:* bench/tool_selection/; báo cáo M3
+  *Đầu ra:* python/bench/tool_selection/; báo cáo M3
 
 ### P4 — Coding Workflow (Step 058–064)
 

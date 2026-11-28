@@ -179,6 +179,9 @@ python/                     # package `shiro` (tên theo ADR-029, bố cục the
 ├── pyproject.toml          # khai package-dir: shiro → python/; danh sách package con
 ├── requirements.txt        # dependency lúc chạy (ADR-019)
 ├── requirements-dev.txt    # test, lint (ADR-019)
+├── README.md, .gitignore   # hướng dẫn dev; ignore của project Python
+├── bench/                  # eval runner, test chọn tool; không thuộc package
+├── scripts/                # check.ps1, check_docs.py, script nghiên cứu; không thuộc package
 ├── core/                   # Agent Core
 ├── runtime/                # Agent Runtime
 ├── providers/              # Model Provider

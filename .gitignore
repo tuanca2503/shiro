@@ -1,40 +1,10 @@
-# ---- Python ----
-__pycache__/
-*.py[cod]
-*$py.class
-*.pyd
-
-# ---- Packaging / build ----
-build/
-dist/
-*.egg-info/
-.eggs/
-pip-wheel-metadata/
-
-# ---- Virtual environments ----
-.venv/
-venv/
-env/
-
-# ---- Test, lint, coverage caches ----
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.nox/
+# Ignore dùng chung cho toàn repo. Mục riêng của project Python nằm trong python/.gitignore (ADR-030).
 
 # ---- Environment / secrets ----
-# Key lấy từ env hoặc keychain, không lưu trong repo (docs/architecture/security.md §4.5)
+# Key nằm trong biến môi trường hoặc ~/.shiro/secrets.json, không lưu trong repo (ADR-032).
 .env
 .env.*
 !.env.example
-
-# ---- Shiro state (phòng hờ) ----
-# Shiro lưu cấu hình và state ở ~/.shiro/, không ghi vào repo (ADR-025); dòng dưới chỉ để phòng hờ.
-.shiro/sessions/
 
 # ---- IDE / OS ----
 .idea/

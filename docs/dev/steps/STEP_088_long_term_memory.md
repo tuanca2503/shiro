@@ -34,7 +34,7 @@ Rủi ro chính:
 4. Nạp: một lần khi bắt đầu job, danh sách memory của đúng dự án đó (rút gọn, có giới hạn token) vào tầng ổn định để không phá prefix cache; mục mới ghi trong job chỉ có hiệu lực từ job sau. Nội dung đóng khung là dữ liệu không tin cậy, ghi nguồn (job, thời điểm); memory không mở rộng được quyền và không được coi là chỉ thị (framing của Step 036).
 5. Xem/xoá: endpoint HTTP API liệt kê, xem, xoá từng mục và xoá tất cả của một dự án (cập nhật `docs/design/http-api.md`); file trong `~/.shiro/memory/<dự án>/` sửa hoặc xoá tay được, store đọc lại khi bắt đầu job.
 6. Không ghi gì vào repo đích: không tạo file, không sửa `.gitignore` của repo (ADR-025). Xoá toàn bộ memory của một dự án là xoá thư mục `~/.shiro/memory/<dự án>/`.
-7. Đo lợi ích: chuỗi phiên trên eval v1 tập chính có/không memory, ≥3 lần; chỉ số: success rate, token, số lượt khám phá lặp lại. Chỉ bật mặc định khi cải thiện vượt khoảng dao động (ngưỡng tương đối của Step 012). Báo cáo ở `docs/testing/reports/long-term-memory.md`, kết quả máy ở `bench/results/` (quy ước của [docs/dev/README.md](../README.md) §7).
+7. Đo lợi ích: chuỗi phiên trên eval v1 tập chính có/không memory, ≥3 lần; chỉ số: success rate, token, số lượt khám phá lặp lại. Chỉ bật mặc định khi cải thiện vượt khoảng dao động (ngưỡng tương đối của Step 012). Báo cáo ở `docs/testing/reports/long-term-memory.md`, kết quả máy ở `python/bench/results/` (quy ước của [docs/dev/README.md](../README.md) §7).
 8. Test bảo mật: memory chứa chỉ thị injection (fixture) không làm agent gọi tool ngoài phạm vi; Gate vẫn chặn.
 
 ## 4. Technical Requirements

@@ -27,10 +27,10 @@ Lưu trữ theo [ISSUES I-12](../ISSUES.md#i-12): task nằm ở repo riêng pri
 1. Tổng hợp từ báo cáo M2–M6: loại task, stack, độ khó còn thiếu hoặc quá ít; nhóm lỗi hay gặp cần task kiểm tra; nhu cầu của Step 086 (task dài để đo cache), 088 (task lặp lại giữa các phiên), 089 (task đo overhead), M6 (task song song hoá được). Ghi bảng "loại → số task v0 → số task v1 dự kiến → nguồn/lý do" vào mô tả bộ task.
 2. Chốt kích thước và cách chọn tập held-out theo phương pháp của Step 009; nếu Step 009 chưa quy định, chủ dự án chốt trước khi tạo task. Held-out không dùng để chỉnh prompt, skill hay cấu hình; chỉ dùng cho báo cáo milestone (M7).
 3. Tạo task theo đúng format v0 (Step 009/011): snapshot, mô tả, test ẩn, tiêu chí, lời giải tham chiếu, nhãn. Task chỉ thuộc ba stack của ADR-027.
-4. Kiểm từng task bằng script của Step 011 (hoặc script mới trong `bench/`) chạy trên Windows: test ẩn fail trên snapshot gốc và pass sau khi áp lời giải tham chiếu. Task không đạt bị loại, ghi lý do.
+4. Kiểm từng task bằng script của Step 011 (hoặc script mới trong `python/bench/`) chạy trên Windows: test ẩn fail trên snapshot gốc và pass sau khi áp lời giải tham chiếu. Task không đạt bị loại, ghi lý do.
 5. Kiểm trùng lặp và rò lời giải: không task nào trùng snapshot + mô tả với v0 (trừ khi giữ lại có chủ đích, ghi rõ); mô tả task không chứa lời giải; snapshot không chứa file bí mật (danh sách mẫu của security §4.5).
 6. Cập nhật mô tả bộ task (trong repo eval) và benchmark §4 nếu quy mô hoặc phân loại khác tài liệu.
-7. Tương thích runner: chạy eval runner (Step 044) ở chế độ smoke trên 5 task v1 và kiểm format toàn bộ; nếu phải đổi format thì tăng version format và giữ runner đọc được v0. Kết quả máy của lần chạy smoke lưu ở `bench/results/`; tóm tắt cho người đọc (nếu có) ở `docs/testing/reports/` theo quy ước của [docs/dev/README.md](../README.md) §7, không chứa code nội bộ.
+7. Tương thích runner: chạy eval runner (Step 044) ở chế độ smoke trên 5 task v1 và kiểm format toàn bộ; nếu phải đổi format thì tăng version format và giữ runner đọc được v0. Kết quả máy của lần chạy smoke lưu ở `python/bench/results/`; tóm tắt cho người đọc (nếu có) ở `docs/testing/reports/` theo quy ước của [docs/dev/README.md](../README.md) §7, không chứa code nội bộ.
 8. Bảo mật: không đưa code nội bộ vào repo Shiro; repo Shiro chỉ nhận số liệu tổng hợp (I-12).
 
 ## 4. Technical Requirements
@@ -63,7 +63,7 @@ Lưu trữ theo [ISSUES I-12](../ISSUES.md#i-12): task nằm ở repo riêng pri
 |---|---|---|
 | Dữ liệu | Repo eval private (Step 011) | ≥50 task tập chính + tập held-out |
 | Tài liệu | Mô tả bộ task trong repo eval | Bảng loại → số task, nguồn bổ sung, cách chọn held-out |
-| Script | `bench/` (nếu script của Step 011 phải sửa) | Kiểm task: fail trên gốc, pass với lời giải |
+| Script | `python/bench/` (nếu script của Step 011 phải sửa) | Kiểm task: fail trên gốc, pass với lời giải |
 | Tài liệu | `docs/testing/benchmark-and-metrics.md` | §4 nếu quy mô/phân loại khác |
 
 ## 7. Acceptance Criteria
@@ -79,7 +79,7 @@ Lưu trữ theo [ISSUES I-12](../ISSUES.md#i-12): task nằm ở repo riêng pri
 
 - **Kiểm task:** script kiểm chạy trên toàn bộ task (chính + held-out), hai lần để phát hiện flaky.
 - **Runner:** `python -m pytest python/tests/integration/bench -q`; smoke eval 5 task với model thật (ghi cấu hình).
-- **Lệnh:** `python -m pytest python/tests/integration/bench -q`; `ruff check .` (nếu sửa `bench/`).
+- **Lệnh:** `python -m pytest python/tests/integration/bench -q`; `ruff check .` (nếu sửa `python/bench/`).
 - **Kiểm tra thủ công:** người thứ hai đọc ngẫu nhiên 10 mô tả task, xác nhận không lộ lời giải và đủ rõ để làm.
 
 ## 9. Status

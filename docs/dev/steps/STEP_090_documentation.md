@@ -42,7 +42,7 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
    - `troubleshooting.md`: triệu chứng → nguyên nhân → cách xử lý (thiếu hoặc sai token, `Origin`/`Host` bị từ chối, lệnh dùng `&&` lỗi cú pháp trên PowerShell 5.1, ký tự tiếng Việt lỗi encoding trong output, MAX_PATH, file bị khoá, git cũ, encoding, `rate_limit` của provider, plugin `unavailable`, phê duyệt hết hạn, sandbox không hỗ trợ, chọn nhầm provider).
 2. Cơ chế kiểm ví dụ `[ĐỀ XUẤT]`: khối code có đánh dấu `<!-- example: run -->` được `python/tests/docs/test_guides_examples.py` trích và chạy — ví dụ HTTP chạy trên server thật với ScriptedProvider; manifest validate bằng schema và conformance; cấu hình nạp bằng loader của Step 018. Khối không chạy được đánh dấu `<!-- example: illustrative -->` kèm lý do. Khối không đánh dấu → test fail.
 3. Ví dụ plugin tối thiểu (team, skill, workflow) đặt trong `docs/guides/examples/` và được test docs nạp thật.
-4. Chạy `scripts/check_docs.py` (Step 015) cho toàn bộ `docs/`; sửa mọi link hỏng; thêm `docs/guides/` vào phạm vi kiểm nếu chưa có.
+4. Chạy `python/scripts/check_docs.py` (Step 015) cho toàn bộ `docs/`; sửa mọi link hỏng; thêm `docs/guides/` vào phạm vi kiểm nếu chưa có.
 5. Thử cài thực tế: một người (hoặc agent) làm theo `installation.md` trên Windows sạch (VM hoặc user profile mới), ghi kết quả và chỗ phải sửa vào nhật ký Step.
 6. Cập nhật `README.md` gốc trỏ tới `docs/guides/`; cập nhật overview §10 nếu thêm thư mục.
 
@@ -62,7 +62,7 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 015 – CI trên Windows, script kiểm tra và kiểm tra tài liệu](STEP_015_ci_and_checks.md): `scripts/check_docs.py` kiểm link và tính nhất quán của docs; CI chạy test docs mới.
+- [Step 015 – CI trên Windows, script kiểm tra và kiểm tra tài liệu](STEP_015_ci_and_checks.md): `python/scripts/check_docs.py` kiểm link và tính nhất quán của docs; CI chạy test docs mới.
 - [Step 040 – HTTP API v0 (P2-14)](STEP_040_http_api_v0.md): endpoint, SSE có reconnect, phê duyệt bằng `POST` riêng, bind `127.0.0.1`, bắt buộc token và kiểm tra `Origin`/`Host` — nội dung của `http-api.md` và `operations.md`.
 - [Step 056 – Tool group mẫu ngoài repo lõi (C# qua MCP) và hướng dẫn viết plugin (P3-09)](STEP_056_external_plugin_sample_guide.md): `docs/guides/plugin-authoring.md` và plugin C# mẫu để mở rộng.
 - [Step 078 – Workflow large_project và workflow plugin (P6b)](STEP_078_workflow_large_project.md): workflow plugin, team template và luồng cấp 2 để viết `workflow-authoring.md`, `team-authoring.md`.
@@ -71,7 +71,7 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 
 **Quyết định cần có:** ADR-026 (shell, sandbox giai đoạn đầu); ADR-027 (stack MVP); ADR-028 (chế độ mặc định `ask`); ADR-029 (tên và thư mục); ADR-024 (token; cách phân phối cụ thể theo đặc tả Step 003); ADR-025 (cấu hình và state chỉ ở `~/.shiro/`; cách định danh dự án theo [ISSUES I-23](../ISSUES.md#i-23)); danh sách mẫu file bí mật (security §4.5); `api_key` dạng `env:NAME` hoặc `secret:NAME` và `adapter` đã chốt trong ADR-023.
 
-**Công cụ / môi trường:** Windows sạch (VM hoặc user profile mới) cho task 5; `scripts/check_docs.py` (Step 015).
+**Công cụ / môi trường:** Windows sạch (VM hoặc user profile mới) cho task 5; `python/scripts/check_docs.py` (Step 015).
 
 ## 6. Expected Deliverables
 
@@ -89,7 +89,7 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 - [ ] AC2. `configuration.md` có ví dụ danh sách provider gồm một provider cloud và một model local, ví dụ đặt `session.provider`, `session.fallback_providers`, `session.allowed_providers` và chọn model cho PM, và danh sách mẫu file bí mật mặc định; mọi ví dụ cấu hình nạp được bằng loader của Step 018 (test docs). Không ví dụ nào đặt cấu hình trong repo đích hay khuyên sửa `.gitignore` của repo; mọi đường dẫn cấu hình và state trong `docs/guides/` nằm dưới `~/.shiro/` (test quét `docs/guides/` không thấy `<repo>/.shiro`). `configuration.md` nêu shell mặc định `powershell` (`powershell.exe` 5.1), `git_bash` tuỳ chọn và chế độ mặc định `ask`; `installation.md` liệt kê stack MVP của ADR-027; không khối lệnh PowerShell nào trong `docs/guides/` dùng `&&` hay `||` (test docs quét).
 - [ ] AC3. `security-limits.md` có đủ 5 mục ở task 1, mỗi mục dẫn ADR/ISSUES tương ứng (ADR-024, I-21, ADR-026, I-22, ADR-023); mục (1) nêu rõ API dùng token và rủi ro còn lại khi process cùng user đọc token; test docs chạy một ví dụ HTTP không kèm token và nhận lỗi xác thực theo đặc tả Step 003 (ví dụ 401).
 - [ ] AC4. `python -m pytest python/tests/docs -q` pass; mọi khối code trong `docs/guides/` có đánh dấu `run` hoặc `illustrative`.
-- [ ] AC5. `python scripts/check_docs.py` sạch cho toàn bộ `docs/`.
+- [ ] AC5. `python python/scripts/check_docs.py` sạch cho toàn bộ `docs/`.
 - [ ] AC6. Mọi endpoint trong routes của HTTP API (Step 040) xuất hiện trong `docs/guides/http-api.md` (test so danh sách).
 - [ ] AC7. Nhật ký Step có bản ghi cài đặt trên Windows sạch theo `installation.md` (ngày, edition, version Python và git, kết quả).
 - [ ] AC8. Quét `docs/guides/` không thấy chuỗi giống key/token/DSN; `ruff check .` và `ruff format --check .` sạch cho test mới.
@@ -97,8 +97,8 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 ## 8. Testing
 
 - **Docs:** `python/tests/docs/test_guides_examples.py` chạy ví dụ `run`, validate manifest và cấu hình, so endpoint, kiểm đánh dấu khối code.
-- **Link:** `python scripts/check_docs.py`.
-- **Lệnh:** `python -m pytest python/tests/docs -q`; `python scripts/check_docs.py`; `ruff check .`; `ruff format --check .`.
+- **Link:** `python python/scripts/check_docs.py`.
+- **Lệnh:** `python -m pytest python/tests/docs -q`; `python python/scripts/check_docs.py`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** cài trên Windows sạch theo `installation.md`; một người chưa biết dự án làm theo `configuration.md` để thêm provider local và chọn nó cho session.
 
 ## 9. Status
