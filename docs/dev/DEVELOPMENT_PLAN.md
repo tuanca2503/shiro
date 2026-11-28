@@ -1,6 +1,6 @@
 # Kế hoạch phát triển Shiro
 
-> Cập nhật 2026-11-28 · 91 Step · Nguồn: toàn bộ `docs/` (bản 0.1, commit f9d5576) và khung code (commit ba6fac9).
+> Cập nhật 2026-11-28 · 91 Step · Nguồn: toàn bộ `docs/` (bản 0.1, commit f9d5576 và ce3a41c) và khung code (commit ba6fac9).
 > Trạng thái thật của từng Step nằm trong file Step và [PROGRESS.md](PROGRESS.md). Quy ước: [README.md](README.md).
 
 ## 1. Cách đọc
@@ -17,7 +17,7 @@
 
 | Hạng mục | Hiện trạng | Bằng chứng |
 |---|---|---|
-| Tài liệu kiến trúc | 24 file planning bản 0.1: overview, 11 tài liệu thành phần, ADR-001..029, contracts (Proposed), lifecycle, roadmap, task breakdown, nghiên cứu, testing | commit f9d5576 và các cập nhật ngày 2026-11-28 |
+| Tài liệu kiến trúc | 24 file planning bản 0.1: overview, 11 tài liệu thành phần, ADR-001..029, contracts (Proposed), lifecycle, roadmap, task breakdown, nghiên cứu, testing | commit f9d5576, ce3a41c |
 | Quyết định đã chốt | ADR-001, 002 (phần nội bộ), 003 (Python), 004, 005 (khám phá tool, phương án A), 009, 010 (agent là đơn vị duy nhất), 017 (nguyên tắc), 022 (Windows + HTTP API; CLI và đa nền tảng dự trù), 023 (danh sách provider do người dùng chọn; bỏ `data_policy`), 024 (HTTP API: token bắt buộc, bind localhost), 025 (cấu hình và state chỉ ở `~/.shiro/`), 026 (shell `powershell.exe` 5.1, sandbox giai đoạn đầu), 027 (stack MVP: C#/.NET, PL/SQL Oracle, Python), 028 (chế độ mặc định `ask`), 029 (tên `shiro`, `~/.shiro/`) | [decisions.md](../design/decisions.md) |
 | Khung code | Package `shiro/` với một subpackage cho mỗi thành phần, chỉ có docstring; thư mục dự trù `shiro/interfaces/cli/`, `shiro/platform/posix/` | commit ba6fac9 |
 | Công cụ dev | pytest 9.2.0, ruff 0.17.6 ghim version + hash; 18 test khung pass; ruff sạch | [Step 014](steps/STEP_014_project_skeleton.md) |

@@ -68,15 +68,15 @@ Việc rà soát đã làm trong ngày 2026-11-28: đọc toàn bộ 24 file tro
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Tài liệu | `docs/` | 24 file đã rà soát và sửa (commit f9d5576), cập nhật tiếp theo các ADR-022 đến ADR-029 |
+| Tài liệu | `docs/` | 24 file đã rà soát và sửa (commit f9d5576), cập nhật tiếp theo ADR-023 đến ADR-029 (commit ce3a41c) |
 | Tài liệu | `docs/dev/ISSUES.md` | Vấn đề còn lại và phương án đề xuất |
 
 ## 7. Acceptance Criteria
 
 - [x] AC1. Không còn file ADR trùng: chỉ có `docs/design/decisions.md`. Bằng chứng: commit f9d5576.
 - [x] AC2. Các mâu thuẫn liệt kê ở Task 3 đã được sửa trong tài liệu. Bằng chứng: commit f9d5576.
-- [x] AC3. Các điểm cần quyết định ở Task 4 đã được chủ dự án chốt và ghi vào tài liệu. Bằng chứng: thay đổi ngày 2026-11-28 trong `docs/architecture/` và `docs/design/`.
-- [x] AC4. Mọi quyết định của chủ dự án ngày 2026-11-28 có ADR tương ứng và dòng "**Đã chốt**" trong open-questions.md. Bằng chứng: ADR-022 đến ADR-029 trong `docs/design/decisions.md`.
+- [x] AC3. Các điểm cần quyết định ở Task 4 đã được chủ dự án chốt và ghi vào tài liệu. Bằng chứng: thay đổi trong `docs/architecture/` và `docs/design/` ở commit f9d5576 và ce3a41c.
+- [x] AC4. Mọi quyết định của chủ dự án ngày 2026-11-28 có ADR tương ứng và dòng "**Đã chốt**" trong open-questions.md. Bằng chứng: ADR-022 đến ADR-029 trong `docs/design/decisions.md` (ADR-022 ở commit f9d5576, ADR-023 đến ADR-029 ở commit ce3a41c).
 
 ## 8. Testing
 
@@ -87,9 +87,9 @@ Việc rà soát đã làm trong ngày 2026-11-28: đọc toàn bộ 24 file tro
 
 **Trạng thái:** COMPLETED
 
-**Bằng chứng:** Rà soát và sửa 24 file docs: commit f9d5576 (2026-11-28). Mâu thuẫn và câu hỏi còn lại ghi ở `docs/dev/ISSUES.md` và `open-questions.md`.
+**Bằng chứng:** Rà soát và sửa 24 file docs: commit f9d5576; cập nhật theo ADR-023 đến ADR-029: commit ce3a41c (2026-11-28). Mâu thuẫn và câu hỏi còn lại ghi ở `docs/dev/ISSUES.md` và `open-questions.md`.
 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | IN_PROGRESS | Rà soát chéo nội bộ 24 file docs xong (commit f9d5576) |
-| 2026-11-28 | COMPLETED | Các quyết định ADR-022 đến ADR-029 đã ghi vào tài liệu; vấn đề còn lại ghi ở ISSUES.md |
+| 2026-11-28 | COMPLETED | Các quyết định ADR-022 đến ADR-029 đã ghi vào tài liệu (commit f9d5576, ce3a41c); vấn đề còn lại ghi ở ISSUES.md |

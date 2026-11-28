@@ -49,8 +49,8 @@ Step chưa bắt đầu có mọi phụ thuộc đã COMPLETED:
 
 | Step | Tên | Phase | Phân loại | Trạng thái | Cập nhật | Bằng chứng / ghi chú |
 |---|---|---|---|---|---|---|
-| [001](steps/STEP_001_docs_reconciliation.md) | Rà soát nhất quán bộ tài liệu planning (P1-01) | P1 | Core | COMPLETED | 2026-11-28 | Rà soát và sửa 24 file docs: commit f9d5576 (2026-11-28). Mâu thuẫn và câu hỏi còn lại ghi ở docs/dev/ISSUES.md và open-questions.md. |
-| [002](steps/STEP_002_owner_decisions.md) | Chủ dự án chốt các quyết định trước Phase 2 (P1-02) | P1 | Core | COMPLETED | 2026-11-28 | 2026-11-28: mọi OQ trong phạm vi đã đóng — OQ-01 (ADR-023), OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (ADR-026), OQ-05 (ADR-027), OQ-11 (ADR-028), OQ-18 (ADR-029); thêm OQ-25 (ADR-024) và ADR-025. Bằng chứng: bảng ADR trong design/decisions.md và các dòng "Đã chốt" trong open-questions.md (chưa commit). |
+| [001](steps/STEP_001_docs_reconciliation.md) | Rà soát nhất quán bộ tài liệu planning (P1-01) | P1 | Core | COMPLETED | 2026-11-28 | Rà soát và sửa 24 file docs: commit f9d5576; cập nhật theo ADR-023 đến ADR-029: commit ce3a41c (2026-11-28). Mâu thuẫn và câu hỏi còn lại ghi ở docs/dev/ISSUES.md và open-questions.md. |
+| [002](steps/STEP_002_owner_decisions.md) | Chủ dự án chốt các quyết định trước Phase 2 (P1-02) | P1 | Core | COMPLETED | 2026-11-28 | 2026-11-28: mọi OQ trong phạm vi đã đóng — OQ-01 (ADR-023), OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (ADR-026), OQ-05 (ADR-027), OQ-11 (ADR-028), OQ-18 (ADR-029); thêm OQ-25 (ADR-024) và ADR-025. Bằng chứng: bảng ADR trong design/decisions.md và các dòng "Đã chốt" trong open-questions.md (commit ce3a41c). |
 | [003](steps/STEP_003_http_api_design.md) | Thiết kế HTTP API v0 và chọn stack HTTP | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [004](steps/STEP_004_research_agent_loop_state.md) | Nghiên cứu T1: vòng lặp agent và state; chốt OQ-08 | P1 | Core | NOT_STARTED | 2026-11-28 | — |
 | [005](steps/STEP_005_research_tool_interface_edit.md) | Nghiên cứu T3: giao diện tool và định dạng edit | P1 | Core | NOT_STARTED | 2026-11-28 | — |
@@ -146,8 +146,8 @@ Step chưa bắt đầu có mọi phụ thuộc đã COMPLETED:
 | Ngày | Step | Thay đổi | Bằng chứng |
 |---|---|---|---|
 | 2026-11-28 | Tất cả | Tạo kế hoạch, trạng thái ban đầu | — |
-| 2026-11-28 | [001](steps/STEP_001_docs_reconciliation.md) | → COMPLETED | Rà soát và sửa 24 file docs: commit f9d5576 (2026-11-28). Mâu thuẫn và câu hỏi còn lại ghi ở docs/dev/ISSUES.md và open-questions.md. |
-| 2026-11-28 | [002](steps/STEP_002_owner_decisions.md) | → COMPLETED | 2026-11-28: mọi OQ trong phạm vi đã đóng — OQ-01 (ADR-023), OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (ADR-026), OQ-05 (ADR-027), OQ-11 (ADR-028), OQ-18 (ADR-029); thêm OQ-25 (ADR-024) và ADR-025. Bằng chứng: bảng ADR trong design/decisions.md và các dòng "Đã chốt" trong open-questions.md (chưa commit). |
+| 2026-11-28 | [001](steps/STEP_001_docs_reconciliation.md) | → COMPLETED | Rà soát và sửa 24 file docs: commit f9d5576; cập nhật theo ADR-023 đến ADR-029: commit ce3a41c (2026-11-28). Mâu thuẫn và câu hỏi còn lại ghi ở docs/dev/ISSUES.md và open-questions.md. |
+| 2026-11-28 | [002](steps/STEP_002_owner_decisions.md) | → COMPLETED | 2026-11-28: mọi OQ trong phạm vi đã đóng — OQ-01 (ADR-023), OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (ADR-026), OQ-05 (ADR-027), OQ-11 (ADR-028), OQ-18 (ADR-029); thêm OQ-25 (ADR-024) và ADR-025. Bằng chứng: bảng ADR trong design/decisions.md và các dòng "Đã chốt" trong open-questions.md (commit ce3a41c). |
 | 2026-11-28 | [014](steps/STEP_014_project_skeleton.md) | → COMPLETED | Commit ba6fac9 (2026-11-28). Kiểm lại 2026-11-28: `python -m pytest` → 18 passed; `ruff check .` → All checks passed; `ruff format --check .` → sạch; `pip install --require-hashes -r requirements-dev.txt` thành công. |
 | 2026-11-28 | [085](steps/STEP_085_terminal_bench.md) | → BLOCKED | Bị chặn bởi phạm vi ADR-022 (chỉ Windows) — Terminal-Bench/Harbor chạy task trong môi trường Linux. Điều kiện gỡ: ADR mở phạm vi hoặc kết luận khác từ Step 009. |
 

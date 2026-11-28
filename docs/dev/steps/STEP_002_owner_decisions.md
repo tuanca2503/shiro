@@ -43,7 +43,7 @@ Kế hoạch ban đầu có khảo sát máy của team (version PowerShell, Git
 7. [Đã xong 2026-11-28] OQ-11 → ADR-028; security §4.3 chuyển sang `[THỐNG NHẤT · ADR-028]`, §11 ghi OQ-11 đã đóng.
 8. [Đã xong 2026-11-28] OQ-18 → ADR-025 (vị trí) và ADR-029 (tên); đã sửa [agent-runtime](../../architecture/agent-runtime.md) §4.1, §4.3, §9, §11; [lifecycle](../../design/lifecycle-and-data-flow.md) §6; overview §10.
 9. [Đã xong 2026-11-28] open-questions.md: ô khuyến nghị của OQ-01, 02, 03, 04, 05, 11, 18 ghi `**Đã chốt** (ADR-xxx): …`.
-10. [Đã xong 2026-11-28] Ghi nhật ký mục 9 cho các quyết định và cho việc thay khảo sát bằng quyết định trực tiếp. Hash commit được bổ sung vào nhật ký khi các thay đổi ngày 2026-11-28 được commit.
+10. [Đã xong 2026-11-28] Ghi nhật ký mục 9 cho các quyết định và cho việc thay khảo sát bằng quyết định trực tiếp. Các thay đổi ngày 2026-11-28 nằm ở commit ce3a41c.
 
 ## 4. Technical Requirements
 
@@ -94,7 +94,7 @@ Cột "Step dùng quyết định" lấy theo [DEPENDENCIES](../DEPENDENCIES.md)
 - [x] AC4. open-questions.md có "**Đã chốt**" ở đủ 7 dòng OQ trong phạm vi. Bằng chứng: `git grep -n -E "^\| OQ-(0[1-5]|11|18|25) .*\*\*Đã chốt" -- docs/open-questions.md` trả 8 dòng: OQ-01, 02, 03, 04, 05, 11, 18 và OQ-25 (kiểm ngày 2026-11-28).
 - [x] AC5. Không còn nhãn chờ các OQ này trong tài liệu thành phần. Bằng chứng: `git grep -n -E "OQ-(0[1-5]|11|18|25)( \(c\))?\]" -- docs/architecture docs/design docs/planning docs/testing` không có kết quả (exit code 1, kiểm ngày 2026-11-28).
 - [x] AC6. Mục Open Questions của các tài liệu thành phần ghi OQ đã đóng bằng ADR nào. Bằng chứng: execution-engine §11 "(OQ-04 đã đóng bằng ADR-026.)", security §11, tool-system §11, skills-system §11 "(OQ-05 đã đóng bằng ADR-027.)", agent-runtime §11, overview §11, benchmark §8, kiểm ngày 2026-11-28.
-- [x] AC7. Nhật ký mục 9 có một dòng cho mỗi đợt quyết định, kèm ID ADR. Bằng chứng: bảng nhật ký bên dưới (ADR-022 ở commit f9d5576; ADR-005, 010, 023 đến 029 ngày 2026-11-28, chưa commit — hash bổ sung khi commit).
+- [x] AC7. Nhật ký mục 9 có một dòng cho mỗi đợt quyết định, kèm ID ADR. Bằng chứng: bảng nhật ký bên dưới (ADR-022 ở commit f9d5576; ADR-005, 010, 023 đến 029 ở commit ce3a41c).
 
 ## 8. Testing
 
@@ -106,14 +106,14 @@ Cột "Step dùng quyết định" lấy theo [DEPENDENCIES](../DEPENDENCIES.md)
 
 **Trạng thái:** COMPLETED
 
-**Bằng chứng:** 2026-11-28: mọi OQ trong phạm vi đã đóng — OQ-01 (ADR-023), OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (ADR-026), OQ-05 (ADR-027), OQ-11 (ADR-028), OQ-18 (ADR-029); thêm OQ-25 (ADR-024) và ADR-025. Bằng chứng: bảng ADR trong design/decisions.md và các dòng "Đã chốt" trong open-questions.md (chưa commit).
+**Bằng chứng:** 2026-11-28: mọi OQ trong phạm vi đã đóng — OQ-01 (ADR-023), OQ-02 (ADR-005), OQ-03 (ADR-010), OQ-04 (ADR-026), OQ-05 (ADR-027), OQ-11 (ADR-028), OQ-18 (ADR-029); thêm OQ-25 (ADR-024) và ADR-025. Bằng chứng: bảng ADR trong design/decisions.md và các dòng "Đã chốt" trong open-questions.md (commit ce3a41c).
 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | IN_PROGRESS | Phần nền tảng của OQ-04 chốt bằng ADR-022 (Windows native): commit f9d5576 |
-| 2026-11-28 | IN_PROGRESS | Chủ dự án trả lời: OQ-01 → ADR-023 `Accepted`; OQ-02 → ADR-005 `Accepted`; OQ-03 → ADR-010 `Accepted`; tài liệu thành phần đã sửa (chưa commit) |
-| 2026-11-28 | IN_PROGRESS | Chủ dự án chấp nhận I-19, I-20, I-22 (khối "Cập nhật 2026-11-28" của ADR-023) và chọn token bắt buộc cho mọi endpoint để xử lý I-21. Chưa commit |
-| 2026-11-28 | IN_PROGRESS | Chủ dự án chốt OQ-25 bằng ADR-024 (đặc tả HTTP API ở Step 003) và vị trí cấu hình/state ở `~/.shiro/` bằng ADR-025 (I-26 không còn cần). Chưa commit |
+| 2026-11-28 | IN_PROGRESS | Chủ dự án trả lời: OQ-01 → ADR-023 `Accepted`; OQ-02 → ADR-005 `Accepted`; OQ-03 → ADR-010 `Accepted`; tài liệu thành phần đã sửa (commit ce3a41c) |
+| 2026-11-28 | IN_PROGRESS | Chủ dự án chấp nhận I-19, I-20, I-22 (khối "Cập nhật 2026-11-28" của ADR-023) và chọn token bắt buộc cho mọi endpoint để xử lý I-21 (commit ce3a41c) |
+| 2026-11-28 | IN_PROGRESS | Chủ dự án chốt OQ-25 bằng ADR-024 (đặc tả HTTP API ở Step 003) và vị trí cấu hình/state ở `~/.shiro/` bằng ADR-025 (I-26 không còn cần); commit ce3a41c |
 | 2026-11-28 | IN_PROGRESS | Khảo sát máy team (PowerShell, Git) và khảo sát stack được bỏ: chủ dự án quyết định trực tiếp ngày 2026-11-28, không cần khảo sát. Các tiêu chí về khảo sát được thay bằng AC3 (kết quả quyết định) |
-| 2026-11-28 | COMPLETED | OQ-04 → ADR-026, OQ-05 → ADR-027, OQ-11 → ADR-028, OQ-18 → ADR-029. Mọi OQ trong phạm vi đã đóng; bằng chứng: bảng ADR trong decisions.md, các dòng "Đã chốt" trong open-questions.md, lệnh `git grep` ở AC4, AC5 (chưa commit; hash bổ sung khi commit) |
+| 2026-11-28 | COMPLETED | OQ-04 → ADR-026, OQ-05 → ADR-027, OQ-11 → ADR-028, OQ-18 → ADR-029. Mọi OQ trong phạm vi đã đóng; bằng chứng: bảng ADR trong decisions.md, các dòng "Đã chốt" trong open-questions.md, lệnh `git grep` ở AC4, AC5 (commit ce3a41c) |
