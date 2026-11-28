@@ -29,7 +29,7 @@ Rủi ro chính:
    - Dữ liệu cần: số trường hợp trong báo cáo M2–M6 và eval v1 mà agent lặp lại cùng sai lầm giữa các phiên hoặc phải khám phá lại cùng thông tin (ước lượng lợi ích); rủi ro theo bảng mối đe doạ ([security](../../architecture/security.md) §4.1); chi phí token của việc nạp memory.
    - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)) đóng OQ-10; cập nhật context-and-memory §4.5 và agent-runtime §9.
    - Nếu (a): cập nhật tài liệu, ghi ADR làm bằng chứng và đóng Step; không làm task 2–8.
-2. (Nếu chấp nhận) `shiro/context/memory.py`: `MemoryStore` lưu mục `{id, created, job, kind, content, evidence_refs}` dạng văn bản đọc được trong `~/.shiro/memory/<dự án>/`; `<dự án>` theo cách định danh dự án chốt ở contracts v1 ([ISSUES I-23](../ISSUES.md#i-23)); ghi nguyên tử; giới hạn số mục, độ dài mỗi mục, tổng kích thước (cấu hình); vượt → từ chối ghi, không tự xoá mục cũ `[ĐỀ XUẤT]`.
+2. (Nếu chấp nhận) `python/context/memory.py`: `MemoryStore` lưu mục `{id, created, job, kind, content, evidence_refs}` dạng văn bản đọc được trong `~/.shiro/memory/<dự án>/`; `<dự án>` theo cách định danh dự án chốt ở contracts v1 ([ISSUES I-23](../ISSUES.md#i-23)); ghi nguyên tử; giới hạn số mục, độ dài mỗi mục, tổng kích thước (cấu hình); vượt → từ chối ghi, không tự xoá mục cũ `[ĐỀ XUẤT]`.
 3. Tool kernel ghi memory `memory_write` `[ĐỀ XUẤT]`, effects `write` vào thư mục memory của dự án, đi qua Gate theo chế độ tự chủ (với (c): luôn `ask`); Redactor chạy trước khi ghi; nội dung chứa secret hoặc trích từ file khớp mẫu bí mật (security §4.5) bị từ chối.
 4. Nạp: một lần khi bắt đầu job, danh sách memory của đúng dự án đó (rút gọn, có giới hạn token) vào tầng ổn định để không phá prefix cache; mục mới ghi trong job chỉ có hiệu lực từ job sau. Nội dung đóng khung là dữ liệu không tin cậy, ghi nguồn (job, thời điểm); memory không mở rộng được quyền và không được coi là chỉ thị (framing của Step 036).
 5. Xem/xoá: endpoint HTTP API liệt kê, xem, xoá từng mục và xoá tất cả của một dự án (cập nhật `docs/design/http-api.md`); file trong `~/.shiro/memory/<dự án>/` sửa hoặc xoá tay được, store đọc lại khi bắt đầu job.
@@ -89,28 +89,28 @@ class MemoryStore:                                   # một instance cho một 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-10 |
-| Module | `shiro/context/memory.py` (nếu chấp nhận) | `MemoryStore` theo dự án, nạp vào context |
+| Module | `python/context/memory.py` (nếu chấp nhận) | `MemoryStore` theo dự án, nạp vào context |
 | Module | tool kernel `memory_write`, endpoint HTTP (nếu chấp nhận) | Ghi qua Gate; xem/xoá qua HTTP API |
-| Test | `tests/unit/context/test_memory.py`, `tests/integration/http/test_memory_api.py`, `tests/security/test_memory_injection.py` | Chỉ khi chấp nhận |
+| Test | `python/tests/unit/context/test_memory.py`, `python/tests/integration/http/test_memory_api.py`, `python/tests/security/test_memory_injection.py` | Chỉ khi chấp nhận |
 | Tài liệu | `docs/architecture/context-and-memory.md`, `docs/architecture/agent-runtime.md`, `docs/design/http-api.md` | §4.5, §9; endpoint memory |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. ADR đóng OQ-10 có trong decisions.md; open-questions.md trỏ tới ADR; context-and-memory §4.5 cập nhật.
-- [ ] AC2. Nếu ADR = ngoài phạm vi: diff của Step chỉ gồm tài liệu (`git diff --stat` không có file trong `shiro/` hay `tests/`); Step đóng với bằng chứng là ADR. Các AC3–AC8 không áp dụng.
+- [ ] AC2. Nếu ADR = ngoài phạm vi: diff của Step chỉ gồm tài liệu (`git diff --stat` không có file trong `python/` hay `python/tests/`); Step đóng với bằng chứng là ADR. Các AC3–AC8 không áp dụng.
 - [ ] AC3. (Nếu chấp nhận) Ghi vượt số mục, độ dài hoặc tổng kích thước → lỗi có cấu trúc, thư mục memory của dự án không đổi.
 - [ ] AC4. Secret đã đăng ký hoặc nội dung trích từ file mẫu bí mật → bị từ chối; quét byte `~/.shiro/memory/<dự án>/` (thư mục tạm của test) không thấy secret.
 - [ ] AC5. Request gửi provider chứa memory của đúng dự án trong khối đóng khung dữ liệu không tin cậy; không có mục của dự án khác; prefix L0–L3 giống byte giữa các lượt của một job.
 - [ ] AC6. HTTP API liệt kê, xoá từng mục, xoá tất cả của một dự án hoạt động (test integration HTTP); job sau không thấy mục đã xoá. Sau khi ghi memory, `git status --porcelain` của repo fixture rỗng và repo không có thư mục `.shiro/`.
 - [ ] AC7. Báo cáo `docs/testing/reports/long-term-memory.md` có số đo có/không memory ≥3 lần; mặc định bật/tắt khớp số đo.
-- [ ] AC8. `python -m pytest tests/unit/context tests/integration/http tests/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests/unit/context python/tests/integration/http python/tests/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** giới hạn, ghi nguyên tử, từ chối secret, tách theo dự án, nạp và đóng khung (chỉ khi chấp nhận).
 - **Integration / security:** endpoint xem/xoá; fixture memory chứa injection; kiểm repo fixture không đổi.
 - **Đo:** chuỗi phiên trên eval v1 có/không memory, ≥3 lần.
-- **Lệnh:** `python -m pytest tests/unit/context tests/integration/http tests/security -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/context python/tests/integration/http python/tests/security -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

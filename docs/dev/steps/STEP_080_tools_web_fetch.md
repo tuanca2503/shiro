@@ -26,7 +26,7 @@ Mối đe doạ liên quan ([security](../../architecture/security.md) §4.1):
 
 ## 3. Tasks
 
-1. `shiro/tools/builtin/web/`: manifest `kind: tool-group`, `name: web`, tool `fetch` (effects `[network]`, `timeout_s`, `output_limit_chars`); schema `schemas/fetch.json` với `url` (bắt buộc) và `max_chars` (tuỳ chọn, ≤ giới hạn cấu hình).
+1. `python/tools/builtin/web/`: manifest `kind: tool-group`, `name: web`, tool `fetch` (effects `[network]`, `timeout_s`, `output_limit_chars`); schema `schemas/fetch.json` với `url` (bắt buộc) và `max_chars` (tuỳ chọn, ≤ giới hạn cấu hình).
 2. HTTP client: dùng thư viện HTTP đã chọn ở Step 003/021, không thêm dependency. Nếu buộc phải thêm (ví dụ parser HTML), ghim version + hash và ghi lý do (ADR-019). Truy cập mạng qua một cổng `fetch` hẹp trong `ToolContext` `[ĐỀ XUẤT]` để test thay bằng transport giả.
 3. Allowlist domain: khoá cấu hình `tools.web.allowed_domains` `[ĐỀ XUẤT]` trong `~/.shiro/` (kể cả thiết lập theo dự án; không đọc từ repo — ADR-025), khớp chính xác host hoặc `*.domain`; options của request không ghi đè được (Step 018). Host ngoài allowlist → `permission_denied` trước khi có kết nối nào, event `policy_denied`. Allowlist rỗng (mặc định) → mọi lời gọi bị từ chối kèm `hint` hướng dẫn cấu hình.
 4. Chặn địa chỉ nội bộ: chỉ `https` (thêm `http` khi cấu hình cho phép); phân giải DNS trước khi kết nối, từ chối IP loopback, private, link-local, multicast, `0.0.0.0` và các dải IPv6 tương ứng, trừ khi IP/host được liệt kê tường minh; kết nối tới đúng IP đã kiểm (chống DNS rebinding). Cổng HTTP API của Shiro luôn bị chặn, kể cả khi loopback được mở cho test.
@@ -44,11 +44,11 @@ Mối đe doạ liên quan ([security](../../architecture/security.md) §4.1):
 **Interface:**
 
 ```python
-# shiro/tools/builtin/web/plugin.py
+# python/tools/builtin/web/plugin.py
 def describe() -> ToolGroupManifest: ...
 async def invoke(tool: str, args: Mapping[str, Any], ctx: ToolContext) -> ToolResult: ...
 
-# shiro/tools/builtin/web/policy.py
+# python/tools/builtin/web/policy.py
 def check_url(url: str, policy: WebPolicy, redactor: Redactor) -> UrlVerdict: ...   # allow | deny(reason)
 def check_address(ip: IPAddress, policy: WebPolicy) -> UrlVerdict: ...
 def html_to_text(html: str) -> str: ...
@@ -86,9 +86,9 @@ def html_to_text(html: str) -> str: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `shiro/tools/builtin/web/` | Manifest, `schemas/fetch.json`, `plugin.py`, `policy.py` |
-| Test | `tests/unit/tools/web/test_policy.py`, `test_html.py`, `test_fetch.py` | Allowlist, địa chỉ, exfiltration, HTML, giới hạn |
-| Fixture | `tests/fixtures/web/` | Trang HTML mẫu (có script, comment chứa chỉ thị) và văn bản mong đợi |
+| Plugin | `python/tools/builtin/web/` | Manifest, `schemas/fetch.json`, `plugin.py`, `policy.py` |
+| Test | `python/tests/unit/tools/web/test_policy.py`, `test_html.py`, `test_fetch.py` | Allowlist, địa chỉ, exfiltration, HTML, giới hạn |
+| Fixture | `python/tests/fixtures/web/` | Trang HTML mẫu (có script, comment chứa chỉ thị) và văn bản mong đợi |
 
 ## 7. Acceptance Criteria
 
@@ -100,13 +100,13 @@ def html_to_text(html: str) -> str: ...
 - [ ] AC6. Bảng exfiltration ≥10 URL (userinfo, query dài, base64 dài, hex dài, secret đã đăng ký ở query/path/fragment) → đều bị từ chối; URL tài liệu bình thường có query ngắn được cho qua.
 - [ ] AC7. Quét byte thô event log: không có secret của fixture; `tool_called` có URL đã redact.
 - [ ] AC8. Conformance pass cho group `web`: manifest khai `network`, test xác nhận tool không ghi file, không chạy process.
-- [ ] AC9. `python -m pytest tests/unit/tools/web -q` pass, không test nào kết nối Internet; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/tools/web -q` pass, không test nào kết nối Internet; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** `check_url`, `check_address` bằng bảng tình huống; `html_to_text` với fixture; giới hạn bằng transport giả (trả chậm, trả quá lớn, redirect vòng).
 - **Integration:** server `http.server` trên `127.0.0.1` (được mở tường minh trong cấu hình test) phục vụ fixture; kiểm framing trong request gửi ScriptedProvider.
-- **Lệnh:** `python -m pytest tests/unit/tools/web -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/web -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc request phê duyệt của một lời gọi `web.fetch`, xác nhận URL hiện đầy đủ để người duyệt quyết định.
 
 ## 9. Status

@@ -17,7 +17,7 @@ Token của HTTP API (bắt buộc cho mọi endpoint theo ADR-024; [ISSUES I-21
 
 Theo ADR-025, cấu hình và state nằm ở phía agent trong `~/.shiro/`, nên file log của session nằm ở `~/.shiro/sessions/<id>/logs/`, không nằm trong repo đích.
 
-Vị trí theo quy tắc phân lớp (Step 016): `secrets.py`, `redaction.py`, `env.py`, `secret_files.py` ở `shiro/security/` (L1) để mọi lớp trên dùng được. `shiro/runtime/logging.py` (L6) chỉ cấu hình handler; module ở lớp dưới chỉ gọi `logging.getLogger(__name__)` và không import `shiro.runtime`. Tên module `logging.py` trùng tên module stdlib, nên luôn dùng import tuyệt đối.
+Vị trí theo quy tắc phân lớp (Step 016): `secrets.py`, `redaction.py`, `env.py`, `secret_files.py` ở `python/security/` (L1) để mọi lớp trên dùng được. `python/runtime/logging.py` (L6) chỉ cấu hình handler; module ở lớp dưới chỉ gọi `logging.getLogger(__name__)` và không import `shiro.runtime`. Tên module `logging.py` trùng tên module stdlib, nên luôn dùng import tuyệt đối.
 
 Keychain của Windows (Credential Manager) để sau: cần dependency `keyring`, chỉ làm khi có ADR.
 
@@ -36,12 +36,12 @@ Keychain của Windows (Credential Manager) để sau: cần dependency `keyring
 
 ## 3. Tasks
 
-1. `shiro/security/secrets.py`:
+1. `python/security/secrets.py`:
    - `SecretRef.parse(ref)` chấp nhận đúng dạng `env:NAME` với `NAME` khớp `[A-Za-z_][A-Za-z0-9_]*`. Scheme khác (ví dụ `keychain:`) → `UnsupportedSecretScheme`; chuỗi sai cú pháp → `ValueError`.
    - `SecretValue`: giữ giá trị và nhãn; `reveal()` trả chuỗi thật; `__repr__` và `__str__` trả `[REDACTED:<nhãn>]` để giá trị không lọt qua f-string hay traceback.
    - Protocol `SecretStore` với `get(ref) -> SecretValue` và `referenced_names() -> frozenset[str]`.
    - `EnvSecretStore(environ, redactor)`: đọc biến (Windows không phân biệt hoa thường tên biến). Biến thiếu hoặc rỗng → `SecretNotFoundError(name)`, thông báo chỉ có tên. Trước khi trả về, đăng ký giá trị với `redactor` dưới nhãn là tên biến.
-2. `shiro/security/redaction.py`, lớp `Redactor`:
+2. `python/security/redaction.py`, lớp `Redactor`:
    - `register(value, *, label, exportable=True) -> bool`: chuỗi dưới 8 ký tự không được đăng ký (trả `False`, ghi cảnh báo chỉ có nhãn, không có giá trị). `exportable=False` đánh dấu secret không bao giờ được đưa vào env của process con.
    - `scan(text) -> tuple[SecretHit, ...]`: các đoạn khớp kèm nhãn và cờ `exportable` (mẫu dựng sẵn tính là `exportable=True`), cho `child_env` dùng.
    - Mẫu dựng sẵn `[ĐỀ XUẤT]`, bổ sung theo Step 007: `sk-ant-[A-Za-z0-9_-]{20,}`, `sk-[A-Za-z0-9_-]{20,}`, `AIza[0-9A-Za-z_-]{35}`, `(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}`, `github_pat_[A-Za-z0-9_]{22,}`, `AKIA[0-9A-Z]{16}`, `(?i)bearer\s+[A-Za-z0-9._~+/=-]{8,}`, và khối khoá riêng PEM `-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----` tới `-----END [A-Z0-9 ]*PRIVATE KEY-----` (nhiều dòng; gồm RSA, EC, OPENSSH, ENCRYPTED; không có dòng END thì che tới hết văn bản, vì output có thể bị cắt).
@@ -50,7 +50,7 @@ Keychain của Windows (Credential Manager) để sau: cần dependency `keyring
    - `redact(text) -> str`: thay mỗi đoạn khớp bằng `[REDACTED:<nhãn>]` (nhãn = tên đăng ký hoặc tên mẫu, ví dụ `anthropic_key`).
    - `redact_obj(obj)`: đệ quy dict, list, tuple; che cả khoá và giá trị kiểu `str`, trả bản sao, không sửa input; kiểu khác giữ nguyên; độ sâu tối đa 100 (vượt → `ValueError`); phát hiện vòng tham chiếu → `ValueError`.
    - `stream() -> StreamRedactor` cho output đọc tăng dần (process sống lâu của Step 028, SSE của Step 040): `feed(text) -> str` chỉ trả phần đã che chắc chắn; giữ lại đuôi dài bằng secret đăng ký dài nhất trừ 1 ký tự (một secret có thể bị cắt giữa hai chunk); đang ở trong khối PEM thì giữ lại tới dòng END; `flush() -> str` che và trả phần còn lại khi stream kết thúc.
-3. `shiro/security/env.py`:
+3. `python/security/env.py`:
    - `DEFAULT_ENV_ALLOWLIST` `[ĐỀ XUẤT]`, chốt theo Step 007: `SYSTEMROOT`, `WINDIR`, `SYSTEMDRIVE`, `COMSPEC`, `PATH`, `PATHEXT`, `TEMP`, `TMP`, `USERPROFILE`, `HOMEDRIVE`, `HOMEPATH`, `USERNAME`, `USERDOMAIN`, `COMPUTERNAME`, `APPDATA`, `LOCALAPPDATA`, `PROGRAMDATA`, `PROGRAMFILES`, `PROGRAMFILES(X86)`, `PROGRAMW6432`, `COMMONPROGRAMFILES`, `COMMONPROGRAMFILES(X86)`, `NUMBER_OF_PROCESSORS`, `PROCESSOR_ARCHITECTURE`, `PROCESSOR_IDENTIFIER`, `OS`, `PSMODULEPATH`.
    - `ALWAYS_DENY_PATTERNS` (glob, không phân biệt hoa thường): `SHIRO_*`, `*_API_KEY`, `*_APIKEY`, `*_TOKEN`, `*_SECRET`, `*_SECRET_*`, `*PASSWORD*`, `*_PASSWD`. Token của HTTP API không bao giờ tới process con: tên biến chứa nó (theo đặc tả Step 003) thuộc `SHIRO_*`, và giá trị của nó đăng ký với `exportable=False` nên bị loại ở bước 3 bên dưới, không có ngoại lệ.
    - `child_env(base_env, allowlist, *, redactor=None, deny_names=(), pass_through=(), overrides=None) -> dict[str, str]` theo [execution-engine](../../architecture/execution-engine.md) §9: key provider của Shiro mặc định bị loại; một key chỉ được truyền khi được cấu hình rõ cho từng biến; token HTTP API không bao giờ được truyền. So khớp tên không phân biệt hoa thường và giữ nguyên cách viết của `base_env`; mục allowlist là tên hoặc `PREFIX_*`. Thứ tự áp dụng:
@@ -59,20 +59,20 @@ Keychain của Windows (Credential Manager) để sau: cần dependency `keyring
      3. Bỏ **luôn** biến có giá trị chứa secret đăng ký với `exportable=False` (token HTTP API), kể cả khi tên nằm trong `pass_through`, và ghi cảnh báo nêu tên biến.
      4. Thêm `overrides`: giá trị chứa secret không xuất được → `ValueError`; chứa secret khác → `ValueError` trừ khi tên nằm trong `pass_through`.
    - `pass_through` là danh sách tên biến do người dùng cấu hình rõ (`security.env_pass_through` của Step 018, nằm trong cấu hình ở phía agent — ADR-025), không bao giờ lấy từ manifest plugin hay tham số của tool; mỗi biến secret được truyền thì ghi một cảnh báo nêu tên biến (không có giá trị). Biến của người dùng không phải secret của Shiro đi qua `allowlist` (ví dụ `ORACLE_DSN` khai trong `env_allowlist` của manifest MCP); tên khớp mẫu cấm (ví dụ `NPM_TOKEN`) cần có trong `pass_through`.
-4. `shiro/security/secret_files.py`:
+4. `python/security/secret_files.py`:
    - `DEFAULT_SECRET_FILE_PATTERNS` `[ĐỀ XUẤT]`: `.env`, `.env.*`, `*.pem`, `*.key`, `*.pfx`, `*.p12`, `id_rsa*`, `id_ed25519*`, `*.kdbx`, `credentials*.json`; `DEFAULT_SECRET_FILE_EXCEPTIONS`: `.env.example`, `.env.sample`. Nếu đặc tả HTTP API (Step 003, có trước cổng Step 013) chọn lưu token ra file (nằm dưới `~/.shiro/`, ACL chỉ cho user), thêm tên file đó vào `DEFAULT_SECRET_FILE_PATTERNS` dưới dạng mẫu không có `/`, để Gate hỏi lại khi lệnh shell nhắc tới nó. Danh sách thật lấy từ cấu hình (Step 018); các hằng này là giá trị mặc định.
    - `SecretFileMatcher(patterns, exceptions)` (biên dịch một lần, dùng lại) và hàm `is_secret_path(path, *, patterns=None, exceptions=None) -> bool` (`None` thì dùng mặc định). Chuẩn hoá trước khi so: đổi `\` thành `/`, bỏ `./` đầu, `casefold()` (Windows không phân biệt hoa thường), bỏ dấu chấm và khoảng trắng ở cuối mỗi thành phần khác `.` và `..` (Windows coi `.env.` là `.env`), bỏ hậu tố alternate data stream (`.env::$DATA`, `.env:x`).
    - Mẫu không chứa `/` khớp với tên của bất kỳ thành phần nào trong đường dẫn (cả thư mục, cho an toàn); mẫu chứa `/` khớp với cả đường dẫn tương đối. Mẫu ngoại lệ khớp với tên file và thắng mẫu bí mật. So khớp bằng `fnmatch.fnmatchcase` trên chuỗi đã `casefold`.
    - Docstring ghi rõ: caller truyền đường dẫn **sau** `resolve_path` của Step 029 (tên dài, không phải tên 8.3 như `ENV~1`).
    - Thành phần cuối có ký tự đại diện (`*`, `?`, `[`) được so theo hai chiều: đúng khi một mẫu bí mật khớp nó như một tên thường, hoặc khi nó (dùng như glob) khớp chính chuỗi của một mẫu bí mật. Ví dụ `*.pem` đúng (mẫu `*.pem`), `.env*` đúng (khớp chuỗi `.env`), `*` đúng (thận trọng, vì có thể chọn cả `.env`), `*.md` sai. Nhờ vậy Gate ([Step 030](STEP_030_permission_gate.md), hàm `mentions_secret_file`) tự tách token của lệnh shell theo profile rồi gọi `is_secret_path` cho từng token ([ISSUES I-22](../ISSUES.md#i-22)); Step này không tách lệnh shell.
-5. `shiro/runtime/logging.py`:
+5. `python/runtime/logging.py`:
    - `JsonLineFormatter`: mỗi record là một dòng JSON (`ensure_ascii=False`), thứ tự trường `ts` (ISO-8601 có múi giờ, mili giây), `level`, `logger`, `session`, `job`, `msg`, `fields` (từ `extra={"fields": {...}}`), `exc` (traceback đã định dạng, nếu có).
    - `RedactionFilter(redactor)`: định dạng message (`record.getMessage()`) rồi che, đặt `record.args = None`; định dạng exception thành `record.exc_text` rồi che và xoá `exc_info`; che `stack_info` và `fields`. Gắn filter vào **từng handler**, không gắn vào logger, vì filter của logger không áp dụng cho record lan truyền từ logger con.
    - `session_var`, `job_var` (`contextvars.ContextVar`, mặc định `None`) và context manager `log_context(session=..., job=...)`. Task asyncio tạo trong ngữ cảnh kế thừa giá trị.
    - `SessionLogRouter(logging.Handler)`: ghi record có `session` đã đăng ký vào `~/.shiro/sessions/<id>/logs/shiro.log` (ADR-025; tạo thư mục `logs/` khi cần, mở file `encoding="utf-8"`, `newline="\n"`); `register_session_log(session_id, logs_dir)` và `unregister_session_log(session_id)` (đóng file). Xoay file khi vượt 20 MiB, giữ 3 bản `[ĐỀ XUẤT]`; lỗi đổi tên file do Windows khoá file → `handleError`, không làm sập tiến trình.
    - `configure_logging(*, redactor, level="INFO", stderr=True)`: gắn handler stderr và router, mỗi handler có `RedactionFilter`. Đặt logger của thư viện HTTP ở mức `WARNING` `[ĐỀ XUẤT]`, vì ở mức DEBUG chúng ghi URL và header. Gọi lại hàm này thì không nhân đôi handler.
    - `install_exception_hooks()`: `sys.excepthook`, `threading.excepthook` và handler exception của event loop asyncio đều ghi qua logger `shiro`.
-6. Quy tắc cho mọi Step sau, ghi trong docstring của `shiro/runtime/logging.py`: ở mức INFO không ghi toàn bộ prompt, response hay nội dung file, chỉ ghi siêu dữ liệu (kích thước, số token, id). Nội dung chỉ được ghi ở mức DEBUG, đã che và cắt còn tối đa 4 KiB.
+6. Quy tắc cho mọi Step sau, ghi trong docstring của `python/runtime/logging.py`: ở mức INFO không ghi toàn bộ prompt, response hay nội dung file, chỉ ghi siêu dữ liệu (kích thước, số token, id). Nội dung chỉ được ghi ở mức DEBUG, đã che và cắt còn tối đa 4 KiB.
 7. Ghi giới hạn của redaction trong docstring `redaction.py`: chỉ khớp chuỗi nguyên văn và mẫu; secret đã biến đổi (base64, URL-encode, bị xuống dòng giữa chừng) và secret dưới 8 ký tự không được che.
 8. Viết test theo mục 8.
 
@@ -133,7 +133,7 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): package `shiro/security`, `shiro/runtime`, công cụ test.
+- [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): package `python/security`, `python/runtime`, công cụ test.
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): quy tắc phân lớp (security L1, runtime L6), `canonical_json`, `RecordingEventSink` cho test.
 
 **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
@@ -146,13 +146,13 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/security/secrets.py` | `SecretRef`, `SecretValue`, `SecretStore`, `EnvSecretStore`, các lỗi |
-| Module | `shiro/security/redaction.py` | `Redactor`, mẫu dựng sẵn |
-| Module | `shiro/security/env.py` | `DEFAULT_ENV_ALLOWLIST`, `ALWAYS_DENY_PATTERNS`, `child_env` |
-| Module | `shiro/security/secret_files.py` | Mẫu mặc định, `SecretFileMatcher`, `is_secret_path` |
-| Module | `shiro/runtime/logging.py` | Formatter, filter, contextvars, router file theo session, hook exception |
-| Test | `tests/unit/security/test_secrets.py`, `test_redaction.py`, `test_env.py`, `test_secret_files.py` | Unit test |
-| Test | `tests/unit/runtime/test_logging.py` | Định dạng, redaction, định tuyến file |
+| Module | `python/security/secrets.py` | `SecretRef`, `SecretValue`, `SecretStore`, `EnvSecretStore`, các lỗi |
+| Module | `python/security/redaction.py` | `Redactor`, mẫu dựng sẵn |
+| Module | `python/security/env.py` | `DEFAULT_ENV_ALLOWLIST`, `ALWAYS_DENY_PATTERNS`, `child_env` |
+| Module | `python/security/secret_files.py` | Mẫu mặc định, `SecretFileMatcher`, `is_secret_path` |
+| Module | `python/runtime/logging.py` | Formatter, filter, contextvars, router file theo session, hook exception |
+| Test | `python/tests/unit/security/test_secrets.py`, `test_redaction.py`, `test_env.py`, `test_secret_files.py` | Unit test |
+| Test | `python/tests/unit/runtime/test_logging.py` | Định dạng, redaction, định tuyến file |
 
 ## 7. Acceptance Criteria
 
@@ -170,13 +170,13 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 - [ ] AC12. Mỗi dòng log là JSON hợp lệ có `ts`, `level`, `logger`, `session`, `job`, `msg`. Record trong `log_context(session="s1", job="job_0001")`, kể cả từ task asyncio tạo bên trong, có đúng hai giá trị đó; ngoài ngữ cảnh thì là `null`.
 - [ ] AC13. Record của session `s1` chỉ có trong file của `s1`; record của `s2` không xuất hiện ở đó; record không có session chỉ ra stderr.
 - [ ] AC14. `redact` 1 MiB văn bản với 10 secret đã đăng ký mất dưới 1 giây; số đo được ghi trong docstring.
-- [ ] AC15. `python -m pytest tests/unit/security tests/unit/runtime/test_logging.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/security` không import `shiro.runtime`).
+- [ ] AC15. `python -m pytest python/tests/unit/security python/tests/unit/runtime/test_logging.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/security` không import `shiro.runtime`).
 
 ## 8. Testing
 
 - **Unit:** parse `SecretRef`; `SecretValue` không lộ giá trị; bảng mẫu dương/âm (gồm khối PEM có và không có dòng END); secret chồng nhau; idempotent; `StreamRedactor` với mọi điểm cắt chunk; `redact_obj` không sửa input, có giới hạn độ sâu, phát hiện vòng; `child_env` với tên khác hoa thường, wildcard và ba trường hợp mặc định / cấu hình rõ / token; bảng `is_secret_path` (AC11), mẫu tuỳ biến, ngoại lệ, token có ký tự đại diện; formatter, filter, contextvars, router, xoay file.
 - **Integration:** process con thật nhận env đã lọc (AC10); ghi log từ nhiều task asyncio và hai session đồng thời.
-- **Lệnh:** `python -m pytest tests/unit/security tests/unit/runtime/test_logging.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/security python/tests/unit/runtime/test_logging.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy một script nhỏ ghi log có secret giả, mở `shiro.log` bằng trình soạn thảo, xác nhận mỗi dòng là JSON đọc được và không có secret.
 
 ## 9. Status

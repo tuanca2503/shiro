@@ -15,7 +15,7 @@ Theo ADR-015, sổ kế toán là hàm của chuỗi event: nó được cập n
 
 Ghi chú thứ tự: task-breakdown đặt P2-13 sau Agent Core; kế hoạch này đặt trước, vì Core cần điều kiện dừng ngân sách ([ISSUES I-04](../ISSUES.md#i-04)). Giá trị mặc định của ngân sách theo OQ-12 (giá trị tạm ở Step 012, nằm trong mục `budget` của cấu hình).
 
-Theo quy tắc phân lớp, `shiro/runtime/budget.py` ở L6; Core (L4) đọc ngân sách qua `RuntimeHandle.budget_remaining` (Protocol của Step 016), không import module này.
+Theo quy tắc phân lớp, `python/runtime/budget.py` ở L6; Core (L4) đọc ngân sách qua `RuntimeHandle.budget_remaining` (Protocol của Step 016), không import module này.
 
 **Trong phạm vi:**
 - `BudgetManager` cho một session: sổ theo job, cập nhật từ event, cảnh báo 80%, cạn ngân sách, `remaining()`, `status()`.
@@ -27,7 +27,7 @@ Theo quy tắc phân lớp, `shiro/runtime/budget.py` ở L6; Core (L4) đọc n
 ## 3. Tasks
 
 1. Đọc contracts v1: trường của `Budget` (Step 016) và payload của `model_called`, `job_created`, `job_state_changed`, `budget_warning`. Payload của `model_called` cần có id provider, `usage` và `cost_usd`; `cost_usd` đã nằm trong danh sách bổ sung chờ chốt ở contracts v1 ([ISSUES I-23](../ISSUES.md#i-23)). Nếu contracts v1 vẫn thiếu, đề xuất bổ sung (tăng `schema`) trước khi code, không tự thêm trường.
-2. `shiro/runtime/budget.py`: kiểu `BudgetUsage`, `BudgetStatus`, `BudgetError` và lớp `BudgetManager` theo mục 4.
+2. `python/runtime/budget.py`: kiểu `BudgetUsage`, `BudgetStatus`, `BudgetError` và lớp `BudgetManager` theo mục 4.
 3. Bốn chiều và cách đo:
    - `tokens` = tổng `usage.input + usage.output` của mọi `model_called` của job (`input` đã gồm phần cache, theo quy ước model-provider §4.2) `[ĐỀ XUẤT]`.
    - `cost` = tổng `cost_usd` trong payload; payload thiếu thì tính bằng `cost_of(provider_id, usage)` (Step 026). Lưu chi phí vào event lúc ghi để replay không phụ thuộc bảng giá hiện tại.
@@ -108,9 +108,9 @@ class BudgetManager:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/budget.py` | `BudgetManager`, `BudgetUsage`, `BudgetStatus`, `BudgetError`, reducer |
-| Test | `tests/unit/runtime/test_budget.py` | Bốn chiều, cảnh báo, cạn, cấp cho con, rebuild |
-| Fixture | `tests/fixtures/events/budget/` | Chuỗi event mẫu và trạng thái sổ mong đợi |
+| Module | `python/runtime/budget.py` | `BudgetManager`, `BudgetUsage`, `BudgetStatus`, `BudgetError`, reducer |
+| Test | `python/tests/unit/runtime/test_budget.py` | Bốn chiều, cảnh báo, cạn, cấp cho con, rebuild |
+| Fixture | `python/tests/fixtures/events/budget/` | Chuỗi event mẫu và trạng thái sổ mong đợi |
 
 ## 7. Acceptance Criteria
 
@@ -121,13 +121,13 @@ class BudgetManager:
 - [ ] AC5. Với `ManualClock`: `running` 10 giây, `waiting_approval` 100 giây, `running` 5 giây → `active_s = 15`; một khoảng không có event (giả lập crash) rồi resume không làm tăng `active_s`.
 - [ ] AC6. `allocate_child` với request lớn hơn phần còn lại → `Budget` bị cắt đúng bằng phần còn lại, có `clamped`; phần còn lại bằng 0 → `insufficient_budget`. 200 thao tác cấp/giải phóng ngẫu nhiên (seed cố định) giữ bất biến ở mục 4 sau mỗi thao tác.
 - [ ] AC7. `rebuild` trên chuỗi event của fixture cho `status` bằng manager chạy trực tiếp với mọi job, kể cả `warned` và `reserved`; `rebuild` phát 0 event.
-- [ ] AC8. `python -m pytest tests/unit/runtime/test_budget.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests/unit/runtime/test_budget.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bảng tình huống cho 4 chiều; giới hạn `None`; ngưỡng cảnh báo tuỳ chỉnh; `would_exceed`; cấp và giải phóng cho con (cắt, thiếu, giải phóng hai lần); event thiếu trường; property test có seed cho bất biến.
-- **Replay:** fixture `tests/fixtures/events/budget/` dùng `replay` của Step 019.
-- **Lệnh:** `python -m pytest tests/unit/runtime/test_budget.py -q`; `ruff check .`; `ruff format --check .`.
+- **Replay:** fixture `python/tests/fixtures/events/budget/` dùng `replay` của Step 019.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime/test_budget.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

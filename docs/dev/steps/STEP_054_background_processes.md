@@ -16,7 +16,7 @@ Process sống lâu dùng API `spawn(...)` của process runner (Step 028): proc
 Mỗi process nền là một handle `spawn` riêng (một Job Object): `stop` kill đúng cây của process đó; Shiro chết thì handle bị đóng và Windows kill cả cây.
 
 **Trong phạm vi:**
-- `BackgroundManager` trong `shiro/execution/background.py`: handle, buffer vòng, log đầy đủ thành artifact, giới hạn số process, dừng theo job/session.
+- `BackgroundManager` trong `python/execution/background.py`: handle, buffer vòng, log đầy đủ thành artifact, giới hạn số process, dừng theo job/session.
 - Ba tool trong group `shell`, khai báo trong manifest của group (Step 047).
 - Nối với Runtime: dừng khi job vào trạng thái cuối, khi huỷ, khi session đóng; đánh dấu `stopped` khi resume.
 - Event `background_started`, `background_stopped`.
@@ -29,7 +29,7 @@ Mỗi process nền là một handle `spawn` riêng (một Job Object): `stop` k
 ## 3. Tasks
 
 1. Khởi động process bằng API `spawn(...)` của runner (Step 028): stdin là NUL, đọc stdout/stderr tăng dần, mỗi process một Job Object; env (`child_env`, Step 017), redaction và event do runner áp. Lệnh được bọc theo shell profile của session giống `shell.run` (Step 034). Nếu API thiếu một lựa chọn cần cho Step này, đề xuất bổ sung vào Step 028, không tự spawn process.
-2. Trong `shiro/execution/background.py`, hiện thực `BackgroundManager` (một instance mỗi session) với interface ở mục 4. Id handle `bg_0001`, tăng dần trong session, sinh bằng `IdGenerator` (Step 016).
+2. Trong `python/execution/background.py`, hiện thực `BackgroundManager` (một instance mỗi session) với interface ở mục 4. Id handle `bg_0001`, tăng dần trong session, sinh bằng `IdGenerator` (Step 016).
 3. Đọc output: hai task asyncio đọc stdout và stderr, giải mã tăng dần bằng module encoding của Step 028 (UTF-8, fallback code page OEM/ANSI), gom theo dòng (hoặc 4 KiB nếu không có xuống dòng) rồi chạy `Redactor.redact` (Step 017) trước khi ghi vào:
    - buffer vòng trong bộ nhớ (mặc định 1 MiB mỗi process);
    - file log nối tiếp `~/.shiro/sessions/<id>/tmp/<handle>.log` (thư mục session trong `~/.shiro/` theo ADR-025 và bố cục của Step 019), đăng ký thành artifact khi process dừng.
@@ -37,15 +37,15 @@ Mỗi process nền là một handle `spawn` riêng (một Job Object): `stop` k
 4. `read_output(handle, since, max_chars)`: trả phần mới từ `since`, tối đa `max_chars` (mặc định 8.000); nếu `since` nhỏ hơn đầu buffer vòng thì trả `dropped` > 0 và hint đọc artifact (hoặc file log khi process còn chạy) theo dải dòng. Handle không thuộc job đang gọi → `invalid_arguments`.
 5. `stop(handle)`: gọi `terminate` của handle `spawn` (kill cả cây qua Job Object, Step 028), chờ tối đa 5 s cho process thoát; đóng log, `ArtifactStore.put` file log, xoá file tạm; trả `{exit_code, output_ref}`. Process tự thoát trước đó → ghi `exit_code`, `running: false`, phát event.
 6. Giới hạn: `background.max_per_job` (mặc định 3) và `background.max_per_session` (mặc định 6) trong config `[ĐỀ XUẤT]`; vượt → `ToolResult` `execution_failed` với hint dừng bớt handle.
-7. Thêm 3 tool vào manifest của group `shell` (`shiro/tools/builtin/shell/`, Step 047), có schema và ví dụ:
+7. Thêm 3 tool vào manifest của group `shell` (`python/tools/builtin/shell/`, Step 047), có schema và ví dụ:
    - `shell.start_background(command, cwd?)` effects `[exec]` → `{handle, pid}`; Gate kiểm mẫu destructive trên `command` như `shell.run`.
    - `shell.read_output(handle, since?, max_chars?)` effects `[read]`.
    - `shell.stop(handle)` effects `[exec]` `[ĐỀ XUẤT]`.
    - Mô tả nêu shell profile đang dùng (với `powershell` 5.1: không có `&&`/`||`, dùng `;` và `if ($?) { … }`) và việc process bị dừng khi job kết thúc.
 8. Nối với Runtime (Step 038): khi job vào trạng thái cuối (`succeeded`, `failed`, `cancelled`, `escalated`) gọi `stop_job(job, reason)`; khi huỷ job, dừng process nền cùng lúc với process của runner; khi session đóng gọi `stop_all()`. Job ở `blocked` giữ process nền (vẫn tính vào giới hạn) `[ĐỀ XUẤT]`.
 9. Event `background_started{handle, job, pid, command (đã redact)}` và `background_stopped{handle, reason: stopped | job_finished | cancelled | exited | resumed, exit_code, output_ref}`. Nếu contracts v1 chưa có hai loại event này, đề xuất bổ sung contracts §9 (tăng `schema`) trước khi code; đề xuất đã ghi ở [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt.
-10. Resume (`shiro/runtime/resume.py` của Step 039): handle có `background_started` mà chưa có `background_stopped` → phát `background_stopped{reason: "resumed"}`, đăng ký file log còn lại (nếu có) thành artifact, không spawn lại. `read_output` trên handle đó trả `running: false` và hint chạy lại `start_background`.
-11. Viết `tests/fixtures/dev_server_fake.py` (chỉ stdlib): in `listening on <port>` rồi một dòng mỗi 100 ms; tuỳ chọn tạo process con, thoát sau N dòng với exit code cho trước, in chuỗi canary, in một khối 5 MiB, `dump_env` (ghi tên và giá trị env nhận được vào file do test chỉ định).
+10. Resume (`python/runtime/resume.py` của Step 039): handle có `background_started` mà chưa có `background_stopped` → phát `background_stopped{reason: "resumed"}`, đăng ký file log còn lại (nếu có) thành artifact, không spawn lại. `read_output` trên handle đó trả `running: false` và hint chạy lại `start_background`.
+11. Viết `python/tests/fixtures/dev_server_fake.py` (chỉ stdlib): in `listening on <port>` rồi một dòng mỗi 100 ms; tuỳ chọn tạo process con, thoát sau N dòng với exit code cho trước, in chuỗi canary, in một khối 5 MiB, `dump_env` (ghi tên và giá trị env nhận được vào file do test chỉ định).
 12. Cập nhật execution-engine §4.4, §5 và tool-system §4.6 theo hành vi đã làm; viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -102,7 +102,7 @@ class BackgroundManager:
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): API `spawn(...)` cho process sống lâu (Job Object, đọc output tăng dần, `terminate`, tự kill khi đóng handle), giải mã output, shell profile.
 - [Step 034 – Tool shell.run (P2-10 phần)](STEP_034_tools_shell_run.md): group `shell`, cách bọc lệnh theo profile, kiểm destructive qua Gate.
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): state machine job, huỷ, đóng session để dừng process nền.
-- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest của group `shell` trong `shiro/tools/builtin/shell/` để khai báo 3 tool mới.
+- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest của group `shell` trong `python/tools/builtin/shell/` để khai báo 3 tool mới.
 
 **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
 
@@ -114,11 +114,11 @@ class BackgroundManager:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/execution/background.py` | `BackgroundManager`, buffer vòng, log thành artifact |
-| Manifest | `shiro/tools/builtin/shell/` | `start_background`, `read_output`, `stop` |
-| Module | `shiro/runtime/` (session, jobs, resume) | Dừng process nền theo vòng đời job/session; đánh dấu `stopped` khi resume |
-| Fixture | `tests/fixtures/dev_server_fake.py` | Dev server giả |
-| Test | `tests/integration/execution/test_background.py`, `tests/unit/execution/test_background_buffer.py` | Integration với process thật, unit buffer/offset |
+| Module | `python/execution/background.py` | `BackgroundManager`, buffer vòng, log thành artifact |
+| Manifest | `python/tools/builtin/shell/` | `start_background`, `read_output`, `stop` |
+| Module | `python/runtime/` (session, jobs, resume) | Dừng process nền theo vòng đời job/session; đánh dấu `stopped` khi resume |
+| Fixture | `python/tests/fixtures/dev_server_fake.py` | Dev server giả |
+| Test | `python/tests/integration/execution/test_background.py`, `python/tests/unit/execution/test_background_buffer.py` | Integration với process thật, unit buffer/offset |
 | Tài liệu | `docs/architecture/execution-engine.md` §4.4, §5 | Hành vi đã làm |
 
 ## 7. Acceptance Criteria
@@ -132,13 +132,13 @@ class BackgroundManager:
 - [ ] AC7. Chuỗi canary do dev server in ra không xuất hiện trong kết quả `read_output`, artifact log, event log. Với token HTTP API giả đặt trong env của Shiro (đăng ký là secret như Step 017), env mà dev server ghi thô ra file (chế độ `dump_env`, không qua Redactor) không có tên lẫn giá trị của token.
 - [ ] AC8. Event log có `background_started` mà không có `background_stopped` → sau `resume`, có `background_stopped{reason: "resumed"}`, `read_output` trả `running: false` kèm hint, bộ đếm spawn = 0.
 - [ ] AC9. Job B gọi `read_output`/`stop` với handle của job A → `invalid_arguments`. `start_background` với lệnh khớp mẫu destructive → Gate trả `ask` (chế độ `ask`) và `deny` (chế độ `plan`).
-- [ ] AC10. `python -m pytest tests/integration/execution/test_background.py tests/unit/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. `python -m pytest python/tests/integration/execution/test_background.py python/tests/unit/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** buffer vòng và offset (`since` trước đầu buffer, đúng biên, vượt cuối); gom dòng và redaction qua biên chunk; giới hạn số process; quyền sở hữu handle; `stop` idempotent.
 - **Integration (process thật):** AC1–AC8 với dev server giả; process tự thoát với exit code khác 0; dev server không tự thoát sau `stop` vẫn bị kill cả cây trong 5 s.
-- **Lệnh:** `python -m pytest tests/integration/execution/test_background.py tests/unit/execution -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/integration/execution/test_background.py python/tests/unit/execution -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy một dev server thật (ví dụ `dotnet watch` trên repo mẫu) qua HTTP API, đọc log, kết thúc job, xác nhận bằng Task Manager không còn process.
 
 ## 9. Status

@@ -26,7 +26,7 @@ Có số tham khảo của Shiro trên Terminal-Bench 2.0 chạy qua Harbor đ�
 
 1. Kiểm điều kiện gỡ: có ADR mở phạm vi hoặc kết luận của Step 009. Chưa có → giữ `BLOCKED`, không làm các task sau.
 2. Đọc tài liệu Harbor và Terminal-Bench 2.0 tại thời điểm làm (version, cách đăng ký agent, cách chấm); ghi version ghim vào báo cáo; kiểm lại các giả định của I-01.
-3. Dựng môi trường đúng phạm vi ADR (ví dụ máy hoặc VM Linux chỉ dùng cho eval). Không thêm code vào `shiro/platform/posix/` hay `shiro/interfaces/cli/` trừ khi ADR mở lại tường minh (test của Step 014 kiểm điều này).
+3. Dựng môi trường đúng phạm vi ADR (ví dụ máy hoặc VM Linux chỉ dùng cho eval). Không thêm code vào `python/platforms/posix/` hay `python/interfaces/cli/` trừ khi ADR mở lại tường minh (test của Step 014 kiểm điều này).
 4. Viết adapter trong `bench/terminal_bench/` `[ĐỀ XUẤT]`: Harbor gọi Shiro qua HTTP API (không qua CLI, ADR-022), chuyển mô tả task thành request, thu kết quả; cấu hình (provider và model theo ADR-023, ngân sách, chế độ tự chủ) ghi đầy đủ.
 5. Chạy toàn bộ task ≥3 lần (benchmark §6) với cùng model của một agent tham chiếu có số công bố (nếu có); ghi đủ cấu hình.
 6. Báo cáo `docs/testing/reports/terminal-bench.md` (quy ước của [docs/dev/README.md](../README.md) §7): bảng tách cột "tự đo" và "bên thứ ba công bố" (nguồn, ngày); phân loại lỗi. Kết quả máy của Harbor ở `bench/results/`.
@@ -64,16 +64,16 @@ Có số tham khảo của Shiro trên Terminal-Bench 2.0 chạy qua Harbor đ�
 ## 7. Acceptance Criteria
 
 - [ ] AC1. Nhật ký Step có dòng chuyển trạng thái dẫn chiếu ADR hoặc kết luận của Step 009 đã gỡ chặn.
-- [ ] AC2. Adapter gọi Shiro chỉ qua HTTP API; `python -m pytest tests/test_skeleton.py -q` vẫn pass (thư mục dự trù không có code mới) trừ khi ADR mở lại tường minh.
+- [ ] AC2. Adapter gọi Shiro chỉ qua HTTP API; `git ls-files python/interfaces/cli python/platforms/posix` chỉ có `README.md` (thư mục dự trù không có code mới) trừ khi ADR mở lại tường minh.
 - [ ] AC3. Báo cáo có kết quả toàn bộ task × ≥3 lần, trung bình kèm khoảng dao động, cấu hình đầy đủ theo mục 4.
 - [ ] AC4. Báo cáo tách cột tự đo và bên thứ ba; mỗi số bên thứ ba có nguồn và ngày công bố.
-- [ ] AC5. Code adapter qua `ruff check .` và `ruff format --check .`; test của adapter (`python -m pytest tests/unit/bench -q`) pass, không gọi model thật.
+- [ ] AC5. Code adapter qua `ruff check .` và `ruff format --check .`; test của adapter (`python -m pytest python/tests/unit/bench -q`) pass, không gọi model thật.
 
 ## 8. Testing
 
 - **Unit:** chuyển mô tả task Harbor thành request; thu kết quả; xử lý timeout — với HTTP API giả.
 - **Chạy thật:** toàn bộ task trong môi trường theo ADR, ≥3 lần.
-- **Lệnh:** `python -m pytest tests/unit/bench -q`; `ruff check .`; lệnh Harbor ghi trong báo cáo.
+- **Lệnh:** `python -m pytest python/tests/unit/bench -q`; `ruff check .`; lệnh Harbor ghi trong báo cáo.
 
 ## 9. Status
 

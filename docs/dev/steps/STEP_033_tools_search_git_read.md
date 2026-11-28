@@ -26,7 +26,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 
 ## 3. Tasks
 
-1. Tạo `shiro/tools/builtin/search/` (`__init__.py` với `SearchGroup`, `grep.py`, `backend_rg.py`, `backend_py.py`, `ignore.py`, `find_files.py`, `schemas/`) và `shiro/tools/builtin/git/` (`__init__.py` với `GitGroup`, `commands.py`, `parse.py`, `secret_filter.py`, `schemas/`).
+1. Tạo `python/tools/builtin/search/` (`__init__.py` với `SearchGroup`, `grep.py`, `backend_rg.py`, `backend_py.py`, `ignore.py`, `find_files.py`, `schemas/`) và `python/tools/builtin/git/` (`__init__.py` với `GitGroup`, `commands.py`, `parse.py`, `secret_filter.py`, `schemas/`).
 2. Phát hiện ripgrep một lần khi dựng group: đường dẫn trong cấu hình `tools.search.rg_path`, nếu không có thì tìm trên `PATH` qua lớp platform (Step 028). Không thấy → backend Python, ghi `data.backend = "python"` trong mọi kết quả.
 3. `grep{pattern, regex=true, glob?, path=".", context=0, max_results=200, case="smart"}`: `context` 0..10, `max_results` ≤ 1000, `case` ∈ `smart|sensitive|insensitive`. Kết quả mỗi dòng `path:line:text` (dòng ngữ cảnh `path-line-text`), đường dẫn tương đối dạng `/`, sắp theo đường dẫn rồi số dòng. `data = {backend, total_matches, returned, files_with_matches, skipped_secret}`. Vượt `max_results` → trả phần đầu, toàn bộ kết quả lưu artifact, `truncated=True`.
 4. Backend ripgrep (`backend_rg.py`): chạy qua `ctx.runner` với argv cố định: `rg --json --no-config --hidden --no-require-git --no-ignore-global --no-ignore-parent --no-ignore-dot --no-ignore-exclude`, thêm `--glob !<thư mục bỏ qua>` cho `.git`, `.venv`, `node_modules`, `.shiro`, và `--glob !<mẫu>` sinh từ danh sách mẫu bí mật; `-F` khi `regex=false`; `-i`/`-s`/`-S` theo `case`; `-C n`. Phân tích output JSON (không phân tích văn bản, để đường dẫn có `:` không làm sai). Mã thoát 1 (không khớp) không phải lỗi; mã 2 → `execution_failed` kèm stderr.
@@ -101,14 +101,14 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/builtin/search/` | `grep` (2 backend), `find_files`, đọc `.gitignore` cơ bản |
-| Module | `shiro/tools/builtin/git/` | 5 tool chỉ đọc, phân tích output, lọc file bí mật |
-| Test | `tests/unit/tools/search/`, `tests/unit/tools/git/` | Unit test, test so sánh backend, test lọc bí mật |
-| Fixture | `tests/fixtures/search/` | Cây thư mục mẫu có `.gitignore`, file ẩn, nhị phân, BOM, `.env` canary |
+| Module | `python/tools/builtin/search/` | `grep` (2 backend), `find_files`, đọc `.gitignore` cơ bản |
+| Module | `python/tools/builtin/git/` | 5 tool chỉ đọc, phân tích output, lọc file bí mật |
+| Test | `python/tests/unit/tools/search/`, `python/tests/unit/tools/git/` | Unit test, test so sánh backend, test lọc bí mật |
+| Fixture | `python/tests/fixtures/search/` | Cây thư mục mẫu có `.gitignore`, file ẩn, nhị phân, BOM, `.env` canary |
 
 ## 7. Acceptance Criteria
 
-- [ ] AC1. Trên fixture `tests/fixtures/search/`, 10 truy vấn (literal, regex, 3 chế độ `case`, `glob`, `context=1`) cho output đã sắp xếp giống hệt giữa backend ripgrep và Python; test bị skip với lý do rõ khi máy không có `rg`, các test của backend Python vẫn chạy.
+- [ ] AC1. Trên fixture `python/tests/fixtures/search/`, 10 truy vấn (literal, regex, 3 chế độ `case`, `glob`, `context=1`) cho output đã sắp xếp giống hệt giữa backend ripgrep và Python; test bị skip với lý do rõ khi máy không có `rg`, các test của backend Python vẫn chạy.
 - [ ] AC2. Định dạng `path:line:text` với đường dẫn tương đối dạng `/`; 12 kết quả với `max_results=5` → trả 5, `data.total_matches == 12`, artifact chứa đủ 12 dòng.
 - [ ] AC3. `.env` (chứa canary) và `certs/server.pem` không xuất hiện trong kết quả `grep` và `find_files` của cả hai backend; `data.skipped_secret == 2`; argv của `rg` (bắt bằng runner giả) chứa `--glob` loại trừ cho từng mẫu bí mật.
 - [ ] AC4. `git.status` trên repo tạm trả đúng entry cho file sửa, file mới, file đổi tên; tên file tiếng Việt không bị escape; không output nào của `git.*` chứa mã ANSI (`\x1b[`).
@@ -116,13 +116,13 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 - [ ] AC6. Commit sửa cả `app.py` và `.env` (canary): `git.diff` và `git.show HEAD` có hunk của `app.py`, có dòng `diff of .env hidden (secret file)`, chuỗi canary xuất hiện 0 lần; `git.show HEAD:.env` và `git.blame .env` → `permission_denied`.
 - [ ] AC7. Workspace không phải git repo → cả 5 tool `git.*` trả `tool_unavailable`; diff 2 MB → artifact + `truncated`; `ref="--output=x"` → `invalid_arguments`.
 - [ ] AC8. Mọi argv git (bắt bằng runner giả) bắt đầu bằng `git --no-pager -c core.quotepath=off -c color.ui=never`; effects của 7 tool đều `[read]`; chỉ `search.grep` có `pinned_candidate`.
-- [ ] AC9. `python -m pytest tests/unit/tools/search tests/unit/tools/git -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/tools/search python/tests/unit/tools/git -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** tham số và giới hạn; phân tích output JSON của `rg` từ mẫu ghi sẵn; `.gitignore` cơ bản; file nhị phân và BOM; lọc file bí mật; phân tích `status -z`, `log`, `blame --porcelain`; `filter_secret_sections` với diff nhiều file, file đổi tên, file nhị phân.
 - **Integration:** repo git tạm thật (`git init`, commit, sửa file) cho 5 tool git; so sánh hai backend `grep` khi có `rg`.
-- **Lệnh:** `python -m pytest tests/unit/tools/search tests/unit/tools/git -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/search python/tests/unit/tools/git -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy `grep` trên chính repo Shiro bằng cả hai backend, so thời gian, ghi vào nhật ký.
 
 ## 9. Status

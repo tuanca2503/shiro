@@ -1,0 +1,52 @@
+[build-system]
+# Bố cục phẳng (ADR-030): setuptools ánh xạ tên import `shiro` vào chính thư mục python/.
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiro"
+version = "0.0.1"
+description = "Harness cho autonomous coding agent dùng nội bộ"
+requires-python = ">=3.15"
+# Dependency được ghim version và hash trong requirements.txt / requirements-dev.txt (ADR-019).
+dependencies = []
+
+[tool.setuptools]
+package-dir = {"shiro" = "."}
+# Mỗi package con mới phải thêm vào danh sách này (ADR-030).
+# Tên package con không được trùng module chuẩn của Python (sys.stdlib_module_names).
+packages = [
+    "shiro",
+    "shiro.context",
+    "shiro.core",
+    "shiro.evaluation",
+    "shiro.execution",
+    "shiro.interfaces",
+    "shiro.interfaces.http",
+    "shiro.multi_agent",
+    "shiro.planning",
+    "shiro.platforms",
+    "shiro.platforms.windows",
+    "shiro.providers",
+    "shiro.runtime",
+    "shiro.security",
+    "shiro.skills",
+    "shiro.tools",
+]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+# Không thêm python/ vào sys.path: code import qua package `shiro` đã cài editable (ADR-030).
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".shiro"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle · F: pyflakes · I: sắp xếp import · B: bugbear · UP: pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"

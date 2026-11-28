@@ -39,15 +39,15 @@ Token là cách chặn lệnh do chính agent chạy (`shell.run`, script test, 
 
 ## 3. Tasks
 
-1. Đọc `docs/design/http-api.md` và ADR chọn stack HTTP của Step 003. Thêm gói server vào `requirements.txt` với version, hash và một dòng lý do (ADR-019); nếu Step 003 chọn một stack cho cả server và client provider ([ISSUES I-09](../ISSUES.md#i-09)) thì dùng lại gói đã có.
-2. `shiro/interfaces/http/app.py`: `create_app(runtime, config, token) -> App` gắn middleware theo thứ tự: giới hạn body → kiểm `Host` → kiểm `Origin` → kiểm token → route. Không giữ trạng thái toàn cục; `runtime` và `token` được inject.
+1. Đọc `docs/design/http-api.md` và ADR chọn stack HTTP của Step 003. Thêm gói server vào `python/requirements.txt` với version, hash và một dòng lý do (ADR-019); nếu Step 003 chọn một stack cho cả server và client provider ([ISSUES I-09](../ISSUES.md#i-09)) thì dùng lại gói đã có.
+2. `python/interfaces/http/app.py`: `create_app(runtime, config, token) -> App` gắn middleware theo thứ tự: giới hạn body → kiểm `Host` → kiểm `Origin` → kiểm token → route. Không giữ trạng thái toàn cục; `runtime` và `token` được inject.
 3. Kiểm `Host` (`auth.py`): chỉ nhận `127.0.0.1:<port>`, `localhost:<port>` (và `[::1]:<port>` nếu bind IPv6), cộng các host trong `http.allowed_hosts` khi cấu hình bind khác (chỉ khi cấu hình rõ). Sai → `403 forbidden_host`.
 4. Kiểm `Origin`: không có header → cho qua bước này; có header (kể cả `null`) mà không thuộc `http.allowed_origins` (mặc định rỗng) → `403 forbidden_origin`. Không trả header CORS cho origin không được phép; `OPTIONS` từ origin lạ → 403. Request ghi (`POST`) phải có `Content-Type: application/json`, sai → `415`.
 5. Token (`auth.py`):
    - Sinh `secrets.token_urlsafe(32)` mỗi lần khởi động; đăng ký vào Redactor của process ngay sau khi sinh, trước khi có log hay event nào.
    - Mọi endpoint (cả SSE) yêu cầu `Authorization: Bearer <token>`; so sánh bằng `hmac.compare_digest`; thiếu hoặc sai → `401 unauthorized`. Không nhận token qua query string, cookie hay body.
    - Không đặt token vào `os.environ` của server; allowlist env của process con (Step 017) không chứa tên biến nào mang token.
-   - Phân phối theo đặc tả của Step 003. Nếu đặc tả dùng file: ghi trong `~/.shiro/` (ADR-024), đường dẫn thuộc danh sách mẫu file bí mật (ví dụ hậu tố `.key`), ACL chỉ cho user hiện tại (hàm trong `shiro/platform/windows/`), ghi đè mỗi lần khởi động, xoá khi shutdown. `start_session` với workspace chứa file token (ví dụ workspace là `~` hoặc `~/.shiro/`) → từ chối session (`400 invalid_workspace`), vì token không bao giờ được nằm trong workspace.
+   - Phân phối theo đặc tả của Step 003. Nếu đặc tả dùng file: ghi trong `~/.shiro/` (ADR-024), đường dẫn thuộc danh sách mẫu file bí mật (ví dụ hậu tố `.key`), ACL chỉ cho user hiện tại (hàm trong `python/platforms/windows/`), ghi đè mỗi lần khởi động, xoá khi shutdown. `start_session` với workspace chứa file token (ví dụ workspace là `~` hoặc `~/.shiro/`) → từ chối session (`400 invalid_workspace`), vì token không bao giờ được nằm trong workspace.
    - Không ghi token vào log, event, artifact, response (trừ kênh phân phối của Step 003).
 6. `routes.py`: mỗi route chỉ parse JSON (schema của Step 003), gọi đúng một thao tác của `Runtime`, chuyển kết quả thành JSON. Không import `shiro.core`, `shiro.tools`, `shiro.security.gate`. `GET /v0/status` và `GET /v0/sessions/{id}` trả provider và model đang dùng (ADR-023).
 7. `sse.py`: `text/event-stream`; mỗi event gửi `id: <seq>`, `event: <type>`, `data: <envelope JSON>`; nhận `Last-Event-ID` (hoặc `from_seq` nếu đặc tả có) → `subscribe_events(from_seq = last + 1)`; comment keep-alive mỗi 15 giây; hàng đợi giới hạn mỗi client, client chậm vượt giới hạn → đóng stream để client nối lại bằng `Last-Event-ID`; client ngắt → huỷ subscription.
@@ -110,14 +110,14 @@ class HttpConfig:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/interfaces/http/app.py` | `create_app`, middleware |
-| Module | `shiro/interfaces/http/routes.py` | Route ánh xạ thao tác Runtime |
-| Module | `shiro/interfaces/http/auth.py` | Kiểm `Host`/`Origin`, sinh/kiểm/phân phối token |
-| Module | `shiro/interfaces/http/sse.py` | Stream event, `Last-Event-ID`, keep-alive |
-| Module | `shiro/interfaces/http/__main__.py` | Launcher chỉ khởi động server |
-| Module | `shiro/platform/windows/` (file mới) | Ghi file chỉ user hiện tại đọc được (nếu dùng file token) |
-| Dependency | `requirements.txt` | Gói server, version + hash + lý do |
-| Test | `tests/integration/http/` | Endpoint, token, `Origin`/`Host`, SSE, launcher, shutdown |
+| Module | `python/interfaces/http/app.py` | `create_app`, middleware |
+| Module | `python/interfaces/http/routes.py` | Route ánh xạ thao tác Runtime |
+| Module | `python/interfaces/http/auth.py` | Kiểm `Host`/`Origin`, sinh/kiểm/phân phối token |
+| Module | `python/interfaces/http/sse.py` | Stream event, `Last-Event-ID`, keep-alive |
+| Module | `python/interfaces/http/__main__.py` | Launcher chỉ khởi động server |
+| Module | `python/platforms/windows/` (file mới) | Ghi file chỉ user hiện tại đọc được (nếu dùng file token) |
+| Dependency | `python/requirements.txt` | Gói server, version + hash + lý do |
+| Test | `python/tests/integration/http/` | Endpoint, token, `Origin`/`Host`, SSE, launcher, shutdown |
 | Tài liệu | `docs/design/http-api.md` | Hành vi đã hiện thực, rủi ro còn lại |
 
 ## 7. Acceptance Criteria
@@ -130,14 +130,14 @@ class HttpConfig:
 - [ ] AC6. SSE: nhận 50 event, ngắt kết nối, nối lại với `Last-Event-ID: 30` → nhận đúng `seq` 31..cuối, không lặp, không thiếu; có keep-alive khi không có event (đo với `sse_keepalive_s` nhỏ trong test).
 - [ ] AC7. `GET /v0/status` trả `provider.id` và `provider.model` của session; body 2 MiB → 413.
 - [ ] AC8. Launcher: test duyệt các action của argparse chỉ thấy `--config`, `--host`, `--port` (và `-h`), không có subparser; Ctrl+Break gửi tới process server → có `session_ended{reason: "shutdown"}`, file token (nếu có) bị xoá và process thoát trong ≤ 10 giây.
-- [ ] AC9. Test AST: `shiro/interfaces/http` không import `shiro.core`, `shiro.tools`, `shiro.security.gate`; không thêm file nào vào `shiro/interfaces/cli/` (test của Step 014 pass).
-- [ ] AC10. `python -m pytest tests/integration/http -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. Test AST: `python/interfaces/http` không import `shiro.core`, `shiro.tools`, `shiro.security.gate`; không thêm file nào vào `python/interfaces/cli/` (test của Step 014 pass).
+- [ ] AC10. `python -m pytest python/tests/integration/http -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Integration:** server thật trong event loop của test (cổng 0) với Runtime thật + ScriptedProvider; launcher chạy bằng `subprocess` cho test khởi động, token và shutdown; client HTTP là client của stack Step 003 hoặc `http.client` của stdlib; parser SSE dùng lại của Step 021.
 - **Unit:** kiểm `Host`/`Origin`, `token_matches`, ánh xạ lỗi, phân tích `Last-Event-ID`.
-- **Lệnh:** `python -m pytest tests/integration/http -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/integration/http -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy launcher, gọi bằng `curl` có và không có token, và từ một trang HTML cục bộ trong trình duyệt (bị chặn bởi `Origin`); ghi kết quả vào nhật ký Step.
 
 ## 9. Status

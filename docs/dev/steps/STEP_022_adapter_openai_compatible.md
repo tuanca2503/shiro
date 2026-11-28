@@ -35,7 +35,7 @@ Adapter được dựng từ một `ProviderProfile` (Step 016, 020) và giá tr
 
 ## 3. Tasks
 
-1. `shiro/providers/openai_compatible.py`: lớp `OpenAICompatibleAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "openai_compatible"`; `base_url` là `https://`, hoặc `http://` tới `localhost`/`127.0.0.1`/`::1`, hoặc `http://` khác khi `allow_insecure_http: true` (ghi log cảnh báo một lần); `base_url` không chứa thông tin đăng nhập (`user:pass@`). Sai → `ValueError` nêu trường.
+1. `python/providers/openai_compatible.py`: lớp `OpenAICompatibleAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "openai_compatible"`; `base_url` là `https://`, hoặc `http://` tới `localhost`/`127.0.0.1`/`::1`, hoặc `http://` khác khi `allow_insecure_http: true` (ghi log cảnh báo một lần); `base_url` không chứa thông tin đăng nhập (`user:pass@`). Sai → `ValueError` nêu trường.
 2. URL: `<base_url bỏ "/" cuối>/chat/completions` hoặc `/responses`. Header: key trong `auth_header` (mặc định `Authorization: Bearer <key>`); provider local không bật xác thực (vLLM chạy không có `--api-key`) bỏ qua header này, nên người dùng trỏ `api_key` tới một biến env chứa giá trị giữ chỗ. Thêm `adapter_options.headers` nguyên văn.
 3. Request Chat Completions:
    - `system` → một message `{"role": <system_role>, "content": <các TextBlock nối bằng "\n\n">}`; `user` chỉ có text → `content` là chuỗi, có ảnh → danh sách part `text` và `image_url` (data URL base64).
@@ -54,7 +54,7 @@ Adapter được dựng từ một `ProviderProfile` (Step 016, 020) và giá tr
    - Kết quả của `collect_stream` phải bằng kết quả non-stream cho cùng nội dung.
 8. `normalize_error`: dùng `default_status_error` của Step 021 rồi tinh chỉnh: 429 có `error.code == "insufficient_quota"` → `rate_limit`, `retryable=False`; 400 có `error.code == "context_length_exceeded"` hoặc message khớp `maximum context length` (thông báo của vLLM) → `context_overflow`; 404 (model không tồn tại) → `invalid_request` có tên model trong thông báo.
 9. `estimate_tokens` → `heuristic_estimate_tokens` (Step 020). `complete` bọc lời gọi bằng `with_retry` (Step 021).
-10. Cassette trong `tests/fixtures/providers/openai_compatible/chat/` và `.../responses/`: `text`, `tool_call_1`, `tool_call_parallel_2`, `malformed_args`, `max_tokens`, `rate_limit_429`, `auth_401`, cùng bản stream của 5 kịch bản đầu. Ghi bằng test `live` với OpenAI và, nếu chủ dự án có cấu hình, với một provider vLLM local. Kịch bản khó tạo từ model thật (`malformed_args`, `rate_limit_429`) được viết tay và có `"synthetic": true` trong cassette.
+10. Cassette trong `python/tests/fixtures/providers/openai_compatible/chat/` và `.../responses/`: `text`, `tool_call_1`, `tool_call_parallel_2`, `malformed_args`, `max_tokens`, `rate_limit_429`, `auth_401`, cùng bản stream của 5 kịch bản đầu. Ghi bằng test `live` với OpenAI và, nếu chủ dự án có cấu hình, với một provider vLLM local. Kịch bản khó tạo từ model thật (`malformed_args`, `rate_limit_429`) được viết tay và có `"synthetic": true` trong cassette.
 11. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -103,10 +103,10 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/openai_compatible.py` | Adapter, chuyển đổi Chat Completions và Responses, stream, phân loại lỗi |
-| Fixture | `tests/fixtures/providers/openai_compatible/chat/`, `.../responses/` | Cassette (thật và `synthetic`) |
-| Test | `tests/unit/providers/test_openai_compatible.py` | Replay, chuyển đổi, usage, strict, lỗi |
-| Test | `tests/integration/providers/test_openai_compatible_live.py` | Ghi cassette, đánh dấu `live`, bỏ qua mặc định |
+| Module | `python/providers/openai_compatible.py` | Adapter, chuyển đổi Chat Completions và Responses, stream, phân loại lỗi |
+| Fixture | `python/tests/fixtures/providers/openai_compatible/chat/`, `.../responses/` | Cassette (thật và `synthetic`) |
+| Test | `python/tests/unit/providers/test_openai_compatible.py` | Replay, chuyển đổi, usage, strict, lỗi |
+| Test | `python/tests/integration/providers/test_openai_compatible_live.py` | Ghi cassette, đánh dấu `live`, bỏ qua mặc định |
 
 ## 7. Acceptance Criteria
 
@@ -117,15 +117,15 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 - [ ] AC5. Body request (đọc từ cassette): `strict: true` khi capability bật và schema tương thích; không có `strict` khi schema có trường tuỳ chọn hoặc capability tắt; `parallel_tool_calls: false` khi capability tắt.
 - [ ] AC6. `base_url` `http://10.0.0.5:8000/v1` → `ValueError` khi không có `allow_insecure_http`; `http://localhost:8000/v1` hợp lệ; `https://user:pass@x/v1` → `ValueError`.
 - [ ] AC7. Test quét mã nguồn `openai_compatible.py` không thấy tên model (regex `gpt-|o[1-9]-|llama|qwen|mistral`, không phân biệt hoa thường); đổi `capabilities.parallel_tool_calls` trong hồ sơ làm body đổi theo mà không sửa code.
-- [ ] AC8. Không file nào dưới `tests/fixtures/providers/openai_compatible/` chứa header `authorization` hay chuỗi khớp mẫu key của Redactor.
-- [ ] AC9. `python -m pytest tests/unit/providers/test_openai_compatible.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. Không file nào dưới `python/tests/fixtures/providers/openai_compatible/` chứa header `authorization` hay chuỗi khớp mẫu key của Redactor.
+- [ ] AC9. `python -m pytest python/tests/unit/providers/test_openai_compatible.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** chuyển đổi từng loại message và block (bảng); tool name codec; strict; `response_schema`; usage; `finish_reason`; phân loại lỗi (`insufficient_quota`, `context_length_exceeded`, thông báo của vLLM); kiểm `base_url`.
 - **Replay:** các cassette ở Task 10, cả non-stream và stream, với fixture chặn mạng của Step 021.
 - **Live (thủ công, `@pytest.mark.live`):** ghi lại cassette với OpenAI và vLLM local nếu có; chạy khi đổi version API.
-- **Lệnh:** `python -m pytest tests/unit/providers/test_openai_compatible.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers/test_openai_compatible.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

@@ -88,14 +88,14 @@ Bench chọn tool chỉ cần biết model chọn tool nào, không cần tool c
 - [ ] AC5. Conformance của 7 group ở Task 7 đều exit code 0; báo cáo JSON được lưu.
 - [ ] AC6. Quyết định `pinned_extra` cho từng provider (kể cả "không cần") ghi trong báo cáo và có trong defaults config.
 - [ ] AC7. Báo cáo M3 có bảng điều kiện ở mục 2 với cột bằng chứng đã điền; Step 046–056 đều `COMPLETED`; PROGRESS.md và roadmap.md đã cập nhật.
-- [ ] AC8. `python -m pytest tests -q` pass (không tính test `live`); `ruff check .` và `ruff format --check .` sạch (kể cả `bench/`); test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests -q` pass (không tính test `live`); `ruff check .` và `ruff format --check .` sạch (kể cả `bench/`); test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Kiểm dữ liệu:** script ở Task 2.
 - **Runner:** chạy thử với ScriptedProvider trên 3 yêu cầu (tất định) trước khi chạy model thật; kiểm hook chặn mọi tool thật (workspace bản sao không đổi sau khi chạy).
 - **Đo với model thật:** Task 4 và Task 5, ≥3 lần mỗi cấu hình; ghi chi phí.
-- **Lệnh:** `python -m pytest tests -q`; `python -m shiro.tools.conformance <group dir>`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests -q`; `python -m shiro.tools.conformance <group dir>`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

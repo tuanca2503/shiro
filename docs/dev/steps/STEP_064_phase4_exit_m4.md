@@ -80,7 +80,7 @@ Roadmap Phase 4 đặt đầu ra "cải thiện đo được trên nhóm task nh
 
 - **Eval:** toàn bộ eval theo giao thức benchmark §6 qua eval runner của Step 044.
 - **Phân tích:** script tính chỉ số theo nhóm nhãn và kiểm L3 sau nén chạy trên event log thật; chạy lại hai lần cho cùng kết quả.
-- **Lệnh:** theo hướng dẫn của eval runner Step 044; `python -m pytest -q` pass trên commit dùng để đo.
+- **Lệnh:** theo hướng dẫn của eval runner Step 044; `python -m pytest python -q` pass trên commit dùng để đo.
 - **Kiểm tra thủ công:** đọc 5 bản tóm tắt ngẫu nhiên (Task 5) và 5 lần chạy thất bại của mỗi nhóm.
 
 ## 9. Status

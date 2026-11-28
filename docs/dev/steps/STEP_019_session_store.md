@@ -37,10 +37,10 @@ Siêu dữ liệu của session (thời điểm tạo, workspace, version schema
 
 ## 3. Tasks
 
-1. Đọc ADR đóng OQ-08 (Step 004) và mục Event của contracts v1 (Step 010). Ghi backend được chọn, chính sách fsync và chiến lược sửa đuôi log vào docstring đầu `shiro/runtime/events.py`.
-2. Trong `shiro/runtime/events.py`, hiện thực lớp `EventStore` với interface ở mục 4. Mỗi session có đúng một instance. Ghi tuần tự bằng một `asyncio.Lock`.
+1. Đọc ADR đóng OQ-08 (Step 004) và mục Event của contracts v1 (Step 010). Ghi backend được chọn, chính sách fsync và chiến lược sửa đuôi log vào docstring đầu `python/runtime/events.py`.
+2. Trong `python/runtime/events.py`, hiện thực lớp `EventStore` với interface ở mục 4. Mỗi session có đúng một instance. Ghi tuần tự bằng một `asyncio.Lock`.
 3. Hiện thực envelope theo contracts §9: `{seq, ts, session, job, type, schema, payload}`. `seq` bắt đầu từ 1, liên tục, không có khoảng trống. `ts` lấy từ `Clock` được inject (Step 016), định dạng ISO-8601 có múi giờ. `schema` = hằng `EVENT_SCHEMA_VERSION`.
-4. Kiểm tra `type` thuộc tập loại event đã đăng ký trong `shiro/contracts`. Loại lạ → `ValueError`, không ghi gì.
+4. Kiểm tra `type` thuộc tập loại event đã đăng ký trong `python/contracts`. Loại lạ → `ValueError`, không ghi gì.
 5. Trước khi ghi, chạy `Redactor.redact_obj(payload)` (Step 017). Không có đường ghi nào bỏ qua bước này.
 6. Giới hạn kích thước payload sau khi serialize (mặc định 64 KiB, lấy từ cấu hình). Vượt giới hạn → `EventTooLargeError` với thông báo yêu cầu dùng artifact.
 7. Hiện thực backend theo ADR:
@@ -49,12 +49,12 @@ Siêu dữ liệu của session (thời điểm tạo, workspace, version schema
 8. Khi mở store: kiểm tra đuôi log. JSONL: dòng cuối không trọn hoặc JSON lỗi → cắt về dòng hợp lệ cuối cùng. SQLite: dựa vào transaction. Trả về `OpenReport{repaired, dropped_bytes, last_seq}` để Runtime phát event cảnh báo. Nếu contracts v1 chưa có loại event phù hợp, đề xuất bổ sung contracts (tăng `schema`) trước khi code, không tự thêm loại event.
 9. Lỗi ghi (hết đĩa, mất quyền, file bị khoá) → ném `EventStoreError`. Đây là lỗi nghiêm trọng: Runtime dừng session an toàn ([agent-runtime](../../architecture/agent-runtime.md) §8). Không ghi lại một phần event.
 10. Hiện thực `subscribe(from_seq)`: đọc từ đĩa tới `last_seq`, sau đó nhận event mới qua hàng đợi nội bộ. Không mất và không lặp event khi có event mới được ghi trong lúc đang bắt kịp.
-11. Trong `shiro/runtime/artifacts.py`, hiện thực `ArtifactStore` theo Protocol của Step 016:
+11. Trong `python/runtime/artifacts.py`, hiện thực `ArtifactStore` theo Protocol của Step 016:
     - `put(...)` sinh id theo định dạng contracts v1 (ví dụ `art_0001`, tăng dần trong session), ghi vào file tạm rồi `os.replace` sang tên chính thức, tính `sha256` và `bytes`, chạy redaction với nội dung văn bản, phát event `artifact_created` (chỉ chứa ref và metadata, không chứa nội dung).
     - `read_text(ref, start_line, end_line)`, `read_bytes(ref, offset, length)`, `stat(ref)`.
     - Id được kiểm bằng regex. Đường dẫn file chỉ do store tạo ra, không bao giờ lấy từ tham số của caller.
     - Giới hạn kích thước mỗi artifact và tổng mỗi session (cấu hình). Vượt → `ArtifactLimitError`.
-12. Trong `shiro/runtime/session_store.py`, hiện thực:
+12. Trong `python/runtime/session_store.py`, hiện thực:
     - `replay(events, reducers) -> State`: fold theo thứ tự `seq`.
     - Registry reducer theo loại event.
     - Event có `schema` lớn hơn version đang hỗ trợ → `UnsupportedSchemaError` (không đoán).
@@ -123,12 +123,12 @@ def replay(events: Iterable[Event], reducers: ReducerRegistry, initial: State | 
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/events.py` | `EventStore`, `OpenReport`, các lỗi |
-| Module | `shiro/runtime/artifacts.py` | `ArtifactStore` |
-| Module | `shiro/runtime/session_store.py` | `replay`, registry reducer, `SessionStore`, reducer session và artifact |
-| Test | `tests/unit/runtime/test_events.py`, `test_artifacts.py`, `test_replay.py` | Unit test |
-| Test | `tests/integration/runtime/test_event_crash.py` | Kill process thật khi đang ghi |
-| Fixture | `tests/fixtures/events/` | Chuỗi event mẫu và state mong đợi |
+| Module | `python/runtime/events.py` | `EventStore`, `OpenReport`, các lỗi |
+| Module | `python/runtime/artifacts.py` | `ArtifactStore` |
+| Module | `python/runtime/session_store.py` | `replay`, registry reducer, `SessionStore`, reducer session và artifact |
+| Test | `python/tests/unit/runtime/test_events.py`, `test_artifacts.py`, `test_replay.py` | Unit test |
+| Test | `python/tests/integration/runtime/test_event_crash.py` | Kill process thật khi đang ghi |
+| Fixture | `python/tests/fixtures/events/` | Chuỗi event mẫu và state mong đợi |
 | Tài liệu | `docs/architecture/agent-runtime.md`, `docs/design/lifecycle-and-data-flow.md` | Chỉ khi bố cục khác tài liệu |
 
 ## 7. Acceptance Criteria
@@ -142,13 +142,13 @@ def replay(events: Iterable[Event], reducers: ReducerRegistry, initial: State | 
 - [ ] AC7. `replay` chuỗi event fixture ra state bằng state mong đợi trong fixture. Event có `schema` lớn hơn bản hỗ trợ → `UnsupportedSchemaError`.
 - [ ] AC8. `subscribe(from_seq=k)` có producer ghi đồng thời: consumer nhận đúng chuỗi `seq` từ k tới cuối, không lặp, không thiếu (so sánh với `read()`).
 - [ ] AC9. File JSONL (nếu backend là JSONL) chỉ dùng `\n`, không có `\r\n` (kiểm byte).
-- [ ] AC10. `python -m pytest tests/unit/runtime tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (module trong `shiro/runtime` không bị lớp thấp hơn import).
+- [ ] AC10. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (module trong `python/runtime` không bị lớp thấp hơn import).
 
 ## 8. Testing
 
 - **Unit:** append/read/last_seq; envelope và `seq`; loại event lạ; payload quá lớn; redaction (secret ở nhiều vị trí); serialize tất định (ghi cùng payload hai lần cho cùng byte); artifact put/read/stat/giới hạn/id độc hại; replay với fixture; schema không hỗ trợ; `subscribe` với producer đồng thời (asyncio).
 - **Integration:** test crash dùng process con thật (`subprocess.Popen` + `kill()`), lặp 20 lần với thời điểm kill ngẫu nhiên có seed cố định; test hiệu năng so với số đo Step 004 (đánh dấu `@pytest.mark.slow` nếu > 5 giây).
-- **Lệnh:** `python -m pytest tests/unit/runtime tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** mở file event của một session mẫu bằng trình soạn thảo, xác nhận đọc được, không có secret và không có CRLF.
 
 ## 9. Status

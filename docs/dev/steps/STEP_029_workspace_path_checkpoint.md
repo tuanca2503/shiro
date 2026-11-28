@@ -15,7 +15,7 @@ ADR-025: state của Shiro (event log, artifact, log, file tạm) nằm trong `~
 
 Job cấp 0 sửa file trực tiếp trong cây làm việc chính và để thay đổi ở dạng chưa commit cho người dùng xem lại. Câu "ở chế độ tự động không sửa trực tiếp nhánh chính" của §4.3 còn hai cách hiểu ([ISSUES I-11](../ISSUES.md#i-11)), chốt cùng OQ-22 ở [Step 063](STEP_063_undo_and_commit_policy.md); Step này không commit lên nhánh nào. Nếu I-11 chọn "chế độ `auto` luôn chạy trong worktree", cần thêm một Step chèn sau Step này.
 
-Đặc thù đường dẫn Windows (dữ liệu ca kiểm thử lấy từ [Step 007](STEP_007_research_security_windows.md)): không phân biệt hoa thường; UNC và tiền tố `\\?\`, `\\.\`, `\??\`; tên thiết bị (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, `CONIN$`, `CONOUT$`, kể cả khi có phần mở rộng); alternate data stream (`a.txt:s`, `a.txt::$DATA`); dấu chấm và khoảng trắng cuối tên bị Windows bỏ đi; đường dẫn tương đối theo ổ (`C:x`) và theo gốc ổ hiện tại (`\x`); tên 8.3 (`PROGRA~1`); symlink và junction. Theo ADR-022, lời gọi Win32 (`GetLongPathNameW`, `GetFinalPathNameByHandleW`) nằm trong `shiro/platform/windows/paths.py`, không nằm trong `shiro/execution`.
+Đặc thù đường dẫn Windows (dữ liệu ca kiểm thử lấy từ [Step 007](STEP_007_research_security_windows.md)): không phân biệt hoa thường; UNC và tiền tố `\\?\`, `\\.\`, `\??\`; tên thiết bị (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, `CONIN$`, `CONOUT$`, kể cả khi có phần mở rộng); alternate data stream (`a.txt:s`, `a.txt::$DATA`); dấu chấm và khoảng trắng cuối tên bị Windows bỏ đi; đường dẫn tương đối theo ổ (`C:x`) và theo gốc ổ hiện tại (`\x`); tên 8.3 (`PROGRA~1`); symlink và junction. Theo ADR-022, lời gọi Win32 (`GetLongPathNameW`, `GetFinalPathNameByHandleW`) nằm trong `python/platforms/windows/paths.py`, không nằm trong `python/execution`.
 
 Máy dev đang dùng git 2.17.1 ([ISSUES I-07](../ISSUES.md#i-07)): không có `git restore`/`git switch` (cần 2.23+). Vì vậy checkpoint chỉ dùng lệnh plumbing có sẵn từ lâu, và version tối thiểu được kiểm lúc khởi động.
 
@@ -30,8 +30,8 @@ Máy dev đang dùng git 2.17.1 ([ISSUES I-07](../ISSUES.md#i-07)): không có `
 
 ## 3. Tasks
 
-1. Thêm vào Protocol `Platform` (`shiro/platform/base.py`, Step 028) nhóm thao tác đường dẫn và hiện thực trong `shiro/platform/windows/paths.py`: `classify_raw(raw) -> str | None` (vi phạm cú pháp trước khi chạm đĩa), `long_path(path)` (`GetLongPathNameW` cho phần đã tồn tại, nối phần chưa tồn tại), `final_path(path)` (resolve symlink và junction), `final_path_of_fd(fd)` (`GetFinalPathNameByHandleW` qua `msvcrt.get_osfhandle`), `is_inside(child, root)` (so sánh sau `casefold`, theo từng thành phần), `link_count(fd)`.
-2. `shiro/execution/workspace.py`, `resolve_path(binding, path) -> Path | PolicyViolation`:
+1. Thêm vào Protocol `Platform` (`python/platforms/base.py`, Step 028) nhóm thao tác đường dẫn và hiện thực trong `python/platforms/windows/paths.py`: `classify_raw(raw) -> str | None` (vi phạm cú pháp trước khi chạm đĩa), `long_path(path)` (`GetLongPathNameW` cho phần đã tồn tại, nối phần chưa tồn tại), `final_path(path)` (resolve symlink và junction), `final_path_of_fd(fd)` (`GetFinalPathNameByHandleW` qua `msvcrt.get_osfhandle`), `is_inside(child, root)` (so sánh sau `casefold`, theo từng thành phần), `link_count(fd)`.
+2. `python/execution/workspace.py`, `resolve_path(binding, path) -> Path | PolicyViolation`:
    1. `classify_raw` từ chối: UNC và mọi tiền tố `\\?\`, `\\.\`, `\??\`, `//?/`; `C:x`; `\x`; thành phần có `:` (ADS); thành phần là tên thiết bị (bỏ phần mở rộng, không phân biệt hoa thường); ký tự `<>"|?*` và ký tự điều khiển; thành phần (khác `.` và `..`) kết thúc bằng dấu chấm hoặc khoảng trắng (Windows bỏ đi, nên tên thật khác tên kiểm).
    2. Đường dẫn tương đối được nối với `workspace_root` (không bao giờ với thư mục hiện tại của process); chuẩn hoá `/` và `\`, xử lý `..`.
    3. `long_path` để mở tên 8.3; `final_path` để resolve symlink và junction ở mọi thành phần đã tồn tại.
@@ -49,7 +49,7 @@ Máy dev đang dùng git 2.17.1 ([ISSUES I-07](../ISSUES.md#i-07)): không có `
 6. `move(src, dst, overwrite=False)`, `delete(path, recursive=False)`: cả hai đầu đều qua `resolve`; xoá thư mục cần `recursive=True`; không bao giờ đi theo junction hay symlink khi xoá đệ quy (xoá chính link, không xoá đích).
 7. `list_dir(path, depth, limit)` và `glob(pattern, limit)`: tự duyệt bằng `os.scandir`, không đi vào entry có `is_symlink()` hoặc `is_junction()` (Python 3.12+), bỏ qua `.git/`; `glob` hỗ trợ `*`, `?`, `[...]`, `**`, so khớp không phân biệt hoa thường, pattern không được chứa `..` hay đường dẫn tuyệt đối. Không dùng `Path.glob`, vì hành vi với symlink khác nhau giữa các version Python.
 8. Hook checkpoint: thao tác ghi đầu tiên của job (`write_text`, `move`, `delete`) gọi `checkpoints.checkpoint(job, reason="first_write")` trước khi đổi file, dưới một `asyncio.Lock` theo job. Checkpoint đang bật mà thất bại → thao tác ghi bị từ chối với `WorkspaceError(checkpoint_failed)` `[ĐỀ XUẤT]`; checkpoint tắt (không phải repo git) → ghi bình thường. Ghi vào file bị git ignore → cảnh báo một lần theo file rằng file đó không được checkpoint bảo vệ.
-9. `shiro/execution/checkpoint.py`, khởi động (`availability()`): `git --version` qua `run_argv` (Step 028), parse `git version 2.17.1.windows.2` → `(2, 17, 1)`; nhỏ hơn `MIN_GIT_VERSION` → tắt, lý do `git_too_old`; không có git → `git_not_found`; `git rev-parse --show-toplevel` thất bại → `not_a_git_repo`. Tắt thì phát cảnh báo và Runtime chỉ cho chạy cấp 0, tuần tự. `MIN_GIT_VERSION` là version thấp nhất mà toàn bộ test integration của Step này pass; đề xuất `2.17.1` nếu pass trên máy dev `[ĐỀ XUẤT]`, kèm khuyến nghị nâng Git for Windows.
+9. `python/execution/checkpoint.py`, khởi động (`availability()`): `git --version` qua `run_argv` (Step 028), parse `git version 2.17.1.windows.2` → `(2, 17, 1)`; nhỏ hơn `MIN_GIT_VERSION` → tắt, lý do `git_too_old`; không có git → `git_not_found`; `git rev-parse --show-toplevel` thất bại → `not_a_git_repo`. Tắt thì phát cảnh báo và Runtime chỉ cho chạy cấp 0, tuần tự. `MIN_GIT_VERSION` là version thấp nhất mà toàn bộ test integration của Step này pass; đề xuất `2.17.1` nếu pass trên máy dev `[ĐỀ XUẤT]`, kèm khuyến nghị nâng Git for Windows.
 10. `checkpoint(job, *, reason)`: mọi lệnh git chạy qua `run_argv` với `-c core.autocrlf=false -c core.safecrlf=false -c core.longpaths=true` và env riêng `GIT_INDEX_FILE=~/.shiro/sessions/<session>/tmp/checkpoint-<job>.index` (thư mục session ở phía agent, ADR-025; không có file tạm nào trong repo), `GIT_AUTHOR_NAME/EMAIL`, `GIT_COMMITTER_NAME/EMAIL` = `Shiro`/`shiro@localhost` (commit được cả khi người dùng chưa cấu hình tên):
     - Khởi tạo index tạm bằng bản sao index của người dùng (`git rev-parse --git-path index`) để giữ stat cache; có `index.lock` → thử lại 3 lần rồi `CheckpointError(index_locked)`.
     - `git add -A -- <đường dẫn workspace tương đối với toplevel>`.
@@ -127,11 +127,11 @@ class CheckpointManager:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/platform/windows/paths.py`, `shiro/platform/base.py` (bổ sung) | Thao tác đường dẫn Win32 |
-| Module | `shiro/execution/workspace.py` | `resolve_path`, `Workspace`, `PolicyViolation`, lỗi |
-| Module | `shiro/execution/checkpoint.py` | `CheckpointManager`, kiểm git, restore, diff, prune |
-| Test | `tests/unit/execution/test_paths.py` | Bảng tình huống đường dẫn (dữ liệu Step 007) |
-| Test | `tests/integration/execution/test_workspace.py`, `test_checkpoint.py` | Junction, symlink, 8.3, EOL/BOM, repo git tạm |
+| Module | `python/platforms/windows/paths.py`, `python/platforms/base.py` (bổ sung) | Thao tác đường dẫn Win32 |
+| Module | `python/execution/workspace.py` | `resolve_path`, `Workspace`, `PolicyViolation`, lỗi |
+| Module | `python/execution/checkpoint.py` | `CheckpointManager`, kiểm git, restore, diff, prune |
+| Test | `python/tests/unit/execution/test_paths.py` | Bảng tình huống đường dẫn (dữ liệu Step 007) |
+| Test | `python/tests/integration/execution/test_workspace.py`, `test_checkpoint.py` | Junction, symlink, 8.3, EOL/BOM, repo git tạm |
 
 ## 7. Acceptance Criteria
 
@@ -148,13 +148,13 @@ class CheckpointManager:
 - [ ] AC11. Thư mục không phải git: `availability()` → tắt, lý do `not_a_git_repo`, có một event cảnh báo; `write_text` vẫn thành công; `diff` → `CheckpointUnavailable`. Version giả `2.16.0` → tắt, lý do `git_too_old`.
 - [ ] AC12. `prune` xoá ref của session cũ hơn hạn và không nằm trong `keep_sessions`; ref của session trong `keep_sessions` còn nguyên.
 - [ ] AC13. Toàn bộ test integration pass với git 2.17.1 trên máy dev (nếu `MIN_GIT_VERSION` ≤ 2.17.1) và với git của runner CI.
-- [ ] AC14. `python -m pytest tests/unit/execution tests/integration/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/execution` không import `shiro.runtime`; lời gọi Win32 chỉ nằm trong `shiro/platform/windows/`).
+- [ ] AC14. `python -m pytest python/tests/unit/execution python/tests/integration/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/execution` không import `shiro.runtime`; lời gọi Win32 chỉ nằm trong `python/platforms/windows/`).
 
 ## 8. Testing
 
 - **Unit:** bảng đường dẫn (AC1), fuzz có seed bằng `random` (chuỗi ngẫu nhiên ghép `..`, dấu phân cách, tên thiết bị, `:`) với bất biến "kết quả hoặc là vi phạm, hoặc nằm trong root"; phát hiện EOL/BOM/encoding; parse version git; dựng argv của các lệnh git.
 - **Integration (Windows):** repo git tạm trong `tmp_path` (`git init`, commit đầu); junction tạo bằng `_winapi.CreateJunction` hoặc `New-Item -ItemType Junction` của PowerShell; hardlink tạo bằng `os.link` (không cần quyền admin, cùng volume); symlink và tên 8.3 skip kèm lý do khi không có; AC2–AC13. Không thêm `hypothesis` (nếu muốn dùng phải ghi lý do theo ADR-019, [testing/strategy](../../testing/strategy.md) §8).
-- **Lệnh:** `python -m pytest tests/unit/execution tests/integration/execution -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/execution python/tests/integration/execution -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** trên một repo thật, sửa file qua `Workspace`, chạy `git log --branches --oneline` và `git status` để xác nhận không có commit mới trên nhánh nào và staging không đổi; chạy `git for-each-ref refs/shiro/` để thấy ref checkpoint.
 
 ## 9. Status

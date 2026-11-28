@@ -65,5 +65,5 @@ Mọi tool group phải qua bộ kiểm tra sau trước khi được nạp:
 
 ## 8. Open Questions
 
-- Công cụ đã chọn ở P2-01, theo ADR-019: `pytest` (test runner) và `ruff` (lint + format). Version, hash và lý do nằm trong `requirements-dev.txt`. Thêm công cụ khác (coverage, property-based testing…) cần ghi lý do tương tự.
+- Công cụ đã chọn ở P2-01, theo ADR-019: `pytest` (test runner) và `ruff` (lint + format). Version, hash và lý do nằm trong `python/requirements-dev.txt`. Thêm công cụ khác (coverage, property-based testing…) cần ghi lý do tương tự.
 - OQ-04 đã đóng bằng ADR-026: test tích hợp chạy với `powershell.exe` 5.1 có sẵn trên runner Windows.

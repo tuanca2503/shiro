@@ -271,4 +271,4 @@ Quy tắc cổng: Step thuộc phase N chờ Step kết thúc phase N-1, trừ S
 
 ## Ngoài 7 phase
 
-CLI và hỗ trợ đa nền tảng có trong khung dài hạn nhưng chưa xếp phase (ADR-022). Chỉ giữ thư mục dự trù `shiro/interfaces/cli/` và `shiro/platform/posix/`. Muốn đưa vào phase nào cần ADR mới, sau đó thêm Step theo quy tắc ở [README.md](README.md) §6.
+CLI và hỗ trợ đa nền tảng có trong khung dài hạn nhưng chưa xếp phase (ADR-022). Chỉ giữ thư mục dự trù `python/interfaces/cli/` và `python/platforms/posix/`. Muốn đưa vào phase nào cần ADR mới, sau đó thêm Step theo quy tắc ở [README.md](README.md) §6.

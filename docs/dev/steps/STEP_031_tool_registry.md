@@ -40,10 +40,10 @@ Pipeline của `dispatch` (thứ tự bắt buộc):
 
 ## 3. Tasks
 
-1. Trong `shiro/tools/spec.py`, định nghĩa `ToolSpec` (interface ở mục 4). Kiểm khi tạo: `name` khớp `^[a-z0-9_]+\.[a-z0-9_]+$` (riêng tool của group dành riêng `kernel` dùng tên trần `^[a-z0-9_]+$`); `summary` ≤ 120 ký tự; `effects` khác rỗng và ⊆ `{read, write, exec, network, destructive}`; `timeout_s > 0`; `output_limit_chars > 0`; `input_schema` là JSON Schema 2020-12 hợp lệ với `type: object` (validator của Step 016). Vi phạm → `ToolRegistrationError` nêu tên tool và trường sai. Thuộc tính `parallel_safe` trả `effects ⊆ {read}`.
+1. Trong `python/tools/spec.py`, định nghĩa `ToolSpec` (interface ở mục 4). Kiểm khi tạo: `name` khớp `^[a-z0-9_]+\.[a-z0-9_]+$` (riêng tool của group dành riêng `kernel` dùng tên trần `^[a-z0-9_]+$`); `summary` ≤ 120 ký tự; `effects` khác rỗng và ⊆ `{read, write, exec, network, destructive}`; `timeout_s > 0`; `output_limit_chars > 0`; `input_schema` là JSON Schema 2020-12 hợp lệ với `type: object` (validator của Step 016). Vi phạm → `ToolRegistrationError` nêu tên tool và trường sai. Thuộc tính `parallel_safe` trả `effects ⊆ {read}`.
 2. Thêm `PermissionHints` `[ĐỀ XUẤT]` vào `ToolSpec` để Registry dựng `PermissionRequest`: `path_args` (tên tham số → `read`/`write`), `command_arg` (tham số chứa lệnh, với tool `exec`), `shell_arg` (tham số chọn shell profile). Nếu contracts v1 (Step 010) có trường tương đương thì dùng tên của contracts.
 3. Định nghĩa Protocol `ToolGroup`: `name`, `summary`, `specs()`, `async invoke(tool, args, ctx) -> ToolResult`.
-4. Trong `shiro/tools/registry.py`, hiện thực `ToolRegistry`: `register_group`, `groups()`, `list(group)`, `describe(tool)`, `effects(tool)`, `tool_definitions(...)`, `dispatch(...)`. `register_group` từ chối: tên group trùng hoặc sai mẫu, tool không có tiền tố `<group>.`, tên trùng, dùng group dành riêng `kernel` từ bên ngoài. Kết quả liệt kê sắp theo tên. Mỗi session một instance; không có registry toàn cục.
+4. Trong `python/tools/registry.py`, hiện thực `ToolRegistry`: `register_group`, `groups()`, `list(group)`, `describe(tool)`, `effects(tool)`, `tool_definitions(...)`, `dispatch(...)`. `register_group` từ chối: tên group trùng hoặc sai mẫu, tool không có tiền tố `<group>.`, tên trùng, dùng group dành riêng `kernel` từ bên ngoài. Kết quả liệt kê sắp theo tên. Mỗi session một instance; không có registry toàn cục.
 5. Tên tool ([I-25](../ISSUES.md#i-25)): Registry chỉ làm việc với tên chuẩn — `group.tool` cho tool group, tên trần (`finish`, `ask_user`) cho tool kernel (tool-system §4.6). Một số provider không nhận `.` trong tên function; việc mã hoá khi gửi native và giải mã tên trong tool call trả về do adapter làm bằng `ToolNameCodec` của Step 020, nên tên tới `dispatch` luôn là tên chuẩn. Registry không có quy tắc mã hoá riêng; kiểm tên L0 sau khi mã hoá nằm ở Step 036.
 6. `tool_definitions(pinned, extra=(), *, events=None) -> ToolDefinitions{definitions, dropped_extra}`: `definitions` là `list[ToolDefinition]` (kiểu canonical của Step 020), tool kernel trước theo thứ tự cố định (`finish`, `ask_user`), rồi tool trong `pinned` + `extra` sắp theo tên đầy đủ, bỏ tên trùng. `description` là mô tả đầy đủ (tầng 3) vì tool pinned được gọi native. Schema serialize tất định (Step 016). Xử lý tên không tồn tại:
    - Tên trong `pinned` (`tools.pinned` của AgentSpec: ở P2 là toàn bộ tool builtin — I-27; từ Step 048 là nhóm tool lõi của ADR-005) → `ToolRegistrationError`: lỗi hệ thống, session không được tạo.
@@ -57,8 +57,8 @@ Pipeline của `dispatch` (thứ tự bắt buộc):
 12. Bước 6–7: phát `tool_called{call_id, tool, args, effects, decision: {decision, rule_id}}` và chờ ghi xong, rồi `await asyncio.wait_for(group.invoke(...), spec.timeout_s)`. Hết giờ → `timeout`. Exception khác → `internal_error`; `message` chỉ gồm tên lớp exception và thông báo ngắn đã redact; traceback ghi vào logger (Step 017). `asyncio.CancelledError` không bị bắt: để Runtime huỷ job (Step 038).
 13. Bước 8: `ok=False` mà `error.code` không thuộc danh sách chuẩn của contracts §3 → đổi thành `internal_error`. Chạy `ctx.redactor.redact_obj` (Step 017, có sẵn qua Step 019) trên `content`, `data` và `error` của mọi `ToolResult`, kể cả `shell.run`: đây là điểm redaction chung cho output của mọi tool ([security](../../architecture/security.md) §4.5, ADR-023), trước khi output vào artifact, event hay context. `content` dài hơn `output_limit_chars` → lưu toàn bộ vào artifact (`ctx.artifacts.put(..., kind="tool_output", source=tool)`), giữ phần đầu và phần cuối kèm dòng đánh dấu có id artifact, đặt `truncated=True`, thêm ref vào `artifacts`. Nếu Step 028 đã có hàm tạo excerpt thì dùng lại.
 14. Bước 9: phát `tool_result{call_id, tool, ok, error, truncated, artifacts, duration_s, content}`. `content` lớn hơn giới hạn payload của Step 019 thì lưu artifact và payload chỉ giữ `content_ref`. Mỗi lần `dispatch` có đúng một `tool_result`; `tool_called` chỉ có khi tool thật sự được chạy (Step 039 dựa vào điều này để nhận biết tool call dở).
-15. Trong `shiro/tools/kernel.py`, hiện thực group dành riêng `kernel`: `finish{summary}` (`summary` bắt buộc, ≤ 4000 ký tự) trả `ok=True`, `data={"finish": true, "summary": ...}`; Core nhận dạng và chạy verify (Step 037). `ask_user{question}` (≤ 2000 ký tự) gọi `await ctx.ask_user(question)`; trả lời → `ok=True`, `content` là câu trả lời đã đóng khung nguồn "user"; từ chối/hết hạn/không giám sát → ánh xạ như bước 11. Cả hai khai báo effects `[read]` (không tác động hệ thống) `[ĐỀ XUẤT]`, nên vẫn đi qua Gate đúng một lần và được `allow` ở mọi chế độ.
-16. Trong `shiro/tools/context.py`, định nghĩa `ToolContext` (frozen dataclass) với các trường ở mục 4.
+15. Trong `python/tools/kernel.py`, hiện thực group dành riêng `kernel`: `finish{summary}` (`summary` bắt buộc, ≤ 4000 ký tự) trả `ok=True`, `data={"finish": true, "summary": ...}`; Core nhận dạng và chạy verify (Step 037). `ask_user{question}` (≤ 2000 ký tự) gọi `await ctx.ask_user(question)`; trả lời → `ok=True`, `content` là câu trả lời đã đóng khung nguồn "user"; từ chối/hết hạn/không giám sát → ánh xạ như bước 11. Cả hai khai báo effects `[read]` (không tác động hệ thống) `[ĐỀ XUẤT]`, nên vẫn đi qua Gate đúng một lần và được `allow` ở mọi chế độ.
+16. Trong `python/tools/context.py`, định nghĩa `ToolContext` (frozen dataclass) với các trường ở mục 4.
 17. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -157,11 +157,11 @@ class ToolContext:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/spec.py` | `ToolSpec`, `PermissionHints`, `ToolGroup`, `ToolRegistrationError` |
-| Module | `shiro/tools/registry.py` | `ToolRegistry`, `tool_definitions`, pipeline `dispatch` |
-| Module | `shiro/tools/kernel.py` | Group `kernel`: `finish`, `ask_user` |
-| Module | `shiro/tools/context.py` | `ToolContext`, `ApprovalRequest`, `ApprovalOutcome`, `AskOutcome` |
-| Test | `tests/unit/tools/` | `test_spec.py`, `test_registry.py`, `test_dispatch.py`, `test_kernel.py` |
+| Module | `python/tools/spec.py` | `ToolSpec`, `PermissionHints`, `ToolGroup`, `ToolRegistrationError` |
+| Module | `python/tools/registry.py` | `ToolRegistry`, `tool_definitions`, pipeline `dispatch` |
+| Module | `python/tools/kernel.py` | Group `kernel`: `finish`, `ask_user` |
+| Module | `python/tools/context.py` | `ToolContext`, `ApprovalRequest`, `ApprovalOutcome`, `AskOutcome` |
+| Test | `python/tests/unit/tools/` | `test_spec.py`, `test_registry.py`, `test_dispatch.py`, `test_kernel.py` |
 
 ## 7. Acceptance Criteria
 
@@ -175,13 +175,13 @@ class ToolContext:
 - [ ] AC8. Lỗi đăng ký: tên trùng, `summary` 121 ký tự, effects rỗng hoặc lạ, schema không hợp lệ, group bên ngoài dùng tên `kernel` → `ToolRegistrationError` nêu tên tool.
 - [ ] AC9. `tool_definitions(pinned=[...6 tool lõi...], extra=["operating_system.glob", "nope.tool"], events=sink)`: kết quả có `operating_system.glob`, không có `nope.tool`, `dropped_extra == ("nope.tool",)`, `sink` nhận đúng 1 event cảnh báo nêu `nope.tool`; thay một tên trong `pinned` bằng `operating_system.missing` → `ToolRegistrationError`.
 - [ ] AC10. Tool giả trả `content` và `data` chứa secret đã đăng ký với Redactor → `ToolResult` trả về từ `dispatch` và event `tool_result` không chứa secret (so chuỗi).
-- [ ] AC11. `python -m pytest tests/unit/tools -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/tools` không import `shiro.core`, `shiro.runtime`, `shiro.interfaces`).
+- [ ] AC11. `python -m pytest python/tests/unit/tools -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/tools` không import `shiro.core`, `shiro.runtime`, `shiro.interfaces`).
 
 ## 8. Testing
 
 - **Unit:** validate `ToolSpec`; đăng ký và liệt kê; tên chuẩn và tên tool kernel; `tool_definitions` tất định; từng bước của `dispatch` với Gate giả, approval giả (approved/denied/timeout/blocked) và group giả (ok, exception, ngủ quá giờ, output lớn); event qua `EventSink` giả và qua `EventStore` thật trong thư mục tạm; `finish` và `ask_user`; overhead `dispatch`.
 - **Integration / e2e:** đường đi thật với tool group ở Step 032–034 và Step 042.
-- **Lệnh:** `python -m pytest tests/unit/tools -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** in `tool_definitions` của agent giả, xác nhận thứ tự và tên.
 
 ## 9. Status

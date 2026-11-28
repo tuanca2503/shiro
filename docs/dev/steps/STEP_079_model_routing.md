@@ -13,7 +13,7 @@ ADR-008: agent không tự đánh giá model bằng hiểu biết nội tại; c
 
 ADR-025: Shiro không đọc cấu hình từ repo đích; nguồn "dự án" trong thứ tự trên là thiết lập theo dự án của chính người dùng, đặt ở phía agent trong `~/.shiro/` (cách định danh dự án theo [ISSUES I-23](../ISSUES.md#i-23)). Vì không còn lớp cấu hình trong repo, repo đích không tự chọn được provider hay model.
 
-Phân lớp: `shiro/providers` nằm dưới `multi_agent`, nên resolver nhận selector của team dưới dạng dữ liệu thuần, không import TeamRegistry.
+Phân lớp: `python/providers` nằm dưới `multi_agent`, nên resolver nhận selector của team dưới dạng dữ liệu thuần, không import TeamRegistry.
 
 **Trong phạm vi:**
 - ADR đóng OQ-16 và cập nhật model-provider §4.5.
@@ -37,7 +37,7 @@ Phân lớp: `shiro/providers` nằm dưới `multi_agent`, nên resolver nhận
    - `session.provider` và mọi phần tử của `session.fallback_providers` phải thuộc `session.allowed_providers`; sai → lỗi cấu hình nêu khoá và id.
    - Shiro không đọc cấu hình từ repo đích (ADR-025), nên `providers` và các khoá `session.*` chỉ đến từ `~/.shiro/` (kể cả thiết lập theo dự án), env hoặc options của request trong allowlist. Resolver chỉ đọc giá trị đã gộp từ Step 018, không tự đọc file nào.
    - Tập được phép và provider đang chọn hiện ở event bắt đầu session và trong `status()`.
-3. `shiro/providers/registry.py`: thêm `resolve_for_role(inputs) -> Resolution` theo interface ở mục 4.
+3. `python/providers/registry.py`: thêm `resolve_for_role(inputs) -> Resolution` theo interface ở mục 4.
 4. Duyệt nguồn theo thứ tự của ADR; nguồn đầu tiên có selector quyết định:
    - Selector id: provider phải thuộc `inputs.allowed` (`session.allowed_providers`); không thuộc → `model_not_allowed` nêu lý do, không âm thầm đổi model.
    - Selector `{tier, role}`: lọc provider trong `inputs.allowed` theo `roles`, `tier` và năng lực bắt buộc của vai trò (ví dụ `capabilities.tool_calling`), rồi chọn tất định: `eval.success_rate` cao hơn trước (thiếu dữ liệu xếp sau), rồi giá thấp hơn, rồi `id` theo thứ tự chữ cái. Ghi các tiêu chí đã dùng vào `reason`.
@@ -107,10 +107,10 @@ class ModelRegistry:                        # bổ sung vào Step 026
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/registry.py` | `resolve_for_role`, `RoutingInputs`, `Resolution`, áp `session.provider`/`fallback_providers`/`allowed_providers` |
-| Module | `shiro/tools/kernel.py` | Tool kernel chỉ đọc `model_registry_list` `[ĐỀ XUẤT]` |
-| Test | `tests/unit/providers/test_routing.py` | Thứ tự nguồn, tập được phép, phá hoà, lỗi |
-| Test | `tests/e2e/test_model_routing.py` | Event và `status()` có provider và lý do |
+| Module | `python/providers/registry.py` | `resolve_for_role`, `RoutingInputs`, `Resolution`, áp `session.provider`/`fallback_providers`/`allowed_providers` |
+| Module | `python/tools/kernel.py` | Tool kernel chỉ đọc `model_registry_list` `[ĐỀ XUẤT]` |
+| Test | `python/tests/unit/providers/test_routing.py` | Thứ tự nguồn, tập được phép, phá hoà, lỗi |
+| Test | `python/tests/e2e/test_model_routing.py` | Event và `status()` có provider và lý do |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-16 |
 | Tài liệu | `docs/architecture/model-provider.md` | §4.5 theo ADR |
 
@@ -124,13 +124,13 @@ class ModelRegistry:                        # bổ sung vào Step 026
 - [ ] AC6. `role = "pm"` không có lựa chọn của người dùng → `pm_model_required`, kể cả khi registry có model phù hợp.
 - [ ] AC7. E2E (kịch bản cấp 2 của Step 078 với ScriptedProvider): mọi `job_created` có `model.provider`, `model.model`, `model.source`, `model.reason` khác rỗng; `status()` hiện provider đang chọn, tập được phép và provider/model của từng job đang chạy; quét byte thô event log và output `status()` không thấy giá trị `api_key` của fixture.
 - [ ] AC8. PM gợi ý id ngoài `session.allowed_providers` → `delegate` trả `invalid_arguments`; `model_registry_list` chỉ trả provider được phép và không có trường `api_key`.
-- [ ] AC9. `python -m pytest tests/unit/providers tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/providers` không import `shiro/multi_agent`).
+- [ ] AC9. `python -m pytest python/tests/unit/providers python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/providers` không import `python/multi_agent`).
 
 ## 8. Testing
 
 - **Unit:** bảng thứ tự nguồn; property test `session.allowed_providers`; thu hẹp/mở rộng qua options; `session.provider` và `session.fallback_providers`; phá hoà; lỗi; một provider duy nhất; dự phòng cùng tier.
 - **E2E:** qua HTTP API với ScriptedProvider và 3 provider giả (tier khác nhau): kiểm `job_created`, `status()` và `model_registry_list`.
-- **Lệnh:** `python -m pytest tests/unit/providers tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc `reason` của các job trong một kịch bản cấp 2, xác nhận người dùng hiểu vì sao từng vai trò dùng model đó.
 
 ## 9. Status

@@ -29,7 +29,7 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 3. Mỗi ứng viên: đổi đúng một yếu tố, chạy ≥3 lần, so với baseline. Giữ khi chỉ số mục tiêu cải thiện vượt khoảng dao động và success rate không giảm quá ngưỡng tương đối của Step 012; ngược lại hoàn lại. Ghi mọi kết quả, kể cả thí nghiệm bị hoàn lại.
 4. Tool search native (ADR-005): hiện thực ánh xạ meta-tool sang cơ chế tool search / defer loading của Anthropic theo tài liệu provider tại thời điểm làm, sau cờ cấu hình, chỉ trong adapter (không đổi giao thức với provider khác). So với meta-tool trên success rate, tool call error rate, cache hit rate, cost. Chỉ giữ khi tốt hơn; giữ thì viết ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)) bổ sung ADR-005.
 5. `pinned_extra` (theo dõi của ADR-005): với từng provider có tool call error rate cao ở bước khám phá (thường là model local), thử danh sách nạp thêm trong mục provider; đo như task 3; ghi danh sách khuyến nghị cho từng model vào báo cáo và tài liệu cấu hình (Step 090). Danh sách vẫn cố định trong suốt phiên.
-6. Dữ liệu `eval` cho registry `[ĐỀ XUẤT · ISSUES I-23]` (registry lấy từ danh sách provider của người dùng, nên số đo không ghi thẳng vào mục provider): kết quả đo ghi vào tệp dữ liệu eval của Shiro theo tên `model` (ví dụ `shiro/runtime/defaults/model_eval.<định dạng>`) với các trường của contracts §7 (`suite`, `success_rate`, `tool_call_error_rate`, `updated`); registry ghép vào mục provider có cùng `model`, giá trị người dùng tự khai ghi đè được. Viết script trong `bench/` sinh tệp này từ kết quả máy của eval runner trong `bench/results/`; không có `api_key` hay `base_url` trong tệp.
+6. Dữ liệu `eval` cho registry `[ĐỀ XUẤT · ISSUES I-23]` (registry lấy từ danh sách provider của người dùng, nên số đo không ghi thẳng vào mục provider): kết quả đo ghi vào tệp dữ liệu eval của Shiro theo tên `model` (ví dụ `python/runtime/defaults/model_eval.<định dạng>`) với các trường của contracts §7 (`suite`, `success_rate`, `tool_call_error_rate`, `updated`); registry ghép vào mục provider có cùng `model`, giá trị người dùng tự khai ghi đè được. Viết script trong `bench/` sinh tệp này từ kết quả máy của eval runner trong `bench/results/`; không có `api_key` hay `base_url` trong tệp.
 7. OQ-12: từ phân phối số đo eval v1 (token, chi phí, thời gian, số lượt của task thành công), đề xuất giá trị mặc định mới cho ngân sách, ngưỡng nén, ngưỡng không tiến triển; chủ dự án duyệt; ghi ADR mới thay giá trị tạm của Step 012; cập nhật cấu hình mặc định.
 8. Báo cáo tối ưu: bảng trước/sau của từng thay đổi được giữ, danh sách thay đổi bị hoàn lại, cấu hình chạy đầy đủ. Chạy lại toàn bộ test (không live) sau mỗi thay đổi được giữ.
 
@@ -66,9 +66,9 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 |---|---|---|
 | Báo cáo | `docs/testing/reports/p7-cost-cache-optimization.md` | Trước/sau, thay đổi giữ/hoàn lại, cấu hình |
 | Kết quả máy | `bench/results/` | Output của eval runner cho baseline và từng thí nghiệm |
-| Dữ liệu | `shiro/runtime/defaults/model_eval.<định dạng>` | Trường `eval` theo `model` `[ĐỀ XUẤT]` |
+| Dữ liệu | `python/runtime/defaults/model_eval.<định dạng>` | Trường `eval` theo `model` `[ĐỀ XUẤT]` |
 | Script | `bench/` | Sinh dữ liệu `eval` từ báo cáo |
-| Module | `shiro/providers/anthropic.py`, cấu hình mặc định | Ánh xạ tool search native sau cờ; giá trị OQ-12 mới |
+| Module | `python/providers/anthropic.py`, cấu hình mặc định | Ánh xạ tool search native sau cờ; giá trị OQ-12 mới |
 | ADR | `docs/design/decisions.md` | Hiệu chỉnh OQ-12; bổ sung ADR-005 nếu giữ tool search native |
 
 ## 7. Acceptance Criteria
@@ -79,13 +79,13 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 - [ ] AC4. Mọi model đã đo có `eval.success_rate`, `eval.tool_call_error_rate`, `eval.updated` khác null trong tệp dữ liệu eval; test của Step 026 pass với dữ liệu mới; quét tệp không thấy `api_key`.
 - [ ] AC5. ADR hiệu chỉnh OQ-12 có trong decisions.md; cấu hình mặc định khớp ADR.
 - [ ] AC6. Test cache của adapter (Step 023) vẫn pass: prefix L0–L3 giống byte giữa các lượt trong fixture; danh sách tool không đổi trong phiên (assertion của ScriptedProvider).
-- [ ] AC7. `python -m pytest -q` (không live) pass; `ruff check .` và `ruff format --check .` sạch.
+- [ ] AC7. `python -m pytest python -q` (không live) pass; `ruff check .` và `ruff format --check .` sạch.
 
 ## 8. Testing
 
 - **Đo:** eval runner (Step 044) trên eval v1 tập chính, ≥3 lần mỗi cấu hình.
 - **Hồi quy:** toàn bộ test không live sau mỗi thay đổi được giữ; test byte prefix của adapter.
-- **Lệnh:** `python -m pytest -q`; `ruff check .`; `ruff format --check .`; lệnh eval runner ghi trong báo cáo.
+- **Lệnh:** `python -m pytest python -q`; `ruff check .`; `ruff format --check .`; lệnh eval runner ghi trong báo cáo.
 
 ## 9. Status
 

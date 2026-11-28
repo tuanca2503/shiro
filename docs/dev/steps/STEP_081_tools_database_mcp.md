@@ -26,7 +26,7 @@ Effects phụ thuộc nội dung câu lệnh, trong khi effects của tool trong
 
 1. Chọn MCP server cho Oracle: tự viết tối thiểu (ví dụ cùng repo mẫu của Step 056) hoặc server bên thứ ba. Tiêu chí: chạy được trên Windows qua runner Step 028; hỗ trợ transaction chỉ đọc; giới hạn số dòng; timeout truy vấn; không ghi DSN ra log. Ghi lựa chọn, version ghim và lý do vào manifest và tài liệu (ADR-019 áp cho mọi thành phần ngoài).
 2. Manifest `database` (runtime `mcp`, transport stdio theo OQ-13): tool `query` (effects tối đa `[read]`) và `execute` (effects tối đa `[write, destructive]`) `[ĐỀ XUẤT tên tool]`; `env_allowlist` chỉ gồm biến DSN được cấu hình (ví dụ `SHIRO_DB_<NAME>_DSN`, tiền tố `SHIRO_` theo ADR-029). Cấu hình trỏ tới DSN bằng tham chiếu `env:NAME`, cùng quy ước với `api_key` của provider đã chốt trong ADR-023 ([ISSUES I-19](../ISSUES.md#i-19)); giá trị literal bị từ chối.
-3. Bộ phân loại `shiro/tools/builtin/database/classifier.py` `[ĐỀ XUẤT vị trí]`:
+3. Bộ phân loại `python/tools/builtin/database/classifier.py` `[ĐỀ XUẤT vị trí]`:
    - Bỏ comment (`--`, `/* */`) và chuỗi literal (`'...'`, `q'[...]'` của Oracle), rồi tách câu lệnh theo `;` và `/` (kết thúc khối PL/SQL) nằm ngoài literal.
    - Lớp theo từ khoá đầu: `SELECT`, `WITH … SELECT`, `DESCRIBE` → `read`; `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `SELECT … FOR UPDATE`, `LOCK TABLE`, `EXPLAIN PLAN` (ghi vào `PLAN_TABLE`) → `write`; `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`, `GRANT`, `REVOKE`, `COMMENT`, `PURGE`, `FLASHBACK` → `destructive`.
    - Khối PL/SQL (`BEGIN`, `DECLARE`), `CALL`, `EXEC`, `EXECUTE IMMEDIATE` và mọi câu không nhận ra → `destructive` (fail-closed).
@@ -88,10 +88,10 @@ EffectsClassifier = Callable[[str, Mapping[str, Any]], frozenset[str]]   # (tool
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `shiro/tools/builtin/database/` | Manifest MCP, `classifier.py`, che cột nhạy cảm |
-| Module | `shiro/tools/registry.py` | Gọi `effects_classifier` trước Gate |
-| Test | `tests/unit/tools/database/test_classifier.py` | Bảng phân loại câu lệnh Oracle |
-| Test | `tests/integration/tools/test_database.py` | Server MCP giả: chặn, phê duyệt, giới hạn dòng, che dữ liệu, DSN |
+| Plugin | `python/tools/builtin/database/` | Manifest MCP, `classifier.py`, che cột nhạy cảm |
+| Module | `python/tools/registry.py` | Gọi `effects_classifier` trước Gate |
+| Test | `python/tests/unit/tools/database/test_classifier.py` | Bảng phân loại câu lệnh Oracle |
+| Test | `python/tests/integration/tools/test_database.py` | Server MCP giả: chặn, phê duyệt, giới hạn dòng, che dữ liệu, DSN |
 | Tài liệu | `docs/design/contracts.md`, `docs/architecture/tool-system.md` | Trường `effects_classifier` |
 
 ## 7. Acceptance Criteria
@@ -104,14 +104,14 @@ EffectsClassifier = Callable[[str, Mapping[str, Any]], frozenset[str]]   # (tool
 - [ ] AC6. Cột `password` trong kết quả fixture bị che ở ToolResult và event.
 - [ ] AC7. Bộ phân loại ném ngoại lệ (test chèn lỗi) → effects `destructive`, không có lời gọi server khi chưa duyệt.
 - [ ] AC8. Conformance pass cho manifest `database` với server giả; contracts.md có mô tả `effects_classifier`.
-- [ ] AC9. `python -m pytest tests/unit/tools/database tests/integration/tools/test_database.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/tools/database python/tests/integration/tools/test_database.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bảng phân loại; tách câu lệnh; che cột; ánh xạ lớp → effects; `dml_effect`.
-- **Integration:** `tests/fixtures/mcp_server_fake.py` (Step 049) mở rộng thành server DB giả ghi lại câu lệnh nhận được và trả bảng kết quả định sẵn.
+- **Integration:** `python/tests/fixtures/mcp_server_fake.py` (Step 049) mở rộng thành server DB giả ghi lại câu lệnh nhận được và trả bảng kết quả định sẵn.
 - **Live (tuỳ chọn):** `@pytest.mark.live` với Oracle thật của team: một SELECT trong transaction chỉ đọc; xác nhận DML bị chặn ở `read_only`.
-- **Lệnh:** `python -m pytest tests/unit/tools/database tests/integration/tools/test_database.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/database python/tests/integration/tools/test_database.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

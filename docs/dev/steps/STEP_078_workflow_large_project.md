@@ -41,7 +41,7 @@ Luồng (lifecycle §5): team analysis tạo Requirements, Plan, TaskGraph → m
 ## 3. Tasks
 
 1. Đọc workflow engine (Step 059), chữ ký lỗi và failure memory (Step 066), định dạng báo cáo escalate và luồng phản hồi của người (Step 068), `integrate` (Step 075), TeamRegistry (Step 076), định tuyến cấp 2 (Step 077).
-2. Viết `shiro/planning/workflows/large_project.<định dạng OQ-09>` đúng planning-engine §4.3. `max_iterations` lấy giá trị trong tài liệu làm mặc định, ghi đè được bằng cấu hình (hiệu chỉnh theo OQ-12).
+2. Viết `python/planning/workflows/large_project.<định dạng OQ-09>` đúng planning-engine §4.3. `max_iterations` lấy giá trị trong tài liệu làm mặc định, ghi đè được bằng cấu hình (hiệu chỉnh theo OQ-12).
 3. Đầu vào/đầu ra của stage, chỉ truyền bằng `context_refs` (ADR-012):
    - `analyze` → artifact `requirements`, `plan`, `task_graph`; validate bằng Step 058 trước khi chuyển stage. Không hợp lệ → trả lỗi cho team analysis; quá N lần (cấu hình) → escalate, không chạy `implement`.
    - `implement` → `change_set` = nhánh tích hợp + tham chiếu diff; job của worker dùng trường `task` (Step 074) để `scope.write` ⊆ tập file sở hữu của task.
@@ -53,7 +53,7 @@ Luồng (lifecycle §5): team analysis tạo Requirements, Plan, TaskGraph → m
 8. Handler nạp `kind: workflow` (đăng ký với plugin loader của Step 047): validate theo [contracts](../../design/contracts.md) §8; mỗi stage có đúng một trong `team`/`agent`; `team` phải có trong TeamRegistry, `agent` phải tồn tại; `on` chỉ trỏ tới stage có thật hoặc `done`/`escalate`; mọi chu trình tạo bởi `on` phải nằm trong một `loops[]` có `max_iterations` (không có vòng vô hạn). Schema không có trường quyền; trường lạ → lỗi. Lỗi → bỏ qua plugin, event `plugin_failed`.
 9. Plugin không nâng quyền team (planning-engine §9): job của mỗi stage có quyền = quyền job cha ∩ quyền của team (Step 076). Workflow đặt team chỉ đọc vào stage cần ghi thì tool ghi bị Gate từ chối.
 10. Nối `TeamRegistry.team_of` (Step 076) làm khoá team cho giới hạn theo team của scheduler (Step 074), thay cho tiền tố id tạm thời.
-11. Fixture workflow plugin `tests/fixtures/workflows/fixture_review_loop/` (ví dụ implement ↔ review) nạp chỉ bằng cấu hình.
+11. Fixture workflow plugin `python/tests/fixtures/workflows/fixture_review_loop/` (ví dụ implement ↔ review) nạp chỉ bằng cấu hình.
 12. Nếu định dạng thật khác ví dụ, cập nhật planning-engine §4.3 và contracts §8 trong cùng thay đổi.
 13. Viết test theo mục 8.
 
@@ -105,12 +105,12 @@ def progress_made(prev: frozenset[str], curr: frozenset[str], threshold: int) ->
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Workflow | `shiro/planning/workflows/large_project.<định dạng>` | Định nghĩa theo planning-engine §4.3 |
-| Module | `shiro/planning/workflow.py`, `shiro/planning/workflow_plugins.py` | Handler `kind: workflow`, validate, so tiến triển giữa các vòng |
-| Module | `shiro/runtime/` | Nối `team_of` vào scheduler |
-| Fixture | `tests/fixtures/workflows/fixture_review_loop/` | Workflow plugin ngoài lõi |
-| Test | `tests/unit/planning/test_large_project.py`, `test_workflow_plugins.py` | Validate, chuyển stage, vòng lặp, plugin lỗi |
-| Test | `tests/e2e/test_large_project.py` | Ba nhánh của lifecycle §5 qua HTTP API |
+| Workflow | `python/planning/workflows/large_project.<định dạng>` | Định nghĩa theo planning-engine §4.3 |
+| Module | `python/planning/workflow.py`, `python/planning/workflow_plugins.py` | Handler `kind: workflow`, validate, so tiến triển giữa các vòng |
+| Module | `python/runtime/` | Nối `team_of` vào scheduler |
+| Fixture | `python/tests/fixtures/workflows/fixture_review_loop/` | Workflow plugin ngoài lõi |
+| Test | `python/tests/unit/planning/test_large_project.py`, `test_workflow_plugins.py` | Validate, chuyển stage, vòng lặp, plugin lỗi |
+| Test | `python/tests/e2e/test_large_project.py` | Ba nhánh của lifecycle §5 qua HTTP API |
 
 ## 7. Acceptance Criteria
 
@@ -122,13 +122,13 @@ def progress_made(prev: frozenset[str], curr: frozenset[str], threshold: int) ->
 - [ ] AC6. Workflow fixture nạp chỉ bằng cấu hình và chạy được. Bảng plugin lỗi (team không tồn tại, chu trình không có `loops`, stage có cả `team` lẫn `agent`, trường lạ) → `plugin_failed` có lý do; lõi chạy bình thường.
 - [ ] AC7. Workflow đặt team chỉ đọc (`review`) vào stage ghi → tool ghi bị `policy_denied`; không file nào trong worktree thay đổi.
 - [ ] AC8. Giới hạn theo team của scheduler dùng `team_of`: property test của Step 074 vẫn pass với khoá team từ TeamRegistry.
-- [ ] AC9. `python -m pytest tests/unit/planning tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/planning python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** validate workflow (bảng hợp lệ/lỗi); chuyển stage theo kết quả; bộ đếm vòng; `progress_made`; quyền của stage.
-- **E2E:** `tests/e2e/test_large_project.py` qua HTTP API với ScriptedProvider cho PM, analysis, code (manager + 2 worker), test; repo git tạm; ba nhánh pass / sửa / giới hạn.
-- **Lệnh:** `python -m pytest tests/unit/planning tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **E2E:** `python/tests/e2e/test_large_project.py` qua HTTP API với ScriptedProvider cho PM, analysis, code (manager + 2 worker), test; repo git tạm; ba nhánh pass / sửa / giới hạn.
+- **Lệnh:** `python -m pytest python/tests/unit/planning python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc báo cáo escalate của kịch bản giới hạn, xác nhận người không đọc log vẫn hiểu phần chưa xong và lý do.
 
 ## 9. Status

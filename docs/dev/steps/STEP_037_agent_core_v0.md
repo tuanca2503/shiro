@@ -11,7 +11,7 @@ Có `AgentCore.run(job, agent_spec, handle) -> JobResult`: vòng lặp theo lư�
 
 ADR-010 (Accepted): agent là một cấu hình (`AgentSpec`), không phải lớp con; mọi vai trò dùng chung vòng lặp này. Core không biết team, workflow hay provider cụ thể ([agent-core](../../architecture/agent-core.md) §6, §10). Tool call đi qua `ToolRegistry.dispatch`; Registry gọi Permission Gate bên trong, Core không gọi Gate trực tiếp (§3, §9).
 
-Quy tắc phân lớp (Step 016): `shiro/core` được import `tools`, `context`, `evaluation`, `providers`, `contracts`, nhưng không import `shiro/runtime`. Vì vậy Core dùng ngân sách và event qua `RuntimeHandle` (`emit`, `budget_remaining`, đọc event của job), không gọi trực tiếp Budget manager của Step 027.
+Quy tắc phân lớp (Step 016): `python/core` được import `tools`, `context`, `evaluation`, `providers`, `contracts`, nhưng không import `python/runtime`. Vì vậy Core dùng ngân sách và event qua `RuntimeHandle` (`emit`, `budget_remaining`, đọc event của job), không gọi trực tiếp Budget manager của Step 027.
 
 Lịch sử không nằm trong bộ nhớ của Core. Đầu mỗi lượt, Core lấy event của job qua handle và gọi `history_from_events` (Step 036). Message do Shiro chèn (phản hồi gate fail, yêu cầu tiếp tục, lời nhắc gọi tool, cảnh báo ngân sách) được sinh từ event, nên resume (Step 039) chỉ cần chạy lại `run` trên cùng event log.
 
@@ -43,21 +43,21 @@ Lịch sử không nằm trong bộ nhớ của Core. Đầu mỗi lượt, Core
 
 ## 3. Tasks
 
-1. Trong `shiro/core/loop.py`, lớp `AgentCore` nhận qua constructor: Model Registry (Step 026, có sẵn qua Step 027/036), `ToolRegistry` (Step 031), `ContextManager` (Step 036), `EvaluationEngine` (Step 035), `ToolContext` factory, cấu hình `core.*`. Không có trạng thái giữa các lần `run`.
+1. Trong `python/core/loop.py`, lớp `AgentCore` nhận qua constructor: Model Registry (Step 026, có sẵn qua Step 027/036), `ToolRegistry` (Step 031), `ContextManager` (Step 036), `EvaluationEngine` (Step 035), `ToolContext` factory, cấu hình `core.*`. Không có trạng thái giữa các lần `run`.
 2. Đầu `run`: phân giải `agent_spec.model` bằng Model Registry thành hồ sơ provider + adapter (provider do người dùng chọn — ADR-023). Gate của job lấy từ `job` (đã phân giải và ghi lúc tạo job, Step 038), không lấy từ tool call.
 3. Mỗi lượt:
    1. `remaining = handle.budget_remaining()`; hết bất kỳ chiều nào → dừng `budget_exhausted`. Số lượt đã dùng ≥ `max_turns` (nhỏ hơn giữa `agent_spec.limits` và `job.budget`) → dừng `turn_limit`.
    2. `history = history_from_events(handle.job_events(), artifacts)`; `request = context.build(agent_spec, job, history, budget)`. `ContextExhaustedError` → dừng `context_exhausted`.
    3. `response = await adapter.complete(request)`.
    4. Phát `model_called{turn, provider, model, stop_reason, usage{input, output, cache_read, cache_write}, cost_usd, duration_s, response}` (`input` đã gồm `cache_read` và `cache_write` — [model-provider](../../architecture/model-provider.md) §4.2). Response vượt giới hạn payload của Step 019 → lưu artifact, payload giữ `response_ref`. Budget manager cập nhật từ event này qua handle.
-4. `shiro/core/tool_calls.py`: `execute_calls(calls, registry, ctx) -> list[ToolResult]`. Nếu mọi call trong phản hồi có `registry.effects(tool) ⊆ {read}` và không có `ask_user` → chạy song song bằng `asyncio.gather`; còn lại chạy tuần tự đúng thứ tự model đưa ra. Tool không tồn tại coi như không chỉ đọc. `finish` luôn được xử lý sau cùng trong lượt. `call_id` lấy từ tool call của model.
+4. `python/core/tool_calls.py`: `execute_calls(calls, registry, ctx) -> list[ToolResult]`. Nếu mọi call trong phản hồi có `registry.effects(tool) ⊆ {read}` và không có `ask_user` → chạy song song bằng `asyncio.gather`; còn lại chạy tuần tự đúng thứ tự model đưa ra. Tool không tồn tại coi như không chỉ đọc. `finish` luôn được xử lý sau cùng trong lượt. `call_id` lấy từ tool call của model.
 5. `finish`: dispatch `finish` qua Registry (validate `summary`, Gate được gọi như mọi tool) → `verdict = await evaluation.verify(job, workspace, job_gates)`. `pass` → `succeeded`. Không có gate → `verify` trả `unverified` → `succeeded` với verdict `unverified`, và `summary` của `JobResult` được thêm dòng "Not verified: no executable gate" nếu agent chưa ghi. `fail` → lặp tiếp (phản hồi đến từ `verdict_recorded`, Step 036). `inconclusive` → lặp tiếp một lần; lần thứ hai liên tiếp → `failed: verification_inconclusive`.
 6. `ask_user` và phê duyệt: `ToolResult` có `data.blocked == true` (Step 031) → dừng `blocked`, `reason="needs_human"`, `open_issues` chứa câu hỏi hoặc hành động đang chờ.
 7. Phản hồi sai định dạng: một lượt bị tính là "sai định dạng" khi adapter báo tool call không phân tích được, hoặc mọi tool call trong lượt trả `unknown_tool`/`invalid_arguments`, hoặc phản hồi không có tool call nào. Lượt có ít nhất một tool call thành công đặt lại bộ đếm. Bộ đếm ≥ `core.max_malformed_turns` (theo OQ-12) → `failed: malformed_output`.
 8. `stop_reason == "max_tokens"`: tool call có tham số chưa trọn không được chạy; lượt sau có message yêu cầu tiếp tục (sinh từ event, Step 036). Quá `core.max_continuations` lần liên tiếp (mặc định 2) → `failed: malformed_output`.
 9. Lỗi provider (taxonomy của Step 020; retry do transport của Step 021 làm): `rate_limit`, `overloaded`, `server`, `network` đã hết retry → nếu có provider dự phòng cùng tier (Step 026) và chưa dùng thì phát `model_failed{provider, model, category, fallback_to}` rồi chuyển sang provider đó cho các lượt còn lại; không có → `failed: provider_error`. `auth`, `invalid_request` → `failed: provider_error` ngay (model-provider §8). `context_overflow` → `build` lại với ngân sách giảm 25% và thử lại một lần; vẫn lỗi → `failed: context_exhausted`.
 10. Huỷ: không bắt `asyncio.CancelledError`; Runtime ghi `cancelled` (Step 038). `EventStoreError` cũng không bắt (Runtime dừng session an toàn). Exception khác ở tầng Core → `failed: system_error`, `summary` nêu tên lớp lỗi, traceback vào logger.
-11. `shiro/core/stop.py`: hằng tên lý do dừng (khớp contracts §6) và hàm dựng `JobResult{job, status, reason, summary, verdict, open_issues, usage}`; `usage` cộng từ các `model_called` của job (`input_tokens` gồm cả phần cache). `changes` do Runtime điền (Step 038).
+11. `python/core/stop.py`: hằng tên lý do dừng (khớp contracts §6) và hàm dựng `JobResult{job, status, reason, summary, verdict, open_issues, usage}`; `usage` cộng từ các `model_called` của job (`input_tokens` gồm cả phần cache). `changes` do Runtime điền (Step 038).
 12. Viết scripted-agent test bằng ScriptedProvider (Step 020) theo mục 8.
 
 ## 4. Technical Requirements
@@ -71,7 +71,7 @@ class AgentCore:
                  config: CoreConfig) -> None: ...
     async def run(self, job: JobSpec, agent_spec: AgentSpec, handle: RuntimeHandle) -> JobResult: ...
 
-class RuntimeHandle(Protocol):           # định nghĩa trong shiro/contracts
+class RuntimeHandle(Protocol):           # định nghĩa trong python/contracts
     async def emit(self, type: str, payload: Mapping[str, Any]) -> Event: ...
     def budget_remaining(self) -> BudgetRemaining: ...
     def job_events(self) -> Sequence[Event]: ...        # [ĐỀ XUẤT · ISSUES I-23] đọc event của job
@@ -119,10 +119,10 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/core/loop.py` | `AgentCore.run`, vòng lặp, xử lý provider |
-| Module | `shiro/core/tool_calls.py` | `execute_calls` (song song/tuần tự) |
-| Module | `shiro/core/stop.py` | Lý do dừng, dựng `JobResult` |
-| Test | `tests/unit/core/` | Scripted-agent test cho từng điều kiện dừng và luồng |
+| Module | `python/core/loop.py` | `AgentCore.run`, vòng lặp, xử lý provider |
+| Module | `python/core/tool_calls.py` | `execute_calls` (song song/tuần tự) |
+| Module | `python/core/stop.py` | Lý do dừng, dựng `JobResult` |
+| Test | `python/tests/unit/core/` | Scripted-agent test cho từng điều kiện dừng và luồng |
 
 ## 7. Acceptance Criteria
 
@@ -133,14 +133,14 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 - [ ] AC5. Provider giả ném `overloaded` hết retry, có provider dự phòng → có `model_failed` với `fallback_to` và các lượt sau dùng provider dự phòng; không có dự phòng → `failed: provider_error`; `auth` → `failed: provider_error` không thử dự phòng; `context_overflow` hai lần → `failed: context_exhausted`.
 - [ ] AC6. `max_tokens` một lần → lượt sau có yêu cầu tiếp tục và job vẫn kết thúc `succeeded`; `max_tokens` 3 lần liên tiếp → `failed: malformed_output`.
 - [ ] AC7. Tất định: chạy cùng script 2 lần → chuỗi `(type, payload)` của event bằng nhau (bỏ `ts`). Không trạng thái ngầm: huỷ `run` sau lượt 3, gọi lại `run` trên cùng event log → request lượt 4 giống hệt request lượt 4 của lần chạy liền mạch.
-- [ ] AC8. `JobResult.usage.input_tokens` bằng tổng `usage.input` của các `model_called` (đã gồm cache); test AST: `shiro/core` không import `shiro.security.gate` và không import `shiro.runtime`.
-- [ ] AC9. `python -m pytest tests/unit/core -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `JobResult.usage.input_tokens` bằng tổng `usage.input` của các `model_called` (đã gồm cache); test AST: `python/core` không import `shiro.security.gate` và không import `shiro.runtime`.
+- [ ] AC9. `python -m pytest python/tests/unit/core -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit (scripted-agent):** ScriptedProvider + Registry thật với group giả + Evaluation giả + `RuntimeHandle` giả dựa trên `EventStore` thật trong thư mục tạm. Ca: từng điều kiện dừng, song song/tuần tự, `finish` với các verdict, `ask_user`, phản hồi bị cắt, sai định dạng, lỗi provider và dự phòng, tràn context, tất định và không trạng thái ngầm; assertion của ScriptedProvider: danh sách tool không đổi giữa các lượt, job brief luôn có (testing/strategy §4).
 - **Integration / e2e:** qua Runtime ở Step 038 và qua HTTP ở Step 042.
-- **Lệnh:** `python -m pytest tests/unit/core -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/core -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc event log của một test mẫu, đối chiếu thứ tự với sequence ở lifecycle-and-data-flow §3.
 
 ## 9. Status

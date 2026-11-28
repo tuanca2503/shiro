@@ -33,12 +33,12 @@ Tóm tắt gửi lịch sử (có code) tới một model. Theo ADR-023, ngườ
 
 **Hiện thực:**
 
-5. Trong `shiro/context/compaction.py`, hiện thực `should_compact(estimate, profile, config)`: ngưỡng là tỷ lệ của `context_window` theo từng model (cấu hình; mặc định theo ADR đóng OQ-12). Ước lượng token bằng `tokens.py` của Step 036 (tokenizer của provider nếu có, nếu không thì heuristic thiên về an toàn).
+5. Trong `python/context/compaction.py`, hiện thực `should_compact(estimate, profile, config)`: ngưỡng là tỷ lệ của `context_window` theo từng model (cấu hình; mặc định theo ADR đóng OQ-12). Ước lượng token bằng `tokens.py` của Step 036 (tokenizer của provider nếu có, nếu không thì heuristic thiên về an toàn).
 6. Điểm kích hoạt chỉ có hai: Context Manager kiểm tra trong `build` trước mỗi lượt gọi model, và khi adapter báo `context_overflow` (model-provider §8: nén rồi thử lại một lần). Không có tool nào để model gọi, tắt hay hoãn việc nén.
 7. Hiện thực `compact(job_id, reason) -> CompactionResult`:
    - Chọn các lượt cũ nhất của L5 để thay; giữ K lượt gần nhất (cấu hình); không tách cặp `tool_call` / `tool_result`.
    - Điền tất định từ event: `files_modified` (từ `tool_result` của tool ghi, sửa, xoá, di chuyển file), `evidence` (`verdict_recorded`, gate đã chạy, exit code, tham chiếu artifact), `failure_memory` (khi đã có `attempt_recorded` của Step 066).
-   - Gọi model tóm tắt theo ADR đóng OQ-24 cho các trường `done`, `decisions`, `remaining`. Đầu vào là các lượt bị thay, đóng khung là dữ liệu không tin cậy (Step 036), kèm job brief để tham chiếu. Đầu ra phải khớp schema JSON; prompt đặt ở `shiro/runtime/defaults/prompts/compaction.md`.
+   - Gọi model tóm tắt theo ADR đóng OQ-24 cho các trường `done`, `decisions`, `remaining`. Đầu vào là các lượt bị thay, đóng khung là dữ liệu không tin cậy (Step 036), kèm job brief để tham chiếu. Đầu ra phải khớp schema JSON; prompt đặt ở `python/runtime/defaults/prompts/compaction.md`.
    - L4 mới = tóm tắt có cấu trúc (5 mục bắt buộc: việc đã làm, file đã sửa, quyết định, bằng chứng, việc còn lại; thêm mục failure memory khi có) cộng trạng thái task (Progress của Step 058). Tóm tắt được lưu thành artifact; L5 chỉ còn K lượt giữ lại.
    - Phát `context_compacted{job, reason, replaced_seq_range, tokens_before, tokens_after, summarizer, summary_ref, fallback}`; `summarizer` ghi id provider và model đã dùng.
 8. Chỉ dùng provider có trong cấu hình của người dùng. Bộ tóm tắt ở `base_url` khác provider của job chỉ được dùng khi người dùng khai báo tường minh trong cấu hình; không bao giờ tự chọn (ADR-023). Provider và model tóm tắt hiện trong `status()` và trong event `model_called`, như provider chính.
@@ -110,11 +110,11 @@ class ContextManager:  # mở rộng Step 036
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/context/compaction.py` | `should_compact`, `compact`, trường tất định, fallback |
-| Module | `shiro/runtime/` (cập nhật) | Handoff, `continuation_of`, chỉ số nén trong session report |
-| Prompt | `shiro/runtime/defaults/prompts/compaction.md` | Prompt của model tóm tắt |
+| Module | `python/context/compaction.py` | `should_compact`, `compact`, trường tất định, fallback |
+| Module | `python/runtime/` (cập nhật) | Handoff, `continuation_of`, chỉ số nén trong session report |
+| Prompt | `python/runtime/defaults/prompts/compaction.md` | Prompt của model tóm tắt |
 | Schema | Schema JSON của `CompactionSummary` (vị trí theo quy ước Step 016) | Kiểm đầu ra của model tóm tắt |
-| Test | `tests/unit/context/test_compaction.py`, `tests/integration/context/test_handoff.py` | Unit và integration test |
+| Test | `python/tests/unit/context/test_compaction.py`, `python/tests/integration/context/test_handoff.py` | Unit và integration test |
 | Báo cáo | `docs/research/oq24-compaction-summarizer.md` | Kết quả thí nghiệm OQ-24 |
 | Tài liệu | `docs/design/decisions.md` (ADR mới), `docs/open-questions.md`, `docs/architecture/context-and-memory.md` | Đóng OQ-24 |
 
@@ -131,14 +131,14 @@ class ContextManager:  # mở rộng Step 036
 - [ ] AC9. Cấu hình chỉ có provider tóm tắt ở `base_url` khác mà người dùng không khai báo cho việc tóm tắt → không gọi provider đó; dùng ứng viên (b) hoặc fallback cơ học theo ADR. `status()` và `model_called` ghi đúng provider tóm tắt đã dùng.
 - [ ] AC10. Registry không có tool nào liên quan tới nén; model giả gọi `compact` nhận `unknown_tool`, và việc nén vẫn diễn ra đúng lượt k.
 - [ ] AC11. Session report của fixture có số lần nén, token trước/sau, chi phí tóm tắt; chi phí này có trong usage của job.
-- [ ] AC12. `python -m pytest tests/unit/context tests/integration/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC12. `python -m pytest python/tests/unit/context python/tests/integration/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** `should_compact` theo bảng model × ngưỡng; chọn lượt (không tách cặp tool call); trường tất định; ba kiểu lỗi tóm tắt; chọn provider tóm tắt theo cấu hình; resume; assertion của ScriptedProvider theo testing/strategy §4 (L0–L3 không mất sau khi nén, job brief luôn có mặt).
 - **Integration:** handoff với Runtime thật và ScriptedProvider; ngân sách của chuỗi job.
 - **Live:** thí nghiệm OQ-24 qua eval runner (Step 044), không chạy trong CI; một test smoke `@pytest.mark.live` cho model tóm tắt đã chọn.
-- **Lệnh:** `python -m pytest tests/unit/context tests/integration/context -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/context python/tests/integration/context -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc artifact tóm tắt của 3 lần chạy thí nghiệm; xác nhận không có secret, mục tiêu và tiêu chí không bị diễn giải sai.
 
 ## 9. Status

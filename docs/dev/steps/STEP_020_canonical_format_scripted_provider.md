@@ -29,14 +29,14 @@ Tên tool đầy đủ có dạng `group.tool` ([tool-system](../../architecture
 
 ## 3. Tasks
 
-1. `shiro/providers/canonical.py`: `Role`, các block, `Message`, `ToolDefinition`, `BlockPos`, `CanonicalRequest`, `StopReason`, `CanonicalResponse` theo mục 4. Dùng `Usage` của `shiro.contracts` (Step 016), không định nghĩa kiểu usage thứ hai.
+1. `python/providers/canonical.py`: `Role`, các block, `Message`, `ToolDefinition`, `BlockPos`, `CanonicalRequest`, `StopReason`, `CanonicalResponse` theo mục 4. Dùng `Usage` của `shiro.contracts` (Step 016), không định nghĩa kiểu usage thứ hai.
 2. Kiểm ràng buộc trong `Message.__post_init__`: `system` chỉ có `TextBlock`; `user` có `TextBlock`, `ImageBlock`; `assistant` có `TextBlock`, `ToolCallBlock`; `tool` chỉ có `ToolResultBlock`; danh sách block không rỗng. Sai → `ValueError` nêu role và loại block.
 3. Tool call hỏng: `ToolCallBlock` có `parse_error` (khác `None` khi arguments không phải JSON object hợp lệ) và `raw_arguments` (chuỗi gốc). Adapter tạo block này thay vì ném exception; Core không thực thi block có `parse_error` mà trả ToolResult lỗi kèm hint và tăng bộ đếm malformed.
 4. Serialize tất định qua `canonical_json` của Step 016: `request_to_jsonable(request)`, `tools_fingerprint(tools) -> str` (sha256 của dạng canonical), `prefix_bytes(request, through="L3") -> bytes` (tools và các message tới block cuối của tầng). Thứ tự tool giữ nguyên như trong request; thứ tự khoá trong schema được sắp xếp.
-5. `shiro/providers/base.py`: `ProviderErrorKind`, `RETRYABLE_KINDS`, `ProviderError`, Protocol `ProviderAdapter`, các kiểu sự kiện stream, `collect_stream(events) -> CanonicalResponse`, `heuristic_estimate_tokens(request)`. Không định nghĩa kiểu năng lực riêng: dùng `ProviderProfile` và `ModelCapabilities` của `shiro.contracts` (Step 016, ADR-023); `base.py` chỉ re-export `Capabilities = ModelCapabilities` cho gọn. Mỗi adapter được dựng từ một `ProviderProfile` (`base_url`, `model`, `adapter_options`, năng lực, `context_window`, `max_output`) cùng giá trị key đã đọc qua SecretStore; adapter không đọc cấu hình hay biến môi trường.
+5. `python/providers/base.py`: `ProviderErrorKind`, `RETRYABLE_KINDS`, `ProviderError`, Protocol `ProviderAdapter`, các kiểu sự kiện stream, `collect_stream(events) -> CanonicalResponse`, `heuristic_estimate_tokens(request)`. Không định nghĩa kiểu năng lực riêng: dùng `ProviderProfile` và `ModelCapabilities` của `shiro.contracts` (Step 016, ADR-023); `base.py` chỉ re-export `Capabilities = ModelCapabilities` cho gọn. Mỗi adapter được dựng từ một `ProviderProfile` (`base_url`, `model`, `adapter_options`, năng lực, `context_window`, `max_output`) cùng giá trị key đã đọc qua SecretStore; adapter không đọc cấu hình hay biến môi trường.
 6. Trong `base.py`, `ToolNameCodec`: mã hoá `.` thành `__` (`operating_system.write` → `operating_system__write`); kiểm tên sau mã hoá khớp regex của provider và không quá `max_len`. Hai tên khác nhau mà trùng nhau sau mã hoá → `ValueError` khi dựng codec. `decode` dùng bảng tra dựng từ chính danh sách tool của request; tên lạ trả nguyên văn để Core báo `unknown_tool`.
 7. `heuristic_estimate_tokens`: `ceil(số byte UTF-8 của request_to_jsonable / 3) + 4 × số message` `[ĐỀ XUẤT]`. Công thức chủ ý ước lượng thừa (an toàn, [context-and-memory](../../architecture/context-and-memory.md) §10); adapter dùng tokenizer của provider nếu có mà không cần thêm dependency.
-8. `shiro/providers/scripted.py`: `ScriptStep`, `ScriptedProvider` và các hàm dựng `text()`, `tool_call()`, `finish()` (tool call tới tool kernel `finish`), `fail(kind)`. Hành vi:
+8. `python/providers/scripted.py`: `ScriptStep`, `ScriptedProvider` và các hàm dựng `text()`, `tool_call()`, `finish()` (tool call tới tool kernel `finish`), `fail(kind)`. Hành vi:
    - Trả phản hồi theo đúng thứ tự kịch bản; bước có `error` thì ném `ProviderError` đó.
    - Ghi bản sao sâu của mọi request vào `requests`, để test khác kiểm tra sau (ví dụ quét secret ở Step 043).
    - Hết kịch bản → `ScriptExhaustedError` nêu số bước đã dùng và tóm tắt request cuối.
@@ -128,11 +128,11 @@ class ProviderAdapter(Protocol):
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/canonical.py` | Message, block, request, response, serialize tất định |
-| Module | `shiro/providers/base.py` | `ProviderError`, `ProviderAdapter`, sự kiện stream, `ToolNameCodec`, heuristic; re-export `Capabilities` |
-| Module | `shiro/providers/scripted.py` | `ScriptedProvider`, `ScriptStep`, hàm dựng kịch bản |
-| Test | `tests/unit/providers/test_canonical.py`, `test_base.py`, `test_scripted.py` | Unit test |
-| Fixture | `tests/fixtures/providers/scripted/` | Kịch bản JSON mẫu |
+| Module | `python/providers/canonical.py` | Message, block, request, response, serialize tất định |
+| Module | `python/providers/base.py` | `ProviderError`, `ProviderAdapter`, sự kiện stream, `ToolNameCodec`, heuristic; re-export `Capabilities` |
+| Module | `python/providers/scripted.py` | `ScriptedProvider`, `ScriptStep`, hàm dựng kịch bản |
+| Test | `python/tests/unit/providers/test_canonical.py`, `test_base.py`, `test_scripted.py` | Unit test |
+| Fixture | `python/tests/fixtures/providers/scripted/` | Kịch bản JSON mẫu |
 
 ## 7. Acceptance Criteria
 
@@ -144,13 +144,13 @@ class ProviderAdapter(Protocol):
 - [ ] AC6. `collect_stream(provider.stream(req))` bằng `await provider.complete(req)` cho phản hồi text, một tool call và hai tool call.
 - [ ] AC7. `ToolNameCodec`: `operating_system.write` mã hoá rồi giải mã về đúng tên; tên đã mã hoá khớp `^[a-zA-Z0-9_-]{1,64}$`; hai tên `x_.y` và `x._y` (cùng thành `x___y`) → `ValueError` khi dựng codec; tên lạ được giải mã nguyên văn.
 - [ ] AC8. `heuristic_estimate_tokens` không nhỏ hơn `số ký tự / 4` trên mọi fixture request (ước lượng thừa).
-- [ ] AC9. `python -m pytest tests/unit/providers -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/providers` không import lớp L2 trở lên ngoài chính nó).
+- [ ] AC9. `python -m pytest python/tests/unit/providers -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/providers` không import lớp L2 trở lên ngoài chính nó).
 
 ## 8. Testing
 
 - **Unit:** ràng buộc message; serialize tất định và fingerprint; `prefix_bytes` theo từng tầng; `ProviderError`; codec tên; heuristic; ScriptedProvider (thứ tự, hết kịch bản, ghi request, từng assertion dựng sẵn, `expect` của bước, `fail(kind)`, stream).
 - **Scripted-agent:** chưa có Core ở Step này; Step 037 dùng `ScriptedProvider` cho bộ scripted-agent test.
-- **Lệnh:** `python -m pytest tests/unit/providers -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

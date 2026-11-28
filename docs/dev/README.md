@@ -36,7 +36,7 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 
 - Step chỉ đang chờ Step khác là `NOT_STARTED`, không phải `BLOCKED`.
 - Không đánh dấu `COMPLETED` khi chưa có bằng chứng. Nếu sau này phát hiện một tiêu chí không còn đúng: đưa về `IN_PROGRESS` và ghi lý do.
-- Bằng chứng tối thiểu: hash commit, lệnh kiểm tra và kết quả (ví dụ `python -m pytest tests/unit/runtime -q` → `42 passed`), hoặc đường dẫn báo cáo.
+- Bằng chứng tối thiểu: hash commit, lệnh kiểm tra và kết quả (ví dụ `python -m pytest python/tests/unit/runtime -q` → `42 passed`), hoặc đường dẫn báo cáo.
 
 ## 4. Phân loại năng lực
 
@@ -66,7 +66,8 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 - **Kiến trúc:** không đổi kiến trúc hoặc quyết định đã thống nhất trong Step. Chỗ ghi `[ĐỀ XUẤT]` phải được chấp nhận (hoặc có ADR) trước khi coi là chốt.
 - **ADR mới:** lấy số kế tiếp còn trống trong [decisions.md](../design/decisions.md) tại thời điểm viết. Step không đặt trước số ADR.
 - **Dependency:** mỗi gói mới phải ghim version và hash, kèm một dòng lý do (ADR-019).
-- **Phạm vi:** chỉ Windows và HTTP API (ADR-022). Không thêm code vào `shiro/interfaces/cli/` và `shiro/platform/posix/`; test của Step 014 sẽ fail nếu làm vậy.
+- **Phạm vi:** chỉ Windows và HTTP API (ADR-022). Không thêm code vào `python/interfaces/cli/` và `python/platforms/posix/`; hai thư mục này chỉ có `README.md`.
+- **Đường dẫn và lệnh (ADR-030):** đường dẫn trong tài liệu tính từ gốc repo (`python/core/…`, `python/tests/…`, `docs/…`). Lệnh chạy ở gốc repo bằng Python của `python/.venv`, ví dụ `python -m pytest python/tests/unit -q`, `ruff check .`. Tên module viết theo tên import (`shiro.core`). Package con mới phải thêm vào `packages` trong `python/pyproject.toml`.
 - **Kiểm thử:** unit và contract test không gọi API thật. Test cần model thật đánh dấu `@pytest.mark.live` và bị bỏ qua mặc định.
 - **Bảo mật:** không đưa secret vào code, fixture, log, event hay tài liệu.
 - **Ngôn ngữ:** tài liệu bằng tiếng Việt, thuật ngữ kỹ thuật giữ tiếng Anh như phần còn lại của `docs/`.

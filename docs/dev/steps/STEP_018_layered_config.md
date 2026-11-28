@@ -28,7 +28,7 @@ Thông tin của dự án (lệnh test, build, quy ước) lấy từ `AGENTS.md
 
 ADR-023 (cùng phần cập nhật chốt [ISSUES I-19](../ISSUES.md#i-19), [I-20](../ISSUES.md#i-20)): danh sách provider, mỗi provider có `base_url`, `model`, đúng một `api_key` dạng `env:NAME` (giá trị literal bị từ chối ở mọi lớp) và trường `adapter` mặc định `openai_compatible`; không có `data_policy`. ADR-024: server HTTP bind `127.0.0.1`, token bắt buộc cho mọi endpoint; mục `http` mô tả bind, port và cách phân phối token theo đặc tả của [Step 003](STEP_003_http_api_design.md), không bao giờ chứa giá trị token. Options của request đến qua HTTP, nên chỉ đổi được một tập khoá nhỏ, để không ai leo thang quyền qua API.
 
-Theo quy tắc phân lớp (Step 016), `shiro/runtime/config.py` ở L6. Thành phần lớp dưới (providers, execution, security) không import `Config`; Runtime truyền section hoặc giá trị cần thiết vào. Thao tác ACL của Windows nằm ở `shiro/platform/windows/` (ADR-022).
+Theo quy tắc phân lớp (Step 016), `python/runtime/config.py` ở L6. Thành phần lớp dưới (providers, execution, security) không import `Config`; Runtime truyền section hoặc giá trị cần thiết vào. Thao tác ACL của Windows nằm ở `python/platforms/windows/` (ADR-022).
 
 **Trong phạm vi:**
 - Đọc 4 lớp (gồm file theo dự án ở phía agent), gộp, chuyển đổi biến env, áp options của request, validate theo schema, nguồn gốc từng khoá (`explain`).
@@ -41,8 +41,8 @@ Theo quy tắc phân lớp (Step 016), `shiro/runtime/config.py` ở L6. Thành 
 
 ## 3. Tasks
 
-1. Đọc ADR đóng OQ-09. Ghi vào docstring đầu `shiro/runtime/config.py`: định dạng, parser, tên file (`config.<ext>`), cách xoá khoá (`null`, hoặc giá trị đánh dấu nếu định dạng không có `null`). Nếu định dạng cần thư viện, thêm vào `requirements.txt` với `==`, hash và dòng lý do (ADR-019).
-2. Tạo `shiro/runtime/defaults/config.<ext>` và `shiro/runtime/defaults/config.schema.json` (JSON Schema 2020-12, `additionalProperties: false` ở mọi cấp; mỗi mục của `providers` tham chiếu `provider_config.json` của Step 016, nên chỉ `id`, `base_url`, `model`, `api_key` là bắt buộc). Khoá ban đầu `[ĐỀ XUẤT]`; Step sau thêm khoá vào schema và file mặc định trong cùng thay đổi:
+1. Đọc ADR đóng OQ-09. Ghi vào docstring đầu `python/runtime/config.py`: định dạng, parser, tên file (`config.<ext>`), cách xoá khoá (`null`, hoặc giá trị đánh dấu nếu định dạng không có `null`). Nếu định dạng cần thư viện, thêm vào `python/requirements.txt` với `==`, hash và dòng lý do (ADR-019).
+2. Tạo `python/runtime/defaults/config.<ext>` và `python/runtime/defaults/config.schema.json` (JSON Schema 2020-12, `additionalProperties: false` ở mọi cấp; mỗi mục của `providers` tham chiếu `provider_config.json` của Step 016, nên chỉ `id`, `base_url`, `model`, `api_key` là bắt buộc). Khoá ban đầu `[ĐỀ XUẤT]`; Step sau thêm khoá vào schema và file mặc định trong cùng thay đổi:
 
    | Khoá | Nội dung | Dùng ở |
    |---|---|---|
@@ -57,7 +57,7 @@ Theo quy tắc phân lớp (Step 016), `shiro/runtime/config.py` ở L6. Thành 
    | `http` | `bind` (mặc định `127.0.0.1`), `port`, `token_delivery` (cách phân phối token theo đặc tả Step 003, ví dụ đường dẫn file trong `~/.shiro/`); không có khoá nào chứa giá trị token | Step 040 |
    | `logging`, `plugins` | `level`; `dirs` | Step 017, 047 |
 
-3. Trong `shiro/runtime/config.py`, hiện thực interface ở mục 4. Đọc từng lớp:
+3. Trong `python/runtime/config.py`, hiện thực interface ở mục 4. Đọc từng lớp:
    - Mặc định: file trong package.
    - Người dùng: `user_dir / "config.<ext>"` (mặc định `user_dir = Path.home() / ".shiro"`, trên Windows là `%USERPROFILE%\.shiro`), rồi `user_dir / "projects" / project_id(workspace) / "config.<ext>"` khi có `workspace`. `user_dir` inject được để test.
    - Env: biến dạng `SHIRO_<SECTION>__<KEY>`, nhiều cấp tách bằng `__` (ví dụ `SHIRO_TRANSPORT__RETRY__MAX_ATTEMPTS`), tên quy về chữ thường. Biến `SHIRO_*` không có `__` (ví dụ `SHIRO_LIVE_TESTS`) không phải cấu hình và bị bỏ qua; vì vậy `providers` và `model_catalog` (list các object) chỉ khai báo được bằng file, còn chọn provider qua env dùng `SHIRO_SESSION__PROVIDER`.
@@ -78,8 +78,8 @@ Theo quy tắc phân lớp (Step 016), `shiro/runtime/config.py` ở L6. Thành 
    - Khoá tên `token`, `password`, `secret` hoặc kết thúc bằng `_key`, `_token`, `_password`, `_secret` phải là tham chiếu; mọi chuỗi mà `Redactor()` (không đăng ký giá trị, chỉ dùng mẫu) che được bị từ chối → `secret_literal`.
    - Mục `http` không có khoá nào nhận giá trị token; mọi chuỗi trong `http` mà Redactor che được (mẫu key, hoặc token đã đăng ký) → `secret_literal`.
    - Thông báo lỗi có khoá và đường dẫn file, không bao giờ có giá trị.
-10. `ensure_user_dir(user_dir) -> UserDirReport`: tạo `user_dir`, `user_dir/projects/` và `user_dir/sessions/` nếu chưa có, với DACL được bảo vệ chỉ gồm SID của user hiện tại (hàm `create_private_dir` mới trong `shiro/platform/windows/acl.py`, ctypes: `GetTokenInformation(TokenUser)`, `SetEntriesInAclW`, `SetNamedSecurityInfoW` với `PROTECTED_DACL_SECURITY_INFORMATION`) `[ĐỀ XUẤT]`. Thư mục đã có mà DACL cho phép principal khác đọc → cảnh báo, không tự sửa. Không bao giờ tạo thư mục hay file nào trong repo đích.
-11. Cập nhật overview §10 cho thư mục mới `shiro/runtime/defaults/` ([ISSUES I-06](../ISSUES.md#i-06)).
+10. `ensure_user_dir(user_dir) -> UserDirReport`: tạo `user_dir`, `user_dir/projects/` và `user_dir/sessions/` nếu chưa có, với DACL được bảo vệ chỉ gồm SID của user hiện tại (hàm `create_private_dir` mới trong `python/platforms/windows/acl.py`, ctypes: `GetTokenInformation(TokenUser)`, `SetEntriesInAclW`, `SetNamedSecurityInfoW` với `PROTECTED_DACL_SECURITY_INFORMATION`) `[ĐỀ XUẤT]`. Thư mục đã có mà DACL cho phép principal khác đọc → cảnh báo, không tự sửa. Không bao giờ tạo thư mục hay file nào trong repo đích.
+11. Cập nhật overview §10 cho thư mục mới `python/runtime/defaults/` ([ISSUES I-06](../ISSUES.md#i-06)).
 12. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -145,13 +145,13 @@ def ensure_user_dir(user_dir: Path) -> UserDirReport: ...          # created, pr
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/config.py` | `load_config`, `Config`, `Provenance`, `ConfigError`, `project_id`, `ensure_user_dir` |
-| Module | `shiro/platform/windows/acl.py` | `create_private_dir`, kiểm DACL (ctypes) |
-| Dữ liệu | `shiro/runtime/defaults/config.<ext>` | Giá trị mặc định cho các khoá P2 (không có provider nào) |
-| Schema | `shiro/runtime/defaults/config.schema.json` | Schema cấu hình, tham chiếu `provider_config.json` của Step 016 |
-| Test | `tests/unit/runtime/test_config.py`, `tests/integration/runtime/test_user_dir_acl.py` | Thứ tự lớp, gộp, env, options, secret, bỏ qua cấu hình trong repo; ACL thật |
-| Fixture | `tests/fixtures/config/` | File cấu hình mẫu cho từng lớp, một repo giả có `.shiro/config.<ext>` |
-| Tài liệu | `docs/architecture/overview.md` §10 | Thư mục `shiro/runtime/defaults/` |
+| Module | `python/runtime/config.py` | `load_config`, `Config`, `Provenance`, `ConfigError`, `project_id`, `ensure_user_dir` |
+| Module | `python/platforms/windows/acl.py` | `create_private_dir`, kiểm DACL (ctypes) |
+| Dữ liệu | `python/runtime/defaults/config.<ext>` | Giá trị mặc định cho các khoá P2 (không có provider nào) |
+| Schema | `python/runtime/defaults/config.schema.json` | Schema cấu hình, tham chiếu `provider_config.json` của Step 016 |
+| Test | `python/tests/unit/runtime/test_config.py`, `python/tests/integration/runtime/test_user_dir_acl.py` | Thứ tự lớp, gộp, env, options, secret, bỏ qua cấu hình trong repo; ACL thật |
+| Fixture | `python/tests/fixtures/config/` | File cấu hình mẫu cho từng lớp, một repo giả có `.shiro/config.<ext>` |
+| Tài liệu | `docs/architecture/overview.md` §10 | Thư mục `python/runtime/defaults/` |
 
 ## 7. Acceptance Criteria
 
@@ -166,13 +166,13 @@ def ensure_user_dir(user_dir: Path) -> UserDirReport: ...          # created, pr
 - [ ] AC9. Khoá lạ ở file người dùng → `schema_violation` nêu khoá và file; sai kiểu → `schema_violation`; file mặc định validate thành công, có `security.mode = "ask"` (ADR-028), `execution.shell.profile = "powershell"` với executable `powershell.exe` (ADR-026), và không có khoá `data_policy` ở bất kỳ đâu trong schema.
 - [ ] AC10. `project_id` cho cùng id với `D:\Work\Repo` và `d:\work\repo`, id khác cho hai repo khác nhau, chỉ chứa `[a-z0-9_-]`. `ensure_user_dir` trên thư mục tạm tạo `projects/` và `sessions/`; DACL được bảo vệ và chỉ có SID của user hiện tại (đọc lại bằng `GetNamedSecurityInfoW` trong test integration).
 - [ ] AC11. Gán vào kết quả của `section("budget")` → `TypeError`.
-- [ ] AC12. `python -m pytest tests/unit/runtime/test_config.py tests/integration/runtime/test_user_dir_acl.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC12. `python -m pytest python/tests/unit/runtime/test_config.py python/tests/integration/runtime/test_user_dir_acl.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** thứ tự 4 lớp và file theo dự án (bảng tình huống); gộp map, list, xoá; provenance sau khi thay và xoá map; chuyển kiểu env; allowlist, denylist và `session.provider` của options; `api_key` literal ở từng file; header chứa secret; mục `http`; mẫu file bí mật hiệu lực; `project_id`; cấu hình trong repo bị bỏ qua (AC7); giới hạn kích thước file; cú pháp hỏng có số dòng.
 - **Integration (Windows):** `ensure_user_dir` trên thư mục tạm, đọc lại DACL thật.
-- **Lệnh:** `python -m pytest tests/unit/runtime/test_config.py tests/integration/runtime/test_user_dir_acl.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime/test_config.py python/tests/integration/runtime/test_user_dir_acl.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** khai hai provider trong `~/.shiro/config.<ext>` và một file theo dự án cho một repo thật, gọi `load_config` trong REPL, in `explain("session.provider")` và vài khoá khác, chạy `icacls %USERPROFILE%\.shiro` để xem quyền.
 
 ## 9. Status

@@ -138,7 +138,7 @@ flowchart LR
 ## Dự trù, chưa xếp phase `[THỐNG NHẤT · ADR-022]`
 
 - CLI: một client nữa của Runtime API, dùng lại tập thao tác ở `agent-runtime.md` §5.
-- Hỗ trợ đa nền tảng: Linux, macOS, WSL2, hiện thực trong `platform/posix/`.
+- Hỗ trợ đa nền tảng: Linux, macOS, WSL2, hiện thực trong `platforms/posix/`.
 - Hiện chỉ giữ thư mục dự trù có README cảnh báo. Muốn đưa vào phase nào thì cần một ADR mới.
 
 ## Milestones

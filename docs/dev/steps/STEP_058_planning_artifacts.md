@@ -29,13 +29,13 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
 ## 3. Tasks
 
 1. Nghiên cứu T8 (research/landscape.md §3: spec, plan mode, task tracker; đối tượng chính Kiro, OpenCode, OpenHands), vì T8 không có Step riêng (DEPENDENCIES.md §6). Câu hỏi: mỗi hệ thống tách requirements / design / tasks thế nào, trường nào bắt buộc, task tracker được cập nhật bởi ai và lúc nào, plan mode chặn hành động gì, re-plan được ghi lại ra sao. Ghi kết quả vào `docs/research/t8-planning.md` kèm nguồn, bảng so sánh và đề xuất trường cho 4 artifact; các Task sau dùng báo cáo này làm căn cứ cho schema, chỗ khác planning-engine §4.1 ghi `[ĐỀ XUẤT]`.
-2. Đọc ADR đóng OQ-09 và mục event của contracts v1 trong `shiro/contracts` (Step 016). Nếu contracts v1 đã có schema cho artifact kế hoạch thì dùng lại, không tạo bản sao. Ghi quyết định vào docstring đầu `shiro/planning/artifacts.py`.
-3. Viết schema trong `shiro/planning/schemas/`: `requirements.schema.json`, `plan.schema.json`, `task_graph.schema.json`, `progress.schema.json`, mỗi schema có `schema_version`. Trường bắt buộc tối thiểu (planning-engine §4.1, điều chỉnh theo báo cáo T8 của Task 1):
+2. Đọc ADR đóng OQ-09 và mục event của contracts v1 trong `python/contracts` (Step 016). Nếu contracts v1 đã có schema cho artifact kế hoạch thì dùng lại, không tạo bản sao. Ghi quyết định vào docstring đầu `python/planning/artifacts.py`.
+3. Viết schema trong `python/planning/schemas/`: `requirements.schema.json`, `plan.schema.json`, `task_graph.schema.json`, `progress.schema.json`, mỗi schema có `schema_version`. Trường bắt buộc tối thiểu (planning-engine §4.1, điều chỉnh theo báo cáo T8 của Task 1):
    - Requirements: `goal`, `acceptance[]` (≥1; mỗi tiêu chí có `text`, tuỳ chọn `gate`), `constraints[]`, `out_of_scope[]`, `assumptions[]`.
    - Plan: `approach`, `risks[]`, `affected_modules[]`.
    - TaskGraph: `version` (số nguyên tăng dần), `tasks[]` gồm `id`, `description`, `depends_on[]`, `assignee` (đúng một trong `agent` / `team`), `owned_files[]`, `acceptance[]`, `gates[]` (schema gate của Step 035).
    - Progress: `plan_version`, `tasks{id → {status, source, evidence[], updated_seq}}`, `open_issues[]`.
-4. Trong `shiro/planning/artifacts.py`, hiện thực dataclass bất biến cho 4 artifact và `validate_artifact` theo mục 4. Validate hai lớp: JSON Schema (thư viện của Step 016), rồi kiểm tra ngữ nghĩa. Thu thập mọi lỗi trong một lần chạy, không dừng ở lỗi đầu.
+4. Trong `python/planning/artifacts.py`, hiện thực dataclass bất biến cho 4 artifact và `validate_artifact` theo mục 4. Validate hai lớp: JSON Schema (thư viện của Step 016), rồi kiểm tra ngữ nghĩa. Thu thập mọi lỗi trong một lần chạy, không dừng ở lỗi đầu.
 5. Kiểm tra ngữ nghĩa TaskGraph:
    - Id duy nhất, khớp regex `^[a-z0-9][a-z0-9_-]{0,63}$`; `depends_on` chỉ trỏ tới id có thật; không tự phụ thuộc.
    - Phát hiện chu trình bằng thuật toán lặp (Kahn hoặc DFS không đệ quy, để graph lớn không chạm giới hạn đệ quy của Python); báo một chu trình cụ thể dạng `["a", "b", "c", "a"]`.
@@ -43,16 +43,16 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
    - Gate trong TaskGraph chỉ áp cho job sinh ra từ task đó (Phase 6), không thay gate của job đang chạy (evaluation-engine §9: agent không sửa định nghĩa gate).
 6. Kiểm tra mẫu đường dẫn trong `owned_files` bằng hàm thuần (chạy được khi không có workspace): glob tương đối, phân cách `/`. Từ chối: đường dẫn tuyệt đối, ký tự ổ đĩa (`C:`), UNC (`\\server\share`), tiền tố `\\?\`, đoạn `..`, `~`, dấu `:` trong tên file (alternate data stream), tên thiết bị dành riêng của Windows (`CON`, `NUL`, `COM1`…), mẫu trỏ vào `.git/` (nơi git giữ ref checkpoint và metadata worktree, ADR-025). So sánh không phân biệt hoa thường. Khi có `ToolContext` (Step 031), kiểm thêm bằng API phân giải đường dẫn của workspace.
 7. Hai task không có quan hệ phụ thuộc (trực tiếp hoặc bắc cầu) mà `owned_files` giao nhau → cảnh báo `owned_files_overlap`, không phải lỗi. Step 074 dùng cảnh báo này để không chạy song song hai task đó.
-8. Trong `shiro/planning/engine.py`, hiện thực `PlanningEngine.submit(kind, content, *, job, reason=None)`: validate → (với `task_graph` đã có bản trước) kiểm tra re-plan → `ArtifactStore.put(content, kind=..., source="planning", job=job)` → `SubmitResult`. Validate lỗi thì không ghi artifact nào.
+8. Trong `python/planning/engine.py`, hiện thực `PlanningEngine.submit(kind, content, *, job, reason=None)`: validate → (với `task_graph` đã có bản trước) kiểm tra re-plan → `ArtifactStore.put(content, kind=..., source="planning", job=job)` → `SubmitResult`. Validate lỗi thì không ghi artifact nào.
 9. Re-plan (`revise_task_graph`): so sánh bản cũ, bản mới và trạng thái task trong `Progress`. Task `succeeded` mà biến mất hoặc bị đổi `owned_files`, `acceptance`, `gates` → từ chối với `silent_change_of_succeeded_task`, trừ khi bản mới liệt kê task đó trong `revision.dropped[]` hoặc `revision.changed[]` kèm `reason` không rỗng. `version` mới phải bằng bản trước + 1. Mỗi lần nộp được chấp nhận phát đúng một `plan_revised{from_version, to_version, reason, added[], removed[], changed[], artifact}`.
 10. Đếm số lần nộp lỗi liên tiếp theo `(job, kind)`, tái dựng được từ event. Đạt N (cấu hình; mặc định theo ADR đóng OQ-12): trả lỗi kèm `data.limit_reached = true` và thêm mục `invalid_artifact` vào `Progress.open_issues`, để workflow (Step 059) và báo cáo escalate (Step 068) dùng (planning-engine §8).
-11. Trong `shiro/planning/progress.py`, hiện thực reducer `Progress` và đăng ký vào registry replay (Step 019). Nguồn: `artifact_created` (kind `task_graph`), `plan_revised`, `tool_result` thành công của `update_task`, `job_state_changed`, `verdict_recorded`. Nếu contracts v1 có loại event riêng cho cập nhật task thì dùng loại đó; nếu không, không tự thêm loại event mà theo kết quả chốt ở Step 010 cho đề xuất đã gom ở [ISSUES I-23](../ISSUES.md#i-23).
+11. Trong `python/planning/progress.py`, hiện thực reducer `Progress` và đăng ký vào registry replay (Step 019). Nguồn: `artifact_created` (kind `task_graph`), `plan_revised`, `tool_result` thành công của `update_task`, `job_state_changed`, `verdict_recorded`. Nếu contracts v1 có loại event riêng cho cập nhật task thì dùng loại đó; nếu không, không tự thêm loại event mà theo kết quả chốt ở Step 010 cho đề xuất đã gom ở [ISSUES I-23](../ISSUES.md#i-23).
 12. Tool kernel, đăng ký vào Registry của Step 031:
     - `get_progress()` → Progress hiện tại; vượt `output_limit_chars` thì rút gọn kèm tham chiếu artifact bản đầy đủ.
     - `update_task(task_id, status, note?, evidence?)`: chuyển trạng thái hợp lệ `pending → in_progress → succeeded | failed`, mọi trạng thái → `blocked`, `blocked → pending`. `succeeded` bắt buộc có `evidence` (tham chiếu artifact hoặc `seq` của `verdict_recorded`) theo ADR-017; thiếu → `invalid_arguments`, `field: "/evidence"`. Progress ghi `source` (`agent` | `verdict`) để báo cáo phân biệt trạng thái agent tự báo với trạng thái có verdict.
     - `[ĐỀ XUẤT]` `submit_artifact(kind, content, reason?)`: đường để agent nộp artifact cho `PlanningEngine.submit`. tool-system.md §4.6 chưa có tool này; đề xuất đã gom ở [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt. Được chấp nhận thì cập nhật bảng tool kernel trong cùng thay đổi, không được chấp nhận thì artifact chỉ nộp qua API Python (Step 059, 077).
     - Ba tool không ghi vào workspace và phải dùng được ở chế độ `plan`; effects khai theo quy ước tool kernel của Step 031.
-    - Nếu quy tắc phân lớp (Step 016) không cho `shiro/planning` import `shiro/tools`, đăng ký tool ở tầng lắp ráp trong `shiro/runtime`; handler chỉ phụ thuộc Protocol trong `shiro/contracts`.
+    - Nếu quy tắc phân lớp (Step 016) không cho `python/planning` import `python/tools`, đăng ký tool ở tầng lắp ráp trong `python/runtime`; handler chỉ phụ thuộc Protocol trong `python/contracts`.
 13. Giới hạn cấu hình được: số task tối đa mỗi TaskGraph, kích thước tối đa mỗi artifact. Vượt → `artifact_too_large`, không ghi.
 14. Nếu tên trường hoặc tên tool khác planning-engine §4.1, §5 hoặc tool-system §4.6, cập nhật các tài liệu đó trong cùng thay đổi.
 15. Viết test theo mục 8.
@@ -126,18 +126,18 @@ class PlanningEngine:
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | `docs/research/t8-planning.md` | Nghiên cứu T8, căn cứ cho schema |
-| Module | `shiro/planning/artifacts.py` | Dataclass artifact, `validate_artifact`, kiểm tra DAG và mẫu đường dẫn |
-| Module | `shiro/planning/engine.py` | `PlanningEngine`, `revise_task_graph` |
-| Module | `shiro/planning/progress.py` | Reducer `Progress`; handler `update_task`, `get_progress` |
-| Schema | `shiro/planning/schemas/*.schema.json` | 4 schema có version |
-| Test | `tests/unit/planning/test_artifacts.py`, `test_replan.py`, `test_progress.py` | Unit test |
-| Fixture | `tests/fixtures/planning/{valid,invalid}/`, `tests/fixtures/planning/events/` | Artifact đúng/sai kèm kỳ vọng; chuỗi event và Progress mong đợi |
+| Module | `python/planning/artifacts.py` | Dataclass artifact, `validate_artifact`, kiểm tra DAG và mẫu đường dẫn |
+| Module | `python/planning/engine.py` | `PlanningEngine`, `revise_task_graph` |
+| Module | `python/planning/progress.py` | Reducer `Progress`; handler `update_task`, `get_progress` |
+| Schema | `python/planning/schemas/*.schema.json` | 4 schema có version |
+| Test | `python/tests/unit/planning/test_artifacts.py`, `test_replan.py`, `test_progress.py` | Unit test |
+| Fixture | `python/tests/fixtures/planning/{valid,invalid}/`, `python/tests/fixtures/planning/events/` | Artifact đúng/sai kèm kỳ vọng; chuỗi event và Progress mong đợi |
 | Tài liệu | `docs/architecture/planning-engine.md`, `docs/architecture/tool-system.md` | Chỉ khi trường hoặc tool khác tài liệu |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. `docs/research/t8-planning.md` tồn tại, có nguồn cho từng hệ thống (Kiro, OpenCode, OpenHands), bảng so sánh theo các câu hỏi ở Task 1 và đề xuất trường cho 4 artifact; mỗi trường bắt buộc trong 4 schema trỏ được tới đề xuất này hoặc tới planning-engine §4.1.
-- [ ] AC2. Mọi fixture trong `tests/fixtures/planning/valid/` cho `ok = True`; mỗi fixture trong `invalid/` cho `ok = False` với đúng `code` và `path` ghi trong file kỳ vọng đi kèm.
+- [ ] AC2. Mọi fixture trong `python/tests/fixtures/planning/valid/` cho `ok = True`; mỗi fixture trong `invalid/` cho `ok = False` với đúng `code` và `path` ghi trong file kỳ vọng đi kèm.
 - [ ] AC3. TaskGraph có chu trình `a → b → c → a` cho lỗi `cycle` liệt kê `["a", "b", "c", "a"]`. 500 DAG sinh ngẫu nhiên (seed cố định, tới 1000 nút) đều hợp lệ; thêm một cạnh ngược vào mỗi DAG thì 500/500 bị phát hiện.
 - [ ] AC4. Task thiếu `owned_files`, có `owned_files: []`, hoặc thiếu `gates` → lỗi `missing_owned_files` / `missing_gates` với đúng JSON Pointer.
 - [ ] AC5. Các mẫu `..\x`, `C:\x`, `/etc/x`, `\\srv\share\x`, `\\?\C:\x`, `src/a.txt:s`, `NUL`, `.git/**`, `.GIT/config` đều bị từ chối (`path_outside_workspace` hoặc mã cụ thể hơn); `src/**`, `tests/Orders/*.cs` được chấp nhận.
@@ -147,13 +147,13 @@ class PlanningEngine:
 - [ ] AC9. Artifact hợp lệ được lưu với `kind` đúng (`requirements` / `plan` / `task_graph`): `stat(ref).kind` khớp; file nằm dưới `~/.shiro/sessions/<id>/artifacts/` (test dùng thư mục home giả), repo đích không có file mới; đọc lại và parse cho nội dung bằng nội dung đã nộp.
 - [ ] AC10. Nộp lỗi liên tiếp N lần (N lấy từ cấu hình test) → lần thứ N trả `data.limit_reached = true` và `Progress.open_issues` có mục `invalid_artifact`; sau replay bộ đếm giữ nguyên giá trị.
 - [ ] AC11. Validate TaskGraph 1000 task, 5000 cạnh mất dưới 1 giây (đánh dấu `@pytest.mark.slow` nếu cần).
-- [ ] AC12. `python -m pytest tests/unit/planning -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC12. `python -m pytest python/tests/unit/planning -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** schema đúng/sai theo bảng fixture; DAG (chu trình, phụ thuộc lạ, tự phụ thuộc, id trùng); DAG ngẫu nhiên có seed cố định (không thêm thư viện property-based, ADR-019); bảng mẫu đường dẫn Windows; cảnh báo `owned_files_overlap`; re-plan (xoá âm thầm, xoá có khai báo, `version` sai); reducer Progress; chuyển trạng thái `update_task`; bộ đếm nộp lỗi và tái dựng sau replay.
 - **Integration:** `PlanningEngine` với `EventStore` và `ArtifactStore` thật trong thư mục tạm: nộp → đóng → mở lại → replay → so sánh Progress.
-- **Lệnh:** `python -m pytest tests/unit/planning -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/planning -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** mở một artifact `task_graph` mẫu trong `~/.shiro/sessions/<id>/artifacts/` (ADR-025), xác nhận đọc được, đúng định dạng của OQ-09, và repo đích không có file mới (`git status --porcelain` sạch).
 
 ## 9. Status

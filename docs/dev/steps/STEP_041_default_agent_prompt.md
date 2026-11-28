@@ -27,7 +27,7 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
 ## 3. Tasks
 
 1. Đọc contracts v1 mục AgentSpec và định dạng cấu hình (OQ-09, Step 010), ADR đóng OQ-12 (giá trị mặc định, Step 012), ADR-026 (shell profile: `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn) và ADR-028 (chế độ mặc định `ask`). Chế độ tự chủ không nằm trong AgentSpec: nó là khoá cấu hình mặc định của Step 018 (`ask`); prompt chỉ mô tả hệ quả của chế độ cho agent.
-2. Tạo `shiro/runtime/defaults/agents/default.<định dạng OQ-09>`:
+2. Tạo `python/runtime/defaults/agents/default.<định dạng OQ-09>`:
    - `id: default`, `role_prompt_ref: prompts/default.md`.
    - `model: {tier: <theo Step 012>, role: coding}`: selector chỉ chọn trong danh sách provider người dùng đã cấu hình và chọn (ADR-023).
    - `tools.groups: [operating_system, search, shell, git]`.
@@ -37,7 +37,7 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
    - `limits: {max_turns, max_tokens, max_cost_usd, timeout_s}` lấy đúng giá trị của ADR đóng OQ-12.
    - `prompt_version` và `prompt_sha256` `[ĐỀ XUẤT]`: version và hash nội dung prompt đang dùng.
 3. Nạp qua lớp cấu hình (Step 018): khoá `agents.default` trỏ tới file mặc định. Người dùng ghi đè cho một dự án bằng thiết lập theo dự án ở phía agent, ví dụ `~/.shiro/projects/<dự án>/agents/default.<định dạng>` và `~/.shiro/projects/<dự án>/prompts/default.md` `[ĐỀ XUẤT đường dẫn; cách định danh dự án theo Step 018]`. Shiro không đọc agent hay prompt từ repo đích (ADR-025). Đánh dấu `agents.*` và `prompts.*` là khoá nhạy cảm: `options` của request không ghi đè được.
-4. Viết `shiro/runtime/defaults/prompts/default.md` bằng tiếng Anh. Dòng đầu: `<!-- shiro-prompt: default; version: 0.1.0; lang: en -->`. Mỗi quy tắc là một mục có marker riêng ngay trước tiêu đề, theo đúng thứ tự:
+4. Viết `python/runtime/defaults/prompts/default.md` bằng tiếng Anh. Dòng đầu: `<!-- shiro-prompt: default; version: 0.1.0; lang: en -->`. Mỗi quy tắc là một mục có marker riêng ngay trước tiêu đề, theo đúng thứ tự:
    1. `<!-- rule:role -->` vai trò: coding agent cấp 0 làm việc trong một repo trên Windows.
    2. `<!-- rule:tool-usage -->` cách dùng tool: đọc theo dải dòng, `search.grep` trước khi đọc nhiều file, `edit` cho thay đổi nhỏ, `write` cho file mới; một tool call cho mỗi hành động.
    3. `<!-- rule:no-unread-assumption -->` không giả định nội dung file chưa đọc; đọc trước khi sửa.
@@ -52,7 +52,7 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
 5. Mục `tool-usage` của prompt hướng agent dùng tool `git.*` chỉ đọc (effects `read`, không cần phê duyệt) thay vì `shell.run` cho `git status`/`git diff`/`git log`, và dùng `operating_system.delete` thay vì lệnh xoá trong shell. Prompt chỉ nhắc tool có trong L0.
 6. Khoá version: test tính `sha256` phần thân prompt (sau dòng đầu) và so với `prompt_sha256` trong AgentSpec. Sửa prompt mà không cập nhật version và hash → test fail. Ghi quy tắc trong đầu file prompt: mỗi lần đổi prompt phải tăng version và chạy smoke eval (Step 044), ghi kết quả vào PR.
 7. Runtime (Step 038) ghi `agent.id` và `prompt_version` vào payload `job_created` để báo cáo eval (Step 044) nêu được prompt đã dùng.
-8. Viết `tests/unit/runtime/test_default_agent.py` theo mục 8.
+8. Viết `python/tests/unit/runtime/test_default_agent.py` theo mục 8.
 
 ## 4. Technical Requirements
 
@@ -105,10 +105,10 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Dữ liệu | `shiro/runtime/defaults/agents/default.<định dạng>` | AgentSpec mặc định |
-| Dữ liệu | `shiro/runtime/defaults/prompts/default.md` | Prompt vai trò v0 có marker và version |
-| Module | `shiro/runtime/agents.py` `[ĐỀ XUẤT]` | `load_default_agent`, `RULE_MARKERS` |
-| Test | `tests/unit/runtime/test_default_agent.py` | Schema, tool, marker, khoá version, ghi đè |
+| Dữ liệu | `python/runtime/defaults/agents/default.<định dạng>` | AgentSpec mặc định |
+| Dữ liệu | `python/runtime/defaults/prompts/default.md` | Prompt vai trò v0 có marker và version |
+| Module | `python/runtime/agents.py` `[ĐỀ XUẤT]` | `load_default_agent`, `RULE_MARKERS` |
+| Test | `python/tests/unit/runtime/test_default_agent.py` | Schema, tool, marker, khoá version, ghi đè |
 
 ## 7. Acceptance Criteria
 
@@ -119,13 +119,13 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 - [ ] AC5. Thay biến với profile `powershell` → mục `shell-syntax` có "PowerShell 5.1", nêu không có `&&`, `||`, toán tử ba ngôi, `??`, có hướng dẫn `;` và `if ($?) {`, và không nhắc `pwsh`; với cả `git_bash` được bật → nêu cả hai; mục `ask-when-blocked` nêu chế độ mặc định `ask`; kết quả tất định.
 - [ ] AC6. Thiết lập theo dự án của người dùng trong `~/.shiro/` (thư mục home tạm của test) có `prompts/default.md` → prompt đó được dùng; repo đích có `.shiro/prompts/default.md` và `.shiro/agents/default.<định dạng>` → bị bỏ qua, AgentSpec và prompt mặc định không đổi (ADR-025); `options` của request cố ghi đè `agents.default` → bị từ chối theo Step 018.
 - [ ] AC7. `job_created` của một job mẫu (Runtime giả) có `agent.id == "default"` và `prompt_version == "0.1.0"`.
-- [ ] AC8. `python -m pytest tests/unit/runtime/test_default_agent.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests/unit/runtime/test_default_agent.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** nạp và validate AgentSpec; tool pinned; marker và thứ tự; khoá version; thay biến theo profile; ghi đè theo dự án trong `~/.shiro/`; bỏ qua `.shiro/` trong repo đích; từ chối ghi đè từ request.
 - **Integration / e2e:** agent mặc định chạy kịch bản ScriptedProvider ở Step 042; smoke với model thật ở Step 042 (`@pytest.mark.live`).
-- **Lệnh:** `python -m pytest tests/unit/runtime/test_default_agent.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime/test_default_agent.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc prompt đã thay biến cho từng profile; chủ dự án xác nhận ngôn ngữ prompt (I-16) sau smoke của Step 042 và ghi vào nhật ký.
 
 ## 9. Status

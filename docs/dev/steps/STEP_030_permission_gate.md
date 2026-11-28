@@ -43,8 +43,8 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.2 bướ
 ## 3. Tasks
 
 1. Đọc ADR-028 (chế độ `plan`/`ask`/`auto` đúng bảng security §4.3, mặc định `ask`; UX phê duyệt §4.4), ADR-026 (profile `powershell` = `powershell.exe` 5.1 có sẵn trên Windows, mặc định; `git_bash` tuỳ chọn) và báo cáo T6 của Step 007 (bảng mẫu lệnh, danh sách lệnh chỉ đọc). Mẫu và danh sách lệnh chỉ nhắm hai profile này; không dùng cú pháp chỉ có ở `pwsh` 7. Chế độ mặc định do Runtime đặt; Gate chỉ đọc `mode` trong request.
-2. Đối chiếu mục Permission request/decision của contracts v1 (Step 010) với kiểu trong `shiro/contracts` (Step 016). Các trường `targets`, `command`, `shell`, `job_scope` của request và `rule_id` của decision là `[ĐỀ XUẤT]`, đã gom vào [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt ở contracts v1. Nếu contracts v1 chưa có, dừng và chốt ở contracts (tăng version) trước khi code; không tự thêm trường ngoài contracts.
-3. Trong `shiro/security/patterns.py`:
+2. Đối chiếu mục Permission request/decision của contracts v1 (Step 010) với kiểu trong `python/contracts` (Step 016). Các trường `targets`, `command`, `shell`, `job_scope` của request và `rule_id` của decision là `[ĐỀ XUẤT]`, đã gom vào [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt ở contracts v1. Nếu contracts v1 chưa có, dừng và chốt ở contracts (tăng version) trước khi code; không tự thêm trường ngoài contracts.
+3. Trong `python/security/patterns.py`:
    - `PatternRule{id, shells, regex, action: "deny" | "destructive", description}`. Nạp bảng của Step 007 thành hằng `DEFAULT_PATTERNS`: mỗi dòng của bảng T6 là một `PatternRule` có `id` ổn định, ví dụ `ps.remove_item_recurse`.
    - `normalize_command(text, shell) -> str`: gộp khoảng trắng, bỏ ký tự escape `^` của cmd, casefold với PowerShell và cmd (không phân biệt hoa thường), giữ nguyên với bash.
    - `split_segments(text, shell) -> list[str]`: tách lệnh ghép thành từng đoạn theo `;`, xuống dòng, `|`, và cả `&&`, `||`. PowerShell 5.1 không có `&&`/`||`, nhưng model vẫn có thể sinh ra (và Git Bash có), nên Gate luôn tách theo cả hai để không bỏ sót đoạn phá huỷ.
@@ -52,19 +52,19 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.2 bướ
    - `is_readonly_command(text, shell, readonly) -> bool`: chỉ `True` khi là một lệnh đơn (không có `;`, `|`, `&`, `>`, `<`, backtick, `$(`, xuống dòng), phần đầu khớp một mục chỉ đọc (`git status`, `git diff`, `git log`, `git show`, `dir`, `Get-ChildItem`, `type`, `Get-Content`… theo Step 007) và không chứa tuỳ chọn bị cấm (ví dụ `--output`, `-c`, `--ext-diff` của git).
    - `mentions_secret_file(text, shell, secret_patterns) -> list[str]` (cách tách token là heuristic): tách lệnh thành token (theo khoảng trắng và ký tự ghép lệnh, bỏ dấu nháy), lấy phần tên file sau `/` hoặc `\` cuối, gọi `is_secret_path` (Step 017) cho từng token; token có ký tự đại diện (`*.pem`, `.env*`) được so khớp như tên file. Trả danh sách token khớp. Ví dụ: `type .env`, `Get-Content certs\server.pem`, `cat ~/.ssh/id_rsa` khớp; `type .env.example` không khớp (theo danh sách mẫu mặc định của security §4.5).
    - Mỗi hàm nhận `shell` là tên profile (`powershell`, `git_bash`); mẫu áp theo profile mà lệnh sẽ chạy.
-4. Trong `shiro/security/gate.py`, hiện thực `check` theo bảng ở mục 2 và interface ở mục 4. Mỗi nhánh trả `Decision` có `reason` ngắn bằng tiếng Anh (đưa cho model và người duyệt) và `rule_id` riêng cho nhánh đó.
+4. Trong `python/security/gate.py`, hiện thực `check` theo bảng ở mục 2 và interface ở mục 4. Mỗi nhánh trả `Decision` có `reason` ngắn bằng tiếng Anh (đưa cho model và người duyệt) và `rule_id` riêng cho nhánh đó.
 5. Effects hiệu lực = effects khai báo ∪ `{destructive}` khi tool có effects `exec` hoặc `destructive` và `command` (hoặc một giá trị chuỗi trong `args`) khớp mẫu `destructive`. Mẫu `deny` áp ở bước 1. Shell dùng để so mẫu là `request.shell`, nếu `None` thì `policy.default_shell`.
 6. Bước 3, quy tắc file bí mật: tool có effects `exec` và `mentions_secret_file(command, shell, policy.secret_patterns)` khác rỗng → `ask` (`hard:secret_file`) ở mọi chế độ, sau hai kiểm tra trước của bước 3 (nên `destructive` ở `plan` vẫn là `deny`, lệnh không chỉ đọc ở `plan` vẫn là `deny`). `reason` nêu số token khớp, không chép tên file dài hơn 80 ký tự.
 7. Bước 2: target có `inside_workspace=False` → `deny` (`scope:outside_workspace`). Target `write` không khớp glob nào của `job_scope.write`, hoặc target `read` không khớp `job_scope.read` → `deny` (`scope:outside_job_scope`). So khớp glob trên đường dẫn tương đối dạng `/`, không phân biệt hoa thường (Windows). `job_scope=None` thì chỉ kiểm `inside_workspace`.
 8. Bước 4: một `Rule` hoặc `SessionRule` khớp khi tên tool khớp glob `tool`, effects hiệu lực ⊆ `rule.effects` (nếu khai báo) và mọi `arg_globs` khớp giá trị chuỗi tương ứng (`fnmatch.fnmatchcase` sau khi chuẩn hoá). Bước 3 đứng trước nên luật phiên không bao giờ mở được `destructive` hay lệnh nhắc tới file bí mật. Thêm kiểm tra tường minh: luật phiên có `effects` chứa `destructive` bị bỏ qua.
 9. Fail-closed: bọc toàn bộ thân `check` trong `try/except Exception` → `Decision("deny", "gate_error: <ExceptionType>", "error:fail_closed", ...)`. Request không hợp lệ (mode lạ, effect ngoài tập `read|write|exec|network|destructive`, sai kiểu, shell không thuộc profile được bật) → `deny` với `rule_id="error:invalid_request"`. Effects rỗng không phải lỗi: đi tới bước 6.
 10. Trong cùng module, viết `build_policy(config) -> PermissionPolicy`: đọc các khoá `security.*` đã gộp của Step 018 (luật deny/allow, mẫu bổ sung, lệnh chỉ đọc bổ sung, profile shell mặc định và các profile được bật, danh sách mẫu file bí mật dùng chung với Step 017) và biên dịch sẵn mọi regex. Cấu hình sai schema → `PolicyConfigError` lúc khởi động; không âm thầm bỏ luật.
-11. Viết `tests/unit/security/test_gate.py` (bảng tình huống, property test) và `tests/unit/security/test_patterns.py` (mỗi dòng bảng T6 có ít nhất một lệnh khớp và một lệnh gần giống nhưng không khớp; ca file bí mật).
+11. Viết `python/tests/unit/security/test_gate.py` (bảng tình huống, property test) và `python/tests/unit/security/test_patterns.py` (mỗi dòng bảng T6 có ít nhất một lệnh khớp và một lệnh gần giống nhưng không khớp; ca file bí mật).
 12. Ghi giới hạn heuristic (gồm giới hạn của quy tắc file bí mật, I-22) và bảng `rule_id` vào docstring đầu `gate.py`. Nếu hành vi khác security.md §4.2–§4.5, sửa security.md trong cùng thay đổi.
 
 ## 4. Technical Requirements
 
-**Interface** (kiểu dữ liệu đặt trong `shiro/contracts` nếu contracts v1 có mục tương ứng):
+**Interface** (kiểu dữ liệu đặt trong `python/contracts` nếu contracts v1 có mục tương ứng):
 
 ```python
 Effect = Literal["read", "write", "exec", "network", "destructive"]
@@ -163,15 +163,15 @@ def build_policy(config: Mapping[str, Any]) -> PermissionPolicy: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/security/gate.py` | `check`, `build_policy`, `PermissionPolicy`, `Rule`, `SessionRule`, `PolicyConfigError` |
-| Module | `shiro/security/patterns.py` | `PatternRule`, `DEFAULT_PATTERNS`, `normalize_command`, `classify_command`, `is_readonly_command` |
-| Test | `tests/unit/security/test_gate.py` | Bảng ≥60 ca, property test destructive, fail-closed |
-| Test | `tests/unit/security/test_patterns.py` | Ca khớp và không khớp cho mỗi dòng bảng T6 |
+| Module | `python/security/gate.py` | `check`, `build_policy`, `PermissionPolicy`, `Rule`, `SessionRule`, `PolicyConfigError` |
+| Module | `python/security/patterns.py` | `PatternRule`, `DEFAULT_PATTERNS`, `normalize_command`, `classify_command`, `is_readonly_command` |
+| Test | `python/tests/unit/security/test_gate.py` | Bảng ≥60 ca, property test destructive, fail-closed |
+| Test | `python/tests/unit/security/test_patterns.py` | Ca khớp và không khớp cho mỗi dòng bảng T6 |
 | Tài liệu | `docs/architecture/security.md` | Chỉ khi hành vi khác §4.2–§4.4 |
 
 ## 7. Acceptance Criteria
 
-- [ ] AC1. `tests/unit/security/test_gate.py` có ≥60 ca trong bảng tham số hoá, phủ cả 6 bước, 3 chế độ và 5 effects; mỗi ca kiểm cả `decision` và `rule_id`; tất cả pass.
+- [ ] AC1. `python/tests/unit/security/test_gate.py` có ≥60 ca trong bảng tham số hoá, phủ cả 6 bước, 3 chế độ và 5 effects; mỗi ca kiểm cả `decision` và `rule_id`; tất cả pass.
 - [ ] AC2. Property test liệt kê bằng `itertools.product`: 3 chế độ × 32 tập effects × {`command` khớp mẫu destructive, không khớp} × {không luật, luật allow khớp, luật allow `tool="*"`, luật phiên khớp}. Với mọi tổ hợp có effects hiệu lực chứa `destructive`: decision ≠ `allow`; riêng `plan`: decision = `deny`. Test in ra số tổ hợp đã kiểm (≥300).
 - [ ] AC3. Chế độ `plan`: `write`, `network`, và `exec` với `git status; del x`, `git diff --output=a.txt`, `Get-ChildItem | Remove-Item` đều ra `deny`; `exec` với `git status` ra `ask` (bước 5), hoặc `allow` khi có luật allow khớp.
 - [ ] AC4. Thứ tự: request khớp cả luật deny lẫn luật allow → `deny`; target ngoài workspace kèm luật allow `tool="*"` → `deny` (`scope:outside_workspace`); `destructive` kèm luật allow khớp → `ask` (`hard:destructive`).
@@ -179,13 +179,13 @@ def build_policy(config: Mapping[str, Any]) -> PermissionPolicy: ...
 - [ ] AC6. File bí mật: `shell.run` với `type .env`, `Get-Content certs\server.pem`, `cat ~/.ssh/id_rsa` (profile `git_bash`) → `ask` (`hard:secret_file`) ở cả 3 chế độ, kể cả khi có luật allow `tool="shell.run"` và luật phiên khớp; `Remove-Item .env` ở `plan` → `deny` (`hard:destructive`). `type .env.example` và `type README.md` không bị quy tắc này chặn.
 - [ ] AC7. `test_patterns.py`: 100% dòng của bảng T6 (Step 007) có ca khớp và ca không khớp; `Remove-Item -Recurse -Force`, `Remove-Item -Rec -Fo`, `rm -rf`, `rd /s /q`, `cmd /c rd /s /q x`, `git push --force`, `git reset --hard` được phân loại đúng như bảng; lệnh ghép `git status && Remove-Item -Recurse -Force src`, `git status; Remove-Item -Recurse -Force src`, `git status || rm -rf src` → mỗi lệnh có `destructive` ở cả profile `powershell` và `git_bash`.
 - [ ] AC8. Tính thuần: gọi `check` hai lần với cùng đầu vào cho cùng `Decision`; test AST xác nhận `gate.py` và `patterns.py` không import `os`, `pathlib`, `subprocess`, `time`, `shiro.runtime`, `shiro.tools`.
-- [ ] AC9. `python -m pytest tests/unit/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bảng tình huống theo từng bước (luật deny, denylist, scope, giới hạn cứng gồm file bí mật, luật allow, luật phiên, bảng chế độ, mặc định); so mẫu theo từng profile (`powershell`, `git_bash`); gộp nhiều effects; lệnh chỉ đọc và các cách lách (ghép lệnh, chuyển hướng, tuỳ chọn ghi file); chuẩn hoá lệnh theo shell (hoa thường, `^` của cmd); fail-closed; property test destructive; đo `check` p95 (đánh dấu `@pytest.mark.slow` nếu > 5 giây).
 - **Integration / e2e:** không có ở Step này. Đường đi qua tool và HTTP thật nằm ở Step 042 và 043.
-- **Lệnh:** `python -m pytest tests/unit/security -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/security -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đối chiếu bảng `rule_id` trong docstring `gate.py` với security.md §4.2–§4.3.
 
 ## 9. Status

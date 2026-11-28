@@ -9,16 +9,16 @@ Shiro chạy được process trên Windows một cách có kiểm soát: lệnh
 
 ## 2. Description
 
-[execution-engine](../../architecture/execution-engine.md) §4.4: lõi trừu tượng hoá shell thành "shell profile"; mọi lời gọi phụ thuộc OS (spawn, kill cây process, encoding, đường dẫn) nằm trong `platform/windows/` (ADR-022); mỗi lệnh ghi `cwd`, env theo allowlist, timeout, giới hạn output, mã thoát, thời gian chạy; process nền đọc output tăng dần và tự dừng khi job kết thúc. §8: timeout → kill cả cây, trả output một phần; lệnh chờ nhập → kill, báo `interactive_prompt_detected`. §10: kill cây process trên Windows cần Job Object; chuẩn hoá encoding (UTF-8 và code page); ghi lệnh đầy đủ vào event log.
+[execution-engine](../../architecture/execution-engine.md) §4.4: lõi trừu tượng hoá shell thành "shell profile"; mọi lời gọi phụ thuộc OS (spawn, kill cây process, encoding, đường dẫn) nằm trong `platforms/windows/` (ADR-022); mỗi lệnh ghi `cwd`, env theo allowlist, timeout, giới hạn output, mã thoát, thời gian chạy; process nền đọc output tăng dần và tự dừng khi job kết thúc. §8: timeout → kill cả cây, trả output một phần; lệnh chờ nhập → kill, báo `interactive_prompt_detected`. §10: kill cây process trên Windows cần Job Object; chuẩn hoá encoding (UTF-8 và code page); ghi lệnh đầy đủ vào event log.
 
 Shell theo ADR-026 (đóng OQ-04 ở [Step 002](STEP_002_owner_decisions.md)): profile `powershell` là mặc định và chạy `powershell.exe` 5.1 có sẵn trên Windows, không phải cài thêm gì, Shiro không yêu cầu `pwsh` 7; `git_bash` là profile tuỳ chọn (tên profile theo quy ước `[a-z0-9_]` của contracts, giống Step 030, 034, 041); mô tả của tool `shell` nêu rõ shell đang dùng ([tool-system](../../architecture/tool-system.md) §4.6). Đường dẫn executable vẫn ghi đè được trong cấu hình người dùng (`execution.shell.executables.<profile>`, Step 018) cho máy đặc biệt. Hai đặc điểm của PowerShell 5.1 mà Step này phải xử lý: output mặc định không phải UTF-8, nên runner đặt `[Console]::OutputEncoding` và `$OutputEncoding` về UTF-8 trước khi chạy lệnh; và 5.1 không có `&&`, `||`, toán tử ba ngôi, `??`, nên mô tả profile nhắc model dùng `;` và `if ($?) { … }`. Đặc thù Windows và mẫu lệnh lấy từ [Step 007](STEP_007_research_security_windows.md).
 
 Sandbox giai đoạn đầu theo ADR-026 ([security](../../architecture/security.md) §4.8): xin phép trước lệnh (Permission Gate, Step 030) + Job Object (giới hạn tài nguyên, kill cả cây). **Đây không phải cô lập thật**: process con chạy với quyền của người dùng, đọc ghi được mọi thứ người dùng đọc ghi được và gọi được mạng. Process con gọi HTTP API cục bộ sẽ bị từ chối vì thiếu token (token bắt buộc theo ADR-024, không bao giờ nằm trong env của process con — [ISSUES I-21](../ISSUES.md#i-21)); rủi ro còn lại là process cùng user cố ý đọc file hoặc bộ nhớ của server. Restricted token hoặc tài khoản riêng để [Step 087](STEP_087_sandbox_windows.md).
 
-Phân lớp: `shiro/platform/` (L1) chỉ có cơ chế (spawn, Job Object, decode), không có chính sách; `shiro/execution/runner.py` (L2) áp chính sách (lọc env bằng `child_env` của Step 017, redaction, giới hạn, artifact, event). Platform không import security vì hai package cùng lớp.
+Phân lớp: `python/platforms/` (L1) chỉ có cơ chế (spawn, Job Object, decode), không có chính sách; `python/execution/runner.py` (L2) áp chính sách (lọc env bằng `child_env` của Step 017, redaction, giới hạn, artifact, event). Platform không import security vì hai package cùng lớp.
 
 **Trong phạm vi:**
-- Interface nền tảng `shiro/platform/base.py`; hiện thực Windows: spawn treo + Job Object (ctypes), decode output, shell profile.
+- Interface nền tảng `python/platforms/base.py`; hiện thực Windows: spawn treo + Job Object (ctypes), decode output, shell profile.
 - `ProcessRunner.run` (lệnh qua shell, có artifact và event), `run_argv` (argv cố định cho lệnh nội bộ như git), `spawn` (process sống lâu, trả `ProcessHandle`).
 - Timeout, huỷ, kill cây, giới hạn output, excerpt, phát hiện chờ nhập, env đã lọc.
 
@@ -28,22 +28,22 @@ Phân lớp: `shiro/platform/` (L1) chỉ có cơ chế (spawn, Job Object, deco
 
 ## 3. Tasks
 
-1. `shiro/platform/base.py`: Protocol `Platform`, `SpawnedProcess`, dataclass `ShellProfile`, `DecodedText`; `get_platform()` trả `WindowsPlatform` khi `sys.platform == "win32"`, ngược lại ném `UnsupportedPlatformError` (ADR-022).
-2. `shiro/platform/windows/jobobject.py` (ctypes, không thêm dependency): `CreateJobObjectW`; `SetInformationJobObject` với `JOBOBJECT_EXTENDED_LIMIT_INFORMATION`, cờ `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` và `JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION` (tránh hộp thoại lỗi treo process); `AssignProcessToJobObject`; `TerminateJobObject`; đóng handle. Mỗi lời gọi kiểm giá trị trả và đổi lỗi thành `OSError` có `GetLastError`.
-3. `shiro/platform/windows/process.py`, `spawn(argv, cwd, env, stdin)`:
+1. `python/platforms/base.py`: Protocol `Platform`, `SpawnedProcess`, dataclass `ShellProfile`, `DecodedText`; `get_platform()` trả `WindowsPlatform` khi `sys.platform == "win32"`, ngược lại ném `UnsupportedPlatformError` (ADR-022).
+2. `python/platforms/windows/jobobject.py` (ctypes, không thêm dependency): `CreateJobObjectW`; `SetInformationJobObject` với `JOBOBJECT_EXTENDED_LIMIT_INFORMATION`, cờ `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` và `JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION` (tránh hộp thoại lỗi treo process); `AssignProcessToJobObject`; `TerminateJobObject`; đóng handle. Mỗi lời gọi kiểm giá trị trả và đổi lỗi thành `OSError` có `GetLastError`.
+3. `python/platforms/windows/process.py`, `spawn(argv, cwd, env, stdin)`:
    - `asyncio.create_subprocess_exec` (event loop Proactor, mặc định trên Windows; loop khác → `RuntimeError` rõ ràng) với `creationflags = CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW`; mỗi process một Job Object riêng.
    - Gán process vào Job Object khi còn bị treo, rồi resume thread chính (`CreateToolhelp32Snapshot` + `Thread32First`/`Thread32Next` + `OpenThread` + `ResumeThread`), để process không kịp sinh process cháu trước khi vào job. Resume thất bại → `TerminateJobObject` và ném lỗi.
    - `stdin`: `"null"` → NUL; `"pipe"` → pipe giữ mở cho caller ghi; `bytes` → ghi rồi đóng (dùng cho `run_argv`).
    - `kill_tree()` = `TerminateJobObject(job, 1)`; `close()` đóng handle job (cờ KILL_ON_JOB_CLOSE kill nốt process còn lại, kể cả khi Shiro chết).
-4. `shiro/platform/windows/encoding.py`: `decode_output(data) -> DecodedText` (BOM UTF-8/UTF-16; UTF-8 strict; code page OEM `GetOEMCP` strict; code page ANSI `GetACP` strict; cuối cùng UTF-8 `errors="replace"`, `lossy=True`; trả tên encoding đã dùng) và `IncrementalDecoder` cho output đọc tăng dần (UTF-8 tăng dần, không vỡ ký tự ở ranh giới chunk; gặp byte không hợp lệ thì chuyển sang code page OEM cho phần còn lại của stream và ghi lại encoding).
-5. `shiro/platform/windows/shell.py`, profile:
+4. `python/platforms/windows/encoding.py`: `decode_output(data) -> DecodedText` (BOM UTF-8/UTF-16; UTF-8 strict; code page OEM `GetOEMCP` strict; code page ANSI `GetACP` strict; cuối cùng UTF-8 `errors="replace"`, `lossy=True`; trả tên encoding đã dùng) và `IncrementalDecoder` cho output đọc tăng dần (UTF-8 tăng dần, không vỡ ký tự ở ranh giới chunk; gặp byte không hợp lệ thì chuyển sang code page OEM cho phần còn lại của stream và ghi lại encoding).
+5. `python/platforms/windows/shell.py`, profile:
    - `powershell` (mặc định, ADR-026): executable mặc định là `powershell.exe` 5.1 tìm qua `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`, ghi đè được bằng `execution.shell.executables.powershell`; argv `[exe, "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", <base64 UTF-16LE của prelude + lệnh>]`. `-EncodedCommand` tránh lỗi quoting của dòng lệnh Windows.
    - Prelude UTF-8 cho PowerShell 5.1 (bắt buộc, vì output của 5.1 mặc định theo code page OEM): `$enc = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $enc; $OutputEncoding = $enc;` đặt trước lệnh của người dùng trong cùng chuỗi `-EncodedCommand`. Hằng `POWERSHELL_UTF8_PRELUDE` để test kiểm được. Runner không dịch cú pháp: lệnh dùng `&&`/`||` thất bại đúng như khi chạy trực tiếp trên 5.1.
    - `git_bash` (tuỳ chọn): `bash.exe` của Git for Windows, tìm từ cấu hình hoặc từ thư mục cài git (`<git>\bin\bash.exe`); không bao giờ dùng `C:\Windows\System32\bash.exe` (WSL, ngoài phạm vi ADR-022). argv `[bash, "--noprofile", "--norc", "-c", lệnh]`.
    - Profile không được bật trong cấu hình, hoặc executable không tồn tại → `ShellUnavailableError` nêu profile và đường dẫn đã thử.
    - `describe()` trả chuỗi như `"PowerShell 5.1 (powershell.exe). Không có && và ||: nối lệnh bằng ; và kiểm kết quả bằng if ($?) { ... }"`, đọc version (`$PSVersionTable.PSVersion`) một lần lúc khởi động, để Step 034 đưa vào mô tả tool (ADR-026).
 6. Env cho mọi process (`run`, `run_argv`, `spawn`): `child_env(os.environ, allowlist, redactor=..., deny_names=secrets.referenced_names(), pass_through=..., overrides=...)` (Step 017), với `overrides` gồm `env` của caller và giá trị bắt buộc `PYTHONIOENCODING=utf-8`, `PYTHONUTF8=1`, `GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`. Theo [execution-engine](../../architecture/execution-engine.md) §9: key provider của Shiro bị loại theo mặc định; `pass_through` chỉ lấy từ `security.env_pass_through` của cấu hình người dùng ở phía agent (ADR-025; Runtime truyền vào khi dựng runner), không nhận từ tham số của tool hay manifest plugin; token của HTTP API đăng ký với `exportable=False` nên không bao giờ tới process con, dù cấu hình thế nào.
-7. `shiro/execution/runner.py`, `ProcessRunner.run(command, cwd, env, timeout, limits, *, job=None) -> ExecResult` theo mục 4:
+7. `python/execution/runner.py`, `ProcessRunner.run(command, cwd, env, timeout, limits, *, job=None) -> ExecResult` theo mục 4:
    - Kiểm `cwd` tồn tại và là thư mục (`cwd` đã được Step 029 phân giải khi gọi từ tool).
    - Đọc stdout và stderr đồng thời; giữ tối đa `limits.max_capture_bytes` mỗi stream, phần vượt vẫn được đọc rồi bỏ (để process không treo vì pipe đầy), đánh dấu `truncated`; tổng vượt `limits.kill_on_output_bytes` → kill cây, `termination="output_limit"`.
    - Timeout → kill cây, `termination="timeout"`, `timed_out=True`, giữ output đã nhận. Task asyncio bị cancel → kill cây trong ≤ 2 giây, lưu output một phần, phát event với `termination="cancelled"`, rồi ném lại `CancelledError`.
@@ -154,11 +154,11 @@ class ProcessHandle:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/platform/base.py` | `Platform`, `SpawnedProcess`, `ShellProfile`, `DecodedText`, `get_platform` |
-| Module | `shiro/platform/windows/process.py`, `jobobject.py`, `encoding.py`, `shell.py` | Spawn treo + Job Object, decode (cả tăng dần), profile `powershell`/`git_bash` |
-| Module | `shiro/execution/runner.py` | `ProcessRunner` (`run`, `run_argv`, `spawn`), `ProcessHandle`, `ExecLimits`, `ExecResult`, excerpt, phát hiện chờ nhập |
-| Test | `tests/unit/execution/test_excerpt.py`, `tests/unit/platform/test_encoding.py`, `test_shell.py` | Unit test |
-| Test | `tests/integration/execution/test_runner.py`, `test_spawn.py` | Process thật: kill cây, timeout, huỷ, prompt, encoding, env, process sống lâu |
+| Module | `python/platforms/base.py` | `Platform`, `SpawnedProcess`, `ShellProfile`, `DecodedText`, `get_platform` |
+| Module | `python/platforms/windows/process.py`, `jobobject.py`, `encoding.py`, `shell.py` | Spawn treo + Job Object, decode (cả tăng dần), profile `powershell`/`git_bash` |
+| Module | `python/execution/runner.py` | `ProcessRunner` (`run`, `run_argv`, `spawn`), `ProcessHandle`, `ExecLimits`, `ExecResult`, excerpt, phát hiện chờ nhập |
+| Test | `python/tests/unit/execution/test_excerpt.py`, `python/tests/unit/platforms/test_encoding.py`, `test_shell.py` | Unit test |
+| Test | `python/tests/integration/execution/test_runner.py`, `test_spawn.py` | Process thật: kill cây, timeout, huỷ, prompt, encoding, env, process sống lâu |
 
 ## 7. Acceptance Criteria
 
@@ -175,13 +175,13 @@ class ProcessHandle:
 - [ ] AC11. `spawn` một process in một dòng mỗi giây trong 20 giây: sau 3 giây `read_output(0)` có ít nhất 2 dòng; các lần đọc tiếp bằng `next` chỉ trả dòng mới, nối lại bằng đúng log cuối cùng (không lặp, không thiếu); gọi `close()` ở giây thứ 6 → process và process con nó tạo không còn sống trong 2 giây, `output_ref` chứa đúng các dòng đã in. Một dòng chứa secret đã đăng ký và một secret bị in thành hai lần ghi rời nhau đều chỉ xuất hiện dạng `[REDACTED:…]` trong `read_output` và artifact.
 - [ ] AC12. `spawn(argv=[python, echo_server.py], stdin="pipe", stdout="raw")`: `write(b'{"id":1}\n')` → `read_line()` trả đúng dòng đó; `close_stdin()` → process thoát, `read_line()` trả `None`. Một process Python con mở 3 handle `spawn` rồi bị `TerminateProcess` → trong 5 giây mọi PID của 3 cây không còn sống.
 - [ ] AC13. Profile: `git_bash` không bao giờ phân giải tới `System32\bash.exe` (test với PATH giả có file đó); profile tắt trong cấu hình → `ShellUnavailableError`; `describe()` của `powershell` có `5.1` và nhắc dùng `;` và `if ($?)`; `execution.shell.executables.powershell` trỏ tới một file khác → runner dùng đúng file đó.
-- [ ] AC14. `python -m pytest tests/unit/execution tests/unit/platform tests/integration/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/platform` không import `shiro.security` hay `shiro.execution`).
+- [ ] AC14. `python -m pytest python/tests/unit/execution python/tests/unit/platforms python/tests/integration/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/platforms` không import `shiro.security` hay `shiro.execution`).
 
 ## 8. Testing
 
 - **Unit:** excerpt (đầu, cuối, dòng lỗi, cắt, che); `decode_output` và `IncrementalDecoder` (ký tự nhiều byte bị cắt giữa hai chunk, chuyển sang code page OEM); dựng argv của từng profile (gồm `-EncodedCommand` round-trip); tìm `bash.exe`; `PROMPT_PATTERNS`; bộ đệm vòng của `read_output` (`next`, `dropped`).
-- **Integration (Windows, process thật):** AC1–AC12 dùng script Python nhỏ trong `tests/fixtures/processes/` làm process con (in theo nhịp, tạo process cháu, echo stdin, in env); profile `git_bash` bị skip kèm lý do nếu máy không có Git for Windows.
-- **Lệnh:** `python -m pytest tests/unit/execution tests/unit/platform tests/integration/execution -q`; `ruff check .`; `ruff format --check .`.
+- **Integration (Windows, process thật):** AC1–AC12 dùng script Python nhỏ trong `python/tests/fixtures/processes/` làm process con (in theo nhịp, tạo process cháu, echo stdin, in env); profile `git_bash` bị skip kèm lý do nếu máy không có Git for Windows.
+- **Lệnh:** `python -m pytest python/tests/unit/execution python/tests/unit/platforms python/tests/integration/execution -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy một lệnh dài và một process `spawn` qua runner, mở Task Manager xác nhận cả cây biến mất khi huỷ hoặc `close()`; mở artifact output và event, xác nhận không có secret.
 
 ## 9. Status

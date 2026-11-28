@@ -11,7 +11,7 @@ Trả lời có căn cứ ba câu hỏi mà plugin loader, runtime MCP, skill v�
 
 [landscape](../../research/landscape.md) §3 xếp T9 trước Phase 3, đối tượng là Claude Code, chuẩn Agent Skills, Goose và Cline SDK. [reference-systems](../../research/reference-systems.md) §1 đã ghi bài học của Claude Code: mỗi cơ chế mở rộng có một vai trò riêng, chỉ nạp mô tả lúc khởi động. Phía Shiro, [security](../../architecture/security.md) §4.6 mới đề xuất "chỉ nạp từ thư mục đã cấu hình, MCP khai báo tường minh, ghi version và cảnh báo khi đổi"; OQ-15 khuyến nghị allowlist đường dẫn + ghim version cho MVP. [tool-system](../../architecture/tool-system.md) §6 ghi dùng MCP Python SDK chính thức, trong khi gói này có thể kéo nhiều dependency, trái ADR-019 ([ISSUES I-08](../ISSUES.md#i-08)).
 
-Step này chỉ nghiên cứu và chốt quyết định. Không viết code trong `shiro/`.
+Step này chỉ nghiên cứu và chốt quyết định. Không viết code trong `python/`.
 
 **Trong phạm vi:**
 - Bảng so sánh 4 hệ thống theo 7 câu hỏi (Task 2).
@@ -31,10 +31,10 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 1. Đọc nguồn: landscape §3–§4, reference-systems §1, [skills-system](../../architecture/skills-system.md) §4, tool-system §4.4 và §9, agent-runtime §4.4, §4.7, §9, security §4.6. Với mỗi hệ thống ngoài, ghi ngày tra cứu và version tài liệu (landscape cảnh báo số liệu có thể đã đổi).
 2. Với Claude Code, Agent Skills, Goose, Cline SDK, trả lời: (a) cấu trúc thư mục plugin và tên file manifest; (b) cách khai báo loại plugin; (c) nơi tìm plugin và thứ tự ưu tiên giữa các nguồn (đi kèm sản phẩm, người dùng, dự án, tổ chức); (d) phân quyền theo nguồn: plugin đi theo repo có được nạp mặc định không, có hỏi người không; (e) cơ chế tin cậy: allowlist thư mục, xác nhận lần đầu, ký số; (f) ghim version/hash và hành vi khi plugin đổi (cảnh báo, chặn, hỏi lại); (g) cách đưa mô tả tool/skill vào context và cách xử lý nội dung không tin cậy. Mỗi ô ghi nguồn (URL + ngày) hoặc "không tìm thấy".
 3. Lập bảng ranh giới cho Shiro gồm 7 loại: skill, tool group `python`, tool group `mcp`, hook, team, workflow, provider. Cột: dùng cho; ai kích hoạt; chạy ở đâu (trong process, ngoài process, chỉ văn bản); có hiệu ứng không; đi qua Permission Gate thế nào; nguồn tin cậy. Không tạo giao thức plugin thứ ba (ADR-006); không biến chức năng runtime thành skill (ADR-016). Điểm khác tài liệu hiện có ghi `[ĐỀ XUẤT]`.
-4. Đề xuất cấu trúc thư mục: một plugin một thư mục; tên file manifest (định dạng theo ADR OQ-09 của Step 010); giá trị `kind` cho từng loại; ngoại lệ cho skill theo chuẩn Agent Skills (thư mục có `SKILL.md`, không cần manifest Shiro); vị trí mặc định từng nguồn (`shiro/tools/builtin/`, `shiro/skills/builtin/`, `~/.shiro/plugins/`); khoá cấu hình `plugins.dirs` chỉ ở cấu hình phía agent (`~/.shiro/` hoặc biến môi trường; Step 018 cấm options của request ghi đè; ADR-025 bỏ lớp cấu hình trong repo).
+4. Đề xuất cấu trúc thư mục: một plugin một thư mục; tên file manifest (định dạng theo ADR OQ-09 của Step 010); giá trị `kind` cho từng loại; ngoại lệ cho skill theo chuẩn Agent Skills (thư mục có `SKILL.md`, không cần manifest Shiro); vị trí mặc định từng nguồn (`python/tools/builtin/`, `python/skills/builtin/`, `~/.shiro/plugins/`); khoá cấu hình `plugins.dirs` chỉ ở cấu hình phía agent (`~/.shiro/` hoặc biến môi trường; Step 018 cấm options của request ghi đè; ADR-025 bỏ lớp cấu hình trong repo).
 5. So sánh phương án tin cậy cho OQ-15: (a) allowlist thư mục; (b) allowlist + ghim version và digest sha256 trong file do Shiro quản lý; (c) ký số. Tiêu chí: chống plugin bị sửa lén, chống plugin đi kèm repo lạ, chi phí vận hành, số dependency (ADR-019), trải nghiệm khi cập nhật plugin. Kết luận phải nêu đủ 6 điểm: (1) nguồn được phép: chỉ thư mục builtin của Shiro và `plugins.dirs` trong cấu hình người dùng `~/.shiro/`; theo ADR-025 Shiro không đọc cấu hình từ repo đích, nên repo không thêm được thư mục plugin, hook hay skill; (2) digest tính trên file nào và bỏ thư mục nào (`__pycache__`, `bin/`, `obj/`, `node_modules/`); (3) bản ghim lưu ở đâu trong `~/.shiro/`, định dạng gì; (4) digest hoặc version đổi thì cảnh báo và vẫn nạp, hay không nạp cho tới khi người dùng xác nhận; (5) áp dụng cho hook; (6) áp dụng cho skill.
-6. Đo dependency của MCP Python SDK: trong venv tạm ngoài repo, chạy `python -m pip install --dry-run --ignore-installed --report t9-mcp-sdk.json mcp==<version mới nhất>`. Đếm số gói, liệt kê tên + version, đánh dấu gói có wheel biên dịch. Ghi version SDK, ngày đo, version Python. Không cài vào `.venv` của dự án.
-7. Viết prototype client tối thiểu trong `scripts/research/t9/` (chỉ stdlib, ngoài `shiro/`): JSON-RPC 2.0 qua stdio, `initialize` → `notifications/initialized` → `tools/list` (có `cursor`) → `tools/call`, timeout từng request, đóng server. Chạy với một MCP server giả viết bằng Python; nếu có thì thêm một server tham chiếu đã ghim version. Ghi số dòng code, version giao thức MCP, lỗi đã gặp.
+6. Đo dependency của MCP Python SDK: trong venv tạm ngoài repo, chạy `python -m pip install --dry-run --ignore-installed --report t9-mcp-sdk.json mcp==<version mới nhất>`. Đếm số gói, liệt kê tên + version, đánh dấu gói có wheel biên dịch. Ghi version SDK, ngày đo, version Python. Không cài vào `python/.venv` của dự án.
+7. Viết prototype client tối thiểu trong `scripts/research/t9/` (chỉ stdlib, ngoài `python/`): JSON-RPC 2.0 qua stdio, `initialize` → `notifications/initialized` → `tools/list` (có `cursor`) → `tools/call`, timeout từng request, đóng server. Chạy với một MCP server giả viết bằng Python; nếu có thì thêm một server tham chiếu đã ghim version. Ghi số dòng code, version giao thức MCP, lỗi đã gặp.
 8. So sánh SDK với client tối thiểu theo: số gói kéo theo, tính năng Phase 3 cần (chỉ stdio, chỉ tools), chi phí theo kịp version giao thức, rủi ro supply chain, khả năng kiểm thử trên Windows. Ghi kết luận thành ADR mới (số kế tiếp trong decisions.md), kèm điều kiện xem lại (khi cần HTTP transport, resources, sampling).
 9. Ghi khuyến nghị OQ-13 và lý do vào `t9-extension.md`. Không đóng OQ-13 ở đây.
 10. Viết `docs/research/t9-extension.md` theo bố cục ở mục 4. Chủ dự án duyệt mục 5 và mục 6; sau đó viết ADR đóng OQ-15 (số kế tiếp trong decisions.md) và ghi "Đóng bởi ADR-xxx" vào OQ-15 trong open-questions.md.
@@ -50,8 +50,8 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 - ADR client MCP ghi danh sách gói kéo theo (nếu chọn SDK) hoặc danh sách thao tác giao thức tự hiện thực (nếu chọn client tối thiểu).
 
 **Ràng buộc:**
-- Chỉ Windows native (ADR-022). Không thêm dependency vào `requirements*.txt` ở Step này.
-- Prototype chỉ dùng stdlib, nằm ngoài `shiro/`, xoá hoặc giữ trong `scripts/research/t9/` có README nói rõ "không phải code sản phẩm".
+- Chỉ Windows native (ADR-022). Không thêm dependency vào `python/requirements*.txt` ở Step này.
+- Prototype chỉ dùng stdlib, nằm ngoài `python/`, xoá hoặc giữ trong `scripts/research/t9/` có README nói rõ "không phải code sản phẩm".
 
 **Bảo mật:**
 - Không chạy MCP server tải từ nguồn không ghim version. Server tham chiếu (nếu dùng) chạy trong thư mục tạm, env tối thiểu.
@@ -85,7 +85,7 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 - [ ] AC4. decisions.md có ADR mới đóng OQ-15, trạng thái Accepted sau khi chủ dự án duyệt, nêu đủ 6 điểm ở Task 5; open-questions.md ghi OQ-15 "Đóng bởi ADR-xxx".
 - [ ] AC5. decisions.md có ADR mới chọn client MCP, có lý do theo ADR-019 và điều kiện xem lại; I-08 trong ISSUES.md đổi trạng thái và trỏ tới ADR này.
 - [ ] AC6. OQ-13 có khuyến nghị kèm lý do trong báo cáo và vẫn ở trạng thái mở.
-- [ ] AC7. Các tài liệu ở Task 11 đã cập nhật: nếu ADR chọn client tối thiểu thì `grep "MCP Python SDK chính thức" docs/architecture` không còn kết quả; `git diff --stat` của Step không chạm `shiro/` và `requirements*.txt`.
+- [ ] AC7. Các tài liệu ở Task 11 đã cập nhật: nếu ADR chọn client tối thiểu thì `grep "MCP Python SDK chính thức" docs/architecture` không còn kết quả; `git diff --stat` của Step không chạm `python/` và `python/requirements*.txt`.
 
 ## 8. Testing
 

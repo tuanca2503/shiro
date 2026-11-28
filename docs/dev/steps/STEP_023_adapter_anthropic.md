@@ -26,7 +26,7 @@ Provider khai báo rõ `adapter: anthropic` (mặc định của trường này 
 
 ## 3. Tasks
 
-1. `shiro/providers/anthropic.py`: `AnthropicAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "anthropic"`, `base_url` là `https://`, có `api_key`. URL `<base_url>/v1/messages`. Header `x-api-key`, `anthropic-version`, `content-type: application/json`.
+1. `python/providers/anthropic.py`: `AnthropicAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "anthropic"`, `base_url` là `https://`, có `api_key`. URL `<base_url>/v1/messages`. Header `x-api-key`, `anthropic-version`, `content-type: application/json`.
 2. System: mọi message `role=system` (theo thứ tự) thành mảng `system` gồm các block `{"type": "text", "text": ...}`; không có message `system` nào trong `messages`. Dùng dạng mảng để đặt `cache_control` trên từng block.
 3. Messages:
    - `user` → block `text`, `image` (`source.type = "base64"`, `media_type`, `data`).
@@ -43,7 +43,7 @@ Provider khai báo rõ `adapter: anthropic` (mặc định của trường này 
 8. Usage: `input = input_tokens + cache_read_input_tokens + cache_creation_input_tokens`; `cache_read = cache_read_input_tokens`; `cache_write = cache_creation_input_tokens`; `output = output_tokens`. Trường vắng tính là 0.
 9. Stream (`"stream": true`) theo event của Messages API: `message_start` (usage input), `content_block_start` (`text` hoặc `tool_use` có `id`, `name`), `content_block_delta` (`text_delta`, `input_json_delta` nối `partial_json`), `content_block_stop`, `message_delta` (`stop_reason`, usage output), `message_stop`, `ping`, `error`. Loại event hoặc loại delta lạ bị bỏ qua (log DEBUG) để không vỡ khi API thêm event. Event `error` giữa stream → `ProviderError` cùng cách phân loại như HTTP.
 10. `normalize_error` (trên `default_status_error` của Step 021): 529 hoặc `error.type == "overloaded_error"` → `overloaded`; 429 → `rate_limit` có `retry_after`; 401, 403 → `auth`; 400 có message khớp `prompt is too long` → `context_overflow`; 400 khác, 404, 413 → `invalid_request`; 500 → `server`.
-11. Cassette trong `tests/fixtures/providers/anthropic/`: `text`, `tool_use_1`, `tool_use_parallel_2`, `tool_input_truncated`, `max_tokens`, `rate_limit_429`, `overloaded_529`, `auth_401`, `cache_turn_1`, `cache_turn_2`, cùng bản stream của `text`, `tool_use_1` và một stream có event `error` overloaded. Kịch bản khó tạo từ model thật (`overloaded_529`, `rate_limit_429`, stream lỗi) viết tay, có `"synthetic": true`.
+11. Cassette trong `python/tests/fixtures/providers/anthropic/`: `text`, `tool_use_1`, `tool_use_parallel_2`, `tool_input_truncated`, `max_tokens`, `rate_limit_429`, `overloaded_529`, `auth_401`, `cache_turn_1`, `cache_turn_2`, cùng bản stream của `text`, `tool_use_1` và một stream có event `error` overloaded. Kịch bản khó tạo từ model thật (`overloaded_529`, `rate_limit_429`, stream lỗi) viết tay, có `"synthetic": true`.
 12. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -89,10 +89,10 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/anthropic.py` | Adapter, `build_messages_body`, đặt breakpoint, stream, phân loại lỗi |
-| Fixture | `tests/fixtures/providers/anthropic/` | Cassette (thật và `synthetic`) |
-| Test | `tests/unit/providers/test_anthropic.py` | Chuyển đổi, breakpoint, usage, replay, ổn định cache |
-| Test | `tests/integration/providers/test_anthropic_live.py` | Ghi cassette, kiểm cache hit thật, đánh dấu `live` |
+| Module | `python/providers/anthropic.py` | Adapter, `build_messages_body`, đặt breakpoint, stream, phân loại lỗi |
+| Fixture | `python/tests/fixtures/providers/anthropic/` | Cassette (thật và `synthetic`) |
+| Test | `python/tests/unit/providers/test_anthropic.py` | Chuyển đổi, breakpoint, usage, replay, ổn định cache |
+| Test | `python/tests/integration/providers/test_anthropic_live.py` | Ghi cassette, kiểm cache hit thật, đánh dấu `live` |
 
 ## 7. Acceptance Criteria
 
@@ -103,15 +103,15 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 - [ ] AC5. Ổn định cache: hai request liên tiếp (lượt 2 thêm lịch sử ở L5) cho `canonical_json` của `tools`, của `system` và của `messages[0..k]` (k = message chứa breakpoint L3) giống hệt từng byte, và vị trí `cache_control` giống nhau.
 - [ ] AC6. Stream: replay `text` và `tool_use_1` cho `collect_stream` bằng non-stream; event `error` overloaded giữa stream → `ProviderError(overloaded)`; event lạ được thêm vào cassette không làm hỏng kết quả.
 - [ ] AC7. Test `live` (thủ công): hai lời gọi liên tiếp với L0–L3 trên ngưỡng cache tối thiểu của model → lời gọi thứ hai có `cache_read > 0`; kết quả ghi vào mục 9.
-- [ ] AC8. Không file nào dưới `tests/fixtures/providers/anthropic/` chứa `x-api-key` hay chuỗi khớp mẫu key.
-- [ ] AC9. `python -m pytest tests/unit/providers/test_anthropic.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. Không file nào dưới `python/tests/fixtures/providers/anthropic/` chứa `x-api-key` hay chuỗi khớp mẫu key.
+- [ ] AC9. `python -m pytest python/tests/unit/providers/test_anthropic.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** `build_messages_body` (bảng chuyển đổi, gộp tool result, luân phiên role, ảnh); đặt breakpoint theo `tier_ends` (đủ tầng, thiếu tầng, vượt trần); usage; `stop_reason`; phân loại lỗi.
 - **Replay:** cassette ở Task 11, non-stream và stream, với fixture chặn mạng.
 - **Live (thủ công, `@pytest.mark.live`):** ghi cassette; kiểm cache hit thật (AC7).
-- **Lệnh:** `python -m pytest tests/unit/providers/test_anthropic.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers/test_anthropic.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

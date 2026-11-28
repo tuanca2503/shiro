@@ -19,22 +19,22 @@
 |---|---|---|
 | Tài liệu kiến trúc | 24 file planning bản 0.1: overview, 11 tài liệu thành phần, ADR-001..029, contracts (Proposed), lifecycle, roadmap, task breakdown, nghiên cứu, testing | commit f9d5576, ce3a41c |
 | Quyết định đã chốt | ADR-001, 002 (phần nội bộ), 003 (Python), 004, 005 (khám phá tool, phương án A), 009, 010 (agent là đơn vị duy nhất), 017 (nguyên tắc), 022 (Windows + HTTP API; CLI và đa nền tảng dự trù), 023 (danh sách provider do người dùng chọn; bỏ `data_policy`), 024 (HTTP API: token bắt buộc, bind localhost), 025 (cấu hình và state chỉ ở `~/.shiro/`), 026 (shell `powershell.exe` 5.1, sandbox giai đoạn đầu), 027 (stack MVP: C#/.NET, PL/SQL Oracle, Python), 028 (chế độ mặc định `ask`), 029 (tên `shiro`, `~/.shiro/`) | [decisions.md](../design/decisions.md) |
-| Khung code | Package `shiro/` với một subpackage cho mỗi thành phần, chỉ có docstring; thư mục dự trù `shiro/interfaces/cli/`, `shiro/platform/posix/` | commit ba6fac9 |
-| Công cụ dev | pytest 9.2.0, ruff 0.17.6 ghim version + hash; 18 test khung pass; ruff sạch | [Step 014](steps/STEP_014_project_skeleton.md) |
-| Môi trường | Windows 10; khung được dựng và kiểm bằng Python 3.12.0 trong `.venv`; remote GitHub `tuanca2503/shiro` | kiểm tra ngày 2026-11-28 |
+| Khung code | Project Python trong `python/`, bố cục phẳng (ADR-030): thư mục `python/` là package `shiro`, một subpackage cho mỗi thành phần, chỉ có docstring; thư mục dự trù `python/interfaces/cli/`, `python/platforms/posix/` | commit ba6fac9; bố cục đổi ngày 2026-11-28 (ADR-030) |
+| Công cụ dev | pytest 9.2.0, ruff 0.17.6 ghim version + hash trong `python/requirements-dev.txt`; test khung đã bỏ (ADR-030), chưa có test nào | [Step 014](steps/STEP_014_project_skeleton.md) |
+| Môi trường | Windows 10; Python 3.15 (ADR-030), venv `python/.venv` dùng 3.15.2, chưa cài dev requirements; remote GitHub `tuanca2503/shiro` | kiểm tra ngày 2026-11-28 |
 
 ### Chưa có
 
 - Mọi chức năng runtime: chưa có dòng code nghiệp vụ nào (Agent Core, Runtime, provider, tool, context, execution, evaluation, security, HTTP API).
 - CI, script kiểm tra tài liệu.
-- Dependency lúc chạy: `requirements.txt` cố ý để trống, chờ các quyết định OQ-08, OQ-09, OQ-25 và stack HTTP.
+- Dependency lúc chạy: `python/requirements.txt` cố ý để trống, chờ các quyết định OQ-08, OQ-09, OQ-25 và stack HTTP.
 - Eval nội bộ, baseline, ngưỡng định lượng cho điều kiện chuyển phase.
 - Quyết định còn thiếu trước Phase 2: OQ-08 (Step 004), OQ-09 (Step 010), OQ-12 (Step 012). Mọi câu hỏi chủ dự án phải trả lời (OQ-01..05, 11, 18, 25) đã đóng ngày 2026-11-28.
 
 ### Cần cải tiến hoặc lưu ý
 
 - Contracts và nhiều ADR vẫn ở trạng thái Proposed — Step 002 và 010 phải chốt trước khi viết code phụ thuộc vào chúng. ADR-023 bỏ `data_policy` và đổi hồ sơ model thành danh sách provider (contracts §7 đã sửa).
-- **`.venv` hiện đang hỏng** (mất `pyvenv.cfg`, `Lib`; Python 3.12 có vẻ đã bị gỡ lúc khoảng 11:03 ngày 2026-11-28). Cần dựng lại bằng version Python sẽ dùng lâu dài trước khi làm Step có code ([ISSUES I-17](ISSUES.md#i-17)).
+- Bố cục code đổi theo ADR-030: project Python trong `python/` (bố cục phẳng), tên import vẫn là `shiro` nhờ cài editable, `platform/` đổi thành `platforms/`, Python 3.15 ([ISSUES I-17](ISSUES.md#i-17) đã đóng). `python/.venv` chưa cài dev requirements; bước cài editable cần setuptools, Step 015 ghim version và hash.
 - Máy dev dùng git 2.17.1 (2018) và chưa có ripgrep; pip 23.2 trên Windows cần dòng khai báo encoding trong requirements ([ISSUES I-07](ISSUES.md#i-07)).
 - Khung code (P2-01) đã làm trước khi Phase 1 đóng theo yêu cầu chủ dự án ([ISSUES I-03](ISSUES.md#i-03)).
 - Eval theo format Harbor có thể cần môi trường Linux, mâu thuẫn ADR-022 ([ISSUES I-01](ISSUES.md#i-01)).
@@ -190,98 +190,98 @@
 ### P2 — Core Runtime (MVP agent đơn, cấp 0) (Step 014–045)
 
 - **[Step 014 – Khung project và công cụ phát triển (P2-01)](steps/STEP_014_project_skeleton.md)** · Core · phụ thuộc: —  
-  Khung package `shiro/` theo overview §10, pyproject, requirements ghim hash, pytest + ruff, test chặn thêm file vào thư mục dự trù.  
+  Khung package `shiro/` theo overview §10, pyproject, requirements ghim hash, pytest + ruff, test chặn thêm file vào thư mục dự trù (bố cục tại commit ba6fac9; sau đó đổi theo ADR-030, test khung bị bỏ).  
   *Đầu ra:* .gitignore; pyproject.toml; requirements.txt; requirements-dev.txt; shiro/*/__init__.py; tests/test_skeleton.py; README.md
 - **[Step 015 – CI trên Windows, script kiểm tra và kiểm tra tài liệu](steps/STEP_015_ci_and_checks.md)** · Core · phụ thuộc: [014](steps/STEP_014_project_skeleton.md)  
   GitHub Actions trên runner Windows, script kiểm tra cục bộ chạy đúng các bước như CI, và script kiểm tra tính nhất quán docs (ADR/OQ, link, docs/dev).  
   *Đầu ra:* .github/workflows/ci.yml; scripts/check.ps1; scripts/check_docs.py; tests cho check_docs
 - **[Step 016 – Contracts as code và quy tắc phân lớp package](steps/STEP_016_contracts_as_code.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [014](steps/STEP_014_project_skeleton.md), [015](steps/STEP_015_ci_and_checks.md)  
-  Hiện thực contracts v1 thành dataclass + JSON Schema trong `shiro/contracts/`, chọn thư viện validate, và test tự động cho quy tắc phân lớp import.  
-  *Đầu ra:* shiro/contracts/ (types, ids, schemas/*.json, serialization); tests/unit/test_layering.py; requirements.txt (thư viện JSON Schema)
+  Hiện thực contracts v1 thành dataclass + JSON Schema trong `python/contracts/`, chọn thư viện validate, và test tự động cho quy tắc phân lớp import.  
+  *Đầu ra:* python/contracts/ (types, ids, schemas/*.json, serialization); python/tests/unit/test_layering.py; python/requirements.txt (thư viện JSON Schema)
 - **[Step 017 – Secrets, redaction và logging có cấu trúc](steps/STEP_017_secrets_redaction_logging.md)** · Core · phụ thuộc: [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md)  
   Nguồn secret từ env, Redactor che secret ở mọi đầu ra, lọc env cho process con theo allowlist, logging JSON đã che secret.  
-  *Đầu ra:* shiro/security/secrets.py; shiro/security/redaction.py; shiro/security/env.py; shiro/runtime/logging.py; tests/unit/security/
+  *Đầu ra:* python/security/secrets.py; python/security/redaction.py; python/security/env.py; python/runtime/logging.py; python/tests/unit/security/
 - **[Step 018 – Cấu hình nhiều lớp (P2-03)](steps/STEP_018_layered_config.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
   Nạp và gộp cấu hình 4 lớp ở phía agent (không đọc cấu hình từ repo đích — ADR-025), có schema, có nguồn gốc từng khoá, chặn request ghi đè khoá nhạy cảm, chặn secret literal.  
-  *Đầu ra:* shiro/runtime/config.py; shiro/runtime/defaults/config.<định dạng OQ-09>; schema config; tests/unit/runtime/test_config.py
+  *Đầu ra:* python/runtime/config.py; python/runtime/defaults/config.<định dạng OQ-09>; schema config; python/tests/unit/runtime/test_config.py
 - **[Step 019 – Session store: event log, artifact store và replay (P2-02)](steps/STEP_019_session_store.md)** · Core · phụ thuộc: [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
   Event log append-only là nguồn sự thật của session, artifact store cho output lớn, và replay dựng lại trạng thái từ chuỗi event.  
-  *Đầu ra:* shiro/runtime/events.py; shiro/runtime/artifacts.py; shiro/runtime/session_store.py; tests/unit/runtime/
+  *Đầu ra:* python/runtime/events.py; python/runtime/artifacts.py; python/runtime/session_store.py; python/tests/unit/runtime/
 - **[Step 020 – Định dạng canonical, ProviderAdapter và provider giả](steps/STEP_020_canonical_format_scripted_provider.md)** · Core · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md)  
   Định nghĩa message/request/response canonical, interface ProviderAdapter, taxonomy lỗi provider và ScriptedProvider để kiểm thử mọi tầng trên mà không gọi model thật.  
-  *Đầu ra:* shiro/providers/canonical.py; shiro/providers/base.py; shiro/providers/scripted.py; tests/unit/providers/
+  *Đầu ra:* python/providers/canonical.py; python/providers/base.py; python/providers/scripted.py; python/tests/unit/providers/
 - **[Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](steps/STEP_021_provider_transport.md)** · Core · phụ thuộc: [003](steps/STEP_003_http_api_design.md), [017](steps/STEP_017_secrets_redaction_logging.md), [020](steps/STEP_020_canonical_format_scripted_provider.md)  
   Lớp HTTP dùng chung cho mọi adapter: client async, timeout, retry có backoff và jitter, tôn trọng retry-after, chuẩn hoá lỗi, parser SSE, fixture record/replay không chứa key.  
-  *Đầu ra:* shiro/providers/transport.py; tests/fixtures/providers/; tests/unit/providers/test_transport.py; requirements.txt (HTTP client)
+  *Đầu ra:* python/providers/transport.py; python/tests/fixtures/providers/; python/tests/unit/providers/test_transport.py; python/requirements.txt (HTTP client)
 - **[Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](steps/STEP_022_adapter_openai_compatible.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [008](steps/STEP_008_research_provider_tool_calling.md), [021](steps/STEP_021_provider_transport.md)  
   Adapter cho OpenAI và endpoint tương thích (vLLM): Chat Completions hoặc Responses theo cấu hình, tool calling native, usage, stream.  
-  *Đầu ra:* shiro/providers/openai_compatible.py; cassette fixtures; tests/unit/providers/test_openai_compatible.py
+  *Đầu ra:* python/providers/openai_compatible.py; cassette fixtures; python/tests/unit/providers/test_openai_compatible.py
 - **[Step 023 – Adapter anthropic (P2-05)](steps/STEP_023_adapter_anthropic.md)** · Core · phụ thuộc: [021](steps/STEP_021_provider_transport.md)  
   Adapter Claude (Messages API): tool use, cache breakpoint trên prefix ổn định L0–L3, usage gộp cache, stream.  
-  *Đầu ra:* shiro/providers/anthropic.py; cassette fixtures; tests/unit/providers/test_anthropic.py
+  *Đầu ra:* python/providers/anthropic.py; cassette fixtures; python/tests/unit/providers/test_anthropic.py
 - **[Step 024 – Adapter gemini (P2-05)](steps/STEP_024_adapter_gemini.md)** · Important · phụ thuộc: [021](steps/STEP_021_provider_transport.md)  
   Adapter Gemini: function calling, chuyển JSON Schema sang tập con được hỗ trợ, usage, stream.  
-  *Đầu ra:* shiro/providers/gemini.py; cassette fixtures; tests/unit/providers/test_gemini.py
+  *Đầu ra:* python/providers/gemini.py; cassette fixtures; python/tests/unit/providers/test_gemini.py
 - **[Step 025 – Chế độ gọi tool `text` cho model gọi tool yếu](steps/STEP_025_text_tool_calling.md)** · Important · phụ thuộc: [005](steps/STEP_005_research_tool_interface_edit.md), [008](steps/STEP_008_research_provider_tool_calling.md), [022](steps/STEP_022_adapter_openai_compatible.md)  
   Lớp bọc adapter cho model có `tool_calling: text`: mô tả tool trong prompt, model trả khối JSON quy ước, phân tích chịu lỗi; tuỳ chọn guided decoding của vLLM.  
-  *Đầu ra:* shiro/providers/text_tools.py; cập nhật model-provider.md (định dạng khối); tests/unit/providers/test_text_tools.py
+  *Đầu ra:* python/providers/text_tools.py; cập nhật model-provider.md (định dạng khối); python/tests/unit/providers/test_text_tools.py
 - **[Step 026 – Model Registry v0 (P2-06)](steps/STEP_026_model_registry.md)** · Core · phụ thuộc: [008](steps/STEP_008_research_provider_tool_calling.md), [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md)  
   Registry dựng từ danh sách provider do người dùng cấu hình (ADR-023): phân giải selector theo id/tier/role, provider dự phòng cùng tier, factory adapter, giá, cho biết provider đang dùng.  
-  *Đầu ra:* shiro/providers/registry.py; dữ liệu hồ sơ v0 (từ Step 008) trong defaults config; tests/unit/providers/test_registry.py
+  *Đầu ra:* python/providers/registry.py; dữ liệu hồ sơ v0 (từ Step 008) trong defaults config; python/tests/unit/providers/test_registry.py
 - **[Step 027 – Budget manager và kế toán usage (P2-13)](steps/STEP_027_budget_manager.md)** · Core · phụ thuộc: [019](steps/STEP_019_session_store.md), [026](steps/STEP_026_model_registry.md)  
   Theo dõi và áp ngân sách token, chi phí, thời gian, số lượt theo job; cấp ngân sách cho job con; cảnh báo 80%; tái dựng khi resume.  
-  *Đầu ra:* shiro/runtime/budget.py; tests/unit/runtime/test_budget.py
+  *Đầu ra:* python/runtime/budget.py; python/tests/unit/runtime/test_budget.py
 - **[Step 028 – Process runner trên Windows (P2-09 phần 1)](steps/STEP_028_process_runner_windows.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [007](steps/STEP_007_research_security_windows.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [019](steps/STEP_019_session_store.md)  
   Chạy process an toàn trên Windows: shell profile đã chốt, timeout, kill cả cây bằng Job Object, giới hạn output, encoding, phát hiện chờ nhập, huỷ.  
-  *Đầu ra:* shiro/platform/base.py; shiro/platform/windows/process.py, jobobject.py, encoding.py; shiro/execution/runner.py; tests/integration/execution/
+  *Đầu ra:* python/platforms/base.py; python/platforms/windows/process.py, jobobject.py, encoding.py; python/execution/runner.py; python/tests/integration/execution/
 - **[Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](steps/STEP_029_workspace_path_checkpoint.md)** · Core · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md)  
   workspace_root cho job, phân giải đường dẫn chặn thoát ra ngoài (đặc thù Windows), API file cho tool, checkpoint bằng ref riêng và restore.  
-  *Đầu ra:* shiro/execution/workspace.py; shiro/execution/checkpoint.py; tests/unit/execution/; tests/integration/execution/
+  *Đầu ra:* python/execution/workspace.py; python/execution/checkpoint.py; python/tests/unit/execution/; python/tests/integration/execution/
 - **[Step 030 – Permission Gate v0 (P2-11)](steps/STEP_030_permission_gate.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [007](steps/STEP_007_research_security_windows.md), [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md)  
   Permission Gate dạng hàm thuần theo đúng thứ tự 6 bước của security §4.2, bảng chế độ plan/ask/auto, mẫu destructive, luật phiên, fail-closed.  
-  *Đầu ra:* shiro/security/gate.py; shiro/security/patterns.py; tests/unit/security/test_gate.py
+  *Đầu ra:* python/security/gate.py; python/security/patterns.py; python/tests/unit/security/test_gate.py
 - **[Step 031 – Tool Registry v0 và tool kernel cơ bản](steps/STEP_031_tool_registry.md)** · Core · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [030](steps/STEP_030_permission_gate.md)  
   ToolSpec, đăng ký tool in-process, validate JSON Schema, dispatch qua Permission Gate (điểm gọi duy nhất), ToolResult chuẩn, tool kernel finish và ask_user.  
-  *Đầu ra:* shiro/tools/spec.py; shiro/tools/registry.py; shiro/tools/kernel.py; shiro/tools/context.py (ToolContext); tests/unit/tools/
+  *Đầu ra:* python/tools/spec.py; python/tools/registry.py; python/tools/kernel.py; python/tools/context.py (ToolContext); python/tests/unit/tools/
 - **[Step 032 – Tool group operating_system (P2-10 phần)](steps/STEP_032_tools_operating_system.md)** · Core · phụ thuộc: [005](steps/STEP_005_research_tool_interface_edit.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md)  
   read theo dải dòng, write, edit (định dạng tạm từ T3), list_dir, glob, move, delete — mọi truy cập qua workspace API.  
-  *Đầu ra:* shiro/tools/builtin/operating_system/ (schema JSON + implementation); tests/unit/tools/operating_system/
+  *Đầu ra:* python/tools/builtin/operating_system/ (schema JSON + implementation); python/tests/unit/tools/operating_system/
 - **[Step 033 – Tool group search và git chỉ đọc (P2-10 phần)](steps/STEP_033_tools_search_git_read.md)** · Core · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md)  
   search.grep, search.find_files và git.status/diff/log/show/blame (chỉ đọc), chạy qua runner, giới hạn output.  
-  *Đầu ra:* shiro/tools/builtin/search/; shiro/tools/builtin/git/; tests/unit/tools/search/, tests/unit/tools/git/
+  *Đầu ra:* python/tools/builtin/search/; python/tools/builtin/git/; python/tests/unit/tools/search/, python/tests/unit/tools/git/
 - **[Step 034 – Tool shell.run (P2-10 phần)](steps/STEP_034_tools_shell_run.md)** · Core · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [030](steps/STEP_030_permission_gate.md), [031](steps/STEP_031_tool_registry.md)  
   shell.run chạy lệnh qua shell profile đã chốt, trong workspace, có timeout, giới hạn output, mẫu destructive kiểm qua Gate.  
-  *Đầu ra:* shiro/tools/builtin/shell/; tests/unit/tools/shell/; tests/integration/tools/test_shell_run.py
+  *Đầu ra:* python/tools/builtin/shell/; python/tests/unit/tools/shell/; python/tests/integration/tools/test_shell_run.py
 - **[Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](steps/STEP_035_evaluation_engine_v0.md)** · Core · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [030](steps/STEP_030_permission_gate.md)  
   verify(job, workspace, gates) → Verdict kèm evidence; gate command và scope; nguồn gate; bất biến không bao giờ pass khi thiếu evidence.  
-  *Đầu ra:* shiro/evaluation/engine.py, gates.py, verdict.py, scope.py; tests/unit/evaluation/
+  *Đầu ra:* python/evaluation/engine.py, gates.py, verdict.py, scope.py; python/tests/unit/evaluation/
 - **[Step 036 – Context Manager v0 (P2-08)](steps/STEP_036_context_manager_v0.md)** · Core · phụ thuộc: [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [026](steps/STEP_026_model_registry.md), [031](steps/STEP_031_tool_registry.md)  
   Lắp request theo tầng L0–L5, neo job brief, xử lý output lớn, nạp AGENTS.md từ vị trí tin cậy, đóng khung dữ liệu không tin cậy, cắt cơ học khi gần tràn.  
-  *Đầu ra:* shiro/context/manager.py, tiers.py, framing.py, instructions.py, tokens.py; tests/unit/context/
+  *Đầu ra:* python/context/manager.py, tiers.py, framing.py, instructions.py, tokens.py; python/tests/unit/context/
 - **[Step 037 – Agent Core v0 (P2-07)](steps/STEP_037_agent_core_v0.md)** · Core · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [027](steps/STEP_027_budget_manager.md), [031](steps/STEP_031_tool_registry.md), [035](steps/STEP_035_evaluation_engine_v0.md), [036](steps/STEP_036_context_manager_v0.md)  
   Vòng lặp theo lượt: lắp context → gọi model → xử lý tool call (song song chỉ khi đều chỉ đọc) → finish → gate; điều kiện dừng đầy đủ; event cho từng bước.  
-  *Đầu ra:* shiro/core/loop.py, tool_calls.py, stop.py; tests/unit/core/ (scripted-agent tests)
+  *Đầu ra:* python/core/loop.py, tool_calls.py, stop.py; python/tests/unit/core/ (scripted-agent tests)
 - **[Step 038 – Agent Runtime v0: session, job và phê duyệt](steps/STEP_038_agent_runtime_v0.md)** · Core · phụ thuộc: [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [027](steps/STEP_027_budget_manager.md), [030](steps/STEP_030_permission_gate.md), [037](steps/STEP_037_agent_core_v0.md)  
   Runtime API độc lập transport: session, job gốc, state machine job, phê duyệt (một lần / mẫu phiên / từ chối / hết hạn), huỷ, chế độ không giám sát, status, stream event.  
-  *Đầu ra:* shiro/runtime/runtime.py, session.py, jobs.py, approvals.py, handle.py; tests/unit/runtime/, tests/integration/runtime/
+  *Đầu ra:* python/runtime/runtime.py, session.py, jobs.py, approvals.py, handle.py; python/tests/unit/runtime/, python/tests/integration/runtime/
 - **[Step 039 – Resume và phục hồi sau crash (P2-02 phần)](steps/STEP_039_resume_recovery.md)** · Core · phụ thuộc: [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [038](steps/STEP_038_agent_runtime_v0.md)  
   resume(session_id) dựng lại cây job từ event log sau khi dừng hoặc crash; xử lý tool call có hiệu ứng chưa có kết quả mà không tự chạy lại.  
-  *Đầu ra:* shiro/runtime/resume.py; tests/integration/runtime/test_resume.py
+  *Đầu ra:* python/runtime/resume.py; python/tests/integration/runtime/test_resume.py
 - **[Step 040 – HTTP API v0 (P2-14)](steps/STEP_040_http_api_v0.md)** · Core · phụ thuộc: [003](steps/STEP_003_http_api_design.md), [038](steps/STEP_038_agent_runtime_v0.md), [039](steps/STEP_039_resume_recovery.md)  
   Server HTTP theo đặc tả Step 003: endpoint cho mọi thao tác Runtime, SSE event có reconnect, phê duyệt bằng POST riêng, bind 127.0.0.1, bắt buộc token và kiểm tra Origin/Host.  
-  *Đầu ra:* shiro/interfaces/http/app.py, routes.py, auth.py, sse.py, __main__.py; tests/integration/http/; cập nhật docs/design/http-api.md
+  *Đầu ra:* python/interfaces/http/app.py, routes.py, auth.py, sse.py, __main__.py; python/tests/integration/http/; cập nhật docs/design/http-api.md
 - **[Step 041 – AgentSpec mặc định và prompt vai trò v0](steps/STEP_041_default_agent_prompt.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md), [035](steps/STEP_035_evaluation_engine_v0.md)  
   AgentSpec mặc định cho job cấp 0 và prompt vai trò L1 mã hoá các quy tắc bắt buộc: không giả định file chưa đọc, dữ liệu không phải chỉ thị, bằng chứng trước khi hoàn thành, chỉ sửa file liên quan.  
-  *Đầu ra:* shiro/runtime/defaults/agents/default.<định dạng>; shiro/runtime/defaults/prompts/default.md; tests/unit/runtime/test_default_agent.py
+  *Đầu ra:* python/runtime/defaults/agents/default.<định dạng>; python/runtime/defaults/prompts/default.md; python/tests/unit/runtime/test_default_agent.py
 - **[Step 042 – Tích hợp end-to-end MVP và smoke với model thật](steps/STEP_042_mvp_e2e_integration.md)** · Core · phụ thuộc: [022](steps/STEP_022_adapter_openai_compatible.md), [040](steps/STEP_040_http_api_v0.md), [041](steps/STEP_041_default_agent_prompt.md)  
   Ghép toàn bộ MVP cấp 0 qua HTTP API; 9 kịch bản end-to-end với ScriptedProvider chạy trong CI và smoke với model thật.  
-  *Đầu ra:* tests/e2e/ (kịch bản + client HTTP); tests/e2e/README.md (cách chạy smoke thủ công); fixture event log đã redact
+  *Đầu ra:* python/tests/e2e/ (kịch bản + client HTTP); python/tests/e2e/README.md (cách chạy smoke thủ công); fixture event log đã redact
 - **[Step 043 – Bộ test bảo mật v0](steps/STEP_043_security_test_suite.md)** · Core · phụ thuộc: [042](steps/STEP_042_mvp_e2e_integration.md)  
   Bộ test bảo mật xuyên module cho mọi dòng trong bảng mối đe doạ: đường dẫn, lệnh phá huỷ, secrets, prompt injection, HTTP, bất biến.  
-  *Đầu ra:* tests/security/; tests/security/README.md (bảng mối đe doạ ↔ test)
+  *Đầu ra:* python/tests/security/; python/tests/security/README.md (bảng mối đe doạ ↔ test)
 - **[Step 044 – Chỉ số từ event log và eval runner](steps/STEP_044_metrics_eval_runner.md)** · Core · phụ thuộc: [009](steps/STEP_009_research_evaluation_method.md), [011](steps/STEP_011_eval_v0_dataset.md), [019](steps/STEP_019_session_store.md), [040](steps/STEP_040_http_api_v0.md)  
   Tính chỉ số từ event log (token, cache hit, chi phí, lỗi tool, can thiệp người), session report để debug, và eval runner chạy Shiro trên eval v0 theo giao thức.  
-  *Đầu ra:* shiro/runtime/metrics.py; bench/ (runner, report); tests/unit/runtime/test_metrics.py; tests/integration/bench/
+  *Đầu ra:* python/runtime/metrics.py; bench/ (runner, report); python/tests/unit/runtime/test_metrics.py; python/tests/integration/bench/
 - **[Step 045 – Kết thúc Phase 2: eval v0 so với baseline (P2-15, M2)](steps/STEP_045_phase2_exit_m2.md)** · Core · phụ thuộc: [012](steps/STEP_012_baseline_and_thresholds.md), [015](steps/STEP_015_ci_and_checks.md), [023](steps/STEP_023_adapter_anthropic.md), [024](steps/STEP_024_adapter_gemini.md), [039](steps/STEP_039_resume_recovery.md), [042](steps/STEP_042_mvp_e2e_integration.md), [043](steps/STEP_043_security_test_suite.md), [044](steps/STEP_044_metrics_eval_runner.md)  
   Chạy eval v0 với Shiro, so sánh baseline cùng model, kiểm tra từng điều kiện chuyển Phase 2 và phân tích lỗi làm đầu vào cho Phase 3.  
   *Đầu ra:* docs/testing/reports/m2.md (số liệu + phân tích lỗi); PROGRESS.md, roadmap.md cập nhật
@@ -293,31 +293,31 @@
   *Đầu ra:* docs/research/t9-extension.md; ADR đóng OQ-15; đề xuất OQ-13
 - **[Step 047 – Plugin loader và validate manifest (P3-01)](steps/STEP_047_plugin_loader.md)** · Core · phụ thuộc: [010](steps/STEP_010_contracts_v1_config_format.md), [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md)  
   Quét thư mục plugin được phép, validate manifest và shiro_api, kiểm tin cậy, đăng ký metadata, kích hoạt lười; chuyển các tool group lõi sang manifest.  
-  *Đầu ra:* shiro/runtime/plugins.py; manifest cho shiro/tools/builtin/*; tests/unit/runtime/test_plugins.py
+  *Đầu ra:* python/runtime/plugins.py; manifest cho python/tools/builtin/*; python/tests/unit/runtime/test_plugins.py
 - **[Step 048 – Giao thức khám phá tool: meta-tool và tool_search (P3-02)](steps/STEP_048_tool_discovery.md)** · Core · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [036](steps/STEP_036_context_manager_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   Meta-tool cố định (tool_groups, tool_list, tool_describe, tool_search, tool_call), BM25 tự viết, nhóm tool lõi nạp sẵn có alias, tool nạp thêm theo từng provider; danh sách tool không đổi trong phiên.  
-  *Đầu ra:* shiro/tools/discovery.py; shiro/tools/bm25.py; tests/unit/tools/test_discovery.py
+  *Đầu ra:* python/tools/discovery.py; python/tools/bm25.py; python/tests/unit/tools/test_discovery.py
 - **[Step 049 – Runtime MCP qua stdio (P3-03)](steps/STEP_049_mcp_runtime.md)** · Core · phụ thuộc: [017](steps/STEP_017_secrets_redaction_logging.md), [028](steps/STEP_028_process_runner_windows.md), [047](steps/STEP_047_plugin_loader.md)  
   Một MCP server = một tool group; khởi động lười qua runner Windows; env allowlist; xử lý crash, timeout; effects mặc định exec.  
-  *Đầu ra:* shiro/tools/mcp/; tests/fixtures/mcp_server_fake.py; tests/integration/tools/test_mcp.py
+  *Đầu ra:* python/tools/mcp/; python/tests/fixtures/mcp_server_fake.py; python/tests/integration/tools/test_mcp.py
 - **[Step 050 – Bộ conformance cho plugin (P3-04)](steps/STEP_050_plugin_conformance.md)** · Core · phụ thuộc: [047](steps/STEP_047_plugin_loader.md), [049](steps/STEP_049_mcp_runtime.md)  
   Bộ kiểm tra bắt buộc cho mọi tool group (Python và MCP): manifest, schema, ví dụ, kiểm chứng effects thực tế, lỗi có cấu trúc.  
-  *Đầu ra:* shiro/tools/conformance/; tests/unit/tools/test_conformance.py; plugin mẫu khai sai effects trong tests/fixtures/
+  *Đầu ra:* python/tools/conformance/; python/tests/unit/tools/test_conformance.py; plugin mẫu khai sai effects trong python/tests/fixtures/
 - **[Step 051 – Hook Bus (P3-07)](steps/STEP_051_hook_bus.md)** · Important · phụ thuộc: [038](steps/STEP_038_agent_runtime_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   Điểm hook pre_tool_call (chặn được), post_tool_call, job_started, job_finished, session_end; hook là lệnh ngoài hoặc plugin Python, có timeout, cô lập lỗi.  
-  *Đầu ra:* shiro/runtime/hooks.py; tests/unit/runtime/test_hooks.py
+  *Đầu ra:* python/runtime/hooks.py; python/tests/unit/runtime/test_hooks.py
 - **[Step 052 – Skills loader và bộ skill đầu tiên (P3-06)](steps/STEP_052_skills_system.md)** · Important · phụ thuộc: [036](steps/STEP_036_context_manager_v0.md), [045](steps/STEP_045_phase2_exit_m2.md), [047](steps/STEP_047_plugin_loader.md)  
   Nạp skill theo chuẩn Agent Skills, skill_list/skill_load, giới hạn theo vai trò, 3–5 skill đầu tiên rút từ lỗi thật trong báo cáo M2.  
-  *Đầu ra:* shiro/skills/registry.py, loader.py; shiro/skills/builtin/<skill>/SKILL.md; tests/unit/skills/
+  *Đầu ra:* python/skills/registry.py, loader.py; python/skills/builtin/<skill>/SKILL.md; python/tests/unit/skills/
 - **[Step 053 – Tool group build_test (P3-08)](steps/STEP_053_tools_build_test.md)** · Important · phụ thuộc: [034](steps/STEP_034_tools_shell_run.md), [035](steps/STEP_035_evaluation_engine_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   detect_commands, run_tests với kết quả có cấu trúc, run_build, run_lint theo các stack ưu tiên.  
-  *Đầu ra:* shiro/tools/builtin/build_test/; parser kết quả test dùng chung; tests/fixtures/projects/<stack>/
+  *Đầu ra:* python/tools/builtin/build_test/; parser kết quả test dùng chung; python/tests/fixtures/projects/<stack>/
 - **[Step 054 – Quản lý process nền](steps/STEP_054_background_processes.md)** · Important · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [034](steps/STEP_034_tools_shell_run.md), [038](steps/STEP_038_agent_runtime_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   shell.start_background, read_output (tăng dần), stop; giới hạn số process; tự dừng khi job kết thúc, bị huỷ hoặc crash.  
-  *Đầu ra:* shiro/execution/background.py; tools trong group shell; tests/integration/execution/test_background.py
+  *Đầu ra:* python/execution/background.py; tools trong group shell; python/tests/integration/execution/test_background.py
 - **[Step 055 – Tool group package](steps/STEP_055_tools_package.md)** · Important · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [034](steps/STEP_034_tools_shell_run.md), [047](steps/STEP_047_plugin_loader.md)  
   Cài/khôi phục dependency (pip, dotnet restore/NuGet; npm chỉ khi có ADR mới thêm stack JS) với effects exec + network qua Gate.  
-  *Đầu ra:* shiro/tools/builtin/package/; tests/integration/tools/test_package.py
+  *Đầu ra:* python/tools/builtin/package/; python/tests/integration/tools/test_package.py
 - **[Step 056 – Tool group mẫu ngoài repo lõi (C# qua MCP) và hướng dẫn viết plugin (P3-09)](steps/STEP_056_external_plugin_sample_guide.md)** · Core · phụ thuộc: [049](steps/STEP_049_mcp_runtime.md), [050](steps/STEP_050_plugin_conformance.md)  
   Chứng minh tool group phát triển ngoài repo lõi (C# qua MCP) được nạp chỉ bằng cấu hình; viết hướng dẫn viết plugin.  
   *Đầu ra:* Repo/thư mục mẫu ngoài repo lõi (đề xuất `shiro-tools-sample`); docs/guides/plugin-authoring.md
@@ -329,22 +329,22 @@
 
 - **[Step 058 – Planning Engine v0: artifact kế hoạch và validate](steps/STEP_058_planning_artifacts.md)** · Core · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [031](steps/STEP_031_tool_registry.md)  
   Schema và validate Requirements/Plan/TaskGraph/Progress, tool kernel update_task/get_progress, re-plan có kiểm soát.  
-  *Đầu ra:* shiro/planning/artifacts.py, schemas/, progress.py; tests/unit/planning/
+  *Đầu ra:* python/planning/artifacts.py, schemas/, progress.py; python/tests/unit/planning/
 - **[Step 059 – Workflow engine và workflow small_task](steps/STEP_059_workflow_engine_small_task.md)** · Core · phụ thuộc: [035](steps/STEP_035_evaluation_engine_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [058](steps/STEP_058_planning_artifacts.md)  
   Workflow khai báo (stage, on, loops, on_limit) với small_task một agent cấp 0; ghi quyết định cấp điều phối; Runtime chạy job gốc qua workflow.  
-  *Đầu ra:* shiro/planning/workflow.py, decision.py; shiro/planning/workflows/small_task.<định dạng>; tests/unit/planning/test_workflow.py; tests/e2e/
+  *Đầu ra:* python/planning/workflow.py, decision.py; python/planning/workflows/small_task.<định dạng>; python/tests/unit/planning/test_workflow.py; python/tests/e2e/
 - **[Step 060 – Nén context và handoff; chốt OQ-24](steps/STEP_060_context_compaction.md)** · Core · phụ thuộc: [006](steps/STEP_006_research_context_large_repo.md), [026](steps/STEP_026_model_registry.md), [036](steps/STEP_036_context_manager_v0.md), [044](steps/STEP_044_metrics_eval_runner.md)  
   Nén lịch sử tất định do runtime kích hoạt: tóm tắt có cấu trúc vào L4, giữ nguyên L0–L3; handoff sang job tiếp nối khi vẫn tràn.  
-  *Đầu ra:* shiro/context/compaction.py; ADR đóng OQ-24; tests/unit/context/test_compaction.py
+  *Đầu ra:* python/context/compaction.py; ADR đóng OQ-24; python/tests/unit/context/test_compaction.py
 - **[Step 061 – Thử nghiệm và chốt định dạng edit (OQ-06)](steps/STEP_061_edit_format_final.md)** · Core · phụ thuộc: [005](steps/STEP_005_research_tool_interface_edit.md), [032](steps/STEP_032_tools_operating_system.md), [044](steps/STEP_044_metrics_eval_runner.md)  
   Chạy eval với ≥2 model cho từng định dạng edit ứng viên, chốt OQ-06 bằng ADR, gỡ định dạng thua.  
   *Đầu ra:* Báo cáo so sánh định dạng edit; ADR đóng OQ-06; operating_system.edit theo định dạng thắng
 - **[Step 062 – Tool group code_intel (OQ-07)](steps/STEP_062_code_intel.md)** · Important · phụ thuộc: [006](steps/STEP_006_research_context_large_repo.md), [031](steps/STEP_031_tool_registry.md), [047](steps/STEP_047_plugin_loader.md)  
   Chốt OQ-07 và hiện thực repo_map, symbols, references, definition theo phương án đã chọn (repo map và/hoặc LSP).  
-  *Đầu ra:* ADR đóng OQ-07; shiro/tools/builtin/code_intel/; tests/unit/tools/code_intel/
+  *Đầu ra:* ADR đóng OQ-07; python/tools/builtin/code_intel/; python/tests/unit/tools/code_intel/
 - **[Step 063 – Hoàn tác qua checkpoint và chính sách commit/push (OQ-22)](steps/STEP_063_undo_and_commit_policy.md)** · Important · phụ thuộc: [029](steps/STEP_029_workspace_path_checkpoint.md), [030](steps/STEP_030_permission_gate.md), [033](steps/STEP_033_tools_search_git_read.md), [040](steps/STEP_040_http_api_v0.md)  
   Endpoint liệt kê/khôi phục checkpoint, chốt OQ-22 về commit/push, tool git.commit theo chính sách.  
-  *Đầu ra:* ADR đóng OQ-22; endpoint checkpoint trong shiro/interfaces/http/; git.commit; cập nhật http-api.md
+  *Đầu ra:* ADR đóng OQ-22; endpoint checkpoint trong python/interfaces/http/; git.commit; cập nhật http-api.md
 - **[Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](steps/STEP_064_phase4_exit_m4.md)** · Core · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [059](steps/STEP_059_workflow_engine_small_task.md), [060](steps/STEP_060_context_compaction.md), [061](steps/STEP_061_edit_format_final.md), [062](steps/STEP_062_code_intel.md), [063](steps/STEP_063_undo_and_commit_policy.md)  
   Đo cải thiện trên nhóm task nhiều file và task dài so với M2; kiểm tra không mất mục tiêu sau khi nén.  
   *Đầu ra:* Báo cáo M4
@@ -353,22 +353,22 @@
 
 - **[Step 065 – Baseline gate, regression gate và test flaky](steps/STEP_065_baseline_regression_gates.md)** · Core · phụ thuộc: [035](steps/STEP_035_evaluation_engine_v0.md), [053](steps/STEP_053_tools_build_test.md)  
   Chạy gate một lần trước thay đổi đầu tiên để có baseline; regression gate so với baseline; xử lý test flaky.  
-  *Đầu ra:* shiro/evaluation/baseline.py, regression.py; tests/unit/evaluation/
+  *Đầu ra:* python/evaluation/baseline.py, regression.py; python/tests/unit/evaluation/
 - **[Step 066 – Chữ ký lỗi, failure memory và phát hiện không tiến triển](steps/STEP_066_failure_memory_no_progress.md)** · Core · phụ thuộc: [035](steps/STEP_035_evaluation_engine_v0.md), [036](steps/STEP_036_context_manager_v0.md), [037](steps/STEP_037_agent_core_v0.md), [065](steps/STEP_065_baseline_regression_gates.md)  
   Chuẩn hoá lỗi thành chữ ký, ghi các lần thử vào failure memory (L4), dừng escalated: no_progress khi lặp cùng lỗi.  
-  *Đầu ra:* shiro/evaluation/signatures.py, attempts.py; tích hợp L4 trong shiro/context/; tests/unit/evaluation/test_signatures.py
+  *Đầu ra:* python/evaluation/signatures.py, attempts.py; tích hợp L4 trong python/context/; python/tests/unit/evaluation/test_signatures.py
 - **[Step 067 – Gate tests_selected: chọn test liên quan](steps/STEP_067_test_selection.md)** · Important · phụ thuộc: [053](steps/STEP_053_tools_build_test.md), [062](steps/STEP_062_code_intel.md), [065](steps/STEP_065_baseline_regression_gates.md)  
   Chỉ chạy test liên quan tới file đã thay đổi trong vòng lặp, vẫn chạy bộ đầy đủ ở gate cuối theo cấu hình.  
-  *Đầu ra:* shiro/evaluation/selection.py; tests/unit/evaluation/test_selection.py
+  *Đầu ra:* python/evaluation/selection.py; python/tests/unit/evaluation/test_selection.py
 - **[Step 068 – Luồng escalate và phản hồi của người](steps/STEP_068_escalation_flow.md)** · Core · phụ thuộc: [038](steps/STEP_038_agent_runtime_v0.md), [040](steps/STEP_040_http_api_v0.md), [059](steps/STEP_059_workflow_engine_small_task.md), [066](steps/STEP_066_failure_memory_no_progress.md)  
   Báo cáo escalate có cấu trúc (phần xong, phần chưa xong, lý do, bằng chứng); job blocked nhận phản hồi của người qua HTTP rồi chạy tiếp.  
-  *Đầu ra:* Cập nhật shiro/runtime/ và shiro/interfaces/http/; cập nhật http-api.md; tests/e2e/
+  *Đầu ra:* Cập nhật python/runtime/ và python/interfaces/http/; cập nhật http-api.md; python/tests/e2e/
 - **[Step 069 – Gate review tư vấn (needs_attention)](steps/STEP_069_review_gate.md)** · Important · phụ thuộc: [026](steps/STEP_026_model_registry.md), [035](steps/STEP_035_evaluation_engine_v0.md), [037](steps/STEP_037_agent_core_v0.md)  
   Review bằng model chỉ có thể hạ pass xuống needs_attention, không bao giờ tạo pass; checklist review có cấu trúc.  
-  *Đầu ra:* shiro/evaluation/review.py; agent spec reviewer; tests/unit/evaluation/test_review.py
+  *Đầu ra:* python/evaluation/review.py; agent spec reviewer; python/tests/unit/evaluation/test_review.py
 - **[Step 070 – Thư viện skill v1 theo lỗi eval](steps/STEP_070_skill_library_v1.md)** · Important · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [052](steps/STEP_052_skills_system.md)  
   Mở rộng skill theo stack (ADR-027), safe-refactoring, impact-analysis, checklist review — mỗi skill gắn với lỗi quan sát được và có số đo trước/sau.  
-  *Đầu ra:* shiro/skills/builtin/<skill>/; báo cáo đo trước/sau
+  *Đầu ra:* python/skills/builtin/<skill>/; báo cáo đo trước/sau
 - **[Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](steps/STEP_071_phase5_exit_m5.md)** · Core · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [065](steps/STEP_065_baseline_regression_gates.md), [066](steps/STEP_066_failure_memory_no_progress.md), [067](steps/STEP_067_test_selection.md), [068](steps/STEP_068_escalation_flow.md), [069](steps/STEP_069_review_gate.md), [070](steps/STEP_070_skill_library_v1.md)  
   Kiểm tra regression rate và tỷ lệ lặp lại cách sửa đã thất bại giảm so với Phase 4.  
   *Đầu ra:* Báo cáo M5
@@ -377,37 +377,37 @@
 
 - **[Step 072 – delegate, await_jobs và job con (P6a)](steps/STEP_072_delegate_subjobs.md)** · Advanced · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [027](steps/STEP_027_budget_manager.md), [030](steps/STEP_030_permission_gate.md), [037](steps/STEP_037_agent_core_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [039](steps/STEP_039_resume_recovery.md)  
   Tool kernel delegate/await_jobs; spawn_child kiểm delegate_targets, quyền con ⊆ cha, cấp ngân sách, giới hạn độ sâu và số job con.  
-  *Đầu ra:* shiro/multi_agent/delegate.py; RuntimeHandle.spawn_child; tests/unit/multi_agent/; tests/e2e/
+  *Đầu ra:* python/multi_agent/delegate.py; RuntimeHandle.spawn_child; python/tests/unit/multi_agent/; python/tests/e2e/
 - **[Step 073 – Worktree cho job ghi (P6a)](steps/STEP_073_worktree_lifecycle.md)** · Advanced · phụ thuộc: [029](steps/STEP_029_workspace_path_checkpoint.md), [039](steps/STEP_039_resume_recovery.md), [072](steps/STEP_072_delegate_subjobs.md)  
   Mỗi job ghi chạy trong worktree và nhánh shiro/<session>/<job> riêng; tạo, gán workspace_root, dọn, gắn lại khi resume.  
-  *Đầu ra:* shiro/execution/worktree.py; tests/integration/execution/test_worktree.py
+  *Đầu ra:* python/execution/worktree.py; python/tests/integration/execution/test_worktree.py
 - **[Step 074 – Scheduler song song theo DAG và tập file sở hữu (P6a)](steps/STEP_074_parallel_scheduler.md)** · Advanced · phụ thuộc: [058](steps/STEP_058_planning_artifacts.md), [072](steps/STEP_072_delegate_subjobs.md), [073](steps/STEP_073_worktree_lifecycle.md)  
   Chạy song song job không phụ thuộc và có tập file sở hữu không giao nhau; giới hạn đồng thời toàn cục/provider/team; phụ thuộc fail → blocked.  
-  *Đầu ra:* shiro/runtime/scheduler.py; ADR đóng OQ-14; tests/unit/runtime/test_scheduler.py
+  *Đầu ra:* python/runtime/scheduler.py; ADR đóng OQ-14; python/tests/unit/runtime/test_scheduler.py
 - **[Step 075 – Merge kết quả worker và integration gate; chốt OQ-21 (P6a)](steps/STEP_075_merge_integration_gate.md)** · Advanced · phụ thuộc: [035](steps/STEP_035_evaluation_engine_v0.md), [073](steps/STEP_073_worktree_lifecycle.md), [074](steps/STEP_074_parallel_scheduler.md)  
   Merge vào nhánh tích hợp theo chiến lược OQ-21, xử lý conflict (manager hoặc escalate), integration gate bắt buộc sau mỗi merge.  
-  *Đầu ra:* shiro/execution/merge.py; ADR đóng OQ-21; tests/integration/execution/test_merge.py
+  *Đầu ra:* python/execution/merge.py; ADR đóng OQ-21; python/tests/integration/execution/test_merge.py
 - **[Step 076 – Team Registry và team plugin (P6b)](steps/STEP_076_team_registry_plugins.md)** · Advanced · phụ thuộc: [047](steps/STEP_047_plugin_loader.md), [052](steps/STEP_052_skills_system.md), [072](steps/STEP_072_delegate_subjobs.md)  
   Plugin type team, TeamRegistry, 4 team mẫu analysis/code/test/review dưới dạng template cấu hình (ADR-010); chốt quyền team chỉ đọc (OQ-19).  
-  *Đầu ra:* shiro/multi_agent/teams.py; shiro/multi_agent/teams/<team>/; ADR đóng OQ-19; tests/unit/multi_agent/
+  *Đầu ra:* python/multi_agent/teams.py; python/multi_agent/teams/<team>/; ADR đóng OQ-19; python/tests/unit/multi_agent/
 - **[Step 077 – PM agent và quyết định cấp điều phối (P6b)](steps/STEP_077_pm_agent_orchestration.md)** · Advanced · phụ thuộc: [026](steps/STEP_026_model_registry.md), [059](steps/STEP_059_workflow_engine_small_task.md), [076](steps/STEP_076_team_registry_plugins.md)  
   Người dùng chọn model cho PM; PM đề xuất cấp 0/1/2 kèm lý do và chọn team; người dùng ghi đè cấp hoặc danh sách team.  
-  *Đầu ra:* AgentSpec PM + prompt; mở khoá option chọn model PM trong allowlist config; tests/e2e/
+  *Đầu ra:* AgentSpec PM + prompt; mở khoá option chọn model PM trong allowlist config; python/tests/e2e/
 - **[Step 078 – Workflow large_project và workflow plugin (P6b)](steps/STEP_078_workflow_large_project.md)** · Advanced · phụ thuộc: [059](steps/STEP_059_workflow_engine_small_task.md), [066](steps/STEP_066_failure_memory_no_progress.md), [068](steps/STEP_068_escalation_flow.md), [075](steps/STEP_075_merge_integration_gate.md), [076](steps/STEP_076_team_registry_plugins.md), [077](steps/STEP_077_pm_agent_orchestration.md)  
   analyze → implement → verify; vòng implement↔verify có max_iterations và dừng khi không tiến triển; mở workflow cho plugin.  
-  *Đầu ra:* shiro/planning/workflows/large_project.<định dạng>; loader kind workflow; tests/e2e/
+  *Đầu ra:* python/planning/workflows/large_project.<định dạng>; loader kind workflow; python/tests/e2e/
 - **[Step 079 – Chọn model theo vai trò từ registry; chốt OQ-16 (P6b)](steps/STEP_079_model_routing.md)** · Advanced · phụ thuộc: [026](steps/STEP_026_model_registry.md), [076](steps/STEP_076_team_registry_plugins.md), [077](steps/STEP_077_pm_agent_orchestration.md)  
   Phân giải model cho từng vai trò theo thứ tự người dùng > dự án > team manifest > gợi ý registry; ghi lý do chọn.  
-  *Đầu ra:* Cập nhật shiro/providers/registry.py; ADR đóng OQ-16; tests/unit/providers/test_routing.py
+  *Đầu ra:* Cập nhật python/providers/registry.py; ADR đóng OQ-16; python/tests/unit/providers/test_routing.py
 - **[Step 080 – Tool group web (fetch)](steps/STEP_080_tools_web_fetch.md)** · Advanced · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [036](steps/STEP_036_context_manager_v0.md), [047](steps/STEP_047_plugin_loader.md), [050](steps/STEP_050_plugin_conformance.md)  
   web.fetch tài liệu với effects network, allowlist domain, làm sạch HTML, đóng khung nội dung, chống rò rỉ dữ liệu qua URL.  
-  *Đầu ra:* shiro/tools/builtin/web/; tests/unit/tools/web/
+  *Đầu ra:* python/tools/builtin/web/; python/tests/unit/tools/web/
 - **[Step 081 – Tool group database qua MCP](steps/STEP_081_tools_database_mcp.md)** · Advanced · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [049](steps/STEP_049_mcp_runtime.md), [050](steps/STEP_050_plugin_conformance.md)  
   Truy vấn Oracle/PostgreSQL qua MCP, mặc định chỉ đọc; câu lệnh ghi là write/destructive và phải qua phê duyệt.  
-  *Đầu ra:* Manifest MCP database + phân loại câu lệnh SQL; tests/integration/tools/test_database.py
+  *Đầu ra:* Manifest MCP database + phân loại câu lệnh SQL; python/tests/integration/tools/test_database.py
 - **[Step 082 – Tool group browser cho kiểm thử UI](steps/STEP_082_tools_browser.md)** · Advanced · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [049](steps/STEP_049_mcp_runtime.md), [050](steps/STEP_050_plugin_conformance.md), [054](steps/STEP_054_background_processes.md)  
   Kiểm thử UI bằng browser headless qua MCP, chạy cùng dev server nền; ảnh chụp và trace thành artifact.  
-  *Đầu ra:* Manifest MCP browser; tests/integration/tools/test_browser.py
+  *Đầu ra:* Manifest MCP browser; python/tests/integration/tools/test_browser.py
 - **[Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](steps/STEP_083_phase6_exit_m6.md)** · Advanced · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [075](steps/STEP_075_merge_integration_gate.md), [078](steps/STEP_078_workflow_large_project.md), [079](steps/STEP_079_model_routing.md)  
   Chạy cấp 0, 1, 2 trên cùng tập task song song hoá được; quyết định có bật đa tác nhân làm mặc định; kiểm không có conflict chưa xử lý.  
   *Đầu ra:* Báo cáo M6
@@ -425,10 +425,10 @@
   *Đầu ra:* Báo cáo tối ưu; cập nhật registry data; ADR nếu đổi cơ chế
 - **[Step 087 – Nâng cấp cô lập (sandbox) trên Windows](steps/STEP_087_sandbox_windows.md)** · Advanced · phụ thuộc: [007](steps/STEP_007_research_security_windows.md), [028](steps/STEP_028_process_runner_windows.md), [043](steps/STEP_043_security_test_suite.md)  
   Hiện thực phương án cô lập mạnh hơn chính sách theo kết quả T6 (restricted token, AppContainer, Windows Sandbox…).  
-  *Đầu ra:* Cập nhật shiro/platform/windows/; ADR sandbox; mở rộng tests/security/
+  *Đầu ra:* Cập nhật python/platforms/windows/; ADR sandbox; mở rộng python/tests/security/
 - **[Step 088 – Memory dài hạn do agent ghi (OQ-10)](steps/STEP_088_long_term_memory.md)** · Advanced · phụ thuộc: [036](steps/STEP_036_context_manager_v0.md), [066](steps/STEP_066_failure_memory_no_progress.md), [084](steps/STEP_084_eval_v1.md)  
   Chốt OQ-10; nếu chấp nhận, hiện thực memory dài hạn trong `~/.shiro/memory/<dự án>/` (ADR-025) có kiểm soát và đo lợi ích.  
-  *Đầu ra:* ADR đóng OQ-10; (nếu chấp nhận) shiro/context/memory.py
+  *Đầu ra:* ADR đóng OQ-10; (nếu chấp nhận) python/context/memory.py
 - **[Step 089 – Quyết định ngôn ngữ dài hạn của lõi (OQ-20)](steps/STEP_089_core_language_decision.md)** · Important · phụ thuộc: [084](steps/STEP_084_eval_v1.md), [086](steps/STEP_086_cost_cache_registry_calibration.md)  
   Quyết định giữ Python hay viết lại lõi dựa trên số đo hiệu năng, độ tin cậy, chi phí bảo trì; hợp đồng plugin trung lập ngôn ngữ phải giữ nguyên.  
   *Đầu ra:* Báo cáo số đo; ADR đóng OQ-20
@@ -443,8 +443,8 @@
 
 | Hạng mục | Lý do | Muốn đưa vào thì |
 |---|---|---|
-| CLI | Dự trù cho tương lai; giai đoạn hiện tại chỉ HTTP API (ADR-022). Chỉ giữ `shiro/interfaces/cli/` có README cảnh báo | Cần ADR mới thay ADR-022, rồi thêm Step |
-| Đa nền tảng (Linux, macOS, WSL2) | Dự trù; hiện chỉ Windows native (ADR-022). Chỉ giữ `shiro/platform/posix/` | Cần ADR mới; Step 085 (Terminal-Bench) đang bị chặn vì điểm này |
+| CLI | Dự trù cho tương lai; giai đoạn hiện tại chỉ HTTP API (ADR-022). Chỉ giữ `python/interfaces/cli/` có README cảnh báo | Cần ADR mới thay ADR-022, rồi thêm Step |
+| Đa nền tảng (Linux, macOS, WSL2) | Dự trù; hiện chỉ Windows native (ADR-022). Chỉ giữ `python/platforms/posix/` | Cần ADR mới; Step 085 (Terminal-Bench) đang bị chặn vì điểm này |
 | IDE extension, ACP | ADR-002, OQ-17 | ADR mới |
 | Autocomplete, nền tảng low-code làm runtime | ADR-021 | ADR mới |
 | Huấn luyện / fine-tune model | overview.md §2 | — |

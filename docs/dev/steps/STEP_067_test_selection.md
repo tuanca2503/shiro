@@ -22,7 +22,7 @@ Kết quả của tập test được chọn so với baseline theo đúng quy t
 ## 3. Tasks
 
 1. Lấy danh sách file thay đổi của job từ diff so với checkpoint đầu tiên (cùng nguồn với gate `scope` của Step 035); file test thay đổi luôn được chọn.
-2. Trong `shiro/evaluation/selection.py`, định nghĩa `TestMapper` (dùng Protocol của Step 062 nếu đã có trong `shiro/contracts`) và ba hiện thực:
+2. Trong `python/evaluation/selection.py`, định nghĩa `TestMapper` (dùng Protocol của Step 062 nếu đã có trong `python/contracts`) và ba hiện thực:
    - `CodeIntelMapper`: gọi `related_tests` của `code_intel` khi có.
    - `NamingMapper`: quy ước tên theo stack. Python: `pkg/mod.py` ↔ `tests/**/test_mod.py`, `mod_test.py`. C#: `Foo.cs` ↔ `FooTests.cs` / `FooTest.cs` trong project `*.Tests`, chọn ở mức project khi chỉ khớp được project. PL/SQL Oracle (chỉ khi Step 053 có runner chạy được từng package test, ví dụ utPLSQL `[ĐỀ XUẤT]`): package `ORDERS_PKG` ↔ package test `UT_ORDERS_PKG` / `TEST_ORDERS_PKG`, so sánh không phân biệt hoa thường.
    - `ImportGraphMapper`: Python dùng `ast` của stdlib (không thêm dependency); C# dùng tham chiếu project trong `.csproj` để chọn project test phụ thuộc project bị đổi. PL/SQL không có mapper này (phụ thuộc giữa package nằm trong database, không đọc được từ file một cách tin cậy).
@@ -32,7 +32,7 @@ Kết quả của tập test được chọn so với baseline theo đúng quy t
 6. Gate cuối hai tầng: khi job có `tests_selected` và tập chọn pass, chạy tiếp bộ đầy đủ một lần trước khi kết luận Verdict `pass` — `evaluation.tests_selected.final = full` (mặc định) `[ĐỀ XUẤT]`. `final = selected_only` dùng cho bộ test quá lớn, ghi rõ trong evidence. Bộ đầy đủ fail → Verdict `fail`, phản hồi về agent như mọi lần verify; lần verify tiếp theo vẫn dùng tập chọn (cộng các test vừa fail).
 7. Bỏ sót: bộ đầy đủ phát hiện regression ở test không có trong tập chọn → ghi `selection.missed[]` trong evidence của `verdict_recorded`; bổ sung các test đó vào tập chọn của các lần sau trong job.
 8. Evidence của mỗi lần verify có `selection{strategy, selected, total, fallback_full, reasons_ref, missed[]}` và thời gian chạy của tập chọn và bộ đầy đủ.
-9. Mở rộng `shiro/runtime/metrics.py` (Step 044): thời gian test tiết kiệm = tổng thời gian ước tính nếu mọi lần verify chạy bộ đầy đủ (theo thời gian của lần chạy đầy đủ gần nhất) trừ thời gian thực; tỷ lệ bỏ sót = số lần verify có `missed[]` khác rỗng chia cho số lần tập chọn pass rồi chạy bộ đầy đủ.
+9. Mở rộng `python/runtime/metrics.py` (Step 044): thời gian test tiết kiệm = tổng thời gian ước tính nếu mọi lần verify chạy bộ đầy đủ (theo thời gian của lần chạy đầy đủ gần nhất) trừ thời gian thực; tỷ lệ bỏ sót = số lần verify có `missed[]` khác rỗng chia cho số lần tập chọn pass rồi chạy bộ đầy đủ.
 10. Cập nhật evaluation-engine.md §4.2 với ngữ nghĩa hai tầng và cấu hình `final`.
 11. Viết test theo mục 8.
 
@@ -83,17 +83,17 @@ def select_tests(changed_files: Sequence[str], mappers: Sequence[TestMapper],
 
 **Quyết định cần có:** ADR đóng OQ-07 (Step 062); ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python); cấu hình `final` `[ĐỀ XUẤT]`.
 
-**Công cụ / môi trường:** Windows; dự án mẫu theo stack trong `tests/fixtures/projects/`; SDK .NET và Python để chạy integration test; Oracle Database cho test PL/SQL nếu Step 053 có runner PL/SQL (test đó đánh dấu riêng, bỏ qua khi không có database).
+**Công cụ / môi trường:** Windows; dự án mẫu theo stack trong `python/tests/fixtures/projects/`; SDK .NET và Python để chạy integration test; Oracle Database cho test PL/SQL nếu Step 053 có runner PL/SQL (test đó đánh dấu riêng, bỏ qua khi không có database).
 
 ## 6. Expected Deliverables
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/evaluation/selection.py` | `Selection`, `select_tests`, ba mapper, gate `tests_selected` |
-| Module | `shiro/runtime/metrics.py` (cập nhật) | Thời gian tiết kiệm, tỷ lệ bỏ sót |
-| Test | `tests/unit/evaluation/test_selection.py` | Unit test |
-| Test | `tests/integration/evaluation/test_selection_projects.py` | Dự án mẫu thật, gate cuối hai tầng |
-| Fixture | `tests/fixtures/projects/<stack>/` (bổ sung) | Bảng file → test kỳ vọng; trường hợp bỏ sót cố ý |
+| Module | `python/evaluation/selection.py` | `Selection`, `select_tests`, ba mapper, gate `tests_selected` |
+| Module | `python/runtime/metrics.py` (cập nhật) | Thời gian tiết kiệm, tỷ lệ bỏ sót |
+| Test | `python/tests/unit/evaluation/test_selection.py` | Unit test |
+| Test | `python/tests/integration/evaluation/test_selection_projects.py` | Dự án mẫu thật, gate cuối hai tầng |
+| Fixture | `python/tests/fixtures/projects/<stack>/` (bổ sung) | Bảng file → test kỳ vọng; trường hợp bỏ sót cố ý |
 | Tài liệu | `docs/architecture/evaluation-engine.md` | Ngữ nghĩa `tests_selected` và gate cuối |
 
 ## 7. Acceptance Criteria
@@ -105,13 +105,13 @@ def select_tests(changed_files: Sequence[str], mappers: Sequence[TestMapper],
 - [ ] AC5. Fixture có regression cố ý ở test ngoài tập chọn: tập chọn pass, bộ đầy đủ cho `fail{regression}`, `selection.missed` chứa id test đó; lần verify sau có test đó trong tập chọn.
 - [ ] AC6. 5 000 test được chọn: không lệnh nào vượt giới hạn độ dài dòng lệnh (kiểm độ dài từng lệnh); vượt số lần chia cho phép → chạy bộ đầy đủ.
 - [ ] AC7. Thời gian tiết kiệm và tỷ lệ bỏ sót tính trên event log fixture bằng giá trị kỳ vọng.
-- [ ] AC8. `python -m pytest tests/unit/evaluation tests/integration/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/evaluation` không import `shiro/tools/builtin`).
+- [ ] AC8. `python -m pytest python/tests/unit/evaluation python/tests/integration/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/evaluation` không import `python/tools/builtin`).
 
 ## 8. Testing
 
 - **Unit:** từng mapper theo bảng; hợp nguồn và lý do; `fallback_full`; chia dòng lệnh; tính chỉ số trên log fixture.
 - **Integration:** dự án mẫu .NET và Python trên Windows: chạy gate hai tầng, trường hợp bỏ sót cố ý.
-- **Lệnh:** `python -m pytest tests/unit/evaluation tests/integration/evaluation -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/evaluation python/tests/integration/evaluation -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** trên một repo thật của eval, so tổng thời gian test của một job có và không có `tests_selected`.
 
 ## 9. Status

@@ -56,7 +56,7 @@ Nơi đặt: một repo riêng (đề xuất tên `shiro-tools-sample`), hoặc 
    - Kịch bản thật (`@pytest.mark.live`): provider thật từ cấu hình, yêu cầu "liệt kê các project trong solution"; ghi event log đã redact; kỳ vọng model tìm và gọi `dotnet_inspect.list_projects`.
 9. Viết `docs/guides/plugin-authoring.md` trong repo lõi với các mục: (1) loại plugin và khi nào dùng loại nào (từ ranh giới của Step 046); (2) cấu trúc thư mục và manifest, bảng trường; (3) effects và cách Permission Gate dùng chúng, hậu quả khi khai sai; (4) JSON Schema 2020-12 và cách viết `summary` (≤120, là bộ định tuyến)/`description`; (5) ví dụ và kết quả mong đợi; (6) chạy conformance, ý nghĩa mã C1–C14; (7) plugin MCP: stdio, stderr, `${plugin_dir}`, `env_allowlist` (key provider và token của HTTP API không bao giờ được truyền cho server), effects mặc định `exec`, mô tả là dữ liệu không tin cậy, server tự chịu trách nhiệm không đọc file bí mật; (8) plugin Python: `describe`/`invoke`, chỉ dùng `ctx`; (9) tin cậy theo ADR OQ-15: đặt plugin ở đâu, bản ghim, cảnh báo khi đổi; (10) version `shiro_api`; (11) bộ test chọn tool cho group mới (định dạng của Step 057); (12) xử lý sự cố theo lý do `plugin_failed`. Dùng plugin mẫu làm ví dụ xuyên suốt.
 10. Thêm `docs/guides/` vào cây thư mục trong [docs/README.md](../../README.md) và ghi chú ở overview §10 theo ISSUES I-06.
-11. Kiểm diff của repo lõi: `git diff --stat <base>..HEAD -- shiro tests pyproject.toml requirements.txt requirements-dev.txt` phải rỗng; chỉ `docs/` thay đổi. Ghi output vào bằng chứng.
+11. Kiểm diff của repo lõi: `git diff --stat <base>..HEAD -- python` phải rỗng; chỉ `docs/` thay đổi. Ghi output vào bằng chứng.
 12. Bỏ thư mục mẫu khỏi `plugins.dirs`, mở session mới, xác nhận group không còn và không còn process nào của server.
 
 ## 4. Technical Requirements
@@ -126,7 +126,7 @@ tools:
 - [ ] AC3. `python -m shiro.tools.conformance <thư mục mẫu>` trả exit code 0; `conformance-report.json` không có kết quả `fail`; C7, C8 pass cho cả 3 tool.
 - [ ] AC4. Kịch bản e2e tất định pass: `tool_call` trả đúng danh sách project của `fixtures/SampleSolution`; sau khi session đóng, không còn PID nào của server.
 - [ ] AC5. Kịch bản `live` chạy ≥1 lần: event log (đã redact) cho thấy model gọi `dotnet_inspect.list_projects` (trực tiếp sau khám phá hoặc qua `tool_search`) và nhận `ToolResult` `ok: true`.
-- [ ] AC6. `git diff --stat <base>..HEAD -- shiro tests pyproject.toml requirements.txt requirements-dev.txt` trong repo lõi không in dòng nào; output được ghi trong bằng chứng.
+- [ ] AC6. `git diff --stat <base>..HEAD -- python` trong repo lõi không in dòng nào; output được ghi trong bằng chứng.
 - [ ] AC7. `docs/guides/plugin-authoring.md` có đủ 12 mục ở Task 9; mọi link trong file hợp lệ (script kiểm tài liệu của Step 015).
 - [ ] AC8. Bỏ thư mục khỏi `plugins.dirs` → session mới không có `dotnet_inspect` trong `tool_groups` và không spawn process nào của server.
 

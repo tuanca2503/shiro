@@ -29,7 +29,7 @@ Lựa chọn phụ thuộc stack: grammar tree-sitter và LSP server khác nhau 
 1. Đọc ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python). Cùng chủ dự án chọn 1–2 repo nội bộ cho mỗi stack làm đối tượng đo; ghi kích thước (số file, LOC theo ngôn ngữ), không chép code vào báo cáo.
 2. Đọc nguồn, ghi version và ngày: Aider repo map ([landscape](../../research/landscape.md) §4, aider.chat/docs/repomap), Claude Code (tìm kiếm và nén context theo tài liệu công khai), Codex (quản lý context window, [reference-systems](../../research/reference-systems.md) §1), OpenHands condenser, OpenCode (client/server, tích hợp LSP), arXiv 2609.20804 (context management, reference-systems §3).
 3. Lập bảng 4 phương án × tiêu chí, cho từng stack của ADR-027 (với PL/SQL, ghi rõ có grammar tree-sitter và LSP server dùng được trên Windows hay không; nếu không có, nêu phương án thay thế): dependency cụ thể trên Windows (ví dụ wheel tree-sitter và grammar của từng ngôn ngữ; LSP server ngoài và runtime nó cần như .NET hay Node); số gói kéo theo theo ADR-019; có wheel `win_amd64` cho version Python của dự án không ([ISSUES I-17](../ISSUES.md#i-17)); chi phí token; độ trễ dựng và truy vấn; độ chính xác cho câu hỏi định vị code; chi phí bảo trì.
-4. Đo trên repo ở Task 1 bằng prototype tạm ngoài `shiro/` (cài gói đang đánh giá trong venv tạm; xoá prototype sau khi đo, ghi hash commit nếu đã commit):
+4. Đo trên repo ở Task 1 bằng prototype tạm ngoài `python/` (cài gói đang đánh giá trong venv tạm; xoá prototype sau khi đo, ghi hash commit nếu đã commit):
    - Thời gian dựng repo map; số token của repo map ở ngân sách 1k, 2k và 4k token.
    - Thời gian grep một mẫu điển hình, có và không có ripgrep.
    - ≥10 câu hỏi định vị code `[ĐỀ XUẤT]` tự soạn cho mỗi repo (đáp án là file hoặc symbol): tỷ lệ đáp án nằm trong top-k kết quả của từng phương án. Phép đo này không cần gọi model.
@@ -46,7 +46,7 @@ Lựa chọn phụ thuộc stack: grammar tree-sitter và LSP server khác nhau 
 **Ràng buộc:**
 - Chỉ gửi code nội bộ tới provider mà chủ dự án chọn cho việc đo (ADR-023: người dùng chọn provider); ưu tiên tokenizer chạy cục bộ.
 - Prototype bỏ qua file khớp mẫu bí mật khi dựng repo map, index và grep ([security](../../architecture/security.md) §4.5).
-- Prototype ngoài `shiro/`; chỉ cài gói trong venv tạm; không thêm vào `requirements*.txt`.
+- Prototype ngoài `python/`; chỉ cài gói trong venv tạm; không thêm vào `python/requirements*.txt`.
 - Khuyến nghị giữ các nguyên tắc ở context-and-memory §4.3: L0–L3 giữ nguyên khi nén; nén do runtime kích hoạt, không phải skill (ADR-016). Muốn đổi nguyên tắc nào thì ghi `[ĐỀ XUẤT]` kèm lý do.
 
 **Bảo mật:**
@@ -78,7 +78,7 @@ Lựa chọn phụ thuộc stack: grammar tree-sitter và LSP server khác nhau 
 - [ ] AC4. Mục nén context so sánh tóm tắt có cấu trúc và handoff ở ≥3 hệ thống tham chiếu, có đề xuất cho OQ-24.
 - [ ] AC5. Có khuyến nghị riêng cho Step 060 và Step 062; mỗi khuyến nghị nêu chỉ số, tập task và cách so sánh.
 - [ ] AC6. Dòng OQ-07 và OQ-24 trong open-questions.md trỏ tới báo cáo; hai dòng này không có "**Đã chốt**".
-- [ ] AC7. Ở HEAD không còn prototype đo; `shiro/` và `requirements*.txt` không đổi; báo cáo không chứa đoạn code nội bộ; báo cáo ghi provider nào đã nhận code khi đo (hoặc "không gửi") và xác nhận prototype bỏ qua file bí mật.
+- [ ] AC7. Ở HEAD không còn prototype đo; `python/` và `python/requirements*.txt` không đổi; báo cáo không chứa đoạn code nội bộ; báo cáo ghi provider nào đã nhận code khi đo (hoặc "không gửi") và xác nhận prototype bỏ qua file bí mật.
 
 ## 8. Testing
 

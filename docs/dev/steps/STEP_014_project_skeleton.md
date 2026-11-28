@@ -9,6 +9,8 @@ Repo có khung package `shiro/` đúng bố cục [overview](../../architecture/
 
 ## 2. Description
 
+**Cập nhật sau khi hoàn tất (ADR-030, 2026-11-28):** chủ dự án chuyển khung vào `python/` theo bố cục phẳng: thư mục `python/` chính là package `shiro`, tên import giữ nguyên nhờ khai `package-dir` cho setuptools. `platform/` đổi thành `platforms/`, `tests/test_skeleton.py` bị bỏ, Python dùng lâu dài là 3.15. Đường dẫn và nội dung trong file này là hiện trạng tại commit ba6fac9; bố cục hiện tại ở [overview](../../architecture/overview.md) §10.
+
 Step được làm sớm, trước khi Phase 1 đóng, theo yêu cầu của chủ dự án ngày 2026-11-28 ([ISSUES I-03](../ISSUES.md#i-03)). Đây là ngoại lệ có chủ đích: các Step P2 khác vẫn chờ cổng [Step 013](STEP_013_phase1_exit_review.md).
 
 Khung chỉ có cấu trúc, không có logic nghiệp vụ. Mỗi thành phần kiến trúc có một subpackage, `__init__.py` chỉ chứa docstring trỏ tới tài liệu thành phần. Hai thư mục dự trù theo ADR-022 (`shiro/interfaces/cli/`, `shiro/platform/posix/`) chỉ có `README.md` cảnh báo và không có `__init__.py`, nên không import được. Công cụ phát triển chọn theo ADR-019 và [testing/strategy](../../testing/strategy.md) §8: pytest (test runner) và ruff (lint + format). Hash trong requirements chỉ gồm wheel Windows x64 hoặc wheel thuần Python, vì giai đoạn hiện tại chỉ hỗ trợ Windows.
@@ -61,7 +63,7 @@ Khung chỉ có cấu trúc, không có logic nghiệp vụ. Mỗi thành phần
 
 **Quyết định cần có:** Không có. Áp dụng ADR-019 và ADR-022. Tên package `shiro` và thư mục `~/.shiro/` đã được xác nhận bằng ADR-029 (đóng OQ-18, 2026-11-28), nên khung giữ nguyên tên.
 
-**Công cụ / môi trường:** Windows 10, Python 3.12.0 trong `.venv` tại thời điểm làm. Hiện `.venv` đã hỏng ([ISSUES I-17](../ISSUES.md#i-17)), xem mục 9.
+**Công cụ / môi trường:** Windows 10, Python 3.12.0 trong `.venv` tại thời điểm làm. Sau đó chủ dự án chọn Python 3.15 và dựng `python/.venv` (ADR-030, đóng [ISSUES I-17](../ISSUES.md#i-17)).
 
 ## 6. Expected Deliverables
 
@@ -90,16 +92,17 @@ Khung chỉ có cấu trúc, không có logic nghiệp vụ. Mỗi thành phần
 
 - **Unit:** `tests/test_skeleton.py`: 16 trường hợp import và 2 trường hợp thư mục dự trù.
 - **Lệnh:** `python -m pip install --require-hashes -r requirements-dev.txt`; `python -m pytest`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra lại:** sau khi dựng lại `.venv` bằng version Python đã chốt ([ISSUES I-17](../ISSUES.md#i-17), Step 015), chạy lại bốn lệnh trên và thêm một dòng nhật ký ở mục 9 kèm kết quả.
+- **Kiểm tra lại:** không còn áp dụng, vì test khung đã bị bỏ theo ADR-030. Kiểm tra môi trường mới (cài editable trong `python/.venv`) thuộc [Step 015](STEP_015_ci_and_checks.md).
 
 ## 9. Status
 
 **Trạng thái:** COMPLETED
 
-**Bằng chứng:** Commit ba6fac9 (2026-11-28). Kiểm lại 2026-11-28: `python -m pytest` → 18 passed; `ruff check .` → All checks passed; `ruff format --check .` → sạch; `pip install --require-hashes -r requirements-dev.txt` thành công. Ghi chú môi trường: bằng chứng được ghi trước 11:03 ngày 2026-11-28; sau thời điểm đó `.venv` bị hỏng (Python 3.12 có vẻ đã bị gỡ — [ISSUES I-17](../ISSUES.md#i-17)). Trạng thái COMPLETED vẫn đúng vì sản phẩm của Step là file trong repo; khi dựng lại `.venv` cần chạy lại các lệnh kiểm tra và thêm dòng nhật ký.
+**Bằng chứng:** Commit ba6fac9 (2026-11-28). Kiểm lại 2026-11-28: `python -m pytest` → 18 passed; `ruff check .` → All checks passed; `ruff format --check .` → sạch; `pip install --require-hashes -r requirements-dev.txt` thành công. Ghi chú môi trường: bằng chứng được ghi trước 11:03 ngày 2026-11-28; sau thời điểm đó `.venv` bị hỏng (Python 3.12 có vẻ đã bị gỡ — [ISSUES I-17](../ISSUES.md#i-17)). Trạng thái COMPLETED vẫn đúng vì sản phẩm của Step là file trong repo. Sau đó bố cục đổi theo ADR-030 và test khung bị bỏ (dòng nhật ký cuối).
 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | COMPLETED | Làm trước cổng Step 013 theo yêu cầu chủ dự án ([ISSUES I-03](../ISSUES.md#i-03)). Commit ba6fac9; `python -m pytest` → 18 passed; `ruff check .` → All checks passed; `ruff format --check .` → sạch; cài `--require-hashes` thành công |
 | 2026-11-28 | COMPLETED | Tạo file Step ghi lại hiện trạng. Sau 11:03 `.venv` hỏng ([ISSUES I-17](../ISSUES.md#i-17)); trạng thái giữ nguyên, chờ chạy lại kiểm tra khi dựng lại `.venv` |
 | 2026-11-28 | COMPLETED | Theo ADR-025 (cấu hình và state ở `~/.shiro/`): sửa chú thích mục state trong `.gitignore`; dòng `.shiro/sessions/` giữ lại để phòng hờ, AC6 vẫn đúng |
+| 2026-11-28 | COMPLETED | ADR-030: chủ dự án chuyển khung vào `python/` (bố cục phẳng), bỏ `tests/test_skeleton.py`, chọn Python 3.15; `platform/` đổi thành `platforms/`, `python/pyproject.toml` khai `package-dir = {"shiro" = "."}`. Kiểm lại trong venv tạm (Python 3.14 có sẵn setuptools 80.9.0, không tải gói): cài editable → `import shiro` trỏ vào `python/__init__.py`, module chuẩn `platform` không bị che; wheel có đủ 16 package. AC1, AC2, AC7 là bằng chứng tại ba6fac9, không chạy lại được vì test đã bỏ |

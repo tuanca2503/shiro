@@ -27,7 +27,7 @@ Phân loại Important: thiếu adapter này agent vẫn chạy với hai adapte
 
 ## 3. Tasks
 
-1. `shiro/providers/gemini.py`: `GeminiAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "gemini"`, `base_url` là `https://`. URL `<base_url>/models/<model>:generateContent` và `<base_url>/models/<model>:streamGenerateContent?alt=sse`. Header `x-goog-api-key`.
+1. `python/providers/gemini.py`: `GeminiAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "gemini"`, `base_url` là `https://`. URL `<base_url>/models/<model>:generateContent` và `<base_url>/models/<model>:streamGenerateContent?alt=sse`. Header `x-goog-api-key`.
 2. Request:
    - Message `system` → `systemInstruction: {"parts": [{"text": ...}]}`.
    - `user` → `{"role": "user", "parts": [{"text"} | {"inlineData": {"mimeType", "data"}}]}`; `assistant` → `{"role": "model", "parts": [{"text"} | {"functionCall": {"name", "args"}}]}`.
@@ -44,8 +44,8 @@ Phân loại Important: thiếu adapter này agent vẫn chạy với hai adapte
 6. Usage: `promptTokenCount` → `input`; `cachedContentTokenCount` → `cache_read` (vắng → 0); `candidatesTokenCount` cộng `thoughtsTokenCount` (nếu có, vì được tính tiền như output — kiểm tài liệu lúc làm) → `output`; `cache_write` = 0.
 7. Stream: mỗi event SSE `data:` là một `GenerateContentResponse` từng phần; nối text theo thứ tự; `functionCall` thường đến trọn trong một chunk; usage ở chunk cuối.
 8. `normalize_error`: 429 / `RESOURCE_EXHAUSTED` → `rate_limit`, `retry_after` đọc từ `RetryInfo.retryDelay` (dạng `"12s"`) trong `error.details` nếu không có header; 503 / `UNAVAILABLE` → `overloaded`; 500 / `INTERNAL` → `server`; 401, 403 / `UNAUTHENTICATED`, `PERMISSION_DENIED` → `auth`; 400 / `INVALID_ARGUMENT` có message vượt giới hạn token → `context_overflow`, còn lại → `invalid_request`; 404 → `invalid_request`.
-9. Cassette trong `tests/fixtures/providers/gemini/`: `text`, `function_call_1`, `function_call_parallel_2`, `malformed_function_call`, `max_tokens`, `safety_blocked`, `rate_limit_429`, `auth_401`, cùng bản stream của `text` và `function_call_1`. Kịch bản khó tạo từ model thật viết tay, có `"synthetic": true`.
-10. Test chuyển schema tự phát hiện: tham số hoá theo mọi file `*.json` dưới `shiro/tools/builtin/**/` và `tests/fixtures/providers/gemini/schemas/`. Tool lõi ([Step 032](STEP_032_tools_operating_system.md)–[034](STEP_034_tools_shell_run.md)) được làm sau Step này, nên ở thời điểm làm Step này thư mục fixture có ít nhất 6 schema đại diện (đọc theo dải dòng, ghi file, sửa file theo định dạng tạm của Step 005, liệt kê thư mục, grep, chạy lệnh); khi Step 032–034 thêm schema thật, test tự bao phủ chúng mà không sửa code test.
+9. Cassette trong `python/tests/fixtures/providers/gemini/`: `text`, `function_call_1`, `function_call_parallel_2`, `malformed_function_call`, `max_tokens`, `safety_blocked`, `rate_limit_429`, `auth_401`, cùng bản stream của `text` và `function_call_1`. Kịch bản khó tạo từ model thật viết tay, có `"synthetic": true`.
+10. Test chuyển schema tự phát hiện: tham số hoá theo mọi file `*.json` dưới `python/tools/builtin/**/` và `python/tests/fixtures/providers/gemini/schemas/`. Tool lõi ([Step 032](STEP_032_tools_operating_system.md)–[034](STEP_034_tools_shell_run.md)) được làm sau Step này, nên ở thời điểm làm Step này thư mục fixture có ít nhất 6 schema đại diện (đọc theo dải dòng, ghi file, sửa file theo định dạng tạm của Step 005, liệt kê thư mục, grep, chạy lệnh); khi Step 032–034 thêm schema thật, test tự bao phủ chúng mà không sửa code test.
 11. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -92,27 +92,27 @@ def to_gemini_schema(schema: Mapping[str, Any], *, tool: str) -> dict[str, Any]:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/gemini.py` | Adapter, `to_gemini_schema`, stream, phân loại lỗi |
-| Fixture | `tests/fixtures/providers/gemini/`, `.../gemini/schemas/` | Cassette; schema đại diện |
-| Test | `tests/unit/providers/test_gemini.py`, `test_gemini_schema.py` | Replay, chuyển đổi, chuyển schema tự phát hiện |
-| Test | `tests/integration/providers/test_gemini_live.py` | Ghi cassette, đánh dấu `live` |
+| Module | `python/providers/gemini.py` | Adapter, `to_gemini_schema`, stream, phân loại lỗi |
+| Fixture | `python/tests/fixtures/providers/gemini/`, `.../gemini/schemas/` | Cassette; schema đại diện |
+| Test | `python/tests/unit/providers/test_gemini.py`, `test_gemini_schema.py` | Replay, chuyển đổi, chuyển schema tự phát hiện |
+| Test | `python/tests/integration/providers/test_gemini_live.py` | Ghi cassette, đánh dấu `live` |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. Bảng ít nhất 15 trường hợp `to_gemini_schema`: `const` → `enum`; kiểu hợp với `null` → `nullable`; `$ref` cục bộ được inline; `$ref` đệ quy → `SchemaConversionError` có `pointer`; `not` → lỗi; `additionalProperties` và `$schema` bị bỏ; schema lồng 3 cấp giữ nguyên `required` và `enum`.
-- [ ] AC2. Test tự phát hiện chạy trên mọi schema dưới `shiro/tools/builtin/**/` và `tests/fixtures/providers/gemini/schemas/` (≥6 schema tại thời điểm làm Step này): tất cả chuyển được, hoặc nằm trong danh sách lỗi mong đợi có ghi lý do.
+- [ ] AC2. Test tự phát hiện chạy trên mọi schema dưới `python/tools/builtin/**/` và `python/tests/fixtures/providers/gemini/schemas/` (≥6 schema tại thời điểm làm Step này): tất cả chuyển được, hoặc nằm trong danh sách lỗi mong đợi có ghi lý do.
 - [ ] AC3. Replay: `text` → `TextBlock`, `end_turn`; `function_call_1` → `ToolCallBlock` tên đã giải mã, `tool_use`; `function_call_parallel_2` → 2 block, id khác nhau; `malformed_function_call` → `error`, `stop_detail="malformed_function_call"`; `max_tokens` → `max_tokens`; `safety_blocked` → `error` với `stop_detail` có danh mục safety; `rate_limit_429` → `rate_limit` với `retry_after` đọc từ `retryDelay`; `auth_401` → `auth`.
 - [ ] AC4. Response có `promptTokenCount=1500`, `cachedContentTokenCount=1000`, `candidatesTokenCount=40` → `Usage(input=1500, output=40, cache_read=1000, cache_write=0)`.
 - [ ] AC5. Request: key chỉ nằm ở header `x-goog-api-key`; không URL nào trong cassette chứa `key=`; `functionResponse.name` của một tool result bằng tên của tool call cùng `call_id` trong lịch sử.
 - [ ] AC6. Bản stream của `text` và `function_call_1` cho `collect_stream` bằng non-stream.
-- [ ] AC7. `python -m pytest tests/unit/providers/test_gemini.py tests/unit/providers/test_gemini_schema.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC7. `python -m pytest python/tests/unit/providers/test_gemini.py python/tests/unit/providers/test_gemini_schema.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** chuyển đổi message và part (bảng); tra tên function theo `call_id`; id tất định cho function call; `to_gemini_schema` (AC1, AC2); `finishReason`; usage; phân loại lỗi và `retryDelay`.
 - **Replay:** cassette ở Task 9 với fixture chặn mạng.
 - **Live (thủ công, `@pytest.mark.live`):** ghi cassette; kiểm schema thật của tool lõi được API chấp nhận khi Step 032–034 xong.
-- **Lệnh:** `python -m pytest tests/unit/providers/test_gemini.py tests/unit/providers/test_gemini_schema.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers/test_gemini.py python/tests/unit/providers/test_gemini_schema.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

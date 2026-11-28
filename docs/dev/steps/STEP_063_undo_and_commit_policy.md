@@ -51,10 +51,10 @@ Push không có tool riêng (tool-system §4.6); agent chỉ push được qua `
 
 **`git.commit` và push:**
 
-9. Trong `shiro/tools/builtin/git/`, hiện thực `git.commit(message, paths?)`, effects `[write]`, chạy qua runner (Step 028). Trước khi commit, tool tự kiểm lại chính sách (phòng thủ nhiều lớp, quyết định vẫn do Gate): nhánh hiện tại phải là nhánh riêng của job khi bảng yêu cầu; chỉ stage và commit file đã đổi nằm trong `scope.write` của job; message có giới hạn độ dài; author/committer lấy từ cấu hình.
+9. Trong `python/tools/builtin/git/`, hiện thực `git.commit(message, paths?)`, effects `[write]`, chạy qua runner (Step 028). Trước khi commit, tool tự kiểm lại chính sách (phòng thủ nhiều lớp, quyết định vẫn do Gate): nhánh hiện tại phải là nhánh riêng của job khi bảng yêu cầu; chỉ stage và commit file đã đổi nằm trong `scope.write` của job; message có giới hạn độ dài; author/committer lấy từ cấu hình.
 10. Hook git của repo là code của repo, tức dữ liệu không tin cậy với agent. `git.commit` chạy với hook bị tắt (`-c core.hooksPath=<thư mục rỗng do Shiro tạo>`) `[ĐỀ XUẤT]`; nếu người dùng muốn kiểm như hook, khai báo thành gate. Phương án thay thế là coi commit có effects `exec`; hai phương án đã gom ở [ISSUES I-23](../ISSUES.md#i-23). Ghi lựa chọn cuối trong ADR.
 11. Thêm luật vào Permission Gate (Step 030) để bảng chính sách được áp ở Gate: `git.commit` theo loại workspace của job (nhánh riêng hay cây làm việc chính) và chế độ tự chủ.
-12. Thêm mẫu lệnh push vào `shiro/security/patterns.py`: mọi lời gọi `git ... push` qua `shell.run` (kể cả `git -C <dir> push`, `--force`, `--force-with-lease`, `--mirror`, `--delete`, refspec `:branch`) được coi là effects `network`; `--force`, `--mirror`, `--delete` thêm `destructive`. Quyết định là `ask` hoặc `deny` theo ADR ở mọi chế độ, và luật "duyệt cho cả phiên" không áp cho push `[ĐỀ XUẤT]`. Ghi giới hạn heuristic (alias git, script bọc) như security §10.
+12. Thêm mẫu lệnh push vào `python/security/patterns.py`: mọi lời gọi `git ... push` qua `shell.run` (kể cả `git -C <dir> push`, `--force`, `--force-with-lease`, `--mirror`, `--delete`, refspec `:branch`) được coi là effects `network`; `--force`, `--mirror`, `--delete` thêm `destructive`. Quyết định là `ask` hoặc `deny` theo ADR ở mọi chế độ, và luật "duyệt cho cả phiên" không áp cho push `[ĐỀ XUẤT]`. Ghi giới hạn heuristic (alias git, script bọc) như security §10.
 13. Cập nhật http-api.md (endpoint, mã lỗi, ví dụ) và tool-system.md §4.6 (`git.commit`).
 14. Viết test theo mục 8, gồm e2e qua HTTP.
 
@@ -111,17 +111,17 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/` (cập nhật) | `list_checkpoints`, `restore_checkpoint` |
-| Module | `shiro/interfaces/http/` (cập nhật) | Endpoint checkpoint |
-| Tool | `shiro/tools/builtin/git/` (cập nhật) | `git.commit` |
-| Module | `shiro/security/gate.py`, `patterns.py` (cập nhật) | Luật commit, mẫu push |
-| Test | `tests/unit/security/test_git_policy.py`, `tests/integration/execution/test_restore.py`, `tests/e2e/test_checkpoint_api.py` | Bảng chính sách, khôi phục, e2e |
+| Module | `python/runtime/` (cập nhật) | `list_checkpoints`, `restore_checkpoint` |
+| Module | `python/interfaces/http/` (cập nhật) | Endpoint checkpoint |
+| Tool | `python/tools/builtin/git/` (cập nhật) | `git.commit` |
+| Module | `python/security/gate.py`, `patterns.py` (cập nhật) | Luật commit, mẫu push |
+| Test | `python/tests/unit/security/test_git_policy.py`, `python/tests/integration/execution/test_restore.py`, `python/tests/e2e/test_checkpoint_api.py` | Bảng chính sách, khôi phục, e2e |
 | Tài liệu | ADR mới; `docs/open-questions.md`; `execution-engine.md` §4.3; `security.md`; `docs/design/http-api.md`; `docs/dev/ISSUES.md` (I-11) | Chốt OQ-22, endpoint mới |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. ADR đóng OQ-22 tồn tại, có cách hiểu I-11 đã chọn và bảng chính sách; dòng OQ-22 trong open-questions.md và I-11 trong ISSUES.md trỏ tới ADR.
-- [ ] AC2. Mỗi dòng của bảng chính sách trong ADR có ít nhất một test ở `tests/unit/security/test_git_policy.py` cho đúng quyết định của Gate.
+- [ ] AC2. Mỗi dòng của bảng chính sách trong ADR có ít nhất một test ở `python/tests/unit/security/test_git_policy.py` cho đúng quyết định của Gate.
 - [ ] AC3. Job cấp 0 ở chế độ `auto` gọi `git.commit` → `permission_denied`; `git rev-parse HEAD`, `git status --porcelain` và danh sách ref nhánh trước và sau giống hệt.
 - [ ] AC4. `shell.run` với `git push`, `git push origin main`, `git -C . push --force`, `git push --mirror`, `git push origin :main` → Gate trả `ask` hoặc `deny` (không bao giờ `allow`) ở cả ba chế độ, kể cả khi phiên đã có luật allow cho `git *`.
 - [ ] AC5. `GET .../checkpoints` sau một job có 2 checkpoint trả đúng 2 mục với đủ trường; thiếu hoặc sai token → 401; `Origin` lạ hoặc `Host` sai → 403; `checkpoint_id` của session khác hoặc `refs/heads/main` → 404.
@@ -129,15 +129,15 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 - [ ] AC7. Khôi phục khi session có job `running` → 409, workspace không đổi (so hash).
 - [ ] AC8. Sau toàn bộ kịch bản e2e, `git for-each-ref refs/heads refs/tags` không đổi; mọi ref mới đều nằm dưới `refs/shiro/checkpoints/`.
 - [ ] AC9. `git.commit` trên nhánh riêng giả lập (fixture) chỉ commit file trong `scope.write`; hook `pre-commit` của repo fixture (ghi một file đánh dấu) không chạy.
-- [ ] AC10. http-api.md có hai endpoint mới kèm mã lỗi 401/403/404/409 và ghi chú rủi ro còn lại của I-21; test e2e trong `tests/e2e/test_checkpoint_api.py` pass.
-- [ ] AC11. `python -m pytest tests/unit/security tests/unit/tools/git tests/integration/execution tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. http-api.md có hai endpoint mới kèm mã lỗi 401/403/404/409 và ghi chú rủi ro còn lại của I-21; test e2e trong `python/tests/e2e/test_checkpoint_api.py` pass.
+- [ ] AC11. `python -m pytest python/tests/unit/security python/tests/unit/tools/git python/tests/integration/execution python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bảng chính sách commit/push (chế độ × loại workspace × lệnh); regex `checkpoint_id`; phân tích lệnh push (các biến thể ở AC4).
 - **Integration:** repo git tạm trên Windows: tạo checkpoint, sửa file (gồm CRLF và file mới chưa track), khôi phục, làm lại; `git.commit` trên nhánh riêng với hook giả.
 - **E2E:** qua HTTP với ScriptedProvider: chạy job sửa file → liệt kê checkpoint → khôi phục → kiểm workspace; kiểm token và `Origin`/`Host`.
-- **Lệnh:** `python -m pytest tests/unit/security tests/unit/tools/git tests/integration/execution tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/security python/tests/unit/tools/git python/tests/integration/execution python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** trên một repo thật, chạy một job, khôi phục qua HTTP, rồi xác nhận bằng `git log --all --oneline` và `git status` rằng lịch sử và staging của người dùng không đổi.
 
 ## 9. Status

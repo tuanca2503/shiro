@@ -31,11 +31,11 @@ Kiểm giao nhau giữa hai tập glob theo hướng an toàn `[ĐỀ XUẤT]`: 
 1. Chốt OQ-14 trước khi code:
    - Phương án: giới hạn toàn cục mặc định 2 hoặc 3 (khuyến nghị trong [open-questions](../../open-questions.md)); giới hạn theo provider (mỗi mục trong danh sách provider người dùng cấu hình — ADR-023); giới hạn theo team; cách xử lý `rate_limit` (cooldown theo `retry-after`, hay tạm giảm giới hạn của provider). Rà lại giá trị tạm của `max_active_jobs` do Step 072 đặt ([multi-agent](../../architecture/multi-agent.md) §4.8: giá trị mặc định chốt theo OQ-12 và OQ-14), giữ `global_max ≤ max_active_jobs`.
    - Dữ liệu cần: rate limit thực tế của các provider đang cấu hình (Step 008, Model Registry); số task song song hoá được trong eval (nhãn của Step 011); chi phí ước tính theo số worker; nghiên cứu T10 ([landscape](../../research/landscape.md) §3: khi nào đa tác nhân có lợi hơn chi phí; Claude Code, Cline, Cursor) — T10 được gộp vào quyết định này và quyết định OQ-23 ở Step 083, không có Step riêng ([DEPENDENCIES.md](../DEPENDENCIES.md) §6).
-   - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)), đóng OQ-14 trong open-questions, giá trị mặc định (`global_max`, `per_provider`, `per_team`, `max_active_jobs`) ghi vào `shiro/runtime/defaults/config.<định dạng>`.
-2. Trong `shiro/runtime/scheduler.py`, hiện thực `Scheduler` theo interface ở mục 4. Bộ chạy tuần tự của Step 072 trở thành một cấu hình của scheduler (`global_max = 1`); test của Step 072 giữ nguyên.
+   - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)), đóng OQ-14 trong open-questions, giá trị mặc định (`global_max`, `per_provider`, `per_team`, `max_active_jobs`) ghi vào `python/runtime/defaults/config.<định dạng>`.
+2. Trong `python/runtime/scheduler.py`, hiện thực `Scheduler` theo interface ở mục 4. Bộ chạy tuần tự của Step 072 trở thành một cấu hình của scheduler (`global_max = 1`); test của Step 072 giữ nguyên.
 3. Sẵn sàng và chặn: job `ready` khi mọi `depends_on` đã `succeeded`. Phụ thuộc `failed`, `cancelled`, `escalated` hoặc `blocked` → job chuyển `pending → blocked` với lý do `dependency_failed` và id phụ thuộc. Kết quả của job qua `await_jobs` có `status: blocked` để cha (manager hoặc PM) re-plan bằng cơ chế của Step 058. Sau event `plan_revised`: phụ thuộc đã thoả → `blocked → ready`; task bị bỏ → `cancelled`.
 4. Liên kết TaskGraph `[ĐỀ XUẤT]`: `delegate` nhận thêm trường tuỳ chọn `task` (id task trong TaskGraph đã validate của Step 058). Khi có `task`: `scope.write` của job phải ⊆ tập file sở hữu của task; `depends_on` của job được suy ra từ phụ thuộc của task (job của task phụ thuộc). Vi phạm → `delegate` trả `invalid_arguments`. Cập nhật schema `delegate.json` của Step 072.
-5. Tập file sở hữu: hàm thuần `may_overlap(a, b, files) -> bool` trong `shiro/runtime/ownership.py`:
+5. Tập file sở hữu: hàm thuần `may_overlap(a, b, files) -> bool` trong `python/runtime/ownership.py`:
    - Chuẩn hoá giống Step 072 (dấu `/`, không phân biệt hoa thường).
    - Giao nhau nếu có file trong `files` (danh sách file ở commit đỉnh của nhánh tích hợp) khớp cả hai glob.
    - Với file chưa tồn tại: lấy tiền tố literal của từng glob (phần trước ký tự đại diện đầu tiên, cắt theo ranh giới thư mục); giao nhau nếu tiền tố này là tiền tố thư mục của tiền tố kia (`src/a` không phải tiền tố của `src/ab`). Hai glob literal khác nhau thì không giao.
@@ -115,11 +115,11 @@ def may_overlap(a: Sequence[str], b: Sequence[str], files: Iterable[str]) -> boo
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/scheduler.py` | `Scheduler`, `Limits`, `JobMeta`, trạng thái hàng đợi |
-| Module | `shiro/runtime/ownership.py` | `may_overlap` |
-| Cấu hình | `shiro/runtime/defaults/config.<định dạng>` | Giá trị mặc định theo ADR đóng OQ-14 |
-| Test | `tests/unit/runtime/test_scheduler.py`, `test_ownership.py` | Bảng tình huống và property test |
-| Test | `tests/integration/runtime/test_parallel_jobs.py` | 2–3 job ghi chạy song song thật, có worktree |
+| Module | `python/runtime/scheduler.py` | `Scheduler`, `Limits`, `JobMeta`, trạng thái hàng đợi |
+| Module | `python/runtime/ownership.py` | `may_overlap` |
+| Cấu hình | `python/runtime/defaults/config.<định dạng>` | Giá trị mặc định theo ADR đóng OQ-14 |
+| Test | `python/tests/unit/runtime/test_scheduler.py`, `test_ownership.py` | Bảng tình huống và property test |
+| Test | `python/tests/integration/runtime/test_parallel_jobs.py` | 2–3 job ghi chạy song song thật, có worktree |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-14 |
 | Tài liệu | `docs/architecture/agent-runtime.md` | §4.5 cập nhật |
 
@@ -135,13 +135,13 @@ def may_overlap(a: Sequence[str], b: Sequence[str], files: Iterable[str]) -> boo
 - [ ] AC8. Cây sâu 3 tầng với `global_max = 1` chạy tới khi job gốc ở trạng thái cuối (không deadlock).
 - [ ] AC9. Cùng kịch bản chạy 100 lần với `Clock` giả cho cùng chuỗi id trả về từ `tick()`.
 - [ ] AC10. Test của Step 072 vẫn pass với `global_max = 1`.
-- [ ] AC11. `python -m pytest tests/unit/runtime tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC11. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bảng tình huống DAG; `may_overlap` bằng bảng và property test; ba mức giới hạn; cooldown; nhả và xin lại slot; tính tất định; liên kết TaskGraph.
 - **Integration:** `test_parallel_jobs.py` — repo git tạm, ScriptedProvider cho 3 worker (2 rời nhau, 1 giao với job đầu), kiểm thứ tự chạy qua event log.
-- **Lệnh:** `python -m pytest tests/unit/runtime tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** gọi `status()` qua HTTP API trong lúc chạy kịch bản integration, xác nhận lý do chưa chạy của từng job đọc được.
 
 ## 9. Status

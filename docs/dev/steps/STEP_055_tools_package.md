@@ -13,10 +13,10 @@ Agent cài và khôi phục dependency của dự án qua tool có cấu trúc t
 
 Stack theo ADR-027: C#/.NET (NuGet qua `dotnet`), Python (pip); PL/SQL Oracle không có trình quản lý gói chung nên không thuộc Step này. JavaScript/React đang hoãn: chỉ khi có ADR mới đưa vào thì mới thêm `npm` theo cùng mẫu (`npm ci` khi có `package-lock.json`).
 
-Tham số do tool tự dựng thành argv; model không truyền được cờ dòng lệnh. Gate cần thấy lệnh thật: dùng `PermissionHints.resolve_command(args, ctx)` (thiết kế ở Step 053; nếu chưa có thì bổ sung vào `PermissionHints` của Step 031 trong `shiro/tools/spec.py` theo cùng thiết kế) để Registry điền lệnh đã phân giải vào `PermissionRequest.command` trước khi gọi Gate.
+Tham số do tool tự dựng thành argv; model không truyền được cờ dòng lệnh. Gate cần thấy lệnh thật: dùng `PermissionHints.resolve_command(args, ctx)` (thiết kế ở Step 053; nếu chưa có thì bổ sung vào `PermissionHints` của Step 031 trong `python/tools/spec.py` theo cùng thiết kế) để Registry điền lệnh đã phân giải vào `PermissionRequest.command` trước khi gọi Gate.
 
 **Trong phạm vi:**
-- Manifest `shiro/tools/builtin/package/` với `install`, `restore`; manager `pip`, `dotnet`.
+- Manifest `python/tools/builtin/package/` với `install`, `restore`; manager `pip`, `dotnet`.
 - Kiểm tên/version gói, chặn cờ nguy hiểm, bắt buộc venv cho pip, chặn khi chạy với quyền nâng cao.
 - Tôn trọng requirements có hash và `packages.lock.json`.
 - Test offline với index/feed cục bộ.
@@ -28,7 +28,7 @@ Tham số do tool tự dựng thành argv; model không truyền được cờ d
 
 ## 3. Tasks
 
-1. Đọc ADR-027 (stack MVP), security §4.1 và §4.3, ADR-019. Ghi danh sách manager được hỗ trợ và lý do vào docstring đầu `shiro/tools/builtin/package/__init__.py`.
+1. Đọc ADR-027 (stack MVP), security §4.1 và §4.3, ADR-019. Ghi danh sách manager được hỗ trợ và lý do vào docstring đầu `python/tools/builtin/package/__init__.py`.
 2. Tạo manifest và `schemas/`:
    - `install(manager, packages: [{name, version}], dev?: bool, project?: string)` effects `[exec, network]`. `dev` dành cho manager có khái niệm dependency dev (chưa có manager nào như vậy ở MVP); với `pip`, `dotnet` mà `dev: true` → `invalid_arguments`.
    - `restore(manager, project?: string, file?: string)` effects `[exec, network]`.
@@ -47,11 +47,11 @@ Tham số do tool tự dựng thành argv; model không truyền được cờ d
    - `restore`: `dotnet restore <sln|csproj>`; có `packages.lock.json` thì thêm `--locked-mode`.
    - `install`: `dotnet add <csproj> package <id> --version <version>`; dự án bật `RestoreLockedMode` → từ chối với hint cập nhật lockfile có chủ đích `[ĐỀ XUẤT]`.
    - Feed theo `nuget.config` của dự án (hành vi của dotnet); ghi rõ trong mô tả rằng feed do repo quyết định.
-6. Quyền: nếu process Shiro đang chạy với quyền nâng cao (kiểm qua lớp `shiro/platform/windows/`, ví dụ `IsUserAnAdmin`) → `tool_unavailable` với lý do; không bao giờ dùng `runas`, `--user`, `--prefix`, `--target`, `-g`.
+6. Quyền: nếu process Shiro đang chạy với quyền nâng cao (kiểm qua lớp `python/platforms/windows/`, ví dụ `IsUserAnAdmin`) → `tool_unavailable` với lý do; không bao giờ dùng `runas`, `--user`, `--prefix`, `--target`, `-g`.
 7. Chạy qua runner (Step 028) dạng argv, không qua shell, trong `workspace_root`, env theo `child_env` (Step 017; biến proxy/chứng chỉ chỉ khi có trong allowlist cấu hình; key provider và token của HTTP API không bao giờ có trong env), timeout mặc định 600 s (trần cấu hình). Output đầy đủ → artifact; `content` gồm lệnh, exit code và dòng tóm tắt (ví dụ "Successfully installed …"); `data.changed_files` là các file manifest/lock đổi nội dung (so hash trước/sau của `requirements*.txt`, `*.csproj`, `packages.lock.json`).
 8. Fixture offline:
-   - `tests/fixtures/package/pip_index/`: index cục bộ chứa một wheel tối giản tạo bằng `zipfile` trong test (không cần công cụ build); dự án mẫu có `requirements.txt` ghim version và hash.
-   - `tests/fixtures/package/nuget_feed/`: thư mục feed cục bộ với một `.nupkg` tối giản và `nuget.config` có `<clear/>` + nguồn cục bộ; dự án .NET mẫu.
+   - `python/tests/fixtures/package/pip_index/`: index cục bộ chứa một wheel tối giản tạo bằng `zipfile` trong test (không cần công cụ build); dự án mẫu có `requirements.txt` ghim version và hash.
+   - `python/tests/fixtures/package/nuget_feed/`: thư mục feed cục bộ với một `.nupkg` tối giản và `nuget.config` có `<clear/>` + nguồn cục bộ; dự án .NET mẫu.
    - Config test đặt `no_index: true` + `find_links` trỏ fixture; không test nào truy cập internet.
 9. Cập nhật tool-system §4.6 (tham số, manager được hỗ trợ) và security §4.1 (biện pháp supply chain của tool); viết test theo mục 8.
 
@@ -104,10 +104,10 @@ def build_restore_argv(manager: Literal["pip", "dotnet"], ctx: ToolContext, *,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/builtin/package/` (`manifest`, `schemas/`, `pip.py`, `dotnet.py`) | Tool group `package` |
-| Module | `shiro/runtime/config.py` (danh sách khoá nhạy cảm) | Khoá index của pip không ghi đè bằng request |
-| Fixture | `tests/fixtures/package/` | Index pip và feed NuGet cục bộ, dự án mẫu |
-| Test | `tests/unit/tools/package/`, `tests/integration/tools/test_package.py` | Validate tham số, dựng argv, chạy offline |
+| Module | `python/tools/builtin/package/` (`manifest`, `schemas/`, `pip.py`, `dotnet.py`) | Tool group `package` |
+| Module | `python/runtime/config.py` (danh sách khoá nhạy cảm) | Khoá index của pip không ghi đè bằng request |
+| Fixture | `python/tests/fixtures/package/` | Index pip và feed NuGet cục bộ, dự án mẫu |
+| Test | `python/tests/unit/tools/package/`, `python/tests/integration/tools/test_package.py` | Validate tham số, dựng argv, chạy offline |
 | Tài liệu | `docs/architecture/tool-system.md` §4.6, `security.md` §4.1 | Tham số, biện pháp supply chain |
 
 ## 7. Acceptance Criteria
@@ -119,13 +119,13 @@ def build_restore_argv(manager: Literal["pip", "dotnet"], ctx: ToolContext, *,
 - [ ] AC5. Không có venv → `execution_failed` có hint; giả lập quyền nâng cao (monkeypatch hàm kiểm của lớp platform trả `True`) → `tool_unavailable`.
 - [ ] AC6. (Có .NET SDK) `restore(manager="dotnet")` với feed cục bộ thành công; dự án có `packages.lock.json` → argv có `--locked-mode`; `install(manager="dotnet")` thêm `PackageReference` vào csproj và `data.changed_files` liệt kê file csproj.
 - [ ] AC7. Output đầy đủ của mỗi lần chạy nằm trong artifact (`output_ref` tồn tại); `content` ≤ `output_limit_chars`; mô tả của hai tool chứa câu nhắc supply chain và câu "chỉ cài gói mà job cần" (test kiểm chuỗi).
-- [ ] AC8. `python -m pytest tests/unit/tools/package tests/integration/tools/test_package.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests/unit/tools/package python/tests/integration/tools/test_package.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** regex tên/version cho pip và NuGet; dựng argv cho từng nhánh (hash, lockfile, locked mode, `project`, `file`); `resolve_command`; phát hiện venv; chặn quyền nâng cao; khoá index không ghi đè bằng request.
 - **Integration:** venv thật tạo trong thư mục tạm, pip cài từ index cục bộ; `dotnet restore`/`dotnet add package` với feed cục bộ (đánh dấu `requires_dotnet`).
-- **Lệnh:** `python -m pytest tests/unit/tools/package tests/integration/tools/test_package.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/package python/tests/integration/tools/test_package.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** trên một repo .NET nội bộ, gọi `package.restore` qua HTTP API ở chế độ `ask`, xác nhận yêu cầu phê duyệt hiển thị đúng lệnh `dotnet restore …`.
 
 ## 9. Status

@@ -13,12 +13,12 @@ Mỗi push và pull request lên GitHub chạy bộ kiểm tra trên runner Wind
 
 Remote là `github.com/tuanca2503/shiro`. Để các bước ở CI và ở máy dev không lệch nhau, workflow gọi chính `scripts/check.ps1` `[ĐỀ XUẤT]`: danh sách bước chỉ có một nguồn.
 
-Trước khi viết workflow phải chốt version Python ([ISSUES I-17](../ISSUES.md#i-17)): `.venv` hiện hỏng, Python 3.12 có vẻ đã bị gỡ, máy có 3.14 và 3.15 qua `py`. CI và máy dev dùng cùng một version.
+Version Python đã chốt là 3.15 (ADR-030, đóng [ISSUES I-17](../ISSUES.md#i-17)); chủ dự án đã dựng `python/.venv` bằng 3.15.2. CI và máy dev dùng cùng version này. Theo ADR-030, project Python nằm trong `python/` (bố cục phẳng), package `shiro` được cài editable và mọi lệnh chạy ở gốc repo.
 
 Cổng phase: Step thuộc P2 nhưng không phụ thuộc quyết định nào của P1, nên có thể làm sớm nếu chủ dự án đồng ý, như Step 014 ([ISSUES I-03](../ISSUES.md#i-03), [DEPENDENCIES](../DEPENDENCIES.md) §2). Khi làm sớm, ghi quyết định vào nhật ký ở mục 9.
 
 **Trong phạm vi:**
-- Chốt version Python, dựng lại `.venv`, chạy lại kiểm tra của Step 014.
+- Cài dev requirements và package `shiro` (editable) vào `python/.venv`; ghim setuptools cho bước cài editable.
 - `.github/workflows/ci.yml`, `scripts/check.ps1`, `scripts/check_docs.py` và test của nó.
 - Đăng ký marker pytest `live` và `slow`; mặc định bỏ qua test `live`.
 - Cập nhật overview §10 cho thư mục mới (`scripts/`, `.github/workflows/` — [ISSUES I-06](../ISSUES.md#i-06)) và mục "Kiểm tra" của `README.md`.
@@ -29,12 +29,12 @@ Cổng phase: Step thuộc P2 nhưng không phụ thuộc quyết định nào c
 
 ## 3. Tasks
 
-1. Đề xuất với chủ dự án version Python dùng lâu dài và ghi quyết định vào [ISSUES I-17](../ISSUES.md#i-17). Đề xuất: 3.14, bản ổn định có wheel Windows x64 cho các dependency dự kiến (`jsonschema`/`rpds-py` ở Step 016, HTTP client ở Step 021) `[ĐỀ XUẤT]`. Ghi version vào `.python-version` (một dòng, ví dụ `3.14`) làm nguồn duy nhất cho CI và hướng dẫn cài `[ĐỀ XUẤT]`.
-2. Dựng lại `.venv` bằng `py -<version> -m venv .venv`, chạy `python -m pip install --require-hashes -r requirements-dev.txt`, `python -m pytest`, `ruff check .`, `ruff format --check .`. Thêm một dòng nhật ký có kết quả vào mục 9 của [Step 014](STEP_014_project_skeleton.md) và vào PROGRESS.md. Sửa `README.md` (dòng "Yêu cầu: Python 3.12") và `requires-python` trong `pyproject.toml` nếu version mới đòi hỏi.
+1. Ghi version đã chốt (3.15, ADR-030) vào `.python-version` (một dòng `3.15`) làm nguồn duy nhất cho CI và hướng dẫn cài `[ĐỀ XUẤT]`. Ghim setuptools (build backend của ADR-030) bằng `==` và hash trong `python/requirements-dev.txt`, kèm dòng lý do (ADR-019), để cài editable với `--no-build-isolation` mà không tải gói chưa ghim. Mỗi khi thêm dependency, kiểm có wheel Windows x64 cho Python 3.15.
+2. Trong `python/.venv`: `python -m pip install --require-hashes -r python/requirements-dev.txt`, `python -m pip install --no-build-isolation --no-deps -e python`, rồi `python -m pytest python`, `ruff check .`, `ruff format --check .`. Cập nhật lệnh cài trong `README.md` và ghi kết quả vào mục 9.
 3. Viết `scripts/check.ps1`, chạy được trên Windows PowerShell 5.1 và PowerShell 7 (không dùng `&&`, `??`, toán tử ba ngôi):
    - Tham số: `-Install` (thêm bước cài đặt đầu tiên), `-KeepGoing` (chạy hết các bước rồi tổng kết, mặc định dừng ở bước fail đầu tiên như CI).
-   - Chọn interpreter: `.venv\Scripts\python.exe` nếu tồn tại, ngược lại `python` trên PATH (CI).
-   - Các bước theo thứ tự: `python -m pip install --require-hashes -r requirements-dev.txt` (chỉ khi `-Install`); `python -m pytest`; `python -m ruff check .`; `python -m ruff format --check .`; `python scripts/check_docs.py`.
+   - Chọn interpreter: `python\.venv\Scripts\python.exe` nếu tồn tại, ngược lại `python` trên PATH (CI).
+   - Các bước theo thứ tự: `python -m pip install --require-hashes -r python/requirements-dev.txt` rồi `python -m pip install --no-build-isolation --no-deps -e python` (chỉ khi `-Install`); `python -m pytest python`; `python -m ruff check .`; `python -m ruff format --check .`; `python scripts/check_docs.py`.
    - Sau mỗi lệnh kiểm `$LASTEXITCODE`; in `==> <tên bước>` trước mỗi bước; khi `$env:GITHUB_ACTIONS -eq 'true'` bọc mỗi bước bằng `::group::`/`::endgroup::`.
    - Cuối cùng in bảng `PASS`/`FAIL`/`SKIP` từng bước; exit code bằng exit code của bước fail đầu tiên (hoặc 1 nếu bước đó trả 0 bất thường), bằng 0 khi mọi bước pass. Script không sửa file nào.
 4. Viết `.github/workflows/ci.yml`:
@@ -50,9 +50,9 @@ Cổng phase: Step thuộc P2 nhưng không phụ thuộc quyết định nào c
    - **R5** — đồ thị phụ thuộc dựng từ R3 không có chu trình (Kahn); khi có, báo một chu trình cụ thể.
    - **R6** — bảng §4 của `DEVELOPMENT_PLAN.md` và bảng §7 của `DEPENDENCIES.md`: tập Step, cột phụ thuộc và cột trạng thái khớp file Step (yêu cầu của README docs/dev §6).
    - Output: mỗi dòng `<đường dẫn>:<dòng>: [Rn] <thông báo>`, sắp theo đường dẫn rồi số dòng. Exit 0 khi không có finding, 1 khi có, 2 khi chính script lỗi (ví dụ thiếu `docs/`).
-6. Đăng ký marker trong `pyproject.toml` (`markers = ["live: gọi model hoặc API thật", "slow: chạy lâu hơn 5 giây"]`) và tạo `tests/conftest.py`: test `live` bị skip trừ khi chạy với `--run-live` hoặc env `SHIRO_LIVE_TESTS=1`. CI không bao giờ bật hai cờ này. Nếu Step khác đã thêm marker trước, giữ một nơi định nghĩa.
-7. Viết `tests/unit/scripts/test_check_docs.py`. Nạp module bằng `importlib.util.spec_from_file_location` (không biến `scripts/` thành package). Mỗi quy tắc R1–R6 có một cây docs mẫu sạch trong `tmp_path` và ít nhất một bản đã làm hỏng.
-8. Cập nhật overview §10 (thêm `scripts/`, `.github/workflows/`, `tests/unit/scripts/`) và mục "Kiểm tra" trong `README.md` (thêm `.\scripts\check.ps1`).
+6. Đăng ký marker trong `python/pyproject.toml` (`markers = ["live: gọi model hoặc API thật", "slow: chạy lâu hơn 5 giây"]`) và tạo `python/tests/conftest.py`: test `live` bị skip trừ khi chạy với `--run-live` hoặc env `SHIRO_LIVE_TESTS=1`. CI không bao giờ bật hai cờ này. Nếu Step khác đã thêm marker trước, giữ một nơi định nghĩa.
+7. Viết `python/tests/unit/scripts/test_check_docs.py`. Nạp module bằng `importlib.util.spec_from_file_location` (không biến `scripts/` thành package). Mỗi quy tắc R1–R6 có một cây docs mẫu sạch trong `tmp_path` và ít nhất một bản đã làm hỏng.
+8. Cập nhật overview §10 (thêm `scripts/`, `.github/workflows/`, `python/tests/unit/scripts/`) và mục "Kiểm tra" trong `README.md` (thêm `.\scripts\check.ps1`).
 9. Push lên nhánh, mở PR, xác nhận workflow chạy xanh; tạo một commit cố ý sai lint trên nhánh nháp để xác nhận CI fail, rồi bỏ commit đó. Ghi URL hai lần chạy vào mục 9.
 
 ## 4. Technical Requirements
@@ -93,13 +93,13 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): `pyproject.toml`, requirements ghim hash, pytest + ruff, `tests/test_skeleton.py`.
+- [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): `python/pyproject.toml`, requirements ghim hash, pytest + ruff (bố cục theo ADR-030).
 
 **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md). Có thể làm sớm nếu chủ dự án đồng ý ([ISSUES I-03](../ISSUES.md#i-03)).
 
-**Quyết định cần có:** version Python lâu dài ([ISSUES I-17](../ISSUES.md#i-17)); sự đồng ý của chủ dự án nếu làm trước cổng.
+**Quyết định cần có:** sự đồng ý của chủ dự án nếu làm trước cổng. Version Python đã chốt bằng ADR-030.
 
-**Công cụ / môi trường:** quyền cấu hình GitHub Actions trên `tuanca2503/shiro`; runner `windows-latest`; Windows PowerShell 5.1 trên máy dev; Python theo I-17.
+**Công cụ / môi trường:** quyền cấu hình GitHub Actions trên `tuanca2503/shiro`; runner `windows-latest`; Windows PowerShell 5.1 trên máy dev; Python 3.15 (ADR-030); mạng tới PyPI để lấy version và hash của setuptools.
 
 ## 6. Expected Deliverables
 
@@ -108,9 +108,9 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 | CI | `.github/workflows/ci.yml` | Job Windows gọi `scripts/check.ps1 -Install` |
 | Script | `scripts/check.ps1` | Chạy các bước kiểm tra như CI |
 | Script | `scripts/check_docs.py` | Quy tắc R1–R6, chỉ stdlib |
-| Cấu hình | `.python-version`, `pyproject.toml` (marker) | Version Python chung; marker `live`, `slow` |
-| Test | `tests/conftest.py`, `tests/unit/scripts/test_check_docs.py` | Skip `live` mặc định; test từng quy tắc |
-| Tài liệu | `README.md`, `docs/architecture/overview.md` §10, `docs/dev/ISSUES.md` (I-17) | Lệnh kiểm tra; thư mục mới; version đã chốt |
+| Cấu hình | `.python-version`, `python/pyproject.toml` (marker), `python/requirements-dev.txt` (setuptools) | Version Python chung; marker `live`, `slow`; build backend ghim hash |
+| Test | `python/tests/conftest.py`, `python/tests/unit/scripts/test_check_docs.py` | Skip `live` mặc định; test từng quy tắc |
+| Tài liệu | `README.md`, `docs/architecture/overview.md` §10 | Lệnh cài và kiểm tra; thư mục mới |
 
 ## 7. Acceptance Criteria
 
@@ -119,15 +119,15 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 - [ ] AC3. Trên máy dev, `.\scripts\check.ps1` (Windows PowerShell 5.1) chạy 4 bước, exit 0 với repo sạch. Thêm một file có import không dùng → exit khác 0 và tên bước `ruff check` xuất hiện với `FAIL`; xoá file → exit 0.
 - [ ] AC4. `python scripts/check_docs.py` trên repo → exit 0 và in số file đã kiểm.
 - [ ] AC5. Mỗi quy tắc R1–R6 có ít nhất một test trên cây docs làm hỏng, cho đúng một finding với đúng mã quy tắc và đường dẫn; cây docs sạch cho 0 finding. `find_cycles({"A": ["B"], "B": ["A"]})` trả về đúng một chu trình chứa A và B.
-- [ ] AC6. Một test đánh dấu `@pytest.mark.live` bị skip khi chạy `python -m pytest -q` và chạy khi thêm `--run-live`; `--strict-markers` không báo lỗi với `live` và `slow`.
-- [ ] AC7. Version Python đã chốt được ghi ở I-17 và `.python-version`; `.venv` dựng lại bằng version đó; `python -m pytest` pass, kết quả được ghi vào nhật ký Step 014.
-- [ ] AC8. `python -m pytest -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass nếu đã có.
+- [ ] AC6. Một test đánh dấu `@pytest.mark.live` bị skip khi chạy `python -m pytest python -q` và chạy khi thêm `--run-live`; `--strict-markers` không báo lỗi với `live` và `slow`.
+- [ ] AC7. `.python-version` ghi `3.15`; `python/requirements-dev.txt` có setuptools ghim `==` và hash; trong venv sạch Python 3.15, `pip install --require-hashes -r python/requirements-dev.txt` rồi `pip install --no-build-isolation --no-deps -e python` thành công và `python -c "import shiro.platforms.windows"` chạy được.
+- [ ] AC8. `python -m pytest python -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass nếu đã có.
 
 ## 8. Testing
 
 - **Unit:** từng quy tắc của `check_docs.py` trên cây docs mẫu; tách khối code fenced và `code` inline; so sánh ID có hậu tố (`037A`); `find_cycles`; đọc `ci.yml` để kiểm AC1.
 - **Integration:** `python scripts/check_docs.py` trên repo thật; `.\scripts\check.ps1` trên máy dev; lần chạy CI thật trên GitHub.
-- **Lệnh:** `python -m pytest tests/unit/scripts -q`; `python scripts/check_docs.py`; `.\scripts\check.ps1 -Install`.
+- **Lệnh:** `python -m pytest python/tests/unit/scripts -q`; `python scripts/check_docs.py`; `.\scripts\check.ps1 -Install`.
 - **Kiểm tra thủ công:** mở trang Actions, xác nhận log có các nhóm bước và không có secret; xác nhận lần chạy cố ý sai lint fail ở đúng bước.
 
 ## 9. Status
@@ -139,3 +139,4 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-28 | NOT_STARTED | Cập nhật theo ADR-030: Python 3.15, project trong `python/`, cài editable, ghim setuptools; bỏ việc chạy lại test khung của Step 014 |

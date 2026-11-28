@@ -24,7 +24,7 @@
 
 | ID | Công việc | Phụ thuộc | Điều kiện hoàn thành |
 |---|---|---|---|
-| P2-01 | Khung project Python (cấu trúc package, công cụ test/lint) — dependency chọn theo ADR-019. Giữ nguyên các thư mục dự trù `shiro/interfaces/cli/`, `shiro/platform/posix/` (ADR-022) | P1 hoàn tất | Có ghi chú lý do cho mỗi dependency; thư mục dự trù chỉ chứa README cảnh báo |
+| P2-01 | Khung project Python (cấu trúc package, công cụ test/lint) — dependency chọn theo ADR-019. Giữ nguyên các thư mục dự trù `python/interfaces/cli/`, `python/platforms/posix/` (ADR-022) | P1 hoàn tất | Có ghi chú lý do cho mỗi dependency; thư mục dự trù chỉ chứa README cảnh báo |
 | P2-02 | Event log + event schema v1 + replay | P2-01 | Test replay pass |
 | P2-03 | Cấu hình nhiều lớp | P2-01 | Unit test thứ tự ưu tiên |
 | P2-04 | Định dạng canonical + adapter `openai_compatible` | P2-01 | Test record/replay |
@@ -32,7 +32,7 @@
 | P2-06 | Model Registry v0 | P2-03, P1-07 | Resolve theo selector |
 | P2-07 | Agent Core + điều kiện dừng + provider giả | P2-02, P2-04 | Scripted-agent tests |
 | P2-08 | Context Manager v0 (các tầng, cắt output, đọc `AGENTS.md`) | P2-07 | Test các tầng, cắt output và nạp `AGENTS.md` |
-| P2-09 | Execution Engine v0 (process, đường dẫn, checkpoint) + `platform/windows/` | P2-01, OQ-04 | Integration test trên Windows |
+| P2-09 | Execution Engine v0 (process, đường dẫn, checkpoint) + `platforms/windows/` | P2-01, OQ-04 | Integration test trên Windows |
 | P2-10 | Tool lõi in-process (fs, search, shell, git đọc) | P2-09 | Conformance test |
 | P2-11 | Permission Gate v0 | P2-10 | Bộ test bảo mật |
 | P2-12 | Evaluation v0 (`command`, `scope`) | P2-09 | Không bao giờ ra `pass` khi thiếu evidence |

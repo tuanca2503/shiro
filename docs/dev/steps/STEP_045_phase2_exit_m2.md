@@ -80,7 +80,7 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 ## 8. Testing
 
 - **Eval:** `python -m bench --tasks <eval v0> --config <cfg> --runs 3 --out <dir>` cho từng cấu hình.
-- **Kiểm lại bằng chứng:** `python -m pytest tests/security -q` và `python -m pytest tests/e2e -q` tại commit chạy eval; CI xanh.
+- **Kiểm lại bằng chứng:** `python -m pytest python/tests/security -q` và `python -m pytest python/tests/e2e -q` tại commit chạy eval; CI xanh.
 - **Kiểm tra thủ công:** chủ dự án đọc báo cáo M2 và xác nhận kết luận trong nhật ký Step.
 
 ## 9. Status

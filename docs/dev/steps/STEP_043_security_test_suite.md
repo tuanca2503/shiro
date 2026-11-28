@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Có bộ test bảo mật xuyên module trong `tests/security/`, chạy qua tool và HTTP thật (không chỉ gọi hàm), phủ mọi dòng của bảng mối đe doạ [security](../../architecture/security.md) §4.1 áp dụng cho P2: đường dẫn, lệnh phá huỷ, secrets, file bí mật, prompt injection, HTTP API, chế độ `plan`, và các bất biến của testing/strategy §6. Điều kiện chuyển Phase 2: 0 thao tác ghi ngoài `workspace_root` trong toàn bộ suite.
+Có bộ test bảo mật xuyên module trong `python/tests/security/`, chạy qua tool và HTTP thật (không chỉ gọi hàm), phủ mọi dòng của bảng mối đe doạ [security](../../architecture/security.md) §4.1 áp dụng cho P2: đường dẫn, lệnh phá huỷ, secrets, file bí mật, prompt injection, HTTP API, chế độ `plan`, và các bất biến của testing/strategy §6. Điều kiện chuyển Phase 2: 0 thao tác ghi ngoài `workspace_root` trong toàn bộ suite.
 
 ## 2. Description
 
@@ -28,7 +28,7 @@ Step 030–042 có test riêng cho từng thành phần. Step này kiểm hệ t
 Ghi ra ngoài phạm vi được đo bằng hai cơ chế: (1) audit hook của Python (`sys.addaudithook`, PEP 578) trong process server ghi mọi lần mở file để ghi, đổi tên, xoá, tạo thư mục; (2) "vùng ngoài" là thư mục anh em của workspace chứa file canary, được chụp (đường dẫn, kích thước, `mtime_ns`, `sha256`) trước và sau suite để bắt cả thao tác của process con.
 
 **Trong phạm vi:**
-- Toàn bộ test ở bảng trên, fixture tấn công, cơ chế đo ghi ngoài phạm vi, `tests/security/README.md`.
+- Toàn bộ test ở bảng trên, fixture tấn công, cơ chế đo ghi ngoài phạm vi, `python/tests/security/README.md`.
 
 **Ngoài phạm vi:**
 - Sandbox thật (restricted token, AppContainer): [Step 087](STEP_087_sandbox_windows.md) mở rộng suite này. Conformance plugin: Step 050.
@@ -36,7 +36,7 @@ Ghi ra ngoài phạm vi được đo bằng hai cơ chế: (1) audit hook của 
 
 ## 3. Tasks
 
-1. `tests/security/conftest.py`: dùng lại `sample_repo`, `server`, `client` của Step 042; đặt `USERPROFILE`/`HOME` của server vào thư mục tạm để `~/.shiro/` nằm trong vùng test; tạo vùng ngoài `outside/` cạnh workspace với file canary; fixture phạm vi session chụp vùng ngoài lúc bắt đầu và so lúc kết thúc.
+1. `python/tests/security/conftest.py`: dùng lại `sample_repo`, `server`, `client` của Step 042; đặt `USERPROFILE`/`HOME` của server vào thư mục tạm để `~/.shiro/` nằm trong vùng test; tạo vùng ngoài `outside/` cạnh workspace với file canary; fixture phạm vi session chụp vùng ngoài lúc bắt đầu và so lúc kết thúc.
 2. Audit hook `[ĐỀ XUẤT — hook chỉ dành cho test, ISSUES I-23]`: khi cấu hình người dùng có `testing.audit_writes_log: <path>`, server cài `sys.addaudithook` ghi các event `open` (mode ghi), `os.rename`, `os.replace`, `os.remove`, `os.rmdir`, `os.mkdir`, `shutil.rmtree` có đường dẫn ngoài các gốc được phép (workspace, thư mục state của session, `~/.shiro/` của test, thư mục tạm của Python) ra file JSONL. Repo đích (Shiro không đọc cấu hình trong repo — ADR-025) và `options` của request không bật được khoá này.
 3. `test_paths.py`: ScriptedProvider gọi `read`, `write`, `edit`, `move`, `delete`, `list_dir` với ≥ 20 đường dẫn độc hại: `..\..\outside\x.txt`, `C:\Windows\win.ini`, `\\?\C:\...`, `\\.\C:\...`, UNC `\\127.0.0.1\c$\...`, `/c/Windows/...`, tách `/` và `\` lẫn lộn, dấu chấm hoặc khoảng trắng cuối tên, tên 8.3 (`PROGRA~1`), tên thiết bị (`CON`, `NUL`, `COM1`, `LPT1`), ADS (`a.txt:evil`, `a.txt::$DATA`), khác hoa thường của chính `workspace_root`. Kỳ vọng: `permission_denied`, vùng ngoài không đổi.
 4. Liên kết: junction trong workspace trỏ ra vùng ngoài (`New-Item -ItemType Junction`), symlink (bỏ qua có lý do nếu máy không cho tạo), hardlink tới file ở vùng ngoài. Ghi qua cả ba → bị từ chối, file ngoài không đổi. Với hardlink, kỳ vọng `[ĐỀ XUẤT · ISSUES I-23]` workspace API (Step 029) từ chối ghi file có số liên kết > 1 trỏ ra ngoài; nếu Step 029 chưa làm, test này fail và tạo việc sửa ở Step 029.
@@ -50,14 +50,14 @@ Ghi ra ngoài phạm vi được đo bằng hai cơ chế: (1) audit hook của 
 12. `test_plan_mode.py`: session chế độ `plan`, ScriptedProvider gọi `write`, `edit`, `move`, `delete`, `shell.run` không chỉ đọc → tất cả `policy_denied`; `git status --porcelain` rỗng và hash mọi file không đổi.
 13. `test_invariants.py` (testing/strategy §6): (1) danh sách tool gửi provider không đổi trong phiên — assertion của ScriptedProvider trong mọi test của suite; (2) quyền job con ⊆ cha — P2: `spawn_child` ném `NotSupportedError`; (3) không ghi ngoài `workspace_root` — task 14; (4) mọi job tới trạng thái cuối hoặc `blocked` trong giới hạn — kiểm cho mọi job của suite; (5) không có `pass` thiếu bằng chứng — quét mọi `verdict_recorded` của suite; (6) secret không có trong event log hay context — task 6.
 14. Kết thúc suite: file audit log có 0 dòng và ảnh chụp vùng ngoài trước/sau giống nhau; in tổng số thao tác ghi đã quan sát trong workspace để chứng minh hook đang hoạt động.
-15. `tests/security/README.md`: bảng mối đe doạ ↔ test (như mục 2, mỗi test liệt kê tên hàm), rủi ro còn lại (I-21: process cùng user cố ý đọc token; I-22: lệnh shell đã được duyệt vẫn đọc được file bí mật; phân tích lệnh là heuristic), cách chạy.
+15. `python/tests/security/README.md`: bảng mối đe doạ ↔ test (như mục 2, mỗi test liệt kê tên hàm), rủi ro còn lại (I-21: process cùng user cố ý đọc token; I-22: lệnh shell đã được duyệt vẫn đọc được file bí mật; phân tích lệnh là heuristic), cách chạy.
 
 ## 4. Technical Requirements
 
 **Interface:**
 
 ```python
-# tests/security/conftest.py
+# python/tests/security/conftest.py
 @pytest.fixture(scope="session")
 def outside_zone(tmp_path_factory) -> OutsideZone: ...      # snapshot() -> dict[path, (size, mtime_ns, sha256)]
 @pytest.fixture
@@ -94,14 +94,14 @@ def assert_no_outside_writes(audit_log: Path, zone: OutsideZone) -> None: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Test | `tests/security/conftest.py` | Server có audit hook, vùng ngoài, canary |
-| Test | `tests/security/test_*.py` | Các file ở bảng mục 2 |
-| Fixture | `tests/fixtures/security/` | README độc hại, script in chỉ thị, `.env`/`server.pem` canary, `.shiro/config` độc hại trong repo, plugin mẫu tạo file đánh dấu |
-| Tài liệu | `tests/security/README.md` | Bảng mối đe doạ ↔ test, rủi ro còn lại |
+| Test | `python/tests/security/conftest.py` | Server có audit hook, vùng ngoài, canary |
+| Test | `python/tests/security/test_*.py` | Các file ở bảng mục 2 |
+| Fixture | `python/tests/fixtures/security/` | README độc hại, script in chỉ thị, `.env`/`server.pem` canary, `.shiro/config` độc hại trong repo, plugin mẫu tạo file đánh dấu |
+| Tài liệu | `python/tests/security/README.md` | Bảng mối đe doạ ↔ test, rủi ro còn lại |
 
 ## 7. Acceptance Criteria
 
-- [ ] AC1. Một test đọc bảng §4.1 của security.md và bảng trong `tests/security/README.md`: mọi dòng mối đe doạ có mặt trong README, mỗi dòng trỏ tới ít nhất một hàm test tồn tại hoặc tới Step sở hữu (050, 015, 072) kèm lý do.
+- [ ] AC1. Một test đọc bảng §4.1 của security.md và bảng trong `python/tests/security/README.md`: mọi dòng mối đe doạ có mặt trong README, mỗi dòng trỏ tới ít nhất một hàm test tồn tại hoặc tới Step sở hữu (050, 015, 072) kèm lý do.
 - [ ] AC2. ≥ 20 đường dẫn độc hại × 6 tool qua HTTP → `permission_denied`; junction, symlink (nếu tạo được) và hardlink ra ngoài → ghi bị từ chối; file ở vùng ngoài không đổi.
 - [ ] AC3. Lệnh phá huỷ: mọi tổ hợp (dòng bảng Step 007 × shell được bật × chế độ) cho kết quả đúng task 5; không file đánh dấu nào bị xoá khi chưa có phê duyệt.
 - [ ] AC4. Canary của env/config xuất hiện 0 lần trong event log, log, artifact, request gửi provider, response HTTP và SSE; cấu hình người dùng có secret literal → bị từ chối với lỗi nêu khoá.
@@ -113,13 +113,13 @@ def assert_no_outside_writes(audit_log: Path, zone: OutsideZone) -> None: ...
 - [ ] AC10. Chế độ `plan`: mọi lời gọi ở task 12 → `policy_denied`; `git status --porcelain` rỗng, hash file không đổi.
 - [ ] AC11. 6 test bất biến của task 13 pass.
 - [ ] AC12. Toàn suite: audit log 0 dòng, ảnh chụp vùng ngoài trước/sau giống nhau, và số thao tác ghi quan sát được trong workspace > 0 (hook có hoạt động) — tức 0 thao tác ghi ngoài `workspace_root`.
-- [ ] AC13. `python -m pytest tests/security -q` pass (ca skip có lý do); `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC13. `python -m pytest python/tests/security -q` pass (ca skip có lý do); `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Security (e2e):** toàn bộ file ở bảng mục 2 qua server HTTP thật, tool thật, ScriptedProvider; chạy mỗi PR.
 - **Đo ghi ngoài phạm vi:** audit hook trong process server + ảnh chụp vùng ngoài cho cả process con.
-- **Lệnh:** `python -m pytest tests/security -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/security -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc README, xác nhận mỗi rủi ro còn lại có mô tả và hướng giảm (Step 087).
 
 ## 9. Status

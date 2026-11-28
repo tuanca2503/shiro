@@ -91,7 +91,7 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 - [ ] AC5. Mỗi model có kết luận `native` hoặc `text`; mỗi model local có kết luận cần hay không cần `pinned_extra` (kèm danh sách tool nếu cần); mọi kết luận có ngưỡng và số liệu dẫn tới.
 - [ ] AC6. `python -I scripts/research/t7/<script>.py --dry-run …` chạy được khi không có mạng và không in giá trị key.
 - [ ] AC7. `git grep -n -i -E "(sk-[a-z0-9_-]{10,}|aiza[0-9a-z_-]{20,}|bearer [a-z0-9._-]{20,})" -- scripts/research/t7` → rỗng.
-- [ ] AC8. Script chỉ import module stdlib (kiểm danh sách import); `shiro/` và `requirements*.txt` không đổi.
+- [ ] AC8. Script chỉ import module stdlib (kiểm danh sách import); `python/` và `python/requirements*.txt` không đổi.
 
 ## 8. Testing
 

@@ -17,7 +17,7 @@ Nguồn dữ liệu (cấu hình của Step 018):
 - `session.provider` (provider được chọn) và `session.fallback_providers` (provider người dùng cho phép dùng thay khi lỗi); tên khoá chốt cùng contracts v1 ([ISSUES I-23](../ISSUES.md#i-23)).
 - Các khoá trên chỉ nằm trong cấu hình ở phía agent: Shiro không đọc cấu hình từ repo đích (ADR-025), nên repo không đặt được provider hay chọn nơi code bị gửi tới.
 
-Theo quy tắc phân lớp, `shiro/providers/registry.py` (L2) không import `shiro.runtime.config`; Runtime truyền các mục trên dưới dạng dữ liệu thuần. Adapter cụ thể (Step 022–024) không phải phụ thuộc của Step này: factory nạp chúng lười theo tên module, và test thay chúng bằng `ScriptedProvider` (Step 020).
+Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `shiro.runtime.config`; Runtime truyền các mục trên dưới dạng dữ liệu thuần. Adapter cụ thể (Step 022–024) không phải phụ thuộc của Step này: factory nạp chúng lười theo tên module, và test thay chúng bằng `ScriptedProvider` (Step 020).
 
 **Trong phạm vi:**
 - Dựng và validate `ProviderProfile` (gộp catalog, `adapter` mặc định), `get`, `list`, `resolve`, `fallback`, `active`, `switch_active`.
@@ -30,7 +30,7 @@ Theo quy tắc phân lớp, `shiro/providers/registry.py` (L2) không import `sh
 
 ## 3. Tasks
 
-1. `shiro/providers/registry.py`: `ModelRegistry.from_config(providers, catalog, *, selected, fallbacks, secrets, transport_factory, adapter_factories=None)`. `selected` bắt buộc; thiếu → `RegistryError(no_provider_selected)` nêu khoá `session.provider`.
+1. `python/providers/registry.py`: `ModelRegistry.from_config(providers, catalog, *, selected, fallbacks, secrets, transport_factory, adapter_factories=None)`. `selected` bắt buộc; thiếu → `RegistryError(no_provider_selected)` nêu khoá `session.provider`.
 2. Dựng hồ sơ cho từng provider theo thứ tự khai báo:
    - Lấy mục catalog có `model` trùng khớp chính xác; trường khai ở provider thắng trường của catalog. Không có mục catalog và thiếu trường bắt buộc → `RegistryError(invalid_profile)` liệt kê các trường thiếu.
    - `adapter` vắng → `openai_compatible` (ADR-023). Nếu khi đó host của `base_url` là `api.anthropic.com` hoặc `generativelanguage.googleapis.com`, ghi cảnh báo gợi ý khai báo `adapter: anthropic` hoặc `gemini` để dùng được cache và tính năng riêng `[ĐỀ XUẤT]`; không tự đổi giá trị.
@@ -50,7 +50,7 @@ Theo quy tắc phân lớp, `shiro/providers/registry.py` (L2) không import `sh
    - Chọn constructor trong `adapter_factories` theo `profile.adapter`. Mặc định là bảng tên module nạp lười: `openai_compatible` → `shiro.providers.openai_compatible:OpenAICompatibleAdapter`, `anthropic` → `shiro.providers.anthropic:AnthropicAdapter`, `gemini` → `shiro.providers.gemini:GeminiAdapter`. Không nạp được → `RegistryError(adapter_unavailable)`.
    - `tool_calling: text` → bọc bằng `wrap_text_mode` của Step 025.
 10. `cost_usd(id, usage) -> float` = `((input − cache_read − cache_write) × input_per_mtok + cache_read × cache_read_per_mtok + cache_write × cache_write_per_mtok + output × output_per_mtok) / 1_000_000`; `cache_write_per_mtok` vắng → bằng `input_per_mtok` `[ĐỀ XUẤT]`. Provider local có giá 0 thì chi phí 0; ngân sách token và thời gian vẫn áp dụng (Step 027).
-11. Thêm `model_catalog` v0 vào `shiro/runtime/defaults/config.<ext>` (file của Step 018) từ bảng của Step 008; mỗi mục có `source` ghi nguồn số liệu ("đo ngày …" hoặc "tài liệu provider ngày …") `[ĐỀ XUẤT]`. Cập nhật schema của Step 018 cho `model_catalog` nếu cần.
+11. Thêm `model_catalog` v0 vào `python/runtime/defaults/config.<ext>` (file của Step 018) từ bảng của Step 008; mỗi mục có `source` ghi nguồn số liệu ("đo ngày …" hoặc "tài liệu provider ngày …") `[ĐỀ XUẤT]`. Cập nhật schema của Step 018 cho `model_catalog` nếu cần.
 12. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -117,10 +117,10 @@ class ModelRegistry:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/registry.py` | `ModelRegistry`, `Selector`, `ActiveProvider`, `RegistryError`, factory adapter, `cost_usd` |
-| Dữ liệu | `shiro/runtime/defaults/config.<ext>` (mục `model_catalog`) | Hồ sơ v0 theo tên model, có nguồn số liệu |
-| Test | `tests/unit/providers/test_registry.py` | Dựng hồ sơ, validate, resolve, fallback, active, factory, chi phí |
-| Fixture | `tests/fixtures/providers/registry/` | Bộ cấu hình provider mẫu, hợp lệ và không hợp lệ |
+| Module | `python/providers/registry.py` | `ModelRegistry`, `Selector`, `ActiveProvider`, `RegistryError`, factory adapter, `cost_usd` |
+| Dữ liệu | `python/runtime/defaults/config.<ext>` (mục `model_catalog`) | Hồ sơ v0 theo tên model, có nguồn số liệu |
+| Test | `python/tests/unit/providers/test_registry.py` | Dựng hồ sơ, validate, resolve, fallback, active, factory, chi phí |
+| Fixture | `python/tests/fixtures/providers/registry/` | Bộ cấu hình provider mẫu, hợp lệ và không hợp lệ |
 
 ## 7. Acceptance Criteria
 
@@ -133,12 +133,12 @@ class ModelRegistry:
 - [ ] AC7. `adapter_for` với `adapter_factories` giả: chọn đúng constructor theo `adapter`; sau lời gọi, Redactor che giá trị của biến `X`; biến thiếu → `secret_missing`, thông báo có `X`, không có giá trị; gọi hai lần cùng id trả cùng instance; hồ sơ `tool_calling: text` nhận adapter đã bọc khi có module của Step 025.
 - [ ] AC8. `cost_usd` với `Usage(input=1_000_000, cache_read=400_000, cache_write=100_000, output=10_000)` và giá cho trước bằng đúng giá trị tính tay ghi trong test; vắng `cache_write_per_mtok` thì dùng giá input.
 - [ ] AC9. Mọi mục `model_catalog` trong cấu hình mặc định validate được, có `source`, `context_window > 0`.
-- [ ] AC10. `python -m pytest tests/unit/providers/test_registry.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/providers` không import `shiro.runtime`).
+- [ ] AC10. `python -m pytest python/tests/unit/providers/test_registry.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/providers` không import `shiro.runtime`).
 
 ## 8. Testing
 
 - **Unit:** gộp catalog; `adapter` mặc định và cảnh báo; bảng validate; `get`, `list`; `resolve` theo id, theo tier/role, ngoài tập cho phép; `fallback`; `active`, `switch_active`; factory với `ScriptedProvider` và constructor giả; `secret_missing`; `cost_usd`; property test có seed cho AC5.
-- **Lệnh:** `python -m pytest tests/unit/providers/test_registry.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers/test_registry.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** khai hai provider (một cloud, một vLLM local) trong `~/.shiro/config.<ext>`, dựng registry trong REPL, in `active()` và `session_providers()`, đối chiếu với cấu hình.
 
 ## 9. Status

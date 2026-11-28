@@ -43,7 +43,7 @@ Hai rủi ro riêng:
 **Interface** (lớp kiểm phía Shiro; tool thật do MCP server cung cấp):
 
 ```python
-# shiro/tools/builtin/browser/policy.py
+# python/tools/builtin/browser/policy.py
 def check_navigation(url: str, allowed: Sequence[Origin], blocked: Sequence[Origin]) -> UrlVerdict: ...
 def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá khi dừng
 ```
@@ -80,10 +80,10 @@ def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `shiro/tools/builtin/browser/` | Manifest MCP, `policy.py` (kiểm điều hướng, profile tạm) |
-| Fixture | `tests/fixtures/web_app/` | Trang tĩnh có phần tử để kiểm |
-| Test | `tests/integration/tools/test_browser.py` | Kịch bản chuẩn, vòng đời, chặn origin |
-| Test | `tests/unit/tools/browser/test_policy.py` | Bảng điều hướng được phép/bị chặn |
+| Plugin | `python/tools/builtin/browser/` | Manifest MCP, `policy.py` (kiểm điều hướng, profile tạm) |
+| Fixture | `python/tests/fixtures/web_app/` | Trang tĩnh có phần tử để kiểm |
+| Test | `python/tests/integration/tools/test_browser.py` | Kịch bản chuẩn, vòng đời, chặn origin |
+| Test | `python/tests/unit/tools/browser/test_policy.py` | Bảng điều hướng được phép/bị chặn |
 
 ## 7. Acceptance Criteria
 
@@ -94,13 +94,13 @@ def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá
 - [ ] AC5. Thư mục profile tạm bị xoá sau khi dừng; tham số khởi động không trỏ tới profile của người dùng.
 - [ ] AC6. Chế độ `ask`: lời gọi đầu tiên tạo `approval_requested` với effects `exec`, `network`; chế độ `plan`: `deny`.
 - [ ] AC7. Manifest khai effects cho mọi tool; conformance pass (server giả luôn chạy; server thật khi đã cài).
-- [ ] AC8. `python -m pytest tests/unit/tools/browser tests/integration/tools/test_browser.py -q` pass (test cần trình duyệt thật bị skip có lý do khi chưa cài); `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests/unit/tools/browser python/tests/integration/tools/test_browser.py -q` pass (test cần trình duyệt thật bị skip có lý do khi chưa cài); `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** `check_navigation` bằng bảng (origin của process nền, origin của API Shiro, host ngoài, scheme `file:`, `data:`); tạo/xoá profile tạm.
 - **Integration:** kịch bản chuẩn với server tĩnh `python -m http.server` chạy nền; vòng đời với MCP server giả (kill giữa chừng, crash).
-- **Lệnh:** `python -m pytest tests/unit/tools/browser tests/integration/tools/test_browser.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/browser python/tests/integration/tools/test_browser.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** xem ảnh chụp của kịch bản chuẩn, xác nhận đúng trang fixture.
 
 ## 9. Status

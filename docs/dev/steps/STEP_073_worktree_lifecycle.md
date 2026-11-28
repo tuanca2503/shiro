@@ -41,7 +41,7 @@ Lưu ý Windows: đường dẫn dài (MAX_PATH 260 ký tự khi chưa bật lon
 ## 3. Tasks
 
 1. Đọc ADR version git tối thiểu và API workspace/checkpoint của Step 029. Liệt kê các lệnh git dùng ở Step này (`worktree add -b`, `worktree list --porcelain`, `worktree remove`, `worktree prune`, `branch`, `rev-parse`, `add`, `commit`) và kiểm chúng có trong version tối thiểu. Nếu cần lệnh mới hơn, nâng version tối thiểu ở nơi Step 029 khai báo, ghi lý do.
-2. Trong `shiro/execution/worktree.py`, hiện thực `WorktreeManager` theo interface ở mục 4. Mọi lệnh git chạy qua runner của Step 028 (timeout, env đã lọc, encoding), không gọi `subprocess` trực tiếp.
+2. Trong `python/execution/worktree.py`, hiện thực `WorktreeManager` theo interface ở mục 4. Mọi lệnh git chạy qua runner của Step 028 (timeout, env đã lọc, encoding), không gọi `subprocess` trực tiếp.
 3. `ensure_integration_branch(session)`: nếu chưa có, tạo `shiro/<session>/integration` trỏ vào commit `HEAD` hiện tại bằng `git branch` — không checkout, không đổi `HEAD`, không đụng index của người dùng. Ghi commit gốc vào event.
 4. `create(session, job)` cho job ghi:
    - Resolve `worktrees_root` và kiểm nó nằm ngoài cây làm việc chính (Step 029); đường dẫn là `<worktrees_root>/<session>/<job>`.
@@ -123,10 +123,10 @@ class WorktreeManager:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/execution/worktree.py` | `WorktreeManager`, `Worktree`, các lỗi |
-| Module | `shiro/runtime/handle.py`, `shiro/runtime/resume.py` | Gán worktree trong `spawn_child`; gắn lại khi resume |
-| Test | `tests/integration/execution/test_worktree.py` | Vòng đời đầy đủ trên repo git thật |
-| Test | `tests/unit/execution/test_worktree_paths.py` | Đường dẫn, tên nhánh, độ dài (không cần git) |
+| Module | `python/execution/worktree.py` | `WorktreeManager`, `Worktree`, các lỗi |
+| Module | `python/runtime/handle.py`, `python/runtime/resume.py` | Gán worktree trong `spawn_child`; gắn lại khi resume |
+| Test | `python/tests/integration/execution/test_worktree.py` | Vòng đời đầy đủ trên repo git thật |
+| Test | `python/tests/unit/execution/test_worktree_paths.py` | Đường dẫn, tên nhánh, độ dài (không cần git) |
 | Tài liệu | `docs/design/lifecycle-and-data-flow.md`, `docs/architecture/execution-engine.md` | Vị trí `worktrees_root`, chỉ khi khác tài liệu |
 
 ## 7. Acceptance Criteria
@@ -142,13 +142,13 @@ class WorktreeManager:
 - [ ] AC9. Fixture có đường dẫn tương đối dài làm tổng vượt giới hạn → `WorktreePathTooLong`; không có thư mục hay nhánh nào được tạo.
 - [ ] AC10. Repo không phải git: `delegate` job ghi trả lỗi có cấu trúc nêu lý do; job chỉ đọc vẫn chạy.
 - [ ] AC11. Sau toàn bộ kịch bản: kết quả `git for-each-ref refs/heads` (bỏ `refs/heads/shiro/`) và `HEAD` của repo giống hệt trước khi chạy; cây làm việc chính không có file hay thư mục mới (không có `.shiro/`); thay đổi duy nhất trong repo nằm trong `.git` (ADR-025).
-- [ ] AC12. `python -m pytest tests/unit/execution tests/integration/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC12. `python -m pytest python/tests/unit/execution python/tests/integration/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** sinh đường dẫn và tên nhánh; regex id; tính độ dài; quyết định `remove`/`keep` theo trạng thái job.
 - **Integration:** repo git tạm (`git init` trong `tmp_path`); vòng đời create → ghi → finalize → remove/keep; ba nhánh của resume; khoá file bằng handle đang mở; repo không phải git. Ghi version git của máy vào output test.
-- **Lệnh:** `python -m pytest tests/unit/execution tests/integration/execution -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/execution python/tests/integration/execution -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** sau một kịch bản có 2 job ghi, so `git worktree list` và `git branch --list "shiro/*"` với event log.
 
 ## 9. Status

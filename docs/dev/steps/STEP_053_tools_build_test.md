@@ -14,12 +14,12 @@ Agent build, test và lint được dự án theo các stack ưu tiên mà khôn
 Stack theo ADR-027 (đóng OQ-05), theo thứ tự ưu tiên: C#/.NET (`*.sln`, `*.csproj` → `dotnet`), Python (`pyproject.toml`, `pytest.ini` → pytest, ruff), PL/SQL Oracle (stack đặc thù của team; công cụ chạy test, ví dụ utPLSQL, được chọn khi hiện thực Step này). Stack hoãn (PostgreSQL, React/React Native, C++): chỉ làm khi có ADR mới đưa vào; khi đó mới thêm suy luận từ `package.json` và parser Jest JSON. Lệnh chạy theo shell profile của ADR-026: mặc định `powershell` (`powershell.exe` 5.1, không có `&&`/`||`), `git_bash` tuỳ chọn.
 
 Ba điểm thiết kế `[ĐỀ XUẤT]`:
-- **Vị trí parser:** `shiro/tools` và `shiro/evaluation` cùng lớp nên không import nhau (Step 016). Parser đặt ở `shiro/execution/test_reports.py` (lớp thấp hơn), kiểu kết quả `TestReport` đặt ở `shiro/contracts` ([ISSUES I-05](../ISSUES.md#i-05)).
+- **Vị trí parser:** `python/tools` và `python/evaluation` cùng lớp nên không import nhau (Step 016). Parser đặt ở `python/execution/test_reports.py` (lớp thấp hơn), kiểu kết quả `TestReport` đặt ở `python/contracts` ([ISSUES I-05](../ISSUES.md#i-05)).
 - **Gate thấy lệnh thật:** tham số của tool (`selector`, `timeout_s`) không cho biết lệnh sẽ chạy, nên `PermissionHints.command_arg` tĩnh của Step 031 không đủ. Mở rộng `PermissionHints` bằng hàm động `resolve_command(args, ctx) -> str` để Registry điền lệnh đã phân giải vào `PermissionRequest.command` trước khi gọi Gate. Registry vẫn là nơi duy nhất gọi Gate; mẫu destructive áp lên lệnh đó.
-- **Lệnh từ `AGENTS.md`:** Context Manager (Step 036) đã trích lệnh từ `AGENTS.md`; Runtime đưa dữ liệu này vào `ToolContext` (`ctx.project.commands`), `build_test` không import `shiro/context`.
+- **Lệnh từ `AGENTS.md`:** Context Manager (Step 036) đã trích lệnh từ `AGENTS.md`; Runtime đưa dữ liệu này vào `ToolContext` (`ctx.project.commands`), `build_test` không import `python/context`.
 
 **Trong phạm vi:**
-- Manifest `shiro/tools/builtin/build_test/` với 4 tool, ví dụ cho từng tool.
+- Manifest `python/tools/builtin/build_test/` với 4 tool, ví dụ cho từng tool.
 - Phát hiện và chạy lệnh cho .NET, Python và PL/SQL Oracle (công cụ chạy test của Oracle chọn khi hiện thực).
 - Parser JUnit XML (pytest; utPLSQL hoặc công cụ Oracle khác có reporter JUnit) và TRX (dotnet).
 - Fixture dự án mẫu theo stack.
@@ -31,14 +31,14 @@ Ba điểm thiết kế `[ĐỀ XUẤT]`:
 
 ## 3. Tasks
 
-1. Đọc ADR-027 (stack MVP), ADR-026 (profile `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn; 5.1 không có `&&`/`||`), Step 035 (nguồn gate, lệnh trích từ `AGENTS.md`). Ghi bảng stack được hỗ trợ vào docstring đầu `shiro/tools/builtin/build_test/__init__.py`.
-2. Tạo manifest `shiro/tools/builtin/build_test/manifest.<định dạng OQ-09>` và `schemas/`: `detect_commands()` effects `[read]`; `run_tests(selector?, timeout_s?)`, `run_build(timeout_s?)`, `run_lint(timeout_s?)` effects `[exec]`; mỗi tool ≥1 ví dụ (định dạng `examples` của contracts v1). `run_lint` chỉ kiểm, không sửa file (sửa thì agent dùng `edit` hoặc `shell.run`), để effects tĩnh vẫn đúng.
+1. Đọc ADR-027 (stack MVP), ADR-026 (profile `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn; 5.1 không có `&&`/`||`), Step 035 (nguồn gate, lệnh trích từ `AGENTS.md`). Ghi bảng stack được hỗ trợ vào docstring đầu `python/tools/builtin/build_test/__init__.py`.
+2. Tạo manifest `python/tools/builtin/build_test/manifest.<định dạng OQ-09>` và `schemas/`: `detect_commands()` effects `[read]`; `run_tests(selector?, timeout_s?)`, `run_build(timeout_s?)`, `run_lint(timeout_s?)` effects `[exec]`; mỗi tool ≥1 ví dụ (định dạng `examples` của contracts v1). `run_lint` chỉ kiểm, không sửa file (sửa thì agent dùng `edit` hoặc `shell.run`), để effects tĩnh vẫn đúng.
 3. Hiện thực `detect_commands` trong `detect.py`, thứ tự nguồn: thiết lập riêng của dự án do người dùng khai ở phía agent (`~/.shiro/`, ví dụ `~/.shiro/projects/<project>/`, khoá `build_test.commands.{test,build,lint}`; cách định danh dự án theo ADR-025 `[ĐỀ XUẤT]`) → `ctx.project.commands` (trích từ `AGENTS.md`, đọc như dữ liệu) → suy luận. Shiro không đọc cấu hình từ repo đích (ADR-025). Kết quả: `{stacks, commands: {test: [...], build: [...], lint: [...]}, notes}`, mỗi lệnh có `command`, `source` (`user_project` | `agents_md` | `inferred`), `cwd` tương đối.
 4. Suy luận (chỉ đọc file qua workspace API, không chạy lệnh):
    - .NET: `*.sln` ở gốc (nhiều file → liệt kê hết, ghi `notes`), nếu không có thì `*.csproj`; test project nhận ra qua tham chiếu `Microsoft.NET.Test.Sdk`. Lệnh: `dotnet test <sln>`, `dotnet build <sln>`, `dotnet format <sln> --verify-no-changes`.
    - Python: `[tool.pytest.ini_options]` trong `pyproject.toml` (đọc bằng `tomllib`), `pytest.ini`, `[pytest]` trong `tox.ini`, `[tool:pytest]` trong `setup.cfg`, hoặc thư mục `tests/` có `test_*.py` → `python -m pytest`; interpreter là `.venv\Scripts\python.exe` nếu có, không thì interpreter cấu hình. Lint: `ruff check .` và `ruff format --check .` khi có `[tool.ruff]` hoặc `ruff.toml`.
    - PL/SQL Oracle: nhận ra qua file `*.pks`, `*.pkb`, `*.pls` hoặc file `.sql` có `CREATE OR REPLACE PACKAGE`; suite utPLSQL nhận ra qua annotation `--%suite` trong package spec. Công cụ chạy test (ví dụ utPLSQL-cli với reporter JUnit) được chọn khi hiện thực Step này, ghi lý do vào docstring (cần ADR mới nếu kéo thêm dependency vào lõi). Chỉ đưa ra lệnh test khi thiết lập dự án trong `~/.shiro/` có đường dẫn công cụ và tham chiếu kết nối dạng `env:NAME`; thiếu thì `notes` nêu rõ cần khai gì. Ở MVP chưa có lint cho PL/SQL.
-5. Thêm trường `resolve_command: Callable[[Mapping[str, Any], ToolContext], str] | None` vào `PermissionHints` (`shiro/tools/spec.py`, Step 031); ở bước 3 của dispatch, Registry gọi hàm này (nếu có) để điền `command` của `PermissionRequest`, lỗi khi phân giải → `invalid_arguments` hoặc `execution_failed`, không gọi Gate. `run_tests`, `run_build`, `run_lint` khai báo hàm trả lệnh đã phân giải (kèm `cwd`, `selector`).
+5. Thêm trường `resolve_command: Callable[[Mapping[str, Any], ToolContext], str] | None` vào `PermissionHints` (`python/tools/spec.py`, Step 031); ở bước 3 của dispatch, Registry gọi hàm này (nếu có) để điền `command` của `PermissionRequest`, lỗi khi phân giải → `invalid_arguments` hoặc `execution_failed`, không gọi Gate. `run_tests`, `run_build`, `run_lint` khai báo hàm trả lệnh đã phân giải (kèm `cwd`, `selector`).
 6. Hiện thực `run_tests` trong `run.py`:
    - Lệnh nhận ra được thì thêm tham số xuất báo cáo: pytest `--junitxml=<file>`; `dotnet test` `--logger "trx;LogFilePrefix=shiro" --results-directory <dir>` (mỗi project một file TRX).
    - `selector`: pytest là node id hoặc đường dẫn; dotnet là biểu thức `--filter`. Kiểm bằng regex, không cho ký tự điều khiển shell.
@@ -47,14 +47,14 @@ Ba điểm thiết kế `[ĐỀ XUẤT]`:
    - Lệnh dạng chuỗi có `&&` hoặc `||` mà profile là `powershell`: không tự chuyển cú pháp; trả `execution_failed` với hint viết lại bằng `;` và `if ($?) { … }`, hoặc dùng profile `git_bash` (ADR-026) `[ĐỀ XUẤT]`.
    - Công cụ test của Oracle: thêm tham số reporter JUnit ghi ra file báo cáo như trên; chuỗi kết nối chỉ truyền cho process con qua `pass_through` (Step 017) từ tham chiếu `env:NAME`, không nằm trong args, `command` của event hay log.
    - Không nhận ra lệnh hoặc không có file báo cáo → `structured: false`, trả exit code + excerpt.
-7. Hiện thực parser trong `shiro/execution/test_reports.py`:
+7. Hiện thực parser trong `python/execution/test_reports.py`:
    - `parse_junit_xml(data) -> TestReport`: `testcase` → id `classname::name` (dùng `file` nếu có ở định dạng xunit1); `failure`/`error` → failed với `message`; `skipped` → skipped; `time` → duration.
    - `parse_trx(data) -> TestReport`: namespace TeamTest 2010, `UnitTestResult` theo `outcome`, `ErrorInfo/Message`, `duration`; gộp nhiều file.
    - An toàn: từ chối dữ liệu có `<!DOCTYPE`, giới hạn 20 MiB, dùng `xml.etree.ElementTree` của stdlib; lỗi parse → `ReportParseError` (caller chuyển thành `structured: false` + cảnh báo).
    - `failed` tối đa 50 mục trong `ToolResult`, `message` cắt 2.000 ký tự; danh sách đầy đủ nằm trong artifact.
 8. `run_build`, `run_lint`: chạy lệnh đã phát hiện; trả `{ok, exit_code, duration, excerpt, output_ref}`; với `dotnet build`, trích các dòng `error CS....` vào `data.errors` (tối đa 50).
 9. Output lớn → artifact qua runner (Step 028); `content` của `ToolResult` gồm một dòng tóm tắt và danh sách lỗi đã cắt.
-10. Tạo fixture: `tests/fixtures/projects/python_pytest/` (2 pass, 1 fail, 1 skip; có `[tool.ruff]`), `tests/fixtures/projects/dotnet_xunit/` (một sln, 1 test project, 2 pass 1 fail), `tests/fixtures/projects/plsql_utplsql/` (package spec/body và một package test có `--%suite`, chỉ để phát hiện), `tests/fixtures/test_reports/` (JUnit xunit1 và xunit2, JUnit theo định dạng reporter của utPLSQL, TRX một file và nhiều file, XML hỏng, XML có DOCTYPE, file quá lớn sinh trong test).
+10. Tạo fixture: `python/tests/fixtures/projects/python_pytest/` (2 pass, 1 fail, 1 skip; có `[tool.ruff]`), `python/tests/fixtures/projects/dotnet_xunit/` (một sln, 1 test project, 2 pass 1 fail), `python/tests/fixtures/projects/plsql_utplsql/` (package spec/body và một package test có `--%suite`, chỉ để phát hiện), `python/tests/fixtures/test_reports/` (JUnit xunit1 và xunit2, JUnit theo định dạng reporter của utPLSQL, TRX một file và nhiều file, XML hỏng, XML có DOCTYPE, file quá lớn sinh trong test).
 11. Cập nhật tool-system §4.6 (tham số, `PermissionHints.resolve_command`) và evaluation-engine §10 (parser dùng chung); viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -69,14 +69,14 @@ class FailedTest:
     file: str | None = None
 
 @dataclass(frozen=True, slots=True)
-class TestReport:                          # shiro/contracts
+class TestReport:                          # python/contracts
     passed: int
     failed: tuple[FailedTest, ...]
     skipped: int
     duration: float                        # giây
     structured: bool = True
 
-def parse_junit_xml(data: bytes) -> TestReport: ...      # shiro/execution/test_reports.py
+def parse_junit_xml(data: bytes) -> TestReport: ...      # python/execution/test_reports.py
 def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 ```
 
@@ -113,12 +113,12 @@ def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/builtin/build_test/` (`manifest`, `schemas/`, `detect.py`, `run.py`) | Tool group `build_test` |
-| Module | `shiro/execution/test_reports.py` | Parser JUnit XML và TRX dùng chung |
-| Module | `shiro/contracts/` | `TestReport`, `FailedTest` |
-| Module | `shiro/tools/spec.py`, `shiro/tools/registry.py` | `PermissionHints.resolve_command` và bước gọi trong dispatch |
-| Fixture | `tests/fixtures/projects/python_pytest/`, `tests/fixtures/projects/dotnet_xunit/`, `tests/fixtures/projects/plsql_utplsql/`, `tests/fixtures/test_reports/` | Dự án mẫu và báo cáo mẫu |
-| Test | `tests/unit/tools/build_test/`, `tests/unit/execution/test_test_reports.py`, `tests/integration/tools/test_build_test.py` | Unit và integration |
+| Module | `python/tools/builtin/build_test/` (`manifest`, `schemas/`, `detect.py`, `run.py`) | Tool group `build_test` |
+| Module | `python/execution/test_reports.py` | Parser JUnit XML và TRX dùng chung |
+| Module | `python/contracts/` | `TestReport`, `FailedTest` |
+| Module | `python/tools/spec.py`, `python/tools/registry.py` | `PermissionHints.resolve_command` và bước gọi trong dispatch |
+| Fixture | `python/tests/fixtures/projects/python_pytest/`, `python/tests/fixtures/projects/dotnet_xunit/`, `python/tests/fixtures/projects/plsql_utplsql/`, `python/tests/fixtures/test_reports/` | Dự án mẫu và báo cáo mẫu |
+| Test | `python/tests/unit/tools/build_test/`, `python/tests/unit/execution/test_test_reports.py`, `python/tests/integration/tools/test_build_test.py` | Unit và integration |
 | Tài liệu | `docs/architecture/tool-system.md` §4.6, `evaluation-engine.md` §10 | Tham số, parser dùng chung |
 
 ## 7. Acceptance Criteria
@@ -126,18 +126,18 @@ def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 - [ ] AC1. `detect_commands` trên `python_pytest` trả lệnh test `python -m pytest` với `source: inferred` và lệnh lint ruff; khai `build_test.commands.test` trong thiết lập dự án ở `~/.shiro/` của test (thư mục home giả) → lệnh đó với `source: user_project` đứng đầu; file cấu hình đặt trong repo (ví dụ `<workspace>/.shiro/config.*`) không có tác dụng; chỉ có lệnh trong `ctx.project.commands` → `source: agents_md` đứng trước lệnh suy luận.
 - [ ] AC2. `detect_commands` trên `dotnet_xunit` trả `dotnet test`, `dotnet build`, `dotnet format ... --verify-no-changes` với đường dẫn sln; bộ đếm spawn của runner = 0 trong lúc phát hiện.
 - [ ] AC3. `detect_commands` trên `plsql_utplsql`: `stacks` có `plsql_oracle`; khi thiết lập dự án chưa khai công cụ và tham chiếu kết nối thì không có lệnh test và `notes` nêu rõ cần khai gì; khi đã khai (đường dẫn công cụ + `env:NAME`) thì có lệnh test với `source: user_project`, và giá trị của biến kết nối không xuất hiện trong `command`, event hay log.
-- [ ] AC4. Parser với các báo cáo mẫu trong `tests/fixtures/test_reports/` (gồm file JUnit của utPLSQL) cho đúng `passed`, `skipped`, danh sách `failed` (id và message) như file kết quả mong đợi đi kèm; hai file TRX của hai project được gộp đúng tổng.
+- [ ] AC4. Parser với các báo cáo mẫu trong `python/tests/fixtures/test_reports/` (gồm file JUnit của utPLSQL) cho đúng `passed`, `skipped`, danh sách `failed` (id và message) như file kết quả mong đợi đi kèm; hai file TRX của hai project được gộp đúng tổng.
 - [ ] AC5. `run_tests` trên `python_pytest` → `passed: 2`, `failed` có 1 mục với `id` chứa tên test fail và `message` không rỗng, `skipped: 1`, `structured: true`, có `output_ref` và artifact báo cáo; `git status --porcelain` của workspace sau khi chạy rỗng.
 - [ ] AC6. `run_tests` trên `dotnet_xunit` (khi có .NET SDK) → `passed: 2`, `failed` 1 mục, `structured: true`.
 - [ ] AC7. Lệnh test không nhận ra (ví dụ script tuỳ chỉnh) → `structured: false`, có `exit_code` và excerpt; XML hỏng, XML có `<!DOCTYPE`, XML 25 MiB → `structured: false` + cảnh báo; không trường hợp nào ném exception ra Registry.
 - [ ] AC8. Spy trên Gate: `PermissionRequest.command` của `run_tests` là lệnh đã phân giải (có `--junitxml` hoặc `--logger`); lệnh test lấy từ `AGENTS.md` chứa mẫu destructive (ví dụ `Remove-Item -Recurse -Force build`) → Gate trả `ask` (chế độ `ask`/`auto`) hoặc `deny` (`plan`).
-- [ ] AC9. `python -m pytest tests/unit/tools/build_test tests/unit/execution/test_test_reports.py tests/integration/tools/test_build_test.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/tools` và `shiro/evaluation` không import nhau).
+- [ ] AC9. `python -m pytest python/tests/unit/tools/build_test python/tests/unit/execution/test_test_reports.py python/tests/integration/tools/test_build_test.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/tools` và `python/evaluation` không import nhau).
 
 ## 8. Testing
 
 - **Unit:** từng quy tắc suy luận (.NET nhiều sln, csproj không sln, Python theo từng file cấu hình, venv có/không, PL/SQL có/không thiết lập dự án); lệnh chuỗi có `&&` với profile `powershell`; thứ tự nguồn; regex `selector`; `resolve_command`; parser (xunit1, xunit2, TRX, gộp, DOCTYPE, quá lớn, hỏng); cắt `failed` và `message`.
 - **Integration:** chạy thật pytest trên fixture Python; `dotnet test`/`build`/`format` trên fixture .NET (đánh dấu `requires_dotnet`); bộ test utPLSQL trên database dev (đánh dấu `requires_oracle`); timeout với test treo.
-- **Lệnh:** `python -m pytest tests/unit/tools/build_test tests/unit/execution/test_test_reports.py tests/integration/tools/test_build_test.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/build_test python/tests/unit/execution/test_test_reports.py python/tests/integration/tools/test_build_test.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy `run_tests` trên một repo .NET nội bộ qua HTTP API, so số test pass/fail với kết quả `dotnet test` chạy tay.
 
 ## 9. Status

@@ -72,14 +72,14 @@ Lưu trữ theo [ISSUES I-12](../ISSUES.md#i-12): task nằm ở repo riêng pri
 - [ ] AC2. Log của script kiểm task: 100% task (chính + held-out) fail trên snapshot gốc và pass với lời giải tham chiếu; log lưu kèm commit của repo eval.
 - [ ] AC3. Mỗi loại trong benchmark §4 có ít nhất một task, trừ loại chủ dự án loại trừ có ghi lý do; mỗi task có đủ nhãn `stack`, `category`, `difficulty`, `parallelizable`; mọi giá trị `stack` thuộc {C#/.NET, PL/SQL Oracle, Python} (ADR-027) và ba stack đều có task.
 - [ ] AC4. Mô tả bộ task có bảng loại → số task v0/v1 và nguồn (báo cáo M2–M6) cho từng bổ sung.
-- [ ] AC5. Eval runner chạy smoke 5 task v1 mà không sửa code runner, hoặc chỉ với thay đổi đã tăng version format và vẫn đọc được v0: `python -m pytest tests/integration/bench -q` pass.
+- [ ] AC5. Eval runner chạy smoke 5 task v1 mà không sửa code runner, hoặc chỉ với thay đổi đã tăng version format và vẫn đọc được v0: `python -m pytest python/tests/integration/bench -q` pass.
 - [ ] AC6. `git ls-files` của repo Shiro không có file nào của task nội bộ; chỉ có runner, đặc tả format và báo cáo tổng hợp.
 
 ## 8. Testing
 
 - **Kiểm task:** script kiểm chạy trên toàn bộ task (chính + held-out), hai lần để phát hiện flaky.
-- **Runner:** `python -m pytest tests/integration/bench -q`; smoke eval 5 task với model thật (ghi cấu hình).
-- **Lệnh:** `python -m pytest tests/integration/bench -q`; `ruff check .` (nếu sửa `bench/`).
+- **Runner:** `python -m pytest python/tests/integration/bench -q`; smoke eval 5 task với model thật (ghi cấu hình).
+- **Lệnh:** `python -m pytest python/tests/integration/bench -q`; `ruff check .` (nếu sửa `bench/`).
 - **Kiểm tra thủ công:** người thứ hai đọc ngẫu nhiên 10 mô tả task, xác nhận không lộ lời giải và đủ rõ để làm.
 
 ## 9. Status

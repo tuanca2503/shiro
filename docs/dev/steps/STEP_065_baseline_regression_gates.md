@@ -22,11 +22,11 @@ Ngữ nghĩa của gate `command` giữ nguyên (exit code); gate chấp nhận 
 ## 3. Tasks
 
 1. Đọc API parser kết quả test của Step 053 và cách gộp verdict của Step 035. Định nghĩa id test chuẩn hoá theo stack MVP của ADR-027: pytest node id (Python), tên đầy đủ của test `dotnet test` (C#/.NET), `package.procedure` của test PL/SQL Oracle khi Step 053 có parser cho runner PL/SQL (ví dụ utPLSQL `[ĐỀ XUẤT]`); đường dẫn tương đối với `workspace_root`, phân cách `/`. Stack nào chưa có parser ở Step 053 thì gate `regression` của stack đó là `inconclusive{reason: "unparseable"}`.
-2. Trong `shiro/evaluation/baseline.py`, hiện thực `baseline(job, workspace, gates) -> BaselineRecord`:
+2. Trong `python/evaluation/baseline.py`, hiện thực `baseline(job, workspace, gates) -> BaselineRecord`:
    - Chạy với job có quyền ghi và có ít nhất một gate thực thi được (`command` chạy test, hoặc `regression`), khi job bắt đầu chạy, trước lời gọi model đầu tiên, nên workspace chắc chắn chưa bị sửa. Job chỉ đọc không chạy baseline. Có cấu hình tắt.
    - Gate chạy qua Permission Gate như mọi lệnh gate (evaluation-engine §9); bị từ chối hoặc lỗi môi trường → baseline `unavailable` kèm lý do.
    - Kết quả đầy đủ theo test lưu thành artifact JSON; event `baseline_recorded{job, gates[{gate, run, exit, duration_s, parsed, counts, output_ref, results_ref}], checkpoint}` chỉ chứa số đếm và tham chiếu. `checkpoint` là ref checkpoint của trạng thái được đo (Step 029).
-3. Trong `shiro/evaluation/regression.py`, hiện thực phân loại so với baseline cho từng test:
+3. Trong `python/evaluation/regression.py`, hiện thực phân loại so với baseline cho từng test:
 
    | Baseline | Hiện tại | Nhãn | Tính là lỗi của agent |
    |---|---|---|---|
@@ -100,17 +100,17 @@ def regression_gate(base: BaselineRecord | None, current: TestRun,
 
 **Quyết định cần có:** không có quyết định mở; các điểm `[ĐỀ XUẤT]` ở Task 6, 7 cần chủ dự án chấp nhận khi review.
 
-**Công cụ / môi trường:** Windows; dự án mẫu theo stack trong `tests/fixtures/projects/` (Step 053); không cần model thật.
+**Công cụ / môi trường:** Windows; dự án mẫu theo stack trong `python/tests/fixtures/projects/` (Step 053); không cần model thật.
 
 ## 6. Expected Deliverables
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/evaluation/baseline.py` | `baseline`, `BaselineRecord`, reducer từ event |
-| Module | `shiro/evaluation/regression.py` | `classify`, `regression_gate`, xử lý flaky |
-| Test | `tests/unit/evaluation/test_baseline.py`, `test_regression.py` | Unit test |
-| Test | `tests/integration/evaluation/test_baseline_projects.py` | Dự án mẫu thật theo stack trên Windows |
-| Fixture | `tests/fixtures/test_runs/<stack>/` | Output thật của pytest, dotnet test và runner PL/SQL (nếu có parser), đã redact, cho các tình huống ở Task 3 |
+| Module | `python/evaluation/baseline.py` | `baseline`, `BaselineRecord`, reducer từ event |
+| Module | `python/evaluation/regression.py` | `classify`, `regression_gate`, xử lý flaky |
+| Test | `python/tests/unit/evaluation/test_baseline.py`, `test_regression.py` | Unit test |
+| Test | `python/tests/integration/evaluation/test_baseline_projects.py` | Dự án mẫu thật theo stack trên Windows |
+| Fixture | `python/tests/fixtures/test_runs/<stack>/` | Output thật của pytest, dotnet test và runner PL/SQL (nếu có parser), đã redact, cho các tình huống ở Task 3 |
 | Tài liệu | `docs/architecture/evaluation-engine.md` | Nhãn và ngữ nghĩa gate `regression` |
 
 ## 7. Acceptance Criteria
@@ -123,13 +123,13 @@ def regression_gate(base: BaselineRecord | None, current: TestRun,
 - [ ] AC6. Test bị xoá sau baseline → `missing`, gate `regression` cho `fail`.
 - [ ] AC7. Resume sau `baseline_recorded`: số lần chạy lệnh baseline sau resume bằng 0; kết quả phân loại giống lần chạy không bị dừng.
 - [ ] AC8. Lệnh baseline bị Permission Gate từ chối → baseline `unavailable`, gate `regression` sau đó là `inconclusive{reason: "no_baseline"}`.
-- [ ] AC9. `python -m pytest tests/unit/evaluation tests/integration/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/evaluation python/tests/integration/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** phân loại theo bảng; gate `regression` (pass, fail, inconclusive); flaky với runner giả; partial parse; tái dựng từ event.
 - **Integration:** dự án mẫu của từng stack trên Windows: tạo test vốn fail và test flaky (đọc biến đếm trong file tạm), chạy baseline → sửa code → verify.
-- **Lệnh:** `python -m pytest tests/unit/evaluation tests/integration/evaluation -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/evaluation python/tests/integration/evaluation -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc evidence của một job có lỗi `pre_existing`, xác nhận phản hồi cho agent ghi rõ test nào vốn đã fail.
 
 ## 9. Status

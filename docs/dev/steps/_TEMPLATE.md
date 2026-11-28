@@ -54,8 +54,8 @@
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/...` | ... |
-| Test | `tests/...` | ... |
+| Module | `python/...` | ... |
+| Test | `python/tests/...` | ... |
 | Tài liệu | `docs/...` | ... |
 
 ## 7. Acceptance Criteria

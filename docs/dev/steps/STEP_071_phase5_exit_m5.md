@@ -79,8 +79,8 @@ Phase 4 chưa ghi `attempt_recorded` (có từ Step 066), nên repeated-fix rate
 ## 8. Testing
 
 - **Eval:** toàn bộ eval theo giao thức benchmark §6 qua eval runner của Step 044; các lần chạy kiểm của Task 5.
-- **Phân tích:** script tính lại Phase 4 và tính accuracy chạy trên event log thật; có unit test nhỏ với event log fixture (`python -m pytest tests/integration/bench -q`).
-- **Lệnh:** theo hướng dẫn của eval runner Step 044; `python -m pytest -q` pass trên commit dùng để đo.
+- **Phân tích:** script tính lại Phase 4 và tính accuracy chạy trên event log thật; có unit test nhỏ với event log fixture (`python -m pytest python/tests/integration/bench -q`).
+- **Lệnh:** theo hướng dẫn của eval runner Step 044; `python -m pytest python -q` pass trên commit dùng để đo.
 - **Kiểm tra thủ công:** đọc 5 lần dừng `no_progress` bị đánh giá là sai, ghi nguyên nhân vào báo cáo.
 
 ## 9. Status

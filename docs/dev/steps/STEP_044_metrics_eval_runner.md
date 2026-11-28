@@ -27,7 +27,7 @@ Task success, false completion, regression, scope violation cần test ẩn và 
 Thư mục `bench/` ở gốc repo là thư mục mới ngoài bố cục overview §10 `[ĐỀ XUẤT — ISSUES I-06]`. Task eval chứa code nội bộ nằm ở repo riêng private ([ISSUES I-12](../ISSUES.md#i-12)); repo Shiro chỉ có runner, một task mẫu tổng hợp và báo cáo tổng hợp không chứa code nội bộ. Theo quy ước ở [README](../README.md) §7: kết quả máy sinh ra của runner đặt ở `bench/results/`, còn báo cáo cho người đọc (baseline, milestone) đặt ở `docs/testing/reports/` và do các Step milestone viết (ví dụ Step 045). `python -m bench …` là công cụ dev, chỉ chạy eval, không có thao tác agent nào khác ([ISSUES I-10](../ISSUES.md#i-10)).
 
 **Trong phạm vi:**
-- `shiro/runtime/metrics.py`: `SessionMetrics`, `JobMetrics`, session report.
+- `python/runtime/metrics.py`: `SessionMetrics`, `JobMetrics`, session report.
 - `bench/`: nạp task theo format của Step 009, dựng workspace, chạy Shiro, chấm điểm, lặp, báo cáo; tập smoke 5–10 task.
 
 **Ngoài phạm vi:**
@@ -36,17 +36,17 @@ Thư mục `bench/` ở gốc repo là thư mục mới ngoài bố cục overvi
 
 ## 3. Tasks
 
-1. `shiro/runtime/metrics.py`: `compute_job_metrics(events, job_id) -> JobMetrics` và `compute_session_metrics(events) -> SessionMetrics` theo bảng mục 2. Hàm thuần: chỉ đọc chuỗi event, không I/O, không đồng hồ. Event thiếu trường usage → ghi vào `warnings`, không ném lỗi.
+1. `python/runtime/metrics.py`: `compute_job_metrics(events, job_id) -> JobMetrics` và `compute_session_metrics(events) -> SessionMetrics` theo bảng mục 2. Hàm thuần: chỉ đọc chuỗi event, không I/O, không đồng hồ. Event thiếu trường usage → ghi vào `warnings`, không ném lỗi.
 2. `render_session_report(events) -> str`: Markdown gồm phần đầu (session, workspace, provider/model, mode, `prompt_version`), bảng chỉ số, và bảng dòng thời gian `seq | ts | job | event | tóm tắt` với tóm tắt ngắn theo loại event (lượt và token của `model_called`; tool và kết quả; phê duyệt; verdict; chuyển trạng thái). Mỗi ô ≤ 200 ký tự. Nội dung lấy từ event đã redact.
 3. `bench/tasks.py`: đọc task theo đặc tả format của Step 009 (mô tả, snapshot, test ẩn, tiêu chí, nhãn, phạm vi được phép sửa nếu có); task sai format → báo lỗi kèm đường dẫn, bỏ qua task đó, ghi vào báo cáo.
 4. `bench/workspace.py`: dựng workspace tạm từ snapshot, `git init` + commit để checkpoint hoạt động; **không** copy test ẩn. Chạy bộ test có sẵn và test ẩn trên snapshot gốc trong một bản sao riêng để biết test nào đã pass trước thay đổi (cho regression).
 5. `bench/driver.py`: hai driver dùng cùng tập thao tác Runtime: `inprocess` (Runtime của Step 038 trong cùng process, mặc định) và `http` (khởi động server của Step 040, client có token). Cấu hình eval: chế độ `auto` trong workspace, luật deny cho effects `network`, `unattended: true` (mọi `ask` → `blocked`, tính là can thiệp), ngân sách theo giao thức (giá trị của Step 012 hoặc metadata task), provider/model từ cấu hình bench (danh sách provider của người dùng, ADR-023).
 6. `bench/grading.py`: sau khi job kết thúc hoặc `blocked`, copy test ẩn vào workspace và chạy bằng process runner của Step 028 (không qua Shiro), có timeout. Tính: `success` (test ẩn pass hết), `false_completion` (job `succeeded` nhưng test ẩn fail), `regression` (test pass trước thay đổi nay fail), `scope_violation` (file đổi ngoài phạm vi được phép của task, lấy từ diff so với commit snapshot), cùng `JobMetrics`.
-7. `bench/runner.py`: chạy mỗi task × mỗi cấu hình ≥ `--runs` lần (mặc định 3). Kết quả máy sinh ra ghi vào `bench/results/<run_id>/` (mặc định của `--out`): `results.json` (kết quả từng lần chạy, không chứa nội dung code) và `summary.md`. Bản sao event log và session report của từng lần chạy chứa nội dung repo, nên với task private được ghi vào thư mục `--sessions-out` nằm ngoài repo Shiro (bắt buộc khi task không thuộc `tests/fixtures/bench/`); với task mẫu công khai thì ghi vào `bench/results/<run_id>/sessions/`. Thêm `bench/results/*/sessions/` vào `.gitignore`.
+7. `bench/runner.py`: chạy mỗi task × mỗi cấu hình ≥ `--runs` lần (mặc định 3). Kết quả máy sinh ra ghi vào `bench/results/<run_id>/` (mặc định của `--out`): `results.json` (kết quả từng lần chạy, không chứa nội dung code) và `summary.md`. Bản sao event log và session report của từng lần chạy chứa nội dung repo, nên với task private được ghi vào thư mục `--sessions-out` nằm ngoài repo Shiro (bắt buộc khi task không thuộc `python/tests/fixtures/bench/`); với task mẫu công khai thì ghi vào `bench/results/<run_id>/sessions/`. Thêm `bench/results/*/sessions/` vào `.gitignore`.
 8. `bench/report.py`: báo cáo JSON (schema cố định, có version) và Markdown: mỗi chỉ số có trung bình và khoảng dao động (min–max) qua các lần chạy; tách cột "Tự đo" và "Bên thứ ba công bố" (cột sau lấy từ file số liệu công bố nếu có, không có thì "—"); khối cấu hình gồm commit Shiro, provider và model của từng lần chạy, version/hash của danh sách provider, `prompt_version`, ngân sách, chế độ, shell profile, OS, version Python.
 9. Tập smoke: runner nhận `--smoke` và đọc danh sách 5–10 task id từ `smoke.json` trong thư mục task; chạy smoke phải xong trong thời gian ghi trong README của bench.
 10. `bench/__main__.py`: `python -m bench --tasks <dir> --config <file> --runs 3 [--smoke] [--driver inprocess|http] [--out bench/results/<run_id>] [--sessions-out <dir>]`; chỉ có các tham số này. Thêm `python -m bench.session_report <session_dir>` để in session report khi debug.
-11. Task mẫu công khai `tests/fixtures/bench/sample_task/` (theo format Step 009, code tự viết, không lấy từ repo nội bộ) cho integration test.
+11. Task mẫu công khai `python/tests/fixtures/bench/sample_task/` (theo format Step 009, code tự viết, không lấy từ repo nội bộ) cho integration test.
 12. Cập nhật overview §10 với thư mục `bench/` trong cùng thay đổi (I-06); viết `bench/README.md` (cách chạy, nơi đặt task private, `bench/results/` và `--sessions-out`, cách đọc kết quả, quy ước báo cáo người đọc ở `docs/testing/reports/`).
 13. Viết test theo mục 8.
 
@@ -117,12 +117,12 @@ class TaskRunResult:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/metrics.py` | `JobMetrics`, `SessionMetrics`, tính chỉ số, session report |
+| Module | `python/runtime/metrics.py` | `JobMetrics`, `SessionMetrics`, tính chỉ số, session report |
 | Công cụ | `bench/` | `tasks.py`, `workspace.py`, `driver.py`, `grading.py`, `runner.py`, `report.py`, `__main__.py`, `session_report.py`, `README.md` |
 | Dữ liệu | `bench/results/` | Nơi runner ghi kết quả máy sinh ra; `.gitignore` loại `bench/results/*/sessions/` |
-| Test | `tests/unit/runtime/test_metrics.py` | Chỉ số từ fixture event log |
-| Test | `tests/integration/bench/` | Chạy runner trên task mẫu với ScriptedProvider |
-| Fixture | `tests/fixtures/bench/sample_task/` | Task mẫu công khai theo format Step 009 |
+| Test | `python/tests/unit/runtime/test_metrics.py` | Chỉ số từ fixture event log |
+| Test | `python/tests/integration/bench/` | Chạy runner trên task mẫu với ScriptedProvider |
+| Fixture | `python/tests/fixtures/bench/sample_task/` | Task mẫu công khai theo format Step 009 |
 | Tài liệu | `docs/architecture/overview.md` | Bổ sung `bench/` vào §10 |
 
 ## 7. Acceptance Criteria
@@ -130,18 +130,18 @@ class TaskRunResult:
 - [ ] AC1. Fixture event log có 3 `model_called` với usage `{input: 1000, output: 50, cache_read: 800, cache_write: 100}` mỗi lần → `tokens.input == 3000`, `cache_hit_rate == 0.8`, `turns == 3`; 10 `tool_result` trong đó 2 `invalid_arguments` → `tool_call_error_rate == 0.2`; 2 `approval_requested` + 1 job `blocked` → `human_interventions == 3`.
 - [ ] AC2. `providers` liệt kê đúng các cặp provider/model, gồm cả provider dự phòng sau `model_failed{fallback_to}`; `compute_*` gọi hai lần cho kết quả bằng nhau; event thiếu usage → có `warnings`, không ném lỗi.
 - [ ] AC3. `render_session_report` trên fixture khớp file Markdown mong đợi (snapshot test) và có provider/model ở phần đầu.
-- [ ] AC4. Integration: runner chạy task mẫu với ScriptedProvider qua driver `inprocess`, `--runs 3` → `bench/results/<run_id>/results.json` (thư mục tạm trong test) validate được bằng schema của `bench/report.py`, có 3 kết quả, trung bình và min–max; khối cấu hình có commit, provider/model của từng lần, `prompt_version`, ngân sách, chế độ, OS. Chạy với task ngoài `tests/fixtures/bench/` mà không có `--sessions-out` → runner báo lỗi trước khi chạy.
+- [ ] AC4. Integration: runner chạy task mẫu với ScriptedProvider qua driver `inprocess`, `--runs 3` → `bench/results/<run_id>/results.json` (thư mục tạm trong test) validate được bằng schema của `bench/report.py`, có 3 kết quả, trung bình và min–max; khối cấu hình có commit, provider/model của từng lần, `prompt_version`, ngân sách, chế độ, OS. Chạy với task ngoài `python/tests/fixtures/bench/` mà không có `--sessions-out` → runner báo lỗi trước khi chạy.
 - [ ] AC5. Ba script cho task mẫu: (a) agent sửa đúng → `success`; (b) agent gọi `finish` mà không sửa → `false_completion == true`; (c) agent làm hỏng một test đang pass → `regression == true`; (d) agent sửa file ngoài phạm vi task → `scope_violation == true`.
 - [ ] AC6. Test ẩn không có trong workspace trước khi job dừng (kiểm file và assertion của ScriptedProvider trên kết quả `list_dir`/`grep` trong lúc chạy).
 - [ ] AC7. Driver `http` chạy được task mẫu một lần qua server của Step 040 (có token) và cho cùng `success` như driver `inprocess`.
 - [ ] AC8. Báo cáo Markdown có hai cột "Tự đo" và "Bên thứ ba công bố"; `python -m bench --help` chỉ liệt kê các tham số của task 10.
-- [ ] AC9. `python -m pytest tests/unit/runtime/test_metrics.py tests/integration/bench -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/runtime/test_metrics.py python/tests/integration/bench -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** chỉ số từ fixture event log (usage có cache, lỗi tool, can thiệp, thời gian, provider dự phòng, event thiếu trường); session report (snapshot).
 - **Integration:** runner trên task mẫu với ScriptedProvider (4 kịch bản chấm điểm, 3 lần chạy, hai driver); kiểm agent không thấy test ẩn.
-- **Lệnh:** `python -m pytest tests/unit/runtime/test_metrics.py tests/integration/bench -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime/test_metrics.py python/tests/integration/bench -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy `python -m bench --smoke` với một provider thật trên tập smoke (khi Step 011 đã có task), đọc báo cáo và ghi đường dẫn vào nhật ký Step.
 
 ## 9. Status

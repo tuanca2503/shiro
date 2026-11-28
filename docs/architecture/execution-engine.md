@@ -59,7 +59,7 @@ flowchart LR
 
 - Nền tảng hiện tại: Windows (ADR-022). Lõi trừu tượng hoá thành khái niệm "shell profile".
 - Shell `[THỐNG NHẤT · ADR-026]`: profile mặc định `powershell`, chạy `powershell.exe` 5.1 có sẵn trên Windows, không cài thêm gì; Git Bash tuỳ chọn. Output của PowerShell 5.1 mặc định không phải UTF-8, nên runner đặt encoding cho output trước khi chạy lệnh.
-- Mọi lời gọi phụ thuộc OS (spawn process, kill cây process, encoding, đường dẫn) nằm trong `platform/windows/`. `platform/posix/` là thư mục dự trù, chưa có code.
+- Mọi lời gọi phụ thuộc OS (spawn process, kill cây process, encoding, đường dẫn) nằm trong `platforms/windows/`. `platforms/posix/` là thư mục dự trù, chưa có code.
 - Mỗi lệnh ghi nhận: `cwd`, env (theo allowlist), timeout, giới hạn output, mã thoát, thời gian chạy.
 - Process nền (dev server, watcher): đăng ký với engine, đọc output tăng dần, tự dừng khi job kết thúc.
 

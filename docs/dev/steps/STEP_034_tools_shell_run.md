@@ -26,7 +26,7 @@ Process do `shell.run` tạo không bao giờ nhận token của HTTP API (Step 
 
 ## 3. Tasks
 
-1. Tạo `shiro/tools/builtin/shell/` gồm `__init__.py` (`ShellGroup`), `run.py`, `description.py`, `schemas/run.json` (khuôn; phần `enum` và `maximum` điền lúc dựng group).
+1. Tạo `python/tools/builtin/shell/` gồm `__init__.py` (`ShellGroup`), `run.py`, `description.py`, `schemas/run.json` (khuôn; phần `enum` và `maximum` điền lúc dựng group).
 2. Khi dựng group cho một session, đọc từ cấu hình (Step 018): profile mặc định (`tools.shell.default_profile`, mặc định `powershell`), danh sách profile được bật (`tools.shell.profiles` ⊆ {`powershell`, `git_bash`}; giá trị khác → lỗi cấu hình). Profile `powershell` luôn chạy `powershell.exe` 5.1 của Windows theo định nghĩa profile của Step 028; timeout mặc định (`tools.shell.default_timeout_s`, ví dụ 120) và trần (`tools.shell.max_timeout_s`, ví dụ 600). Profile được bật nhưng không có chương trình tương ứng trên máy → bỏ khỏi danh sách và ghi cảnh báo; profile mặc định không có → `ToolRegistrationError`.
 3. Schema `shell.run`: `command` (chuỗi khác rỗng, ≤ 32 KiB), `cwd` (mặc định `"."`, tương đối trong workspace), `timeout_s` (1..trần), `profile` (`enum` = profile được bật; chỉ xuất hiện khi bật từ 2 profile). Schema và `description` cố định trong cả phiên (L0 không đổi — ADR-005).
 4. `description.py`: dựng mô tả tất định theo profile. Với `powershell`, mô tả bắt đầu bằng "Runs one command in PowerShell 5.1 (powershell.exe)" và nêu: không có `&&`, `||`, toán tử ba ngôi, `??`; nối lệnh bằng `;`; chạy lệnh sau chỉ khi lệnh trước thành công bằng `if ($?) { … }`; `$env:NAME`; `Get-ChildItem`/`Get-Content`/`Remove-Item` thay cho lệnh bash. Kèm cách chọn `profile="git_bash"` (cú pháp bash) nếu được bật, và các giới hạn: stdin rỗng, không tương tác, timeout, output bị cắt.
@@ -94,9 +94,9 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/builtin/shell/` | `ShellGroup`, `run.py`, `description.py`, schema |
-| Test | `tests/unit/tools/shell/` | Ánh xạ kết quả, schema theo cấu hình, mô tả theo profile (runner giả) |
-| Test | `tests/integration/tools/test_shell_run.py` | PowerShell thật; Git Bash khi có |
+| Module | `python/tools/builtin/shell/` | `ShellGroup`, `run.py`, `description.py`, schema |
+| Test | `python/tests/unit/tools/shell/` | Ánh xạ kết quả, schema theo cấu hình, mô tả theo profile (runner giả) |
+| Test | `python/tests/integration/tools/test_shell_run.py` | PowerShell thật; Git Bash khi có |
 
 ## 7. Acceptance Criteria
 
@@ -108,13 +108,13 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 - [ ] AC6. Qua `dispatch` với Gate thật: `Remove-Item -Recurse -Force build` ở chế độ `auto` → `ask` (không chạy khi chưa duyệt), ở `plan` → `permission_denied`; `type .env` → `ask` ở cả 3 chế độ, kể cả khi có luật allow `shell.run` và luật phiên khớp.
 - [ ] AC7. Process test đặt biến env của token HTTP API (tên theo Step 040) → `Get-ChildItem env:` chạy qua `shell.run` không có biến đó; lệnh in một chuỗi trùng secret đã đăng ký với Redactor → `content` của `ToolResult` không chứa chuỗi đó.
 - [ ] AC8. `timeout_s` vượt trần → `invalid_arguments`; `profile="cmd"` khi không bật → `invalid_arguments`.
-- [ ] AC9. `python -m pytest tests/unit/tools/shell tests/integration/tools/test_shell_run.py -q` pass trên Windows; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/tools/shell python/tests/integration/tools/test_shell_run.py -q` pass trên Windows; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** runner giả trả từng loại `ExecResult` (ok, exit ≠ 0, timeout, chờ nhập, không khởi động được) → `ToolResult` đúng; schema và `description` theo cấu hình profile; giới hạn tham số; redaction excerpt.
 - **Integration:** PowerShell thật trên Windows (output Unicode, exit code, timeout kill cây, env, cwd, stdin); Git Bash khi có (cú pháp bash, `rm -rf` bị Gate hỏi).
-- **Lệnh:** `python -m pytest tests/unit/tools/shell tests/integration/tools/test_shell_run.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/shell python/tests/integration/tools/test_shell_run.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc `description` sinh ra cho từng cấu hình profile, xác nhận nêu đúng shell và cú pháp.
 
 ## 9. Status

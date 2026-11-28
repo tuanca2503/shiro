@@ -15,7 +15,7 @@ Kết quả đọc mã còn là đầu vào cho Agent Core (điều kiện dừn
 
 **Trong phạm vi:**
 - Đọc 4 hệ thống theo 5 câu hỏi; so sánh với agent-core và agent-runtime.
-- Prototype tạm JSONL và SQLite ngoài package `shiro/`, đo trên Windows, xoá sau khi có số đo.
+- Prototype tạm JSONL và SQLite ngoài package `python/`, đo trên Windows, xoá sau khi có số đo.
 - ADR đóng OQ-08; cập nhật agent-core.md, agent-runtime.md nếu cần.
 
 **Ngoài phạm vi:**
@@ -66,7 +66,7 @@ class Store(Protocol):
 - Payload chỉ là dữ liệu tổng hợp; không dùng nội dung repo thật hay secret.
 
 **Giới hạn:**
-- Prototype không import `shiro`, không thêm dependency, không đặt trong `shiro/` hay `tests/`.
+- Prototype không import `shiro`, không thêm dependency, không đặt trong `python/` hay `python/tests/`.
 
 ## 5. Dependencies
 
@@ -95,7 +95,7 @@ class Store(Protocol):
 - [ ] AC4. Test kill 20 lần: báo cáo số event đã xác nhận bị mất theo từng chính sách fsync và số lần có đuôi hỏng. ADR ghi rõ cam kết của chính sách mặc định với event đã trả về cho caller, trong hai trường hợp: process bị kill và máy mất điện.
 - [ ] AC5. ADR đóng OQ-08 ở trạng thái `Accepted`, có đủ: lựa chọn và lý do, chiến lược fsync, cách phát hiện và xử lý đuôi hỏng, ngưỡng hiệu năng tham chiếu.
 - [ ] AC6. Dòng OQ-08 trong open-questions.md có "**Đã chốt**" và ID ADR; `git grep -n "OQ-08\]" -- docs/architecture docs/design` → rỗng.
-- [ ] AC7. Hash commit chứa prototype có trong báo cáo; ở HEAD không còn `scripts/research/t1/`; `shiro/` và `requirements*.txt` không đổi.
+- [ ] AC7. Hash commit chứa prototype có trong báo cáo; ở HEAD không còn `scripts/research/t1/`; `python/` và `python/requirements*.txt` không đổi.
 
 ## 8. Testing
 

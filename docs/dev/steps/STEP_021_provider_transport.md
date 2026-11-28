@@ -11,7 +11,7 @@ Ba adapter (Step 022–024) gửi HTTP qua một lớp transport dùng chung: cl
 
 [model-provider](../../architecture/model-provider.md) §8: `rate_limit`, `overloaded`, `server`, `network` được thử lại có jitter, tối đa N lần, tôn trọng `retry-after`; `auth`, `invalid_request` không thử lại; `context_overflow` trả lên để Context Manager nén rồi thử lại một lần; hết retry thì Core chuyển sang provider dự phòng nếu người dùng cho phép (Step 026). ADR-007 chọn adapter tự viết, mỏng, nên phần HTTP dùng chung phải gánh việc khó. Thư viện client theo ADR chọn stack HTTP của [Step 003](STEP_003_http_api_design.md), ưu tiên cùng stack với server ([ISSUES I-09](../ISSUES.md#i-09)); thêm dependency theo ADR-019.
 
-Transport ở `shiro/providers/` (L2), không đọc cấu hình: Runtime đọc mục `transport` (Step 018) và truyền `RetryPolicy`, `Timeouts` vào. `base_url` lấy từ `ProviderProfile` (ADR-023); provider local qua `http://localhost` cũng đi qua transport này.
+Transport ở `python/providers/` (L2), không đọc cấu hình: Runtime đọc mục `transport` (Step 018) và truyền `RetryPolicy`, `Timeouts` vào. `base_url` lấy từ `ProviderProfile` (ADR-023); provider local qua `http://localhost` cũng đi qua transport này.
 
 **Trong phạm vi:**
 - `HttpTransport` (POST JSON, stream SSE), `RetryPolicy`, `Timeouts`, `with_retry`, đọc `retry-after`.
@@ -26,7 +26,7 @@ Transport ở `shiro/providers/` (L2), không đọc cấu hình: Runtime đọc
 
 ## 3. Tasks
 
-1. Đọc ADR chọn stack HTTP (Step 003). Thêm thư viện client và mọi gói kéo theo vào `requirements.txt` với `==`, `--hash=sha256:` cho wheel Windows x64 của version Python đã chốt ([ISSUES I-17](../ISSUES.md#i-17)) và một dòng lý do; thêm tên import vào `ALLOWED_THIRD_PARTY` của test phân lớp (Step 016). Mọi class và exception của thư viện chỉ xuất hiện trong `transport.py`; adapter không import thư viện HTTP.
+1. Đọc ADR chọn stack HTTP (Step 003). Thêm thư viện client và mọi gói kéo theo vào `python/requirements.txt` với `==`, `--hash=sha256:` cho wheel Windows x64 của version Python đã chốt ([ISSUES I-17](../ISSUES.md#i-17)) và một dòng lý do; thêm tên import vào `ALLOWED_THIRD_PARTY` của test phân lớp (Step 016). Mọi class và exception của thư viện chỉ xuất hiện trong `transport.py`; adapter không import thư viện HTTP.
 2. `HttpTransport`: một client cho mỗi adapter, giữ connection pool, đóng bằng `aclose()`. Header `User-Agent: shiro/<version>`. TLS dùng `ssl.create_default_context()` (kho chứng chỉ của Windows, nhận được CA nội bộ) thay vì gói `certifi` `[ĐỀ XUẤT]`. Proxy đọc từ `HTTPS_PROXY`/`NO_PROXY` nếu thư viện hỗ trợ.
 3. `post_json(url, headers, body)`: serialize body bằng `canonical_json` (Step 016), gửi, trả `HttpResponse` khi mã < 400; mã ≥ 400 → ném `HttpStatusError(status, headers, body)` để adapter phân loại bằng `normalize_error`.
 4. `stream_sse(url, headers, body)`: gửi như trên, kiểm mã trước khi đọc body, rồi trả `AsyncIterator[SseEvent]` qua `SseParser`.
@@ -37,11 +37,11 @@ Transport ở `shiro/providers/` (L2), không đọc cấu hình: Runtime đọc
 9. `with_retry(call, policy, *, sleep, rng, on_retry)`: lần thứ n (n ≥ 1) thất bại với lỗi `retryable` → chờ `max(retry_after hoặc 0, uniform(0, min(max_delay_s, base_delay_s × 2^(n-1))))` (full jitter); `retry_after > max_retry_after_s` → ném ngay, không chờ. Lỗi không `retryable` → ném ngay. Hết `max_attempts` → ném lỗi cuối. `sleep` và `rng` được inject để test tất định; `on_retry(attempt, error, delay)` cho Core phát event và log.
 10. Stream: chỉ retry khi lỗi xảy ra **trước** event đầu tiên được trả cho caller. Đã trả ít nhất một event thì lỗi được ném ngay dưới dạng `ProviderError(network)`, không retry (không phát lại được phần đã nhận).
 11. `SseParser` theo chuẩn WHATWG: tách dòng theo `\r\n`, `\n`, `\r` (kể cả khi `\r\n` bị cắt giữa hai chunk); bỏ BOM ở đầu stream; dòng bắt đầu bằng `:` là comment (keep-alive); trường `event`, `data` (nhiều dòng `data` nối bằng `\n`), `id` (bỏ nếu chứa NUL), `retry` (bỏ qua ở client); bỏ đúng một dấu cách sau dấu `:`; trường lạ bị bỏ qua; dòng trống phát event nếu bộ đệm `data` không rỗng; hết stream thì bỏ event dở. Decode UTF-8 tăng dần (không vỡ ký tự nhiều byte ở ranh giới chunk).
-12. Cassette: file JSON `tests/fixtures/providers/<adapter>/<tên>.json` với cấu trúc `{"version": 1, "adapter": "...", "interactions": [{"request": {"method", "url", "headers", "body"}, "response": {"status", "headers", "body" | "body_text" | "sse": [chunk...]}}]}`.
+12. Cassette: file JSON `python/tests/fixtures/providers/<adapter>/<tên>.json` với cấu trúc `{"version": 1, "adapter": "...", "interactions": [{"request": {"method", "url", "headers", "body"}, "response": {"status", "headers", "body" | "body_text" | "sse": [chunk...]}}]}`.
     - **Replay** (mặc định): trả response theo đúng thứ tự; so method, URL (không gồm tham số `key`) và body (canonical JSON) với request thật; khác → `CassetteMismatchError` nêu JSON Pointer khác biệt đầu tiên. Hết interaction → lỗi rõ. Không mở socket.
     - **Record**: chỉ khi env `SHIRO_RECORD_CASSETTES=1` và test có marker `live`. Trước khi ghi: bỏ header `authorization`, `x-api-key`, `x-goog-api-key`, `api-key`, `cookie`, `set-cookie` và mọi header mà Redactor che được; bỏ tham số query `key`; chạy `Redactor.redact` trên toàn bộ văn bản cassette; quét lại, còn giá trị đã đăng ký hoặc mẫu key → huỷ ghi và báo lỗi.
 13. Log: mức INFO chỉ ghi method, host, path (không query), mã trạng thái, thời gian, lần thử, request id. Không bao giờ ghi header hay body ở INFO; ở DEBUG, body đã che và cắt còn 4 KiB, header đã lọc như Task 12.
-14. Test: `tests/conftest.py` có fixture autouse chặn mạng cho mọi test không có marker `live`: `socket.socket.connect` ném lỗi khi địa chỉ đích không phải loopback (`127.0.0.1`, `::1`), để server giả do chính test mở trên loopback vẫn dùng được. Dùng marker `live` của Step 015; nếu Step 015 chưa làm thì đăng ký marker và cơ chế skip ở đây.
+14. Test: `python/tests/conftest.py` có fixture autouse chặn mạng cho mọi test không có marker `live`: `socket.socket.connect` ném lỗi khi địa chỉ đích không phải loopback (`127.0.0.1`, `::1`), để server giả do chính test mở trên loopback vẫn dùng được. Dùng marker `live` của Step 015; nếu Step 015 chưa làm thì đăng ký marker và cơ chế skip ở đây.
 15. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -115,11 +115,11 @@ class CassetteTransport:             # hiện thực Transport
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/transport.py` | `HttpTransport`, `RetryPolicy`, `Timeouts`, `with_retry`, `SseParser`, `CassetteTransport`, `HttpStatusError` |
-| Test | `tests/unit/providers/test_transport.py`, `test_sse.py` | Retry, timeout, ánh xạ lỗi, SSE, cassette |
-| Test | `tests/conftest.py` | Fixture chặn mạng; marker `live` nếu Step 015 chưa có |
-| Fixture | `tests/fixtures/providers/` | Thư mục cassette theo adapter; cassette mẫu cho test transport |
-| Cấu hình | `requirements.txt` | Thư viện HTTP client và gói kéo theo, ghim hash, có lý do |
+| Module | `python/providers/transport.py` | `HttpTransport`, `RetryPolicy`, `Timeouts`, `with_retry`, `SseParser`, `CassetteTransport`, `HttpStatusError` |
+| Test | `python/tests/unit/providers/test_transport.py`, `test_sse.py` | Retry, timeout, ánh xạ lỗi, SSE, cassette |
+| Test | `python/tests/conftest.py` | Fixture chặn mạng; marker `live` nếu Step 015 chưa có |
+| Fixture | `python/tests/fixtures/providers/` | Thư mục cassette theo adapter; cassette mẫu cho test transport |
+| Cấu hình | `python/requirements.txt` | Thư viện HTTP client và gói kéo theo, ghim hash, có lý do |
 
 ## 7. Acceptance Criteria
 
@@ -129,16 +129,16 @@ class CassetteTransport:             # hiện thực Transport
 - [ ] AC4. `retry-after` lớn hơn `max_retry_after_s` → lỗi được ném sau đúng 1 lần gọi, `retry_after` của lỗi bằng giá trị header.
 - [ ] AC5. Stream lỗi trước event đầu → được retry; lỗi sau khi đã trả 1 event → caller nhận `ProviderError(network)`, tổng số lần gọi là 1.
 - [ ] AC6. Ghi cassette qua một `inner` giả có header `Authorization: Bearer <secret>`, `x-api-key: <secret>` và body chứa secret: file kết quả không chứa hai header đó và không có byte nào của secret (đọc file thô). Replay cassette đó trả đúng các response; body request khác → `CassetteMismatchError` có JSON Pointer.
-- [ ] AC7. Với fixture chặn mạng, toàn bộ `tests/unit/providers` pass; một test `live` bị skip khi chạy mặc định.
+- [ ] AC7. Với fixture chặn mạng, toàn bộ `python/tests/unit/providers` pass; một test `live` bị skip khi chạy mặc định.
 - [ ] AC8. Log INFO và DEBUG ghi được trong một request có header chứa secret và URL có `?key=`: không có secret, không có chuỗi `key=`.
-- [ ] AC9. `requirements.txt` có thư viện client và mọi gói kéo theo với `==`, hash, dòng lý do; `pip install --require-hashes -r requirements-dev.txt` thành công trong venv sạch.
-- [ ] AC10. `python -m pytest tests/unit/providers -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (chỉ `transport.py` import thư viện HTTP).
+- [ ] AC9. `python/requirements.txt` có thư viện client và mọi gói kéo theo với `==`, hash, dòng lý do; `pip install --require-hashes -r python/requirements-dev.txt` thành công trong venv sạch.
+- [ ] AC10. `python -m pytest python/tests/unit/providers -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (chỉ `transport.py` import thư viện HTTP).
 
 ## 8. Testing
 
 - **Unit:** SSE (vector của AC1); `parse_retry_after`; `with_retry` theo từng loại lỗi với `sleep` và `rng` giả; timeout và lỗi kết nối bằng server giả do test mở (`asyncio.start_server` trên `127.0.0.1`: trả chậm, đóng kết nối giữa chừng, trả mã 429/529/500); ánh xạ mã HTTP mặc định; cassette replay, record, mismatch, quét secret.
-- **Lệnh:** `python -m pytest tests/unit/providers/test_transport.py tests/unit/providers/test_sse.py -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** trên máy dev, chạy `$env:SHIRO_RECORD_CASSETTES = "1"; python -m pytest -m live --run-live -k <test>` trong PowerShell để ghi một cassette thật, mở file và xác nhận không có key.
+- **Lệnh:** `python -m pytest python/tests/unit/providers/test_transport.py python/tests/unit/providers/test_sse.py -q`; `ruff check .`; `ruff format --check .`.
+- **Kiểm tra thủ công:** trên máy dev, chạy `$env:SHIRO_RECORD_CASSETTES = "1"; python -m pytest python -m live --run-live -k <test>` trong PowerShell để ghi một cassette thật, mở file và xác nhận không có key.
 
 ## 9. Status
 

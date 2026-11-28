@@ -23,15 +23,15 @@ Reviewer gửi diff (tức code) tới một model. Theo ADR-023, người dùng
 
 ## 3. Tasks
 
-1. Trong `shiro/evaluation/review.py`, hiện thực hàm thuần `apply_review(verdict, notes, config) -> Verdict`:
+1. Trong `python/evaluation/review.py`, hiện thực hàm thuần `apply_review(verdict, notes, config) -> Verdict`:
    - `verdict.result != pass` → trả nguyên `verdict`, không đọc notes.
    - `pass` và có note mức độ ≥ ngưỡng (cấu hình, mặc định `major` `[ĐỀ XUẤT]`) → `needs_attention{notes}`, giữ nguyên evidence của gate.
    - `pass` và không có note đạt ngưỡng → `pass`; notes thấp hơn ngưỡng vẫn được ghi vào evidence.
 2. Gate `review` chỉ chạy khi mọi gate thực thi được đã cho `pass`; các trường hợp khác bỏ qua (tiết kiệm chi phí). Không có gate thực thi được (`unverified`) → không chạy review.
-3. Định nghĩa Protocol `ReviewRunner.review(job, diff_ref, criteria, checklist) -> ReviewOutcome` trong `shiro/contracts` `[ĐỀ XUẤT · ISSUES I-23]`. Hiện thực trong `shiro/runtime/` chạy AgentSpec reviewer bằng Agent Core (Step 037) như một lần chạy phụ của job: cùng session, không tạo job mới trong cây job ở Phase 5 `[ĐỀ XUẤT]`; event của lần chạy này có `purpose: review`.
-4. AgentSpec `shiro/runtime/defaults/agents/reviewer.<định dạng>` và prompt `shiro/runtime/defaults/prompts/reviewer.md`: model `{role: review}` phân giải qua registry (Step 026); tool chỉ đọc (`operating_system.read`, `search.grep`, `git.diff`, `git.show`); quyền `write: deny`, `exec: deny`, `network: deny`; `delegate_targets` rỗng; giới hạn lượt và ngân sách riêng (cấu hình).
+3. Định nghĩa Protocol `ReviewRunner.review(job, diff_ref, criteria, checklist) -> ReviewOutcome` trong `python/contracts` `[ĐỀ XUẤT · ISSUES I-23]`. Hiện thực trong `python/runtime/` chạy AgentSpec reviewer bằng Agent Core (Step 037) như một lần chạy phụ của job: cùng session, không tạo job mới trong cây job ở Phase 5 `[ĐỀ XUẤT]`; event của lần chạy này có `purpose: review`.
+4. AgentSpec `python/runtime/defaults/agents/reviewer.<định dạng>` và prompt `python/runtime/defaults/prompts/reviewer.md`: model `{role: review}` phân giải qua registry (Step 026); tool chỉ đọc (`operating_system.read`, `search.grep`, `git.diff`, `git.show`); quyền `write: deny`, `exec: deny`, `network: deny`; `delegate_targets` rỗng; giới hạn lượt và ngân sách riêng (cấu hình).
 5. Chọn provider cho reviewer theo ADR-023: chỉ từ danh sách provider của người dùng; provider ở `base_url` khác provider của job chỉ khi người dùng khai báo cho review; provider và model reviewer hiện trong `status()` và trong `model_called`.
-6. Checklist có cấu trúc `shiro/runtime/defaults/review/checklist.<định dạng>`: mỗi mục có `id`, `criterion`, `severity_default`. Tối thiểu: diff đáp ứng từng tiêu chí chấp nhận của JobSpec; không sửa file ngoài phạm vi hoặc không liên quan; có test cho thay đổi hành vi; không làm yếu hay xoá test; không còn code tạm hoặc debug; tuân thủ quy ước trong `AGENTS.md`.
+6. Checklist có cấu trúc `python/runtime/defaults/review/checklist.<định dạng>`: mỗi mục có `id`, `criterion`, `severity_default`. Tối thiểu: diff đáp ứng từng tiêu chí chấp nhận của JobSpec; không sửa file ngoài phạm vi hoặc không liên quan; có test cho thay đổi hành vi; không làm yếu hay xoá test; không còn code tạm hoặc debug; tuân thủ quy ước trong `AGENTS.md`.
 7. Đầu vào của reviewer: diff của job (artifact), tiêu chí chấp nhận, checklist, `AGENTS.md`; diff và code được đóng khung là dữ liệu không tin cậy (Step 036). Đầu ra: reviewer gọi `finish` với `summary` là JSON khớp schema notes `[{checklist_id, severity: blocker|major|minor|info, file, lines?, message, suggestion?}]`. Sai schema → yêu cầu sửa một lần; vẫn sai → `review_error`, Verdict giữ nguyên, ghi cảnh báo.
 8. Chi phí: usage của reviewer cộng vào ngân sách của job (Step 027). Ngân sách còn lại không đủ cho review (ước lượng trước) hoặc hết giữa chừng → bỏ review, Verdict giữ nguyên, ghi cảnh báo `review_skipped{reason}`.
 9. Cấu hình: `evaluation.review.enabled` (mặc định tắt cho tới khi có số đo `[ĐỀ XUẤT]`), `severity_threshold`, `max_turns`, `budget`. Gate `review` và các thiết lập này lấy từ JobSpec, stage của workflow, hoặc thiết lập theo dự án của người dùng trong `~/.shiro/` (ADR-025), như gate khác; không bao giờ đọc từ repo đích. Agent không tắt được review.
@@ -56,7 +56,7 @@ class ReviewNote:
 
 def apply_review(verdict: Verdict, notes: Sequence[ReviewNote], config: ReviewConfig) -> Verdict: ...
 
-class ReviewRunner(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
+class ReviewRunner(Protocol):  # [ĐỀ XUẤT], trong python/contracts
     def review(self, job: JobSpec, diff_ref: ArtifactRef, criteria: Sequence[str],
                checklist: Checklist) -> ReviewOutcome: ...
 ```
@@ -91,11 +91,11 @@ class ReviewRunner(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/evaluation/review.py` | `apply_review`, gate `review`, schema notes |
-| Module | `shiro/runtime/` (cập nhật) | Hiện thực `ReviewRunner` qua Agent Core |
-| Contract | `shiro/contracts/` (cập nhật) | Protocol `ReviewRunner` |
-| Cấu hình | `shiro/runtime/defaults/agents/reviewer.<định dạng>`, `prompts/reviewer.md`, `review/checklist.<định dạng>` | AgentSpec, prompt, checklist |
-| Test | `tests/unit/evaluation/test_review.py`; `tests/integration/runtime/test_review_runner.py` | Bất biến, reviewer chỉ đọc, ngân sách |
+| Module | `python/evaluation/review.py` | `apply_review`, gate `review`, schema notes |
+| Module | `python/runtime/` (cập nhật) | Hiện thực `ReviewRunner` qua Agent Core |
+| Contract | `python/contracts/` (cập nhật) | Protocol `ReviewRunner` |
+| Cấu hình | `python/runtime/defaults/agents/reviewer.<định dạng>`, `prompts/reviewer.md`, `review/checklist.<định dạng>` | AgentSpec, prompt, checklist |
+| Test | `python/tests/unit/evaluation/test_review.py`; `python/tests/integration/runtime/test_review_runner.py` | Bất biến, reviewer chỉ đọc, ngân sách |
 | Báo cáo | `docs/research/review-gate-eval.md` | Phát hiện đúng, báo nhầm, chi phí |
 | Tài liệu | `docs/architecture/evaluation-engine.md` | Ngưỡng và điều kiện chạy review |
 
@@ -110,14 +110,14 @@ class ReviewRunner(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
 - [ ] AC7. `evaluation.review.enabled = false` → không có lời gọi reviewer nào trong cả kịch bản.
 - [ ] AC8. Cấu hình chỉ có provider review ở `base_url` khác mà người dùng không khai báo cho review → không gọi provider đó; `status()` hiển thị đúng provider reviewer khi review chạy.
 - [ ] AC9. Báo cáo `docs/research/review-gate-eval.md` có tỷ lệ phát hiện đúng, báo nhầm và chi phí review trên eval v0 (≥2 model × ≥3 lần).
-- [ ] AC10. `python -m pytest tests/unit/evaluation tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/evaluation` không import `shiro/core`).
+- [ ] AC10. `python -m pytest python/tests/unit/evaluation python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/evaluation` không import `python/core`).
 
 ## 8. Testing
 
 - **Unit:** bảng và property test cho `apply_review`; schema notes; điều kiện chạy review; cấu hình.
 - **Integration:** `ReviewRunner` thật qua Agent Core với ScriptedProvider: quyền chỉ đọc, ngân sách, lỗi output, chọn provider.
 - **Eval:** đo theo Task 11 bằng eval runner (Step 044), không chạy trong CI.
-- **Lệnh:** `python -m pytest tests/unit/evaluation tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/evaluation python/tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc notes của 10 lần review trên eval, đánh giá notes có trỏ đúng file/dòng và có hành động được không.
 
 ## 9. Status

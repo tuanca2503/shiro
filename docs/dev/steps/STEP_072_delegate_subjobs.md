@@ -41,16 +41,16 @@ Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác
 1. Chốt ba điểm cần bổ sung của ADR-010 trước khi code:
    - Phương án: đề xuất của multi-agent §4.8 (bảng ở mục 2); các biến thể cần chủ dự án chọn: `max_depth` mặc định 2 hay 3; `max_active_jobs` đếm job chưa ở trạng thái cuối hay chỉ job đang `running` (đề xuất: chưa ở trạng thái cuối, vì kiểm lúc tạo job); áp quy tắc ⊆ cho cả `scope.read` hay chỉ `scope.write` (đề xuất: cả hai).
    - Dữ liệu cần: độ sâu tối thiểu của tổ chức PM → manager → worker; ngân sách mặc định (OQ-12, Step 012); kết quả của kịch bản e2e ở mục 8.
-   - Người quyết định: chủ dự án. Kết quả: ghi vào decisions.md theo quy tắc của file đó (ADR mới — số kế tiếp — hoặc cập nhật mục "Cần bổ sung" của ADR-010), đổi nhãn multi-agent §4.8 thành THỐNG NHẤT, giá trị mặc định vào `shiro/runtime/defaults/config.<định dạng>`. `max_children` và `max_active_jobs` lấy giá trị tạm theo OQ-12; ADR đóng OQ-14 ở Step 074 rà lại `max_active_jobs`.
+   - Người quyết định: chủ dự án. Kết quả: ghi vào decisions.md theo quy tắc của file đó (ADR mới — số kế tiếp — hoặc cập nhật mục "Cần bổ sung" của ADR-010), đổi nhãn multi-agent §4.8 thành THỐNG NHẤT, giá trị mặc định vào `python/runtime/defaults/config.<định dạng>`. `max_children` và `max_active_jobs` lấy giá trị tạm theo OQ-12; ADR đóng OQ-14 ở Step 074 rà lại `max_active_jobs`.
 2. Đọc JobSpec, JobResult, AgentSpec, Event và Protocol `RuntimeHandle` trong contracts v1 (Step 016). Nếu Protocol chưa có thao tác chờ job con, hoặc payload `job_created` chưa có `parent` và `depth`, đề xuất bổ sung contracts (tăng version theo quy tắc của contracts.md) và cập nhật [agent-runtime](../../architecture/agent-runtime.md) §5 trước khi viết code. Không tự thêm trường ngoài contracts.
-3. Tạo `shiro/multi_agent/delegate.py` gồm:
-   - `DELEGATE_SPEC`, `AWAIT_JOBS_SPEC`: `ToolSpec` của tool kernel (Step 031); input schema ở `shiro/multi_agent/schemas/delegate.json`, `await_jobs.json`.
+3. Tạo `python/multi_agent/delegate.py` gồm:
+   - `DELEGATE_SPEC`, `AWAIT_JOBS_SPEC`: `ToolSpec` của tool kernel (Step 031); input schema ở `python/multi_agent/schemas/delegate.json`, `await_jobs.json`.
    - `handle_delegate(args, ctx)`: validate, dựng `JobSpec` con, gọi `spawn_child`, trả `ToolResult{ok: true, data: {job_id}}`.
    - `handle_await_jobs(args, ctx)`: gọi thao tác chờ, trả danh sách `JobResult` rút gọn; nội dung lớn chỉ ở dạng tham chiếu artifact.
    - Truy cập Runtime qua một cổng hẹp trong `ToolContext` (chỉ `spawn_child` và chờ job con); nếu `ToolContext` của Step 031 chưa có, bổ sung đúng hai thao tác đó.
 4. Schema `delegate` bắt buộc đích `agent` và 5 trường của JobSpec con: `goal` (chuỗi khác rỗng), `acceptance` (≥1 mục), `context_refs` (mỗi mục là `{artifact}` hoặc `{file}`), `scope` (có cả `read` và `write`; `write: []` là job chỉ đọc), `gates` (được phép rỗng nhưng phải ghi tường minh). Tuỳ chọn: `depends_on` (chỉ id job con của cùng cha), `budget`, `mode` (chỉ được hạ chế độ tự chủ).
 5. Đăng ký: Runtime chỉ đưa `delegate` và `await_jobs` vào L0 của agent có `delegate_targets` khác rỗng; danh sách tool cố định trong suốt job đó (ADR-005). Hai tool đi qua `ToolRegistry.dispatch` như mọi tool. Effects khai báo `[ĐỀ XUẤT]`: không có effects trực tiếp, giống `finish` và `ask_user`; hiệu ứng thật xảy ra trong job con và đi qua Gate của job con.
-6. Hiện thực `spawn_child(job_spec, agent_spec)` trong `shiro/runtime/handle.py` (file của Step 038). Kiểm theo thứ tự, dừng ở lỗi đầu tiên, không tạo job khi có lỗi:
+6. Hiện thực `spawn_child(job_spec, agent_spec)` trong `python/runtime/handle.py` (file của Step 038). Kiểm theo thứ tự, dừng ở lỗi đầu tiên, không tạo job khi có lỗi:
    1. `job_spec.agent` thuộc `delegate_targets` của agent cha (so khớp chính xác id; `team:<name>` trả "chưa hỗ trợ" tới Step 076).
    2. Job gọi đang ở `running`.
    3. Giới hạn: `depth(cha) + 1 ≤ max_depth`; số job con trực tiếp của cha `< max_children`; số job chưa ở trạng thái cuối trong session `< max_active_jobs`.
@@ -67,7 +67,7 @@ Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác
    - Có vi phạm → ToolResult lỗi `permission_denied` liệt kê từng glob/trường vi phạm, kèm event `policy_denied`; không có `job_created`.
 8. Ngân sách: dùng API cấp ngân sách cho job con của Step 027. `budget` yêu cầu lớn hơn phần còn lại của cha trừ phần đã giữ cho các con chưa kết thúc → `invalid_arguments` với `field: /budget` và `hint` nêu phần còn lại. Không truyền `budget` → lấy `limits` của AgentSpec đích, cắt xuống phần còn lại. Usage của con cộng dồn vào cha theo Step 027.
 9. Truyền context: job con không có message nào từ lịch sử của cha. Runtime gọi Context Manager (Step 036) lắp context mới: L0–L2 theo AgentSpec của con, L3 là job brief dựng từ JobSpec (gồm danh sách `context_refs`: id, loại, kích thước). Job con đọc nội dung gốc bằng cơ chế đọc artifact theo dải dòng của Step 019/036, không có bước tóm tắt trung gian. Kết quả về cha chỉ là `JobResult` + tham chiếu artifact.
-10. Bộ chạy job con tuần tự trong `shiro/runtime/jobs.py`: job con mới ở `pending` (hoặc `ready` nếu không có `depends_on`); chỉ chạy khi cha đang chờ trong `await_jobs`, mỗi lúc một job con trong một cây, theo thứ tự tạo và thứ tự phụ thuộc. Đặt sau một interface nhỏ để Step 074 thay bằng scheduler mà không sửa `delegate.py`.
+10. Bộ chạy job con tuần tự trong `python/runtime/jobs.py`: job con mới ở `pending` (hoặc `ready` nếu không có `depends_on`); chỉ chạy khi cha đang chờ trong `await_jobs`, mỗi lúc một job con trong một cây, theo thứ tự tạo và thứ tự phụ thuộc. Đặt sau một interface nhỏ để Step 074 thay bằng scheduler mà không sửa `delegate.py`.
 11. `await_jobs(ids, timeout_s?)`: chỉ nhận id là job con trực tiếp của job gọi (khác → `invalid_arguments`); trả khi mọi job ở trạng thái cuối hoặc `blocked` (JobResult có `status: blocked`, contracts §6); thứ tự kết quả theo `ids`. Thời gian chờ tính vào ngân sách thời gian của cha.
 12. Huỷ dây chuyền: cha `cancelled` hoặc `failed: budget_exhausted` → huỷ mọi hậu duệ chưa ở trạng thái cuối, từ trên xuống theo thứ tự tạo, bằng cơ chế huỷ của Step 038. Mở rộng `[ĐỀ XUẤT]`: cha kết thúc ở trạng thái cuối khác (kể cả `succeeded`) mà còn con dở → huỷ con với lý do `parent_terminated`, ghi id vào `open_issues` của JobResult cha.
 13. Event `job_created` có payload `{parent, agent, depth, scope, gates, context_refs, budget, mode}`, `parent = null` ở job gốc. Đăng ký reducer cây job vào registry của Step 019 để replay dựng lại quan hệ cha–con. Mở rộng `resume` của Step 039 cho cây có job con: con đang `running` về `ready` từ lượt cuối; cha đang chờ trong `await_jobs` tiếp tục chờ; tool call có hiệu ứng chưa có kết quả của con được xử lý như Step 039 (đánh dấu `unknown`, không tự chạy lại); ngân sách đã cấp cho con được tái dựng theo Step 027.
@@ -79,14 +79,14 @@ Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác
 **Interface** (tên có thể điều chỉnh theo contracts v1, giữ đủ thao tác):
 
 ```python
-# shiro/contracts — Protocol (Step 016)
+# python/contracts — Protocol (Step 016)
 class RuntimeHandle(Protocol):
     def spawn_child(self, job: JobSpec, agent: AgentSpec) -> str: ...            # trả job_id
     async def await_children(self, ids: Sequence[str],
                              timeout_s: float | None = None) -> list[JobResult]: ...  # [ĐỀ XUẤT]
     def budget_remaining(self) -> Budget: ...
 
-# shiro/multi_agent/delegate.py
+# python/multi_agent/delegate.py
 DELEGATE_SPEC: ToolSpec      # name "delegate"
 AWAIT_JOBS_SPEC: ToolSpec    # name "await_jobs"
 async def handle_delegate(args: Mapping[str, Any], ctx: ToolContext) -> ToolResult: ...
@@ -145,13 +145,13 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/multi_agent/delegate.py` | Tool kernel `delegate`, `await_jobs`; `effective_permissions`, `check_child_envelope` |
-| Schema | `shiro/multi_agent/schemas/delegate.json`, `await_jobs.json` | Input schema của hai tool |
-| Module | `shiro/runtime/handle.py`, `shiro/runtime/jobs.py`, `shiro/runtime/resume.py` | `spawn_child`, chờ job con, bộ chạy tuần tự, huỷ dây chuyền, resume cây có job con |
-| Cấu hình | `shiro/runtime/defaults/config.<định dạng>` | `max_depth`, `max_children`, `max_active_jobs` |
-| Test | `tests/unit/multi_agent/test_delegate.py`, `test_envelope.py` | Schema, đích, kế thừa quyền, ngân sách, giới hạn, truyền context |
-| Test | `tests/unit/runtime/test_job_tree.py` | Huỷ dây chuyền, reducer cây job, replay |
-| Test | `tests/e2e/test_delegate.py` | Kịch bản qua HTTP API với ScriptedProvider |
+| Module | `python/multi_agent/delegate.py` | Tool kernel `delegate`, `await_jobs`; `effective_permissions`, `check_child_envelope` |
+| Schema | `python/multi_agent/schemas/delegate.json`, `await_jobs.json` | Input schema của hai tool |
+| Module | `python/runtime/handle.py`, `python/runtime/jobs.py`, `python/runtime/resume.py` | `spawn_child`, chờ job con, bộ chạy tuần tự, huỷ dây chuyền, resume cây có job con |
+| Cấu hình | `python/runtime/defaults/config.<định dạng>` | `max_depth`, `max_children`, `max_active_jobs` |
+| Test | `python/tests/unit/multi_agent/test_delegate.py`, `test_envelope.py` | Schema, đích, kế thừa quyền, ngân sách, giới hạn, truyền context |
+| Test | `python/tests/unit/runtime/test_job_tree.py` | Huỷ dây chuyền, reducer cây job, replay |
+| Test | `python/tests/e2e/test_delegate.py` | Kịch bản qua HTTP API với ScriptedProvider |
 | Tài liệu | `docs/design/decisions.md`, `docs/architecture/multi-agent.md`, `docs/architecture/agent-runtime.md` | Quyết định về §4.8; Protocol nếu phải bổ sung |
 
 ## 7. Acceptance Criteria
@@ -167,13 +167,13 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 - [ ] AC9. Huỷ cha có 3 hậu duệ ở độ sâu 1–2 → cả 3 `cancelled`, lý do có trong `job_state_changed`; tương tự khi cha `failed: budget_exhausted`. `spawn_child` từ job không ở `running` bị từ chối.
 - [ ] AC10. `job_created` của job con có `parent` và `depth` đúng; của job gốc có `parent = null`; replay fixture event dựng lại cây job bằng cây mong đợi. Hai job con chạy tuần tự: `model_called` đầu tiên của con thứ hai có `seq` lớn hơn event trạng thái cuối của con thứ nhất.
 - [ ] AC11. E2E qua HTTP API (ScriptedProvider): job gốc giao 2 việc, chờ, `finish` → `succeeded`; danh sách tool gửi provider không đổi giữa các lượt của từng agent. Kill process khi con thứ nhất đang chạy rồi `resume` → cây job được dựng lại, con thứ nhất về `ready`, cha vẫn chờ, phiên chạy tới trạng thái cuối.
-- [ ] AC12. `python -m pytest tests/unit/multi_agent tests/unit/runtime tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/multi_agent` không import `shiro/runtime` hay `shiro/interfaces`).
+- [ ] AC12. `python -m pytest python/tests/unit/multi_agent python/tests/unit/runtime python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/multi_agent` không import `python/runtime` hay `python/interfaces`).
 
 ## 8. Testing
 
 - **Unit:** schema; `effective_permissions` và `check_child_envelope` bằng bảng tình huống và property test cho glob; thứ tự kiểm ở `spawn_child`; ba giới hạn; ngân sách; `await_jobs` với id lạ; huỷ dây chuyền; reducer cây job.
-- **Integration / e2e:** `tests/e2e/test_delegate.py` qua HTTP API với ScriptedProvider (assertion về context của job con); kịch bản resume dùng process con thật bị kill (cùng cách với test resume của Step 039).
-- **Lệnh:** `python -m pytest tests/unit/multi_agent tests/unit/runtime tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **Integration / e2e:** `python/tests/e2e/test_delegate.py` qua HTTP API với ScriptedProvider (assertion về context của job con); kịch bản resume dùng process con thật bị kill (cùng cách với test resume của Step 039).
+- **Lệnh:** `python -m pytest python/tests/unit/multi_agent python/tests/unit/runtime python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc event log của kịch bản e2e, xác nhận dựng được cây cha–con chỉ từ các event `job_created`.
 
 ## 9. Status

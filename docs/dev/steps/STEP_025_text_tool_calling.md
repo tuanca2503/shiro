@@ -28,9 +28,9 @@ Nối vào factory adapter: [Step 026](STEP_026_model_registry.md) bọc adapter
 
 ## 3. Tasks
 
-1. Thử nghiệm định dạng (test `live`): với mỗi model cần chế độ `text` theo Step 008, chạy 20 prompt yêu cầu gọi tool cho từng ứng viên: khối fenced ```` ```tool_call ```` chứa `{"name": ..., "arguments": {...}}`, và thẻ `<tool_call>…</tool_call>` (nhiều model mở được huấn luyện với thẻ này). Chọn định dạng có tỷ lệ parse thành công cao hơn; hoà thì chọn fenced `[ĐỀ XUẤT]`. Ghi bảng kết quả vào `tests/fixtures/providers/text_tools/FORMAT_DECISION.md`.
+1. Thử nghiệm định dạng (test `live`): với mỗi model cần chế độ `text` theo Step 008, chạy 20 prompt yêu cầu gọi tool cho từng ứng viên: khối fenced ```` ```tool_call ```` chứa `{"name": ..., "arguments": {...}}`, và thẻ `<tool_call>…</tool_call>` (nhiều model mở được huấn luyện với thẻ này). Chọn định dạng có tỷ lệ parse thành công cao hơn; hoà thì chọn fenced `[ĐỀ XUẤT]`. Ghi bảng kết quả vào `python/tests/fixtures/providers/text_tools/FORMAT_DECISION.md`.
 2. Ghi định dạng đã chốt vào [model-provider](../../architecture/model-provider.md) §4.3: cú pháp khối tool call, cách trình bày tool result, một ví dụ hội thoại 2 lượt, quy tắc "không thực thi khi không chắc chắn".
-3. `shiro/providers/text_tools.py`, `render_tools_text(tools) -> str`: với mỗi tool theo đúng thứ tự trong request, render tên đầy đủ (`group.tool`), mô tả, `input_schema` dạng `canonical_json` (Step 016); thêm phần hướng dẫn định dạng. Cùng danh sách tool cho cùng byte.
+3. `python/providers/text_tools.py`, `render_tools_text(tools) -> str`: với mỗi tool theo đúng thứ tự trong request, render tên đầy đủ (`group.tool`), mô tả, `input_schema` dạng `canonical_json` (Step 016); thêm phần hướng dẫn định dạng. Cùng danh sách tool cho cùng byte.
 4. `TextToolCallingAdapter(inner, *, block_format, guided=False)` chuyển request trước khi gọi `inner`:
    - Gửi `tools=()`; chèn một message `system` chứa `render_tools_text` ở vị trí 0; tăng chỉ số message trong `tier_ends` lên 1.
    - `ToolCallBlock` trong lịch sử → `TextBlock` render đúng định dạng đã chốt (cùng input cho cùng văn bản); message `tool` → message `user` chứa các tool result theo định dạng đã chốt (kèm `call_id`, cờ lỗi).
@@ -45,7 +45,7 @@ Nối vào factory adapter: [Step 026](STEP_026_model_registry.md) bọc adapter
 6. Response: `stop_reason = tool_use` khi có ít nhất một block hợp lệ (không `parse_error`); ngược lại giữ `stop_reason` của `inner` (`end_turn`, `max_tokens`…). `usage` chuyển nguyên từ `inner`. Id lời gọi tất định: `txt_<chỉ số khối>_<8 ký tự hex đầu của sha256 nội dung khối>`.
 7. Guided decoding (tuỳ chọn, `guided=True`): đặt `response_schema` là object `{"text": string, "tool_calls": [{"name": enum tên tool, "arguments": object}]}` (bắt buộc cả hai trường); parse JSON trả về thành block. Kiểm version vLLM của provider đã cấu hình có hỗ trợ không; không hỗ trợ → ghi vào docstring và test liên quan skip kèm lý do.
 8. `wrap_text_mode(adapter, profile) -> ProviderAdapter`: trả `TextToolCallingAdapter` khi `profile.capabilities.tool_calling == "text"`, nếu không trả nguyên `adapter`. Định dạng khối và `guided` đọc từ `profile.adapter_options` (`text_block_format`, `text_guided`) `[ĐỀ XUẤT]`.
-9. Fixture parser: `tests/fixtures/providers/text_tools/NN_<tên>.txt` kèm `NN_<tên>.expected.json`, ít nhất 30 mẫu, đủ các nhóm ở AC1.
+9. Fixture parser: `python/tests/fixtures/providers/text_tools/NN_<tên>.txt` kèm `NN_<tên>.expected.json`, ít nhất 30 mẫu, đủ các nhóm ở AC1.
 10. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -97,10 +97,10 @@ def wrap_text_mode(adapter: ProviderAdapter, profile: ProviderProfile) -> Provid
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/providers/text_tools.py` | `render_tools_text`, `parse_tool_blocks`, `TextToolCallingAdapter`, `wrap_text_mode` |
-| Fixture | `tests/fixtures/providers/text_tools/` | ≥30 mẫu + kết quả mong đợi; `FORMAT_DECISION.md` |
-| Test | `tests/unit/providers/test_text_tools.py` | Parser, chuyển request, tất định |
-| Test | `tests/integration/providers/test_text_tools_live.py` | Thử nghiệm định dạng và smoke, đánh dấu `live` |
+| Module | `python/providers/text_tools.py` | `render_tools_text`, `parse_tool_blocks`, `TextToolCallingAdapter`, `wrap_text_mode` |
+| Fixture | `python/tests/fixtures/providers/text_tools/` | ≥30 mẫu + kết quả mong đợi; `FORMAT_DECISION.md` |
+| Test | `python/tests/unit/providers/test_text_tools.py` | Parser, chuyển request, tất định |
+| Test | `python/tests/integration/providers/test_text_tools_live.py` | Thử nghiệm định dạng và smoke, đánh dấu `live` |
 | Tài liệu | `docs/architecture/model-provider.md` §4.3 | Định dạng khối và tool result đã chốt |
 
 ## 7. Acceptance Criteria
@@ -113,13 +113,13 @@ def wrap_text_mode(adapter: ProviderAdapter, profile: ProviderProfile) -> Provid
 - [ ] AC6. `wrap_text_mode` trả nguyên adapter với hồ sơ `native` và trả `TextToolCallingAdapter` với hồ sơ `text`.
 - [ ] AC7. `FORMAT_DECISION.md` có bảng tỷ lệ parse thành công của hai định dạng trên ≥20 prompt mỗi model; model-provider.md §4.3 có định dạng đã chốt và ví dụ.
 - [ ] AC8. Smoke (`@pytest.mark.live`, thủ công) với model cần chế độ `text`: yêu cầu "tạo file abc.py in ra hello" chạy 10 lần, ≥9 lần cho một lời gọi hợp lệ tới tool ghi file của nhóm lõi với `path` là `abc.py`; kết quả ghi vào mục 9.
-- [ ] AC9. `python -m pytest tests/unit/providers/test_text_tools.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/providers/test_text_tools.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** parser trên bộ fixture; chuyển request (xoá tool native, chèn L0, dịch `tier_ends`, gộp role, render lịch sử); round-trip render ↔ parse; `stop_reason`; giới hạn số khối; chuỗi đầu vào bất thường không làm parser ném exception (fuzz có seed bằng `random`, không thêm thư viện).
 - **Live (thủ công, `@pytest.mark.live`):** thử nghiệm định dạng (Task 1); smoke (AC8); guided decoding nếu provider hỗ trợ.
-- **Lệnh:** `python -m pytest tests/unit/providers/test_text_tools.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/providers/test_text_tools.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

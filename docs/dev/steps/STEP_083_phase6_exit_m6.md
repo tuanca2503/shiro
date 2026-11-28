@@ -76,7 +76,7 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 | Báo cáo | `docs/testing/reports/m6.md` | Số liệu 3 cấp, conflict, phân tích lỗi, bảng điều kiện |
 | Kết quả máy | `bench/results/` | Output của eval runner cho 3 cấp × ≥3 lần |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR mặc định đa tác nhân; ADR đóng OQ-23 |
-| Cấu hình | `shiro/runtime/defaults/config.<định dạng>` | Mặc định `orchestration.mode` theo ADR |
+| Cấu hình | `python/runtime/defaults/config.<định dạng>` | Mặc định `orchestration.mode` theo ADR |
 | Tài liệu | `docs/planning/roadmap.md`, `docs/dev/PROGRESS.md`, `docs/architecture/planning-engine.md`, `docs/architecture/multi-agent.md` | Trạng thái Phase 6, mặc định đã chốt |
 
 ## 7. Acceptance Criteria
@@ -88,13 +88,13 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 - [ ] AC5. ADR về mặc định `orchestration.mode` có trong decisions.md; cấu hình mặc định khớp ADR.
 - [ ] AC6. ADR đóng OQ-23 có trong decisions.md, dẫn số liệu của task 6; open-questions.md trỏ tới ADR.
 - [ ] AC7. PROGRESS.md và roadmap.md cập nhật; nếu có điều kiện không đạt thì ghi Step phải làm lại và Phase 7 chưa mở.
-- [ ] AC8. Trên commit dùng để đo: `python -m pytest -q` (không gồm test `live`) pass; `ruff check .` và `ruff format --check .` sạch.
+- [ ] AC8. Trên commit dùng để đo: `python -m pytest python -q` (không gồm test `live`) pass; `ruff check .` và `ruff format --check .` sạch.
 
 ## 8. Testing
 
 - **Đo:** eval runner (Step 044) chạy tập task song song hoá được ở 3 cấp × ≥3 lần; chỉ số tính lại được từ event log đã lưu.
 - **Kiểm tra lại:** chạy lại tính chỉ số từ event log (không gọi model) cho cùng kết quả như báo cáo.
-- **Lệnh:** `python -m pytest -q`; `ruff check .`; `ruff format --check .`; lệnh chạy eval runner ghi trong báo cáo.
+- **Lệnh:** `python -m pytest python -q`; `ruff check .`; `ruff format --check .`; lệnh chạy eval runner ghi trong báo cáo.
 - **Kiểm tra thủ công:** chủ dự án đọc phân tích lỗi của cấp 1–2 trước khi quyết định mặc định và OQ-23.
 
 ## 9. Status

@@ -27,7 +27,7 @@ Endpoint mới được bảo vệ như mọi endpoint khác theo ADR-024 (đón
 ## 3. Tasks
 
 1. Đọc `JobResult` của contracts v1 (Step 016), Runtime API và luồng phê duyệt của Step 038, quy ước endpoint và SSE của Step 040, `NextAction` của Step 059 và `AttemptLog` của Step 066.
-2. Trong `shiro/runtime/escalation.py`, hiện thực `build_report(job) -> EscalationReport` từ event:
+2. Trong `python/runtime/escalation.py`, hiện thực `build_report(job) -> EscalationReport` từ event:
    - `done[]`: task hoặc tiêu chí có bằng chứng (Progress `source = verdict`, gate đã pass, file đã đổi với tham chiếu diff).
    - `open_issues[]`: tiêu chí chưa đạt, lỗi còn mở theo chữ ký (Step 066), task `failed` / `blocked`, mục `invalid_artifact` (Step 058).
    - `reason`: mã lý do (`no_progress`, `loop_limit`, `needs_human`, `invalid_artifact`, …) kèm giải thích một câu do runtime sinh.
@@ -107,17 +107,17 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 
 **Quyết định cần có:** ADR-028 (đóng OQ-11: chế độ mặc định `ask`, UX phê duyệt qua HTTP); ADR-024 (token bắt buộc cho mọi endpoint; cách phân phối token ở Step 003, [ISSUES I-21](../ISSUES.md#i-21)); event cho `question`/`feedback` ([ISSUES I-23](../ISSUES.md#i-23), Step 010); kind artifact và trường `follow_up_of` `[ĐỀ XUẤT]`.
 
-**Công cụ / môi trường:** Windows; ScriptedProvider; client HTTP của `tests/e2e/`; không cần model thật.
+**Công cụ / môi trường:** Windows; ScriptedProvider; client HTTP của `python/tests/e2e/`; không cần model thật.
 
 ## 6. Expected Deliverables
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/escalation.py` | `build_report`, `EscalationReport` |
-| Module | `shiro/runtime/` (cập nhật) | `pending_human`, `respond`, `blocked → ready`, `follow_up_of` |
-| Module | `shiro/interfaces/http/` (cập nhật) | Endpoint danh sách yêu cầu và phản hồi |
-| Test | `tests/unit/runtime/test_escalation.py` | Báo cáo từ event fixture |
-| Test | `tests/e2e/test_escalation_flow.py` | Luồng không giám sát → blocked → phản hồi → chạy tiếp |
+| Module | `python/runtime/escalation.py` | `build_report`, `EscalationReport` |
+| Module | `python/runtime/` (cập nhật) | `pending_human`, `respond`, `blocked → ready`, `follow_up_of` |
+| Module | `python/interfaces/http/` (cập nhật) | Endpoint danh sách yêu cầu và phản hồi |
+| Test | `python/tests/unit/runtime/test_escalation.py` | Báo cáo từ event fixture |
+| Test | `python/tests/e2e/test_escalation_flow.py` | Luồng không giám sát → blocked → phản hồi → chạy tiếp |
 | Tài liệu | `docs/design/http-api.md`; `docs/design/lifecycle-and-data-flow.md` (nếu cần) | Endpoint mới, mã lỗi, giới hạn I-21 |
 
 ## 7. Acceptance Criteria
@@ -131,13 +131,13 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 - [ ] AC7. `respond` cho job `escalated` → 409; `request_id` lạ → 404; phản hồi 64 KiB → 413; thiếu hoặc sai token → 401; `Origin` lạ hoặc `Host` sai → 403. Request mới có `follow_up_of` → job gốc mới có artifact báo cáo trong `context_refs`.
 - [ ] AC8. Khởi động lại server khi job đang `blocked`: `GET .../pending` vẫn trả yêu cầu đó; `respond` hoạt động như trước.
 - [ ] AC9. Yêu cầu `approval` hết thời gian chờ → `deny` với lý do timeout; không có trường hợp nào tự đồng ý.
-- [ ] AC10. http-api.md có hai endpoint mới, mã lỗi và ví dụ SSE; `python -m pytest tests/unit/runtime tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. http-api.md có hai endpoint mới, mã lỗi và ví dụ SSE; `python -m pytest python/tests/unit/runtime python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** `build_report` trên event fixture (no_progress, loop_limit, needs_human, invalid_artifact); phân loại yêu cầu; kiểm kiểu phản hồi.
 - **E2E:** Runtime thật + ScriptedProvider + HTTP: các luồng ở AC3–AC9, kể cả khởi động lại server.
-- **Lệnh:** `python -m pytest tests/unit/runtime tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy một job không giám sát cần duyệt, theo dõi SSE bằng `curl` (kèm token), gửi phản hồi bằng `curl` và xác nhận job chạy tiếp.
 
 ## 9. Status

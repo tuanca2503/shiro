@@ -24,18 +24,18 @@ Chữ ký chỉ dựa trên các thành phần có cấu trúc (loại lỗi, v�
 
 1. Nghiên cứu T5 (research/landscape.md §3: bằng chứng, chống lặp, khi nào dừng; đối tượng chính là phân loại lỗi của Terminal-Bench, Continue, Copilot), vì T5 không có Step riêng (DEPENDENCIES.md §6). Câu hỏi: các hệ thống phân loại lỗi và nhận diện "cùng một lỗi" thế nào, ghi lại cách đã thử ra sao, dùng tín hiệu gì để dừng hoặc hỏi người, ngưỡng lặp bao nhiêu thì dừng. Ghi kết quả vào `docs/research/t5-verification.md` kèm nguồn, đề xuất thành phần của chữ ký lỗi và giá trị ngưỡng `no_progress` (đầu vào cho OQ-12, so với giá trị tạm của Step 012). Các Task sau dùng báo cáo này làm căn cứ; chỗ khác evaluation-engine §4.4 ghi `[ĐỀ XUẤT]`.
 2. Đọc cấu trúc `failures[]` của Verdict (Step 035), parser kết quả test (Step 053), nhãn quy trách nhiệm và hàm chuẩn hoá id test của Step 065. Định nghĩa `Failure{gate, kind, error_type, location, test_id, message}` với `kind ∈ {test_failure, build_error, lint_error, command_exit, timeout}`.
-3. Trong `shiro/evaluation/signatures.py`, hiện thực `signature(failure, *, workspace_root) -> str`:
+3. Trong `python/evaluation/signatures.py`, hiện thực `signature(failure, *, workspace_root) -> str`:
    - Thành phần: `kind`, `error_type` (tên exception, mã lỗi compiler như `CS0103`, mã lỗi Oracle như `PLS-00201`, `ORA-06550`, mã rule lint), `location` (file tương đối + tên hàm/lớp, không có số dòng hay cột), `test_id` chuẩn hoá bằng hàm của Step 065. Danh sách thành phần chốt theo báo cáo T5 (Task 1); thêm hay bớt thành phần so với evaluation-engine §4.4 thì ghi `[ĐỀ XUẤT]` và cập nhật tài liệu ở Task 11.
    - Chuẩn hoá: bỏ số dòng và cột; bỏ timestamp, thời lượng; thay đường dẫn tạm (`%TEMP%`, `C:\Users\<user>\AppData\Local\Temp\…`, thư mục `pytest-of-<user>\pytest-<n>`) bằng token cố định; đổi đường dẫn tuyệt đối trong workspace thành tương đối, phân cách `/`, so sánh không phân biệt hoa thường; bỏ địa chỉ bộ nhớ (`0x7ffd…`), PID, GUID, mã màu ANSI.
    - Kết quả: `sig_` + 16 ký tự hex đầu của SHA-256 trên dạng serialize tất định của các thành phần.
    - `message` không thuộc chữ ký; chỉ giữ dòng đầu đã chuẩn hoá để hiển thị trong failure memory.
-4. Bộ test chữ ký: ≥30 output lỗi thật của ba stack MVP theo ADR-027 (pytest; `dotnet build`/`dotnet test`; lỗi biên dịch và chạy test PL/SQL Oracle với mã `PLS-`/`ORA-`), dùng parser đã có ở Step 053 (stack JS như jest chỉ thêm khi có ADR mới đưa vào); mỗi output có ít nhất một biến thể khác số dòng, đường dẫn tạm, thời gian hoặc địa chỉ bộ nhớ → cùng chữ ký; và ≥10 cặp lỗi khác nhau thật sự (khác test, khác loại lỗi, khác file) → khác chữ ký. Output lấy từ lần chạy thật trên dự án mẫu `tests/fixtures/projects/<stack>/`, đã redact.
-5. Trong `shiro/evaluation/attempts.py`, hiện thực `record_attempt(job, signature, approach, outcome)`, gọi sau mỗi lần `verify` (Step 035) cho từng chữ ký của lỗi tính cho agent: bỏ gate `inconclusive` và lỗi mang nhãn `pre_existing` hoặc `flaky` của Step 065; tính lỗi mang nhãn `regression`, `new_failure`, `missing` và lỗi không phải test (build, lint, lệnh). `approach` gồm: `summary` của lời gọi `finish` (cắt theo giới hạn cấu hình), danh sách file đã đổi kể từ lần thử trước, và `diff_hash` của thay đổi đó. Phát `attempt_recorded{job, attempt, signature, outcome, approach, verdict_seq}`. Lần `verify` pass ghi một attempt `outcome = pass` cho các chữ ký đã thấy, để báo cáo biết lỗi nào đã được sửa.
+4. Bộ test chữ ký: ≥30 output lỗi thật của ba stack MVP theo ADR-027 (pytest; `dotnet build`/`dotnet test`; lỗi biên dịch và chạy test PL/SQL Oracle với mã `PLS-`/`ORA-`), dùng parser đã có ở Step 053 (stack JS như jest chỉ thêm khi có ADR mới đưa vào); mỗi output có ít nhất một biến thể khác số dòng, đường dẫn tạm, thời gian hoặc địa chỉ bộ nhớ → cùng chữ ký; và ≥10 cặp lỗi khác nhau thật sự (khác test, khác loại lỗi, khác file) → khác chữ ký. Output lấy từ lần chạy thật trên dự án mẫu `python/tests/fixtures/projects/<stack>/`, đã redact.
+5. Trong `python/evaluation/attempts.py`, hiện thực `record_attempt(job, signature, approach, outcome)`, gọi sau mỗi lần `verify` (Step 035) cho từng chữ ký của lỗi tính cho agent: bỏ gate `inconclusive` và lỗi mang nhãn `pre_existing` hoặc `flaky` của Step 065; tính lỗi mang nhãn `regression`, `new_failure`, `missing` và lỗi không phải test (build, lint, lệnh). `approach` gồm: `summary` của lời gọi `finish` (cắt theo giới hạn cấu hình), danh sách file đã đổi kể từ lần thử trước, và `diff_hash` của thay đổi đó. Phát `attempt_recorded{job, attempt, signature, outcome, approach, verdict_seq}`. Lần `verify` pass ghi một attempt `outcome = pass` cho các chữ ký đã thấy, để báo cáo biết lỗi nào đã được sửa.
 6. Reducer `AttemptLog` từ `attempt_recorded`, đăng ký vào registry replay (Step 019). Cung cấp `count(job, signature)`, `memory(job, limit)`, `no_progress(job, threshold)`.
 7. Quy tắc `no_progress`: một chữ ký có số lần thử `fail` ≥ ngưỡng (cấu hình; mặc định theo ADR đóng OQ-12, evaluation-engine §4.4 lấy ví dụ 2) → trả `NoProgress{signature, attempts}`. Báo cáo T5 đề xuất giá trị ngưỡng; nếu khác giá trị tạm của Step 012 thì ghi đề xuất điều chỉnh vào báo cáo và ADR OQ-12 (cập nhật bằng ADR mới hoặc ở Step 086), không tự đổi mặc định trong code. Kết quả này đi kèm Verdict về Agent Core; Core dừng job ở `escalated`, `reason = no_progress`, theo bảng điều kiện dừng của Step 037.
-8. Tích hợp L4 trong `shiro/context/`: mục "failure memory" của L4 liệt kê mỗi chữ ký đang mở (mô tả ngắn: loại lỗi, vị trí, test), các cách sửa đã thử và kết quả, mới nhất trước; giới hạn số mục và token (cấu hình). L0–L3 không đổi khi failure memory đổi. Nén context (Step 060) giữ mục này; nội dung luôn dựng lại từ `attempt_recorded`, không lấy từ bản tóm tắt.
+8. Tích hợp L4 trong `python/context/`: mục "failure memory" của L4 liệt kê mỗi chữ ký đang mở (mô tả ngắn: loại lỗi, vị trí, test), các cách sửa đã thử và kết quả, mới nhất trước; giới hạn số mục và token (cấu hình). L0–L3 không đổi khi failure memory đổi. Nén context (Step 060) giữ mục này; nội dung luôn dựng lại từ `attempt_recorded`, không lấy từ bản tóm tắt.
 9. Resume (Step 039): `AttemptLog` và mục L4 dựng lại từ event; bộ đếm `no_progress` không bị đặt lại.
-10. Mở rộng `shiro/runtime/metrics.py` (Step 044): repeated-fix rate = số attempt `fail` có cùng `(signature, diff_hash)` với một attempt `fail` trước đó trong cùng job, chia cho tổng số attempt `fail`; và số lần dừng `no_progress` theo job. Ghi định nghĩa vào docstring và vào benchmark-and-metrics.md §5 nếu cách tính cần làm rõ.
+10. Mở rộng `python/runtime/metrics.py` (Step 044): repeated-fix rate = số attempt `fail` có cùng `(signature, diff_hash)` với một attempt `fail` trước đó trong cùng job, chia cho tổng số attempt `fail`; và số lần dừng `no_progress` theo job. Ghi định nghĩa vào docstring và vào benchmark-and-metrics.md §5 nếu cách tính cần làm rõ.
 11. Cập nhật evaluation-engine.md §4.4 và context-and-memory.md §4.5 nếu thành phần chữ ký hoặc định dạng mục khác tài liệu.
 12. Viết test theo mục 8.
 
@@ -103,30 +103,30 @@ class AttemptLog:  # reducer, tái dựng từ attempt_recorded
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Báo cáo | `docs/research/t5-verification.md` | Nghiên cứu T5, căn cứ cho chữ ký lỗi và ngưỡng `no_progress` |
-| Module | `shiro/evaluation/signatures.py` | `Failure`, `signature`, bộ chuẩn hoá |
-| Module | `shiro/evaluation/attempts.py` | `AttemptLog`, `record_attempt`, `no_progress` |
-| Module | `shiro/context/` (cập nhật) | Mục failure memory trong L4 |
-| Module | `shiro/runtime/metrics.py` (cập nhật) | Repeated-fix rate, số lần dừng `no_progress` |
-| Test | `tests/unit/evaluation/test_signatures.py`, `test_attempts.py`; `tests/unit/context/test_failure_memory.py` | Unit test |
-| Fixture | `tests/fixtures/failures/<tool>/<case>/` | Output lỗi thật, biến thể, chữ ký kỳ vọng |
+| Module | `python/evaluation/signatures.py` | `Failure`, `signature`, bộ chuẩn hoá |
+| Module | `python/evaluation/attempts.py` | `AttemptLog`, `record_attempt`, `no_progress` |
+| Module | `python/context/` (cập nhật) | Mục failure memory trong L4 |
+| Module | `python/runtime/metrics.py` (cập nhật) | Repeated-fix rate, số lần dừng `no_progress` |
+| Test | `python/tests/unit/evaluation/test_signatures.py`, `test_attempts.py`; `python/tests/unit/context/test_failure_memory.py` | Unit test |
+| Fixture | `python/tests/fixtures/failures/<tool>/<case>/` | Output lỗi thật, biến thể, chữ ký kỳ vọng |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. `docs/research/t5-verification.md` tồn tại, có nguồn cho từng đối tượng (phân loại lỗi của Terminal-Bench, Continue, Copilot), đề xuất thành phần chữ ký lỗi và giá trị ngưỡng `no_progress` kèm lý do; thành phần chữ ký trong `signatures.py` khớp đề xuất này hoặc ghi rõ chỗ khác và lý do.
-- [ ] AC2. `python -m pytest tests/unit/evaluation/test_signatures.py -q` pass với ≥30 fixture biến thể cho cùng chữ ký (chia cho Python, C#/.NET và PL/SQL Oracle) và ≥10 cặp lỗi khác nhau cho khác chữ ký; không có va chạm trong toàn bộ tập fixture.
+- [ ] AC2. `python -m pytest python/tests/unit/evaluation/test_signatures.py -q` pass với ≥30 fixture biến thể cho cùng chữ ký (chia cho Python, C#/.NET và PL/SQL Oracle) và ≥10 cặp lỗi khác nhau cho khác chữ ký; không có va chạm trong toàn bộ tập fixture.
 - [ ] AC3. Bảng chuẩn hoá: số dòng và cột, đường dẫn Temp của Windows, thư mục `pytest-of-<user>`, timestamp, thời lượng, `0x…`, PID, GUID, mã ANSI đều không làm đổi chữ ký; `C:\Repo\Src\A.cs` và `c:/repo/src/a.cs` trong cùng workspace cho cùng vị trí.
 - [ ] AC4. Kịch bản scripted: `verify` fail lần đầu → một `attempt_recorded` cho mỗi chữ ký tính cho agent; gate `inconclusive` và lỗi mang nhãn `pre_existing` hoặc `flaky` (từ Step 065) không có attempt; lỗi `regression`, `new_failure`, `missing` có attempt.
 - [ ] AC5. Request của lượt ngay sau lần thử thất bại đầu tiên có mục failure memory trong L4 với chữ ký, cách thử và kết quả; phần L0–L3 giống từng byte request trước đó.
 - [ ] AC6. Với ngưỡng 2 trong cấu hình test: cùng chữ ký fail ở lần thử thứ 2 → job kết thúc `escalated`, `reason = no_progress`, đúng ở lần thử đó; mỗi lần thử ra chữ ký khác → không dừng vì `no_progress`.
 - [ ] AC7. Resume sau lần thử thứ nhất: `AttemptLog` và mục L4 giống lúc trước khi dừng; lần fail kế tiếp cùng chữ ký vẫn kích hoạt `no_progress` (bộ đếm không bị đặt lại).
 - [ ] AC8. Repeated-fix rate tính trên event log fixture bằng giá trị kỳ vọng ghi trong fixture.
-- [ ] AC9. `python -m pytest tests/unit/evaluation tests/unit/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/evaluation python/tests/unit/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** chữ ký trên bộ fixture; bảng chuẩn hoá; `record_attempt` và reducer; quy tắc ngưỡng; định dạng và giới hạn mục L4; repeated-fix rate.
 - **Scripted-agent:** ScriptedProvider lặp cùng cách sửa sai hai lần → dừng `no_progress`; đổi cách sửa → không dừng; kiểm assertion L0–L3.
-- **Lệnh:** `python -m pytest tests/unit/evaluation tests/unit/context -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/evaluation python/tests/unit/context -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc mục failure memory trong request của một kịch bản dài; xác nhận ngắn gọn và đủ để nhận ra cách sửa đã thử.
 
 ## 9. Status

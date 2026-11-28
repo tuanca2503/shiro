@@ -10,7 +10,7 @@
 | [I-02](#i-02) | Baseline mini-swe-agent chạy lệnh bash trên Windows | Trung bình | Step 009, 012 | Mở |
 | [I-03](#i-03) | Khung project (P2-01) đã làm trước khi Phase 1 đóng | Thấp | Step 014 | Đã ghi nhận |
 | [I-04](#i-04) | Thứ tự phụ thuộc khác planning/task-breakdown.md | Thấp | Step 013 | Đề xuất |
-| [I-05](#i-05) | Thêm subpackage `shiro/contracts/` và quy tắc phân lớp import | Trung bình | Step 016 | Đề xuất |
+| [I-05](#i-05) | Thêm subpackage `python/contracts/` và quy tắc phân lớp import | Trung bình | Step 016 | Đề xuất |
 | [I-06](#i-06) | Thư mục mới ngoài bố cục overview §10 | Thấp | Step 015, 016, 044 | Đề xuất |
 | [I-07](#i-07) | Máy dev: git 2.17.1, chưa có ripgrep, pip 23.2 | Trung bình | Step 015, 029, 033 | Mở |
 | [I-08](#i-08) | MCP SDK chính thức kéo nhiều dependency (ADR-019) | Trung bình | Step 046, 049 | Mở |
@@ -22,7 +22,7 @@
 | [I-14](#i-14) | Chế độ gọi tool `text` chưa có trong roadmap Phase 2 | Thấp | Step 025 | Đề xuất |
 | [I-15](#i-15) | Tên hook `session_end` khác tên event `session_ended` | Thấp | Step 010 | Đề xuất |
 | [I-16](#i-16) | Ngôn ngữ của prompt vai trò chưa chốt | Thấp | Step 041 | Đề xuất |
-| [I-17](#i-17) | `.venv` đang hỏng; phiên bản Python của dự án chưa thống nhất | Cao | Step 015 | Mở |
+| [I-17](#i-17) | `.venv` đang hỏng; phiên bản Python của dự án chưa thống nhất | Cao | Step 015 | Đã chốt (ADR-030) |
 | [I-18](#i-18) | JSON Schema 2020-12 cần thư viện ngoài | Thấp | Step 016 | Đề xuất |
 | [I-19](#i-19) | `api_key` trong danh sách provider: giá trị hay tham chiếu | Trung bình | Step 010, 018, 026 | Đã chốt (ADR-023) |
 | [I-20](#i-20) | Bộ ba `base_url` + `model` + `api_key` chưa nói định dạng API của provider | Thấp | Step 010, 026 | Đã chốt (ADR-023) |
@@ -71,17 +71,17 @@
 
 ## I-05
 
-**Thêm subpackage `shiro/contracts/` và quy tắc phân lớp import**
+**Thêm subpackage `python/contracts/` và quy tắc phân lớp import**
 
 - **Mô tả:** contracts.md §12 nói chữ ký Python viết ở Phase 2 nhưng chưa nói đặt ở đâu. Nếu đặt kiểu dữ liệu trong package sở hữu (JobSpec ở runtime, ToolResult ở tools…) thì sẽ có vòng import: runtime gọi core, còn core cần kiểu của runtime; runtime ↔ planning cũng vậy.
 - **Ảnh hưởng:** Step 016 và mọi Step viết code sau đó.
-- **Đề xuất:** package trung lập `shiro/contracts/` (chỉ stdlib + thư viện JSON Schema) và quy tắc phân lớp: contracts → platform, security → execution, providers → tools, context, evaluation, planning, skills → core → multi_agent → runtime → interfaces. Có test AST tự động. Ranh giới thành phần không đổi. Quy tắc "không import chéo giữa package cùng lớp" khiến một số Step đề xuất vị trí module riêng, ví dụ `shiro/execution/test_reports.py` (parser kết quả test dùng chung cho tools và evaluation), `shiro/tools/manifest.py`, `shiro/runtime/skill_tools.py`, và Protocol `ToolCallInterceptor` trong contracts cho hook. Các vị trí này đều ghi `[ĐỀ XUẤT]` trong Step. Lưu ý: thứ tự lớp tự nó không chặn Core (L4) import Planning (L3), nên Step 016 thêm luật cấm riêng `core → planning` để thực thi agent-core §6. "Runtime không gọi model trực tiếp" không kiểm được bằng import (Runtime cần registry để tính chi phí), nên kiểm bằng review và test. Theo evaluation-engine §6, Evaluation dùng dữ liệu của Planning và Context (cùng lớp): dữ liệu đi qua kiểu trong contracts hoặc do Runtime nối. Quy tắc này còn thực thi ràng buộc đã có trong tài liệu: Agent Core không phụ thuộc Planning Engine hay Team Registry (agent-core §6), Runtime không gọi model trực tiếp (overview §4.2).
+- **Đề xuất:** package trung lập `python/contracts/` (chỉ stdlib + thư viện JSON Schema) và quy tắc phân lớp: contracts → platforms, security → execution, providers → tools, context, evaluation, planning, skills → core → multi_agent → runtime → interfaces. Có test AST tự động. Ranh giới thành phần không đổi. Quy tắc "không import chéo giữa package cùng lớp" khiến một số Step đề xuất vị trí module riêng, ví dụ `python/execution/test_reports.py` (parser kết quả test dùng chung cho tools và evaluation), `python/tools/manifest.py`, `python/runtime/skill_tools.py`, và Protocol `ToolCallInterceptor` trong contracts cho hook. Các vị trí này đều ghi `[ĐỀ XUẤT]` trong Step. Lưu ý: thứ tự lớp tự nó không chặn Core (L4) import Planning (L3), nên Step 016 thêm luật cấm riêng `core → planning` để thực thi agent-core §6. "Runtime không gọi model trực tiếp" không kiểm được bằng import (Runtime cần registry để tính chi phí), nên kiểm bằng review và test. Theo evaluation-engine §6, Evaluation dùng dữ liệu của Planning và Context (cùng lớp): dữ liệu đi qua kiểu trong contracts hoặc do Runtime nối. Quy tắc này còn thực thi ràng buộc đã có trong tài liệu: Agent Core không phụ thuộc Planning Engine hay Team Registry (agent-core §6), Runtime không gọi model trực tiếp (overview §4.2).
 
 ## I-06
 
 **Thư mục mới ngoài bố cục overview §10**
 
-- **Mô tả:** kế hoạch cần thêm: `bench/` (eval runner, test chọn tool), `scripts/` (kiểm tra, script nghiên cứu), `.github/workflows/`, `docs/guides/`, `shiro/runtime/defaults/` (cấu hình, agent và prompt mặc định), `shiro/tools/builtin/`, `shiro/skills/builtin/`, `shiro/multi_agent/teams/`, `tests/{unit,integration,e2e,security,fixtures}/`.
+- **Mô tả:** kế hoạch cần thêm: `bench/` (eval runner, test chọn tool), `scripts/` (kiểm tra, script nghiên cứu), `.github/workflows/`, `docs/guides/`, `python/runtime/defaults/` (cấu hình, agent và prompt mặc định), `python/tools/builtin/`, `python/skills/builtin/`, `python/multi_agent/teams/`, `python/tests/{unit,integration,e2e,security,fixtures}/`.
 - **Ảnh hưởng:** Step 015, 016, 041, 044, 047, 052, 076.
 - **Đề xuất:** chấp nhận; mỗi Step tạo thư mục mới cập nhật overview §10 trong cùng thay đổi.
 
@@ -173,7 +173,8 @@
 
 - **Mô tả:** lúc lập kế hoạch (2026-11-28, khoảng 11:03), `.venv` chỉ còn `Scripts/python.exe` (mất `pyvenv.cfg`, `Lib`, `Include`), và `C:\Program Files\Python312` không còn `python.exe`. Có vẻ Python 3.12 vừa bị gỡ. Máy hiện có Python 3.14 và 3.15 (qua `py`). Bằng chứng của Step 014 (18 test pass) được ghi trước thời điểm này.
 - **Ảnh hưởng:** mọi Step viết code; Step 015 (CI cần một version Python xác định).
-- **Đề xuất:** chủ dự án dựng lại `.venv` bằng version Python sẽ dùng lâu dài, rồi chạy lại `pip install --require-hashes -r requirements-dev.txt` và `python -m pytest`. Step 015 ghim cùng version đó cho CI và cập nhật `requires-python` trong pyproject nếu cần.
+- **Đề xuất:** chủ dự án dựng lại `.venv` bằng version Python sẽ dùng lâu dài, rồi chạy lại `pip install --require-hashes -r python/requirements-dev.txt` và `python -m pytest python`. Step 015 ghim cùng version đó cho CI và cập nhật `requires-python` trong pyproject nếu cần.
+- **Kết quả (2026-11-28):** chủ dự án chọn Python 3.15 và dựng `python/.venv` bằng 3.15.2 (ADR-030). `python/pyproject.toml` có `requires-python = ">=3.15"`. Step 015 ghim 3.15 cho CI; dev requirements chưa được cài vào venv mới.
 
 ## I-18
 

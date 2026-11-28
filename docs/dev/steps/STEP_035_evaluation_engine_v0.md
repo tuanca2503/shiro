@@ -36,10 +36,10 @@ Gate `scope` không chứng minh công việc đúng, nên một mình nó khôn
 
 ## 3. Tasks
 
-1. Trong `shiro/evaluation/verdict.py`, định nghĩa `Evidence`, `Failure`, `Verdict` (interface ở mục 4) khớp `JobResult.verdict` của contracts §6. `Verdict.__post_init__` kiểm bất biến: `result` là `pass` hoặc `needs_attention` thì phải có ít nhất một `Evidence` với `gate == "command"`, `exit == expect_exit` và `output_ref` khác `None`; vi phạm → `VerdictInvariantError`. `fail` phải có `failures` khác rỗng; `inconclusive` phải có `reason`.
-2. Trong `shiro/evaluation/gates.py`, định nghĩa `CommandGate{run, expect_exit=0, timeout_s?, profile?}`, `ScopeGate{protect_tests=False}` `[ĐỀ XUẤT trường protect_tests]` và `ResolvedGate{gate, source}`. Hàm thuần `resolve_gates(job_gates, user_project_gates, instruction_test_commands) -> tuple[ResolvedGate, ...]`: dùng `job_gates` nếu khác rỗng (`source="job"`); nếu không thì `user_project_gates` — gate trong thiết lập theo dự án của người dùng ở `~/.shiro/` (`"user_project_settings"`, ADR-025); nếu không thì mỗi lệnh test trích từ `AGENTS.md` thành một `CommandGate` (`"agents_md"`); không có gì → `()`. Shiro không đọc định nghĩa gate từ file nào trong repo đích; `AGENTS.md` chỉ là dữ liệu và lệnh lấy từ đó vẫn qua Permission Gate (task 5). Gate kiểu lạ → `GateConfigError`.
+1. Trong `python/evaluation/verdict.py`, định nghĩa `Evidence`, `Failure`, `Verdict` (interface ở mục 4) khớp `JobResult.verdict` của contracts §6. `Verdict.__post_init__` kiểm bất biến: `result` là `pass` hoặc `needs_attention` thì phải có ít nhất một `Evidence` với `gate == "command"`, `exit == expect_exit` và `output_ref` khác `None`; vi phạm → `VerdictInvariantError`. `fail` phải có `failures` khác rỗng; `inconclusive` phải có `reason`.
+2. Trong `python/evaluation/gates.py`, định nghĩa `CommandGate{run, expect_exit=0, timeout_s?, profile?}`, `ScopeGate{protect_tests=False}` `[ĐỀ XUẤT trường protect_tests]` và `ResolvedGate{gate, source}`. Hàm thuần `resolve_gates(job_gates, user_project_gates, instruction_test_commands) -> tuple[ResolvedGate, ...]`: dùng `job_gates` nếu khác rỗng (`source="job"`); nếu không thì `user_project_gates` — gate trong thiết lập theo dự án của người dùng ở `~/.shiro/` (`"user_project_settings"`, ADR-025); nếu không thì mỗi lệnh test trích từ `AGENTS.md` thành một `CommandGate` (`"agents_md"`); không có gì → `()`. Shiro không đọc định nghĩa gate từ file nào trong repo đích; `AGENTS.md` chỉ là dữ liệu và lệnh lấy từ đó vẫn qua Permission Gate (task 5). Gate kiểu lạ → `GateConfigError`.
 3. Ghi trong docstring: Runtime gọi `resolve_gates` một lần khi tạo job và lưu kết quả trong event `job_created` (Step 038). Sửa `AGENTS.md` hay thiết lập của người dùng trong lúc job chạy không đổi gate của job đó. `verify` không có tham số nào đến từ tool call.
-4. Trong `shiro/evaluation/engine.py`, lớp `EvaluationEngine` nhận qua constructor: runner (Step 028), checkpointer (Step 029), hàm `check` + `policy` + nguồn luật phiên (Step 030), hàm xin phê duyệt (cùng Protocol với `ToolContext.request_approval` của Step 031, định nghĩa trong `shiro/contracts`), `EventSink`, `ArtifactStore`, `Clock`, cấu hình (`evaluation.command_timeout_s`, `evaluation.test_globs`).
+4. Trong `python/evaluation/engine.py`, lớp `EvaluationEngine` nhận qua constructor: runner (Step 028), checkpointer (Step 029), hàm `check` + `policy` + nguồn luật phiên (Step 030), hàm xin phê duyệt (cùng Protocol với `ToolContext.request_approval` của Step 031, định nghĩa trong `python/contracts`), `EventSink`, `ArtifactStore`, `Clock`, cấu hình (`evaluation.command_timeout_s`, `evaluation.test_globs`).
 5. Gate `command`:
    - Dựng `PermissionRequest(tool="evaluation.command", effects={exec}, command=run, shell=profile, mode=job.mode, targets=(cwd=workspace_root,))` và gọi `check` đúng một lần.
    - `deny` → `inconclusive`, `reason="gate_denied:<rule_id>"`. `ask` → xin phê duyệt; từ chối, hết hạn hoặc không giám sát → `inconclusive`, `reason="gate_not_approved"`.
@@ -48,7 +48,7 @@ Gate `scope` không chứng minh công việc đúng, nên một mình nó khôn
    - `exit == expect_exit` → đạt. Khác → `Failure{gate: "command", run, exit, excerpt}` (excerpt gồm phần cuối output và các dòng lỗi).
    - Không khởi động được chương trình, hoặc output khớp mẫu "không tìm thấy lệnh" của profile (PowerShell `CommandNotFoundException`, bash exit 127) → `inconclusive`, `reason="command_not_found"` (không tính là lỗi code — §8).
    - Hết giờ → `Failure{kind: "timeout"}` `[ĐỀ XUẤT]` (treo thường do code; vẫn không thể ra `pass`).
-6. Gate `scope` (`shiro/evaluation/scope.py`): lấy danh sách file đã đổi từ checkpoint đầu tiên của job (API diff của Step 029, gồm file mới chưa track và file bị xoá). Mỗi đường dẫn phải khớp ít nhất một glob của `job.scope.write` (dạng `/`, không phân biệt hoa thường). `protect_tests=True` → file đổi khớp `evaluation.test_globs` (mặc định ví dụ `tests/**`, `**/test_*.py`, `**/*Tests/**`) là vi phạm. Có vi phạm → `Failure{gate: "scope", violations}`. Không có checkpoint (repo không phải git) → `inconclusive`, `reason="no_checkpoint"`. `Evidence{gate: "scope", changed_files, checkpoint}`.
+6. Gate `scope` (`python/evaluation/scope.py`): lấy danh sách file đã đổi từ checkpoint đầu tiên của job (API diff của Step 029, gồm file mới chưa track và file bị xoá). Mỗi đường dẫn phải khớp ít nhất một glob của `job.scope.write` (dạng `/`, không phân biệt hoa thường). `protect_tests=True` → file đổi khớp `evaluation.test_globs` (mặc định ví dụ `tests/**`, `**/test_*.py`, `**/*Tests/**`) là vi phạm. Có vi phạm → `Failure{gate: "scope", violations}`. Không có checkpoint (repo không phải git) → `inconclusive`, `reason="no_checkpoint"`. `Evidence{gate: "scope", changed_files, checkpoint}`.
 7. `verify` chạy gate theo thứ tự khai báo, không dừng sớm (để có đủ bằng chứng), gộp theo bảng ở mục 2, rồi phát `verdict_recorded{job, result, reason, failures, evidence}` qua `EventSink`.
 8. Viết test theo mục 8, gồm property test liệt kê tổ hợp kết quả gate.
 
@@ -123,11 +123,11 @@ class EvaluationEngine:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/evaluation/verdict.py` | `Verdict`, `Evidence`, `Failure`, `VerdictInvariantError` |
-| Module | `shiro/evaluation/gates.py` | `CommandGate`, `ScopeGate`, `ResolvedGate`, `resolve_gates`, `GateConfigError` |
-| Module | `shiro/evaluation/scope.py` | Kiểm phạm vi diff |
-| Module | `shiro/evaluation/engine.py` | `EvaluationEngine.verify` |
-| Test | `tests/unit/evaluation/` | Verdict, gộp, nguồn gate, command, scope, property test |
+| Module | `python/evaluation/verdict.py` | `Verdict`, `Evidence`, `Failure`, `VerdictInvariantError` |
+| Module | `python/evaluation/gates.py` | `CommandGate`, `ScopeGate`, `ResolvedGate`, `resolve_gates`, `GateConfigError` |
+| Module | `python/evaluation/scope.py` | Kiểm phạm vi diff |
+| Module | `python/evaluation/engine.py` | `EvaluationEngine.verify` |
+| Test | `python/tests/unit/evaluation/` | Verdict, gộp, nguồn gate, command, scope, property test |
 
 ## 7. Acceptance Criteria
 
@@ -138,13 +138,13 @@ class EvaluationEngine:
 - [ ] AC5. `Verdict(result="pass", evidence=())` và `pass` chỉ có evidence `scope` → `VerdictInvariantError`. Property test liệt kê 0..3 gate × {đạt, không đạt, không chạy được, bị từ chối, hết giờ} × {command, scope} (≥500 tổ hợp): không tổ hợp nào ra `pass` mà thiếu evidence `command` đạt.
 - [ ] AC6. `resolve_gates`: JobSpec có gate → chỉ dùng gate của JobSpec; JobSpec rỗng → gate trong thiết lập theo dự án của người dùng (`source == "user_project_settings"`); cả hai rỗng → lệnh từ `AGENTS.md` với `source == "agents_md"`; không có gì → `()`. File gate đặt trong `<repo>/.shiro/` của repo đích không ảnh hưởng kết quả (ADR-025). Chữ ký `verify` không nhận tham số nào từ tool call (kiểm bằng `inspect.signature`).
 - [ ] AC7. Mỗi `verify` phát đúng một `verdict_recorded` chứa `result` và `evidence`.
-- [ ] AC8. `python -m pytest tests/unit/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/evaluation` không import `shiro.context`, `shiro.tools`, `shiro.core`, `shiro.runtime`).
+- [ ] AC8. `python -m pytest python/tests/unit/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/evaluation` không import `shiro.context`, `shiro.tools`, `shiro.core`, `shiro.runtime`).
 
 ## 8. Testing
 
 - **Unit:** bất biến `Verdict`; `resolve_gates`; gate `command` với runner giả (đạt, không đạt, không tìm thấy lệnh, hết giờ) và Gate giả (allow/ask/deny); gate `scope` với checkpointer giả; bảng gộp; property test; event.
 - **Integration:** gate `command` với PowerShell thật và gate `scope` với repo git tạm thật (checkpoint của Step 029).
-- **Lệnh:** `python -m pytest tests/unit/evaluation -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/evaluation -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc payload `verdict_recorded` của một lần chạy mẫu, xác nhận đủ bằng chứng như contracts §6.
 
 ## 9. Status

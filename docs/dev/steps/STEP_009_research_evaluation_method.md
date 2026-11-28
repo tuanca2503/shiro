@@ -91,7 +91,7 @@ Step nằm trên đường găng ([DEPENDENCIES](../DEPENDENCIES.md) §3: 009 �
 - [ ] AC4. Task mẫu tồn tại; làm theo hướng dẫn thì test ẩn FAIL trên snapshot gốc và PASS sau khi áp lời giải. Báo cáo ghi lệnh đã chạy và exit code của cả hai lần.
 - [ ] AC5. Có kết luận cho việc chạy mini-swe-agent trên Windows: chạy được task mẫu qua Git Bash (kèm cấu hình và log rút gọn), hoặc lý do không chạy được và phương án thay thế.
 - [ ] AC6. I-01 và I-02 trong ISSUES.md có kết luận và link báo cáo; trạng thái và lý do `BLOCKED` của Step 085 khớp kết luận.
-- [ ] AC7. `shiro/` và `requirements*.txt` không đổi; task mẫu chỉ dùng stdlib; `ruff check bench` sạch.
+- [ ] AC7. `python/` và `python/requirements*.txt` không đổi; task mẫu chỉ dùng stdlib; `ruff check bench` sạch.
 
 ## 8. Testing
 

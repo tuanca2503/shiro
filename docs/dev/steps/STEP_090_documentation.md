@@ -40,7 +40,7 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
    - `plugin-authoring.md` (mở rộng Step 056), `team-authoring.md`, `skill-authoring.md`, `workflow-authoring.md`: manifest, schema, conformance, quyền (team và workflow không nâng được quyền; team là template cấu hình, không có code — ADR-010), ví dụ tối thiểu đầy đủ.
    - `security-limits.md` — "Giới hạn bảo mật đã biết": (1) HTTP API dùng token bắt buộc cho mọi endpoint; token không có trong env của process con và không nằm trong workspace; rủi ro còn lại: process cùng user (kể cả lệnh do agent chạy) cố ý đọc file token hoặc bộ nhớ server rồi tự duyệt (ADR-024, I-21) — nêu trạng thái của Step 087 và khuyến nghị không dùng chế độ `auto` trên máy dùng chung khi chưa có sandbox; (2) sandbox giai đoạn đầu không phải cô lập thật (ADR-026); (3) lệnh shell vẫn có thể đọc file bí mật: Gate hỏi lại khi lệnh nhắc tới tên file bí mật và output luôn được che, nhưng đây là heuristic (I-22); (4) phân tích lệnh shell chỉ là heuristic (security §10); (5) nội dung được gửi tới provider người dùng đã chọn (ADR-023).
    - `troubleshooting.md`: triệu chứng → nguyên nhân → cách xử lý (thiếu hoặc sai token, `Origin`/`Host` bị từ chối, lệnh dùng `&&` lỗi cú pháp trên PowerShell 5.1, ký tự tiếng Việt lỗi encoding trong output, MAX_PATH, file bị khoá, git cũ, encoding, `rate_limit` của provider, plugin `unavailable`, phê duyệt hết hạn, sandbox không hỗ trợ, chọn nhầm provider).
-2. Cơ chế kiểm ví dụ `[ĐỀ XUẤT]`: khối code có đánh dấu `<!-- example: run -->` được `tests/docs/test_guides_examples.py` trích và chạy — ví dụ HTTP chạy trên server thật với ScriptedProvider; manifest validate bằng schema và conformance; cấu hình nạp bằng loader của Step 018. Khối không chạy được đánh dấu `<!-- example: illustrative -->` kèm lý do. Khối không đánh dấu → test fail.
+2. Cơ chế kiểm ví dụ `[ĐỀ XUẤT]`: khối code có đánh dấu `<!-- example: run -->` được `python/tests/docs/test_guides_examples.py` trích và chạy — ví dụ HTTP chạy trên server thật với ScriptedProvider; manifest validate bằng schema và conformance; cấu hình nạp bằng loader của Step 018. Khối không chạy được đánh dấu `<!-- example: illustrative -->` kèm lý do. Khối không đánh dấu → test fail.
 3. Ví dụ plugin tối thiểu (team, skill, workflow) đặt trong `docs/guides/examples/` và được test docs nạp thật.
 4. Chạy `scripts/check_docs.py` (Step 015) cho toàn bộ `docs/`; sửa mọi link hỏng; thêm `docs/guides/` vào phạm vi kiểm nếu chưa có.
 5. Thử cài thực tế: một người (hoặc agent) làm theo `installation.md` trên Windows sạch (VM hoặc user profile mới), ghi kết quả và chỗ phải sửa vào nhật ký Step.
@@ -81,14 +81,14 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 | Tài liệu | `docs/guides/plugin-authoring.md`, `team-authoring.md`, `skill-authoring.md`, `workflow-authoring.md` | Người viết plugin |
 | Tài liệu | `docs/guides/security-limits.md`, `troubleshooting.md` | Giới hạn bảo mật đã biết; xử lý sự cố |
 | Ví dụ | `docs/guides/examples/` | Plugin team, skill, workflow tối thiểu |
-| Test | `tests/docs/test_guides_examples.py` | Chạy ví dụ, kiểm đánh dấu, so endpoint |
+| Test | `python/tests/docs/test_guides_examples.py` | Chạy ví dụ, kiểm đánh dấu, so endpoint |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. Có đủ 11 file: `docs/guides/README.md`, `installation.md`, `configuration.md`, `operations.md`, `http-api.md`, `plugin-authoring.md`, `team-authoring.md`, `skill-authoring.md`, `workflow-authoring.md`, `security-limits.md`, `troubleshooting.md`.
 - [ ] AC2. `configuration.md` có ví dụ danh sách provider gồm một provider cloud và một model local, ví dụ đặt `session.provider`, `session.fallback_providers`, `session.allowed_providers` và chọn model cho PM, và danh sách mẫu file bí mật mặc định; mọi ví dụ cấu hình nạp được bằng loader của Step 018 (test docs). Không ví dụ nào đặt cấu hình trong repo đích hay khuyên sửa `.gitignore` của repo; mọi đường dẫn cấu hình và state trong `docs/guides/` nằm dưới `~/.shiro/` (test quét `docs/guides/` không thấy `<repo>/.shiro`). `configuration.md` nêu shell mặc định `powershell` (`powershell.exe` 5.1), `git_bash` tuỳ chọn và chế độ mặc định `ask`; `installation.md` liệt kê stack MVP của ADR-027; không khối lệnh PowerShell nào trong `docs/guides/` dùng `&&` hay `||` (test docs quét).
 - [ ] AC3. `security-limits.md` có đủ 5 mục ở task 1, mỗi mục dẫn ADR/ISSUES tương ứng (ADR-024, I-21, ADR-026, I-22, ADR-023); mục (1) nêu rõ API dùng token và rủi ro còn lại khi process cùng user đọc token; test docs chạy một ví dụ HTTP không kèm token và nhận lỗi xác thực theo đặc tả Step 003 (ví dụ 401).
-- [ ] AC4. `python -m pytest tests/docs -q` pass; mọi khối code trong `docs/guides/` có đánh dấu `run` hoặc `illustrative`.
+- [ ] AC4. `python -m pytest python/tests/docs -q` pass; mọi khối code trong `docs/guides/` có đánh dấu `run` hoặc `illustrative`.
 - [ ] AC5. `python scripts/check_docs.py` sạch cho toàn bộ `docs/`.
 - [ ] AC6. Mọi endpoint trong routes của HTTP API (Step 040) xuất hiện trong `docs/guides/http-api.md` (test so danh sách).
 - [ ] AC7. Nhật ký Step có bản ghi cài đặt trên Windows sạch theo `installation.md` (ngày, edition, version Python và git, kết quả).
@@ -96,9 +96,9 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 
 ## 8. Testing
 
-- **Docs:** `tests/docs/test_guides_examples.py` chạy ví dụ `run`, validate manifest và cấu hình, so endpoint, kiểm đánh dấu khối code.
+- **Docs:** `python/tests/docs/test_guides_examples.py` chạy ví dụ `run`, validate manifest và cấu hình, so endpoint, kiểm đánh dấu khối code.
 - **Link:** `python scripts/check_docs.py`.
-- **Lệnh:** `python -m pytest tests/docs -q`; `python scripts/check_docs.py`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/docs -q`; `python scripts/check_docs.py`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** cài trên Windows sạch theo `installation.md`; một người chưa biết dự án làm theo `configuration.md` để thêm provider local và chọn nó cho session.
 
 ## 9. Status

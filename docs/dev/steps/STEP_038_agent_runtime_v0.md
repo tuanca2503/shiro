@@ -37,12 +37,12 @@ Phê duyệt theo [security](../../architecture/security.md) §4.4: duyệt mộ
 
 ## 3. Tasks
 
-1. `shiro/runtime/jobs.py`: enum `JobState`, bảng chuyển ở mục 2 (gồm hai cạnh resume của lifecycle §2), `JobStateMachine.transition(job_id, to, reason)` phát `job_state_changed{from, to, reason}`; chuyển không hợp lệ → `InvalidTransitionError`, không ghi event. Đăng ký reducer cho `job_created` và `job_state_changed` vào registry của Step 019.
-2. `shiro/runtime/session.py`: `Session` giữ `EventStore`/`ArtifactStore` (Step 019), cấu hình đã gộp (Step 018), `PermissionPolicy` (Step 030), `ToolRegistry` đã đăng ký tool group lõi (Step 032–034 qua `register_builtin`), L0 dựng một lần bằng `tool_definitions(agent.tools.pinned, provider.pinned_extra, events=<EventStore của session>)` (Step 031: tên `pinned_extra` không tồn tại bị bỏ kèm cảnh báo, tool lõi thiếu là lỗi), `ContextManager`, `EvaluationEngine`, `AgentCore`, hàng đợi job FIFO và tối đa một job `running` (job `blocked` hoặc kết thúc thì nhả slot).
+1. `python/runtime/jobs.py`: enum `JobState`, bảng chuyển ở mục 2 (gồm hai cạnh resume của lifecycle §2), `JobStateMachine.transition(job_id, to, reason)` phát `job_state_changed{from, to, reason}`; chuyển không hợp lệ → `InvalidTransitionError`, không ghi event. Đăng ký reducer cho `job_created` và `job_state_changed` vào registry của Step 019.
+2. `python/runtime/session.py`: `Session` giữ `EventStore`/`ArtifactStore` (Step 019), cấu hình đã gộp (Step 018), `PermissionPolicy` (Step 030), `ToolRegistry` đã đăng ký tool group lõi (Step 032–034 qua `register_builtin`), L0 dựng một lần bằng `tool_definitions(agent.tools.pinned, provider.pinned_extra, events=<EventStore của session>)` (Step 031: tên `pinned_extra` không tồn tại bị bỏ kèm cảnh báo, tool lõi thiếu là lỗi), `ContextManager`, `EvaluationEngine`, `AgentCore`, hàng đợi job FIFO và tối đa một job `running` (job `blocked` hoặc kết thúc thì nhả slot).
 3. `start_session(workspace, options) -> SessionInfo`: kiểm workspace, tạo session với state trong `~/.shiro/sessions/<id>/` (Step 019, ADR-025: không ghi state vào repo đích), nạp cấu hình chỉ từ phía agent (Step 018, không đọc `<repo>/.shiro/`), nạp `AGENTS.md` như dữ liệu (Step 036), chọn provider theo cấu hình (Model Registry, Step 026; người dùng chọn — ADR-023), phát `session_started{workspace, provider: {id, model}, mode, unattended, schema}`. Repo không phải git → cảnh báo trong payload (execution-engine §8).
 4. `submit(session_id, request, options) -> job_id`: phát `request_received{text, options}`; dựng `JobSpec` gốc: `agent` = AgentSpec mặc định (Step 041, inject được), `goal` = nội dung request, `acceptance`/`scope` từ `options` (mặc định `scope.write = ["**"]`), `gates = resolve_gates(options.gates, user_project_gates, instructions.test_commands)` (Step 035; `user_project_gates` lấy từ thiết lập theo dự án của người dùng trong `~/.shiro/`, không đọc từ repo đích — ADR-025), `budget` từ cấu hình (OQ-12) và `options`, `mode` (mặc định `ask` — ADR-028) và `unattended` theo luật ghi đè của Step 018. Phát `job_created{spec, gates, mode, unattended}` rồi chuyển `pending → ready`.
 5. Chạy job khi có slot: `ready → running`; tạo checkpoint (Step 029, có sẵn qua Step 037) trước khi Core chạy và ghi ref vào payload `job_state_changed`; chạy `AgentCore.run(job, spec, handle)` trong `asyncio.Task`. Khi có `JobResult`: điền `changes.files` từ diff so với checkpoint, chuyển sang `status` của kết quả kèm `reason`, đặt `JobResult` trong payload của `job_state_changed` cuối.
-6. `shiro/runtime/approvals.py`: `ApprovalManager`:
+6. `python/runtime/approvals.py`: `ApprovalManager`:
    - `request(job, ApprovalRequest)` → sinh `request_id`, phát `approval_requested{request_id, job, kind: "permission" | "question", tool, args, effects, reason, rule_id, impact, expires_at}`, chuyển `running → waiting_approval`, chờ `asyncio.Future` tối đa `approvals.timeout_s`.
    - `approve(request_id, reason=None, scope="once", pattern=None)` / `deny(request_id, reason)` → phát `approval_resolved{request_id, outcome, scope, reason, session_rule?}`, chuyển về `running`.
    - Hết hạn → `approval_resolved{outcome: "timeout"}` → kết quả `timeout` (Registry trả `approval_timeout`). Không đường nào biến hết hạn thành `approved`.
@@ -50,12 +50,12 @@ Phê duyệt theo [security](../../architecture/security.md) §4.4: duyệt mộ
    - Không giám sát: không chờ; phát `approval_requested` và `approval_resolved{outcome: "blocked"}` ngay, trả `blocked`.
    - Câu hỏi `ask_user` dùng cùng cơ chế với `kind: "question"`; câu trả lời là `reason` của `approve` `[ĐỀ XUẤT — không thêm thao tác mới; chốt ở contracts v1, ISSUES I-23]`.
 7. Reducer luật phiên: gom `session_rule` từ các `approval_resolved` thành danh sách `SessionRule` của session; `ToolContext.session_rules()` và Evaluation đọc từ đây.
-8. `shiro/runtime/handle.py`: `RuntimeHandle` cho từng job: `emit` (gắn `job`, cập nhật Budget manager của Step 027 khi là `model_called`), `budget_remaining()`, `job_events()`, `request_approval`, `ask_user`, `spawn_child` → luôn ném `NotSupportedError("delegate chưa hỗ trợ ở P2 — Step 072")`.
+8. `python/runtime/handle.py`: `RuntimeHandle` cho từng job: `emit` (gắn `job`, cập nhật Budget manager của Step 027 khi là `model_called`), `budget_remaining()`, `job_events()`, `request_approval`, `ask_user`, `spawn_child` → luôn ném `NotSupportedError("delegate chưa hỗ trợ ở P2 — Step 072")`.
 9. `cancel(job_id)`: `pending`/`ready`/`blocked` → `cancelled` ngay; `waiting_approval` → giải quyết approval với `outcome: "cancelled"` rồi huỷ task; `running` → huỷ task của Core (runner kill cây process qua Job Object, Step 028) và chuyển `cancelled` khi task dừng; trạng thái cuối → `InvalidTransitionError`.
 10. `status(session_id=None) -> StatusSnapshot`: mỗi session gồm workspace, provider và model đang dùng (tính từ `session_started`, `model_called` gần nhất và `model_failed.fallback_to`), mode, unattended; mỗi job gồm state, reason, số lượt, usage, ngân sách còn lại, approval đang chờ.
 11. `subscribe_events(session_id, from_seq=1) -> AsyncIterator[Event]` dùng `EventStore.subscribe` (Step 019).
 12. `close()`: ngừng nhận request, huỷ task Core với cờ `shutting_down` (không ghi `cancelled`, để job còn `running` cho resume), đợi runner dọn process, phát `session_ended{reason: "shutdown"}`, đóng store.
-13. Viết test theo mục 8; test AST: không module nào trong `shiro/runtime` gọi `.complete(` hoặc `.stream(` của adapter; không có biến cấp module có thể thay đổi giữ trạng thái session.
+13. Viết test theo mục 8; test AST: không module nào trong `python/runtime` gọi `.complete(` hoặc `.stream(` của adapter; không có biến cấp module có thể thay đổi giữ trạng thái session.
 
 ## 4. Technical Requirements
 
@@ -115,12 +115,12 @@ class ApprovalManager:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/runtime.py` | `Runtime` và các thao tác |
-| Module | `shiro/runtime/session.py` | `Session`, dựng thành phần, hàng đợi job |
-| Module | `shiro/runtime/jobs.py` | `JobState`, bảng chuyển, reducer |
-| Module | `shiro/runtime/approvals.py` | `ApprovalManager`, reducer luật phiên |
-| Module | `shiro/runtime/handle.py` | `RuntimeHandle` |
-| Test | `tests/unit/runtime/`, `tests/integration/runtime/` | State machine, phê duyệt, status, huỷ, luồng đầy đủ |
+| Module | `python/runtime/runtime.py` | `Runtime` và các thao tác |
+| Module | `python/runtime/session.py` | `Session`, dựng thành phần, hàng đợi job |
+| Module | `python/runtime/jobs.py` | `JobState`, bảng chuyển, reducer |
+| Module | `python/runtime/approvals.py` | `ApprovalManager`, reducer luật phiên |
+| Module | `python/runtime/handle.py` | `RuntimeHandle` |
+| Test | `python/tests/unit/runtime/`, `python/tests/integration/runtime/` | State machine, phê duyệt, status, huỷ, luồng đầy đủ |
 
 ## 7. Acceptance Criteria
 
@@ -133,13 +133,13 @@ class ApprovalManager:
 - [ ] AC7. `status()` có `provider.id` và `provider.model` khớp cấu hình; sau khi Core phát `model_failed{fallback_to}`, `status()` hiện provider dự phòng; `session_started` có trường `provider`.
 - [ ] AC8. Hai `submit` liên tiếp trong một session: job thứ hai ở `ready` cho tới khi job đầu kết thúc, rồi mới `running`; `spawn_child` ném `NotSupportedError`.
 - [ ] AC9. `replay` event log của một session mẫu bằng reducer ra trạng thái job và luật phiên bằng trạng thái trong bộ nhớ trước đó; test AST của task 13 pass.
-- [ ] AC10. `python -m pytest tests/unit/runtime tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bảng chuyển trạng thái; `ApprovalManager` (once, session_pattern, deny, timeout, blocked, cancelled, câu hỏi); reducer luật phiên; `RuntimeHandle` (budget, `spawn_child`); `status`; hàng đợi FIFO; `close` không ghi `cancelled`. Core giả trả `JobResult` định sẵn.
 - **Integration:** Runtime thật + ScriptedProvider + tool group thật trong repo git tạm: luồng "tạo file abc.py" có phê duyệt (đúng thứ tự event của lifecycle §3), huỷ khi lệnh đang chạy, không giám sát → `blocked`.
-- **Lệnh:** `python -m pytest tests/unit/runtime tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy một session mẫu bằng script dev, đọc event log và `status()` để đối chiếu.
 
 ## 9. Status

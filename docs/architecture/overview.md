@@ -171,11 +171,14 @@ Chi tiết trong `security.md`. Tóm tắt:
 
 - Xây theo thứ tự: agent đơn → tool plugin → delegate một tầng → team/PM (`planning/roadmap.md`).
 - Mọi thành phần phải kiểm thử được với provider giả.
-- Lõi không gọi API riêng của hệ điều hành; mọi thao tác phụ thuộc OS đi qua lớp `platform/`. Hiện chỉ hiện thực Windows, shell mặc định `powershell.exe` 5.1 (ADR-022, ADR-026).
-- Bố cục khung code, gồm các thư mục dự trù `[THỐNG NHẤT · ADR-022]`:
+- Lõi không gọi API riêng của hệ điều hành; mọi thao tác phụ thuộc OS đi qua lớp `platforms/` (package `shiro.platforms`). Hiện chỉ hiện thực Windows, shell mặc định `powershell.exe` 5.1 (ADR-022, ADR-026).
+- Bố cục khung code, gồm các thư mục dự trù `[THỐNG NHẤT · ADR-022, ADR-030]`. Thư mục `python/` chính là package `shiro` (bố cục phẳng, ADR-030):
 
 ```
-shiro/                      # package Python (tên theo ADR-029)
+python/                     # package `shiro` (tên theo ADR-029, bố cục theo ADR-030)
+├── pyproject.toml          # khai package-dir: shiro → python/; danh sách package con
+├── requirements.txt        # dependency lúc chạy (ADR-019)
+├── requirements-dev.txt    # test, lint (ADR-019)
 ├── core/                   # Agent Core
 ├── runtime/                # Agent Runtime
 ├── providers/              # Model Provider
@@ -190,15 +193,16 @@ shiro/                      # package Python (tên theo ADR-029)
 ├── interfaces/
 │   ├── http/               # giao diện hiện tại (P2-14)
 │   └── cli/                # DỰ TRÙ — chỉ có README cảnh báo, không can thiệp
-└── platform/
-    ├── windows/            # nền tảng hiện tại (P2-09)
-    └── posix/              # DỰ TRÙ (Linux, macOS, WSL2) — chỉ có README cảnh báo, không can thiệp
-tests/                      # pytest; test_skeleton.py chặn việc thêm file vào thư mục dự trù
+├── platforms/              # không đặt tên `platform`: trùng module chuẩn của Python
+│   ├── windows/            # nền tảng hiện tại (P2-09)
+│   └── posix/              # DỰ TRÙ (Linux, macOS, WSL2) — chỉ có README cảnh báo, không can thiệp
+└── tests/                  # pytest; không phải package con, không vào wheel
 ```
 
 - Mỗi subpackage ứng với một tài liệu thành phần; docstring của `__init__.py` trỏ tới tài liệu đó.
-- `cli/` và `posix/` không có `__init__.py`, nên không import được.
-- Dependency: `requirements.txt` (lúc chạy) và `requirements-dev.txt` (test, lint), ghim version và hash theo ADR-019.
+- `cli/` và `posix/` không có `__init__.py` và không nằm trong danh sách package của `pyproject.toml`.
+- Package con mới phải thêm vào danh sách `packages` trong `python/pyproject.toml`; tên không được trùng module chuẩn của Python (ADR-030).
+- Dependency: `python/requirements.txt` (lúc chạy) và `python/requirements-dev.txt` (test, lint), ghim version và hash theo ADR-019.
 
 ## 11. Open Questions
 

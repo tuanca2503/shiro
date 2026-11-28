@@ -28,7 +28,7 @@ Phase 2 dùng định dạng tạm do [Step 005](STEP_005_research_tool_interfac
 **Chuẩn bị:**
 
 1. Đọc báo cáo T3 (`docs/research/t3-tool-interface.md`, Step 005) và code `operating_system.edit` (Step 032). Gọi định dạng hiện tại là F0. Chọn 1–2 ứng viên F1, F2 theo đề xuất của T3, trong ba họ của OQ-06 (search/replace, unified patch, ghi lại toàn file). Ghi lựa chọn và lý do vào đầu báo cáo thí nghiệm trước khi chạy.
-2. Tách phần áp dụng sửa ra `shiro/tools/builtin/operating_system/edit_formats/`: mỗi định dạng một module gồm schema tham số, mô tả cho model và hàm thuần `apply(original, args) -> EditOutcome`. Cờ `tools.operating_system.edit_format` `[ĐỀ XUẤT]` chọn định dạng lúc tạo session.
+2. Tách phần áp dụng sửa ra `python/tools/builtin/operating_system/edit_formats/`: mỗi định dạng một module gồm schema tham số, mô tả cho model và hàm thuần `apply(original, args) -> EditOutcome`. Cờ `tools.operating_system.edit_format` `[ĐỀ XUẤT]` chọn định dạng lúc tạo session.
 3. Yêu cầu chung cho mọi định dạng, kiểm bằng một bộ test chạy cho từng định dạng:
    - Giữ nguyên kiểu xuống dòng của file (CRLF hay LF), BOM UTF-8 và encoding; so khớp chịu được khác biệt CRLF/LF giữa nội dung model gửi và file.
    - Khớp phải duy nhất. Không khớp hoặc khớp nhiều chỗ → `ToolResult` lỗi `execution_failed`, `hint` chỉ ra vùng gần nhất (số dòng và vài dòng ngữ cảnh); file không đổi.
@@ -105,28 +105,28 @@ class EditFormat(Protocol):
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/builtin/operating_system/edit_formats/` | Interface chung; sau khi chốt chỉ còn định dạng thắng |
-| Module | `shiro/tools/builtin/operating_system/` (cập nhật) | `edit` dùng định dạng thắng; không còn cờ |
-| Test | `tests/unit/tools/operating_system/test_edit_formats.py` | Bộ test dùng chung (CRLF, BOM, khớp duy nhất…) |
+| Module | `python/tools/builtin/operating_system/edit_formats/` | Interface chung; sau khi chốt chỉ còn định dạng thắng |
+| Module | `python/tools/builtin/operating_system/` (cập nhật) | `edit` dùng định dạng thắng; không còn cờ |
+| Test | `python/tests/unit/tools/operating_system/test_edit_formats.py` | Bộ test dùng chung (CRLF, BOM, khớp duy nhất…) |
 | Báo cáo | `docs/research/oq06-edit-format.md` | Thiết kế thí nghiệm, số liệu, kết luận |
 | Tài liệu | `docs/design/decisions.md` (ADR mới), `docs/open-questions.md`, `docs/architecture/tool-system.md` | Đóng OQ-06 |
 
 ## 7. Acceptance Criteria
 
-- [ ] AC1. Trước thí nghiệm, bộ test dùng chung (CRLF, LF, BOM, Unicode, file rỗng, không khớp, khớp nhiều chỗ, patch trỏ file khác, file 5 MiB) pass cho từng định dạng ứng viên: `python -m pytest tests/unit/tools/operating_system -q`.
+- [ ] AC1. Trước thí nghiệm, bộ test dùng chung (CRLF, LF, BOM, Unicode, file rỗng, không khớp, khớp nhiều chỗ, patch trỏ file khác, file 5 MiB) pass cho từng định dạng ứng viên: `python -m pytest python/tests/unit/tools/operating_system -q`.
 - [ ] AC2. Đổi cờ khi session đang mở: schema của `edit` gửi cho model ở các lượt sau giống từng byte lúc mở session; session mới dùng định dạng mới.
 - [ ] AC3. Báo cáo có bảng ≥2 model × (F0 + ứng viên) × ≥3 lần với mọi chỉ số ở Task 6 (trung bình và khoảng dao động), id các lần chạy, và kết luận khớp luật ở Task 7 khi kiểm lại từ bảng.
 - [ ] AC4. ADR đóng OQ-06 tồn tại; dòng OQ-06 trong open-questions.md trỏ tới ADR đó.
-- [ ] AC5. Sau khi gỡ: tìm tên module và tên định dạng thua trong `shiro/` và `tests/` cho 0 kết quả; schema config không còn khoá `edit_format`.
+- [ ] AC5. Sau khi gỡ: tìm tên module và tên định dạng thua trong `python/` và `python/tests/` cho 0 kết quả; schema config không còn khoá `edit_format`.
 - [ ] AC6. `git diff <commit trước khi gỡ> -- <file test của định dạng thắng>` rỗng.
 - [ ] AC7. False completion rate của định dạng thắng bằng 0 trên mọi lần chạy của thí nghiệm.
-- [ ] AC8. `python -m pytest tests/unit/tools -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC8. `python -m pytest python/tests/unit/tools -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** bộ test dùng chung cho mọi định dạng; test riêng cho từng định dạng (cú pháp khối sửa, patch nhiều hunk); cờ cố định trong phiên.
 - **Eval:** thí nghiệm theo Task 4–7 bằng eval runner của Step 044; không chạy trong CI.
-- **Lệnh:** `python -m pytest tests/unit/tools -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** xem 10 lần `edit` thất bại ngẫu nhiên của mỗi định dạng trong event log; xác nhận `hint` đủ để model sửa ở lượt sau.
 
 ## 9. Status

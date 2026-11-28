@@ -35,7 +35,7 @@ Mọi dependency mới theo ADR-019: ghim version và hash, một dòng lý do. 
 
 **Hiện thực theo phương án đã chọn:**
 
-7. Plugin `shiro/tools/builtin/code_intel/` có manifest (Step 047): `repo_map`, `symbols`, `references`, `definition`, effects `[read]`, `summary` ≤ 120 ký tự, mỗi tool có ví dụ cho conformance (Step 050). Group không nằm trong nhóm tool lõi nạp sẵn (tool-system §4.6); model khám phá qua meta-tool. Provider có thể nạp thêm qua `pinned_extra` (contracts §7) nếu số đo cho thấy cần.
+7. Plugin `python/tools/builtin/code_intel/` có manifest (Step 047): `repo_map`, `symbols`, `references`, `definition`, effects `[read]`, `summary` ≤ 120 ký tự, mỗi tool có ví dụ cho conformance (Step 050). Group không nằm trong nhóm tool lõi nạp sẵn (tool-system §4.6); model khám phá qua meta-tool. Provider có thể nạp thêm qua `pinned_extra` (contracts §7) nếu số đo cho thấy cần.
 8. Tham số và kết quả:
    - `repo_map(path=".", max_tokens?, focus?)`: bản đồ file và symbol chính, xếp hạng theo mức liên quan; không bao giờ vượt `max_tokens` (ước lượng bằng `tokens.py` của Step 036, mặc định từ cấu hình); vượt thì `truncated: true` kèm gợi ý thu hẹp `path`.
    - `symbols(path | query, kind?)`, `references(symbol, path?, limit)`, `definition(symbol, path?)`: danh sách `{path, line, kind, excerpt}`; `path` tương đối với `workspace_root`, phân cách `/`.
@@ -43,8 +43,8 @@ Mọi dependency mới theo ADR-019: ghim version và hash, một dòng lý do. 
 9. Cache index trong `~/.shiro/cache/<project>/code_intel/` (ADR-025; mục lưu trữ của [ISSUES I-23](../ISSUES.md#i-23)), có version schema. `<project>` là định danh dự án phía agent theo cách Step 010/018 chốt cho ADR-025 (cách định danh còn `[ĐỀ XUẤT]`). Không ghi file nào vào repo đích, nên không cần cảnh báo `.gitignore`. Cập nhật bảng "Dữ liệu nằm ở đâu" ở lifecycle-and-data-flow.md §6 nếu chưa có dòng cho cache. Cache hỏng hoặc khác version → dựng lại, không lỗi.
 10. Cập nhật index khi file đổi: trước mỗi truy vấn, so `(mtime_ns, size)` rồi hash nội dung với file đã đổi, chỉ index lại file thay đổi; đánh dấu hết hạn khi có `tool_result` của tool ghi trong session. Bỏ qua file trong `.gitignore`, file nhị phân, file vượt giới hạn kích thước, và file khớp mẫu bí mật (ADR-023, security §4.5): nội dung file bí mật không bao giờ vào index.
 11. Nếu dùng LSP: khởi động lười qua runner và process nền của Execution Engine (plugin không tự gọi subprocess, tool-system §5); env theo allowlist; timeout mỗi request; crash thì khởi động lại tối đa N lần rồi đánh dấu group `tool_unavailable` trong phiên; dừng khi session kết thúc.
-12. Dependency: ghim version và hash trong `requirements.txt` kèm dòng lý do; kiểm `pip install --require-hashes -r requirements.txt` trên Windows. Công cụ ngoài (LSP server) được phát hiện lúc khởi động với version tối thiểu; thiếu thì group `tool_unavailable` kèm hướng dẫn cài, các group khác không bị ảnh hưởng.
-13. Ánh xạ test ↔ file (nếu phương án hỗ trợ, ví dụ qua import graph hoặc `references`): hiện thực Protocol `TestMapper.related_tests(changed_files) -> Mapping[str, set[str]]` đặt trong `shiro/contracts` `[ĐỀ XUẤT]`, để Evaluation (Step 067) dùng mà không import plugin. Không hỗ trợ thì ghi trong ADR.
+12. Dependency: ghim version và hash trong `python/requirements.txt` kèm dòng lý do; kiểm `pip install --require-hashes -r python/requirements.txt` trên Windows. Công cụ ngoài (LSP server) được phát hiện lúc khởi động với version tối thiểu; thiếu thì group `tool_unavailable` kèm hướng dẫn cài, các group khác không bị ảnh hưởng.
+13. Ánh xạ test ↔ file (nếu phương án hỗ trợ, ví dụ qua import graph hoặc `references`): hiện thực Protocol `TestMapper.related_tests(changed_files) -> Mapping[str, set[str]]` đặt trong `python/contracts` `[ĐỀ XUẤT]`, để Evaluation (Step 067) dùng mà không import plugin. Không hỗ trợ thì ghi trong ADR.
 14. Đo lần cuối: chạy lại bộ câu hỏi với bản hiện thực chính thức so với G (≥2 model × ≥3 lần) và bổ sung vào báo cáo.
 
 ## 4. Technical Requirements
@@ -60,7 +60,7 @@ class CodeIndex(Protocol):
     def references(self, symbol: str, path: str | None = None, limit: int = 50) -> list[SymbolLoc]: ...
     def definition(self, symbol: str, path: str | None = None) -> list[SymbolLoc]: ...
 
-class TestMapper(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
+class TestMapper(Protocol):  # [ĐỀ XUẤT], trong python/contracts
     def related_tests(self, changed_files: Sequence[str]) -> Mapping[str, set[str]] | None: ...
 ```
 
@@ -86,7 +86,7 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
 **Step phụ thuộc:**
 - [Step 006 – Nghiên cứu T4: context và repo lớn](STEP_006_research_context_large_repo.md): phương án repo map / LSP / index và đề xuất cho OQ-07.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, validate tham số, dispatch qua Permission Gate, `ToolResult`, `ToolContext`.
-- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest tool group, kích hoạt lười, cấu trúc `shiro/tools/builtin/`.
+- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest tool group, kích hoạt lười, cấu trúc `python/tools/builtin/`.
 
 **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
@@ -98,13 +98,13 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `shiro/tools/builtin/code_intel/` | Manifest, schema, hiện thực 4 tool, `CodeIndex` |
-| Contract | `shiro/contracts/` (cập nhật) | Protocol `TestMapper` (nếu phương án hỗ trợ) |
-| Test | `tests/unit/tools/code_intel/` | Unit test trên repo fixture theo stack MVP |
-| Fixture | `tests/fixtures/projects/<stack>/` (bổ sung) | Repo nhỏ có symbol và đáp án biết trước |
+| Plugin | `python/tools/builtin/code_intel/` | Manifest, schema, hiện thực 4 tool, `CodeIndex` |
+| Contract | `python/contracts/` (cập nhật) | Protocol `TestMapper` (nếu phương án hỗ trợ) |
+| Test | `python/tests/unit/tools/code_intel/` | Unit test trên repo fixture theo stack MVP |
+| Fixture | `python/tests/fixtures/projects/<stack>/` (bổ sung) | Repo nhỏ có symbol và đáp án biết trước |
 | Báo cáo | `docs/research/oq07-code-intel.md` | Khảo sát Windows, số đo, kết luận |
 | Tài liệu | ADR mới; `docs/open-questions.md`; `context-and-memory.md` §4.4; `tool-system.md` §4.6; `lifecycle-and-data-flow.md` §6 | Đóng OQ-07, vị trí cache theo ADR-025 |
-| Dependency | `requirements.txt` (nếu có gói mới) | Ghim version + hash, dòng lý do |
+| Dependency | `python/requirements.txt` (nếu có gói mới) | Ghim version + hash, dòng lý do |
 
 ## 7. Acceptance Criteria
 
@@ -117,15 +117,15 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong shiro/contracts
 - [ ] AC7. File `.env` và `*.pem` trong repo fixture không xuất hiện trong output của bất kỳ tool nào và không có trong file cache (đọc byte của cache).
 - [ ] AC8. Thiếu LSP server hoặc grammar → các tool liên quan trả `tool_unavailable` kèm `hint`; các group khác vẫn dùng được; ngôn ngữ không hỗ trợ (ví dụ PL/SQL khi ADR OQ-07 ghi chỉ dùng grep) trả lỗi rõ ràng kèm `hint` dùng `search.grep`, không trả kết quả rỗng giả.
 - [ ] AC9. Nếu ADR nói có ánh xạ test ↔ file: `related_tests` trên repo fixture trả đúng tập test kỳ vọng; nếu không, ADR ghi rõ và Step 067 dùng quy ước tên và import graph.
-- [ ] AC10. Dependency mới (nếu có) có version, hash và dòng lý do; `pip install --require-hashes -r requirements.txt` thành công trên Windows.
-- [ ] AC11. `python -m pytest tests/unit/tools/code_intel -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. Dependency mới (nếu có) có version, hash và dòng lý do; `pip install --require-hashes -r python/requirements.txt` thành công trên Windows.
+- [ ] AC11. `python -m pytest python/tests/unit/tools/code_intel -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** từng tool trên repo fixture theo stack MVP; giới hạn token của `repo_map`; cache (lạnh, ấm, hỏng, khác version); cập nhật khi file đổi; bỏ qua file bí mật và file trong `.gitignore`; lỗi parser một file.
 - **Integration:** LSP server thật (nếu chọn L) chạy qua runner Windows: khởi động, crash và khởi động lại, dừng khi kết thúc session; đánh dấu `@pytest.mark.slow`.
 - **Eval:** bộ câu hỏi định vị qua eval runner (Step 044), không chạy trong CI.
-- **Lệnh:** `python -m pytest tests/unit/tools/code_intel -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/code_intel -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** chạy `repo_map` trên repo lớn nhất của eval, xác nhận output đọc được, đúng giới hạn, cache nằm trong `~/.shiro/cache/` và repo không có file mới (`git status --porcelain --ignored`).
 
 ## 9. Status

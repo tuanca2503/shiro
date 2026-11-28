@@ -33,6 +33,7 @@
 | ADR-027 | Stack ưu tiên cho MVP: C#/.NET, PL/SQL Oracle, Python | Accepted (đóng OQ-05, 2026-11-28) |
 | ADR-028 | Chế độ tự chủ mặc định `ask`; UX phê duyệt | Accepted (đóng OQ-11, 2026-11-28) |
 | ADR-029 | Tên package `shiro`, thư mục cấu hình và state `~/.shiro/` | Accepted (đóng OQ-18, 2026-11-28) |
+| ADR-030 | Bố cục repo: project Python đặt phẳng trong `python/`, tên import vẫn là `shiro` | Accepted (2026-11-28) |
 
 ---
 
@@ -153,10 +154,12 @@
   - CLI và hỗ trợ đa nền tảng (Linux, macOS, WSL2) vẫn nằm trong khung dài hạn nhưng **chưa triển khai**. Khung code giữ sẵn thư mục dự trù, mỗi thư mục chỉ có một `README.md` cảnh báo không can thiệp:
     - `shiro/interfaces/cli/`
     - `shiro/platform/posix/`
+
+    Đường dẫn hiện tại theo ADR-030: `python/interfaces/cli/` và `python/platforms/posix/`.
 - **Hệ quả:**
   - Thay phần "giao diện CLI" của ADR-002.
   - Runtime API không phụ thuộc transport. HTTP chỉ là một lớp bọc mỏng; không đặt logic nghiệp vụ trong lớp HTTP. CLI sau này là một client nữa của cùng tập thao tác.
-  - Mọi thao tác phụ thuộc hệ điều hành (shell, kill cây process, đường dẫn, encoding) đi qua lớp `platform/`. Lõi không gọi API riêng của Windows trực tiếp.
+  - Mọi thao tác phụ thuộc hệ điều hành (shell, kill cây process, đường dẫn, encoding) đi qua lớp `platform/` (nay là package `shiro.platforms`, ADR-030). Lõi không gọi API riêng của Windows trực tiếp.
   - HTTP API mở thêm bề mặt tấn công và cần chốt cách stream event: OQ-25 (đã đóng bằng ADR-024).
   - OQ-04 được thu hẹp: nền tảng là Windows; còn mở việc chọn shell và sandbox trên Windows.
   - Không thêm code vào các thư mục dự trù cho tới khi có ADR mới mở lại phạm vi đó.
@@ -244,4 +247,20 @@
 - **Quyết định (2026-11-28, đóng OQ-18, theo đề xuất):**
   - Package Python: `shiro`.
   - Thư mục cấu hình và state: `~/.shiro/` (vị trí theo ADR-025).
-- **Hệ quả:** khung code hiện tại giữ nguyên. Các tên dẫn xuất dùng cùng gốc: tiền tố biến môi trường `SHIRO_`, ref checkpoint `refs/shiro/…`, nhánh worktree `shiro/<session>/<job>`.
+- **Hệ quả:** tên package giữ nguyên; bố cục thư mục theo ADR-030. Các tên dẫn xuất dùng cùng gốc: tiền tố biến môi trường `SHIRO_`, ref checkpoint `refs/shiro/…`, nhánh worktree `shiro/<session>/<job>`.
+
+### ADR-030 — Bố cục repo: project Python đặt phẳng trong `python/` · Accepted
+
+- **Bối cảnh:** chủ dự án chuyển khung code vào thư mục `python/` (2026-11-28) và chọn giữ dạng phẳng: nội dung package nằm thẳng trong `python/`, không có thư mục `shiro/` bên trong. Ở dạng này `import shiro` không chạy được nếu không khai ánh xạ. Thư mục con `platform/` còn che module chuẩn `platform` của Python mỗi khi `python/` nằm trên `sys.path` (ví dụ chạy `python -m pytest` trong `python/`), làm pytest và nhiều thư viện lỗi.
+- **Quyết định (2026-11-28):**
+  - Project Python nằm trong `python/`: `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`, venv `python/.venv`.
+  - Bố cục phẳng: thư mục `python/` chính là package. Tên import vẫn là `shiro` (ADR-029), nhờ khai `package-dir = {"shiro" = "."}` cho setuptools; khi dev, package được cài ở chế độ editable. Mỗi package con mới phải thêm vào danh sách `packages` trong `pyproject.toml`.
+  - Đổi `platform/` thành `platforms/`. Tên package con không được trùng tên module chuẩn của Python (`sys.stdlib_module_names`).
+  - Test nằm trong `python/tests/`, không phải package con (không có `__init__.py`, không vào wheel). Bỏ test khung kiểm cấu trúc package của Step 014.
+  - Python 3.15 là bản dùng lâu dài cho dev và CI; `requires-python = ">=3.15"`. Đóng I-17 trong `dev/ISSUES.md`.
+  - Đường dẫn trong tài liệu tính từ gốc repo (`python/core/…`, `python/tests/…`). Lệnh chạy ở gốc repo, dùng Python của `python/.venv`. Tên module viết theo tên import (`shiro.core`, `shiro.platforms.windows`).
+  - Công cụ dev không thuộc package (`bench/`, `scripts/`) đặt ở gốc repo `[ĐỀ XUẤT]`.
+- **Hệ quả:**
+  - Thư mục dự trù của ADR-022 nay là `python/interfaces/cli/` và `python/platforms/posix/`; lớp phụ thuộc hệ điều hành là `shiro.platforms`.
+  - setuptools là build backend. Bản cài editable hiện dùng build isolation của pip; Step 015 ghim version và hash của setuptools cho CI rồi cài với `--no-build-isolation` (ADR-019).
+  - Pytest không thêm `python/` vào `sys.path` và chạy với `--import-mode=importlib`, để không có hai bản của cùng một module (`core` và `shiro.core`).

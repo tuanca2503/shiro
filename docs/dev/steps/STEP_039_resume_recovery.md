@@ -37,7 +37,7 @@ contracts §3 chưa có mã lỗi cho kết quả "không rõ" mà agent-runtime
 ## 3. Tasks
 
 1. Đọc chiến lược sửa đuôi log của ADR đóng OQ-08 (Step 004) và `OpenReport` của Step 019. Kiểm contracts v1 đã có mã lỗi `unknown_outcome`, loại event `session_resumed{report}` và `outcome: "expired"` của `approval_resolved` (I-23); mục nào chưa được chốt thì dừng và chốt ở contracts trước khi code.
-2. Trong `shiro/runtime/resume.py`, hiện thực `resume(runtime, session_id) -> ResumeReport`; `Runtime.resume` gọi hàm này. Session đang chạy trong Runtime này → trả report `already_active=True`, không ghi gì.
+2. Trong `python/runtime/resume.py`, hiện thực `resume(runtime, session_id) -> ResumeReport`; `Runtime.resume` gọi hàm này. Session đang chạy trong Runtime này → trả report `already_active=True`, không ghi gì.
 3. Mở store (`EventStore.open()`), lấy `OpenReport`. Kiểm `schema` của mọi event; có event mới hơn bản hỗ trợ → `UnsupportedSchemaError`, không ghi gì, file không đổi.
 4. `replay` với reducer của Step 019 (session, artifact), Step 038 (job, luật phiên), Step 027 (ngân sách) → trạng thái session, job, luật phiên, ngân sách. Workspace không còn → `WorkspaceMissingError`.
 5. Với job `waiting_approval`: phát `approval_resolved{request_id, outcome: "expired", reason: "resumed"}` và `tool_result{call_id, ok: false, error.code: "approval_timeout", message: "approval expired: Shiro restarted"}` cho tool call đang chờ.
@@ -48,7 +48,7 @@ contracts §3 chưa có mã lỗi cho kết quả "không rõ" mà agent-runtime
 10. Phát `session_resumed{repaired, dropped_bytes, last_seq, jobs: [{id, from, to}], orphan_calls: [{call_id, tool, outcome}], expired_approvals, missing_checkpoints, provider: {id, model}}`. Provider lấy theo cấu hình lúc resume (ADR-023: hiện provider đang dùng).
 11. Đưa job `ready` vào hàng đợi của session (Step 038); `AgentCore.run` tự tái dựng lịch sử từ event và chạy tiếp.
 12. Idempotent: event bổ sung chỉ ghi cho tool call chưa có `tool_result` và approval chưa có `approval_resolved`; resume lần hai (sau một crash khác hoặc ngay sau đó) không tạo event bổ sung trùng `call_id` hay `request_id`.
-13. Viết test theo mục 8: fixture event log cho từng điểm crash trong `tests/fixtures/events/resume/`, và integration test kill process thật.
+13. Viết test theo mục 8: fixture event log cho từng điểm crash trong `python/tests/fixtures/events/resume/`, và integration test kill process thật.
 
 ## 4. Technical Requirements
 
@@ -104,10 +104,10 @@ class Runtime:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/runtime/resume.py` | `resume`, `ResumeReport` |
-| Test | `tests/unit/runtime/test_resume_points.py` | Mỗi điểm crash bằng fixture event log |
-| Test | `tests/integration/runtime/test_resume.py` | Kill process thật rồi resume |
-| Fixture | `tests/fixtures/events/resume/` | Event log tại từng điểm crash |
+| Module | `python/runtime/resume.py` | `resume`, `ResumeReport` |
+| Test | `python/tests/unit/runtime/test_resume_points.py` | Mỗi điểm crash bằng fixture event log |
+| Test | `python/tests/integration/runtime/test_resume.py` | Kill process thật rồi resume |
+| Fixture | `python/tests/fixtures/events/resume/` | Event log tại từng điểm crash |
 | Tài liệu | `docs/design/contracts.md` | Chỉ khi Step 010 chưa ghi các mục I-23 dùng ở Step này |
 
 ## 7. Acceptance Criteria
@@ -120,13 +120,13 @@ class Runtime:
 - [ ] AC6. Event có `schema` lớn hơn bản hỗ trợ → `UnsupportedSchemaError`; byte của file event không đổi.
 - [ ] AC7. Ngân sách: usage tái dựng sau resume bằng usage trước crash (so tổng token và chi phí); checkpoint ref của session vẫn còn (`git for-each-ref refs/shiro/checkpoints/<session>/` cho cùng danh sách trước và sau).
 - [ ] AC8. Integration: process con chạy Runtime với ScriptedProvider, job đang chạy `shell.run` 30 giây thì bị `TerminateProcess`; Runtime mới trong test gọi `resume` → tool call đó nhận `unknown_outcome`, job chạy tiếp tới `succeeded`; file mà job ghi trước crash chỉ có đúng một lần nội dung (không ghi trùng).
-- [ ] AC9. `python -m pytest tests/unit/runtime tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** fixture event log cho từng điểm crash; bảng tình huống của mục 2; idempotent; schema; workspace mất; checkpoint mất; ngân sách tái dựng.
 - **Integration:** process con thật (`subprocess.Popen` + `kill()`), dừng khi event log có `tool_called` của `shell.run` (test đọc file event để biết thời điểm), lặp 5 lần; resume trong process test.
-- **Lệnh:** `python -m pytest tests/unit/runtime tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đọc `session_resumed` của một lần crash thật, xác nhận report dễ hiểu với người dùng.
 
 ## 9. Status

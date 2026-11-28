@@ -28,11 +28,11 @@ Mặc định vẫn là cấp thấp nhất đủ dùng (ADR-011; multi-agent §
 
 ## 3. Tasks
 
-1. Đọc `shiro/planning/decision.py` và schema `OrchestrationDecision` của Step 059; allowlist khoá request của Step 018; đặc tả `options` của `submit` trong `docs/design/http-api.md`; `ModelRegistry.active()` và cách registry dựng từ danh sách provider (Step 026).
+1. Đọc `python/planning/decision.py` và schema `OrchestrationDecision` của Step 059; allowlist khoá request của Step 018; đặc tả `options` của `submit` trong `docs/design/http-api.md`; `ModelRegistry.active()` và cách registry dựng từ danh sách provider (Step 026).
 2. Option request `[ĐỀ XUẤT tên khoá]`: `orchestration.mode` (`off` | `auto` | `0` | `1` | `2`), `orchestration.teams` (danh sách tên team), `orchestration.pm_model` (id của một provider thuộc `session.allowed_providers`). Thêm đúng ba khoá này vào allowlist; các khoá nhạy cảm khác (`providers`, chế độ tự chủ, allowlist plugin) vẫn bị chặn, `session.allowed_providers` chỉ thu hẹp được (Step 079), và test của Step 018 vẫn pass. Cập nhật `docs/design/http-api.md`.
 3. Phân giải model PM (`resolve_pm_model`) chỉ từ lựa chọn của người dùng: `orchestration.pm_model` trong request, hoặc khoá tương ứng trong cấu hình người dùng ở `~/.shiro/` (kể cả thiết lập theo dự án ở phía agent). Shiro không đọc cấu hình từ repo đích (ADR-025), nên repo không chọn được model PM, tức không chọn được nơi gửi code. Không có → từ chối request trước khi tạo job, lỗi rõ ràng (`pm_model_required` `[ĐỀ XUẤT]`). Id không thuộc `session.allowed_providers` ([ISSUES I-23](../ISSUES.md#i-23)) → từ chối và nêu các id hợp lệ (không kèm `api_key`). Không bao giờ tự chọn hay thay model cho PM.
 4. Hiển thị provider (ADR-023): provider và model của PM có trong payload `job_created` của job PM, trong `status()` của Runtime và trong event đầu tiên của request; dùng `ModelRegistry.active()`.
-5. Template PM `shiro/runtime/defaults/agents/pm.<định dạng>` và prompt `shiro/runtime/defaults/prompts/pm.md` (dữ liệu, không có code riêng):
+5. Template PM `python/runtime/defaults/agents/pm.<định dạng>` và prompt `python/runtime/defaults/prompts/pm.md` (dữ liệu, không có code riêng):
    - `delegate_targets: ["team:*"]` `[ĐỀ XUẤT]`: ký hiệu chung (agent nào cũng dùng được) nghĩa là mọi team trong TeamRegistry, giao với `orchestration.teams` nếu có. `spawn_child`/Runtime phân giải ký hiệu này lúc tạo job; kết quả cố định trong suốt job (ADR-005).
    - `permissions.write: from_job` để giao được việc ghi, vì quyền của job con là phần giao với quyền của cha ([multi-agent](../../architecture/multi-agent.md) §4.8, mục "Quyền khác với tool"); `tools.groups` không có nhóm ghi nên PM không tự sửa file.
    - L2 của PM có danh mục team (`name`, `summary`, `accepts`, `produces`) theo thứ tự của `TeamRegistry.list()`.
@@ -101,12 +101,12 @@ def resolve_delegate_targets(spec: AgentSpec, teams: TeamRegistry,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Template | `shiro/runtime/defaults/agents/pm.<định dạng>` | AgentSpec mẫu của PM |
-| Prompt | `shiro/runtime/defaults/prompts/pm.md` | Prompt vai trò PM |
-| Module | `shiro/planning/decision.py`, `shiro/runtime/` | Ghi đè, định tuyến theo cấp, `resolve_pm_model`, `team:*`, allowlist khoá request |
-| Workflow | `shiro/planning/workflows/small_task.<định dạng>` | Stage `implement` → `team: code` |
-| Test | `tests/unit/planning/test_orchestration_decision.py`, `tests/unit/runtime/test_pm_model.py` | Validate quyết định, ghi đè, phân giải model PM, `team:*` |
-| Test | `tests/e2e/test_pm_levels.py` | Cấp 0, cấp 1, ghi đè, hiển thị provider qua HTTP API |
+| Template | `python/runtime/defaults/agents/pm.<định dạng>` | AgentSpec mẫu của PM |
+| Prompt | `python/runtime/defaults/prompts/pm.md` | Prompt vai trò PM |
+| Module | `python/planning/decision.py`, `python/runtime/` | Ghi đè, định tuyến theo cấp, `resolve_pm_model`, `team:*`, allowlist khoá request |
+| Workflow | `python/planning/workflows/small_task.<định dạng>` | Stage `implement` → `team: code` |
+| Test | `python/tests/unit/planning/test_orchestration_decision.py`, `python/tests/unit/runtime/test_pm_model.py` | Validate quyết định, ghi đè, phân giải model PM, `team:*` |
+| Test | `python/tests/e2e/test_pm_levels.py` | Cấp 0, cấp 1, ghi đè, hiển thị provider qua HTTP API |
 | Tài liệu | `docs/design/http-api.md` | Ba khoá `orchestration.*` |
 
 ## 7. Acceptance Criteria
@@ -119,15 +119,15 @@ def resolve_delegate_targets(spec: AgentSpec, teams: TeamRegistry,
 - [ ] AC6. PM đề xuất cấp 1 → manager team `code` giao ≥1 job cho worker. PM đề xuất cấp 2 khi chưa có workflow `large_project` → job `failed: workflow_unavailable` (test riêng).
 - [ ] AC7. Request `orchestration.mode: 0` → không có `model_called` của PM. Request `orchestration.teams: [code]` → `delegate_targets` đã phân giải của PM chỉ có `team:code`; PM giao tới `team:test` → `permission_denied`. Bản ghi quyết định có `proposed` (khi PM đã đề xuất) và `source: user`.
 - [ ] AC8. `record_decision` sai (cấp 3, `reasons` rỗng, team không tồn tại) → ToolResult lỗi có `field`; sai quá N lần → job `escalated`.
-- [ ] AC9. Request không có `orchestration` → chạy `small_task` như Phase 4, không có `model_called` của PM. Test AST: không có string literal nào trong `shiro/` (bỏ `shiro/runtime/defaults/`) bằng id của template PM.
-- [ ] AC10. `python -m pytest tests/unit/planning tests/unit/runtime tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. Request không có `orchestration` → chạy `small_task` như Phase 4, không có `model_called` của PM. Test AST: không có string literal nào trong `python/` (bỏ `python/runtime/defaults/`) bằng id của template PM.
+- [ ] AC10. `python -m pytest python/tests/unit/planning python/tests/unit/runtime python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** `resolve_pm_model` (bảng: có/không request, có/không cấu hình, id ngoài danh sách); `resolve_delegate_targets` với `team:*` và `orchestration.teams`; validate `OrchestrationDecision`; áp ghi đè; `allow_delegate: false`.
 - **E2E:** qua HTTP API với ScriptedProvider cho PM và team `code`: cấp 0, cấp 1, ghi đè `mode` và `teams`, thiếu model PM, hiển thị provider.
 - **Live (tuỳ chọn):** `@pytest.mark.live` — PM với model thật trên 3 request mẫu (nhỏ, vừa, lớn), ghi cấp đề xuất và lý do; không chặn CI.
-- **Lệnh:** `python -m pytest tests/unit/planning tests/unit/runtime tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/planning python/tests/unit/runtime python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

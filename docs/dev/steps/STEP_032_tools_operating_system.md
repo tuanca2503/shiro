@@ -37,7 +37,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 ## 3. Tasks
 
 1. Đọc đề xuất định dạng `edit` và danh sách tool pinned của Step 005; đọc API workspace của Step 029 (đọc/ghi bytes nguyên tử, stat, liệt kê, glob, move, delete, mkdir). Ghi tên định dạng `edit` đang dùng vào docstring của `edit.py`.
-2. Tạo package `shiro/tools/builtin/operating_system/`: `__init__.py` (lớp `OperatingSystemGroup` hiện thực `ToolGroup`), `schemas/<tool>.json` (JSON Schema 2020-12, `additionalProperties: false`), `textfile.py` (encoding, BOM, xuống dòng), `read.py`, `write.py`, `edit.py`, `listing.py` (`list_dir`, `glob`), `files.py` (`move`, `delete`), `secrets.py` (lọc file bí mật). Tạo thư mục mới `shiro/tools/builtin/` thì cập nhật overview §10 trong cùng thay đổi ([ISSUES I-06](../ISSUES.md#i-06)).
+2. Tạo package `python/tools/builtin/operating_system/`: `__init__.py` (lớp `OperatingSystemGroup` hiện thực `ToolGroup`), `schemas/<tool>.json` (JSON Schema 2020-12, `additionalProperties: false`), `textfile.py` (encoding, BOM, xuống dòng), `read.py`, `write.py`, `edit.py`, `listing.py` (`list_dir`, `glob`), `files.py` (`move`, `delete`), `secrets.py` (lọc file bí mật). Tạo thư mục mới `python/tools/builtin/` thì cập nhật overview §10 trong cùng thay đổi ([ISSUES I-06](../ISSUES.md#i-06)).
 3. Khai báo `ToolSpec` theo bảng ở mục 2, `PermissionHints.path_args` cho mọi tham số đường dẫn (`read`, `list_dir`, `glob`: read; `write`, `edit`, `move.src`, `move.dst`, `delete`: write), `pinned_candidate=True` cho 4 tool pinned.
 4. `textfile.py`: `decode(data: bytes) -> TextFile{text, encoding, bom, newline}`. Có NUL trong 8 KiB đầu → `BinaryFileError`. BOM UTF-8 → `utf-8-sig`. BOM UTF-16 LE/BE → giải mã và báo `utf-16-le`/`utf-16-be`. Không BOM thì giải mã UTF-8 strict; lỗi → `EncodingError` nêu offset byte lỗi, không đoán code page. `newline` là `crlf`, `lf` hoặc `mixed`. `encode(file, new_text)` làm ngược lại: giữ BOM và kiểu xuống dòng của file gốc.
 5. `read{path | artifact, start_line=1, end_line?, max_chars_per_line=2000}` (đúng một trong `path`, `artifact`): trả các dòng dạng `<số dòng>\t<nội dung>`. `artifact` `[ĐỀ XUẤT]` là id artifact của session hiện tại (khớp regex id của Step 019), đọc bằng `ctx.artifacts.read_text(ref, start_line, end_line)`: theo ADR-025 artifact nằm trong `~/.shiro/sessions/<id>/artifacts/`, ngoài `workspace_root`, nên không đọc được bằng `path`; id lạ hoặc của session khác → `execution_failed`. `artifact` không phải tham số đường dẫn, nên không có `PathTarget`. mặc định tối đa 2000 dòng mỗi lần; dòng dài hơn giới hạn bị cắt kèm dấu `…[+N chars]`. `data = {path, total_lines, start_line, end_line, encoding, newline}`. `start_line > total_lines` → `invalid_arguments`. File nhị phân, sai encoding → `execution_failed` kèm thông báo rõ.
@@ -48,7 +48,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 10. `move{src, dst}`: `dst` đã tồn tại → `execution_failed`, không ghi đè (để effects vẫn là `write`). `delete{path, recursive=false}`: thư mục cần `recursive=true`; từ chối xoá chính `workspace_root` và thư mục `.git` (`execution_failed`).
 11. File bí mật (`secrets.py`): đường dẫn tương đối khớp `is_secret_path` → `read` và `edit` trả `permission_denied`, `hint` nêu mẫu đã khớp và khoá cấu hình để mở ngoại lệ (theo Step 017/018). `edit` bị chặn vì thông báo ứng viên có thể làm lộ nội dung. `list_dir` và `glob` bỏ file khỏi kết quả, đặt `data.skipped_secret = N` và thêm một dòng "N file bí mật đã bị ẩn". Không đường nào đưa nội dung file bí mật vào `ToolResult`.
 12. Viết `description` (tầng 3) bằng tiếng Anh cho từng tool: ràng buộc, giới hạn, ví dụ một lời gọi. Đăng ký group trong hàm `register_builtin(registry)` để Runtime gọi khi dựng session (Step 038).
-13. Test AST `tests/unit/tools/operating_system/test_no_direct_io.py`: package không import `os`, `io`, `shutil`, `subprocess`, không gọi `open(`, không dùng `pathlib.Path` (chỉ cho `PurePosixPath`/`PureWindowsPath`).
+13. Test AST `python/tests/unit/tools/operating_system/test_no_direct_io.py`: package không import `os`, `io`, `shutil`, `subprocess`, không gọi `open(`, không dùng `pathlib.Path` (chỉ cho `PurePosixPath`/`PureWindowsPath`).
 14. Viết test theo mục 8, gọi qua `ToolRegistry.dispatch` với Gate thật (Step 030) và workspace thật trong thư mục tạm.
 
 ## 4. Technical Requirements
@@ -110,11 +110,11 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/builtin/operating_system/` | Group, 7 tool, `textfile.py`, `secrets.py`, `register_builtin` |
-| Schema | `shiro/tools/builtin/operating_system/schemas/*.json` | JSON Schema của từng tool |
-| Test | `tests/unit/tools/operating_system/` | Test từng tool, encoding, file bí mật, AST |
-| Fixture | `tests/fixtures/files/` | File CRLF+BOM, UTF-16, nhị phân, `.env` canary, `server.pem` |
-| Tài liệu | `docs/architecture/overview.md` | Bổ sung `shiro/tools/builtin/` vào §10 |
+| Module | `python/tools/builtin/operating_system/` | Group, 7 tool, `textfile.py`, `secrets.py`, `register_builtin` |
+| Schema | `python/tools/builtin/operating_system/schemas/*.json` | JSON Schema của từng tool |
+| Test | `python/tests/unit/tools/operating_system/` | Test từng tool, encoding, file bí mật, AST |
+| Fixture | `python/tests/fixtures/files/` | File CRLF+BOM, UTF-16, nhị phân, `.env` canary, `server.pem` |
+| Tài liệu | `docs/architecture/overview.md` | Bổ sung `python/tools/builtin/` vào §10 |
 
 ## 7. Acceptance Criteria
 
@@ -127,13 +127,13 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 - [ ] AC7. File bí mật: fixture có `.env` (chứa chuỗi canary), `.env.example`, `certs/server.pem`. `read(".env")` và `edit(".env", …)` → `permission_denied` có `hint` nêu khoá cấu hình; `list_dir`/`glob("**/*")` không có `.env`, `server.pem` nhưng có `.env.example`, `data.skipped_secret == 2`. Quét toàn bộ `ToolResult` (content + data) của test: chuỗi canary xuất hiện 0 lần.
 - [ ] AC8. Effects và `pinned_candidate` của 7 tool đúng bảng mục 2 (test so với bảng); đường dẫn `..\outside.txt` và `C:\Windows\win.ini` qua `dispatch` với Gate thật → `permission_denied`.
 - [ ] AC9. Test AST của task 13 pass.
-- [ ] AC10. `python -m pytest tests/unit/tools/operating_system -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. `python -m pytest python/tests/unit/tools/operating_system -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** từng tool với workspace tạm; bảng ca encoding/xuống dòng/BOM; `edit` (khớp duy nhất, 0 khớp, nhiều khớp, nguyên tử, file đổi giữa chừng); giới hạn dòng/ký tự/mục; file bí mật; lỗi có cấu trúc; AST cấm I/O trực tiếp.
 - **Integration / e2e:** kịch bản "tạo file abc.py" và sửa file qua HTTP ở Step 042; đường dẫn tấn công ở Step 043.
-- **Lệnh:** `python -m pytest tests/unit/tools/operating_system -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/operating_system -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** mở file đã `edit` bằng trình soạn thảo trên Windows, xác nhận CRLF và BOM còn nguyên.
 
 ## 9. Status

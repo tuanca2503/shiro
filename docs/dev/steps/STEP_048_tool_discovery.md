@@ -13,7 +13,7 @@ ADR-005 đã Accepted (2026-11-28, phương án A): meta-tool cố định + nh�
 
 Bất biến chính ([testing/strategy](../../testing/strategy.md) §4, §6): tool definitions gửi provider giống hệt từng byte giữa các lượt. Schema của tool vừa khám phá chỉ xuất hiện trong L5 dưới dạng tool result, không bao giờ sửa L0.
 
-Phân lớp (Step 016): `shiro/tools/discovery.py` và `shiro/tools/bm25.py` thuộc lớp tools, không import `shiro/context`. Danh mục nhóm cho L2 được Registry trả dưới dạng dữ liệu (kiểu trong `shiro/contracts`), Core truyền cho Context Manager.
+Phân lớp (Step 016): `python/tools/discovery.py` và `python/tools/bm25.py` thuộc lớp tools, không import `python/context`. Danh mục nhóm cho L2 được Registry trả dưới dạng dữ liệu (kiểu trong `python/contracts`), Core truyền cho Context Manager.
 
 **Trong phạm vi:**
 - Tập tool L0 của session (`ToolSurface`): kernel, meta-tool, nhóm lõi có alias, `pinned_extra`.
@@ -30,8 +30,8 @@ Phân lớp (Step 016): `shiro/tools/discovery.py` và `shiro/tools/bm25.py` thu
 
 ## 3. Tasks
 
-1. Đọc ADR-005, ADR-023, contracts v1 §2 (meta-tool) và §7 (`pinned_extra`), dữ liệu gọi tool của từng model ở Step 008. Ghi tóm tắt quy tắc vào docstring đầu `shiro/tools/discovery.py`.
-2. Hiện thực `build_surface(registry, agent, provider) -> ToolSurface` trong `shiro/tools/discovery.py`. Thứ tự tất định: tool kernel (thứ tự cố định của Step 031) → 5 meta-tool (thứ tự cố định) → tool trong `agent.tools.pinned` (mặc định là nhóm lõi) và `provider.pinned_extra`, sắp theo tên đầy đủ như `tool_definitions(pinned, extra)` của Step 031. Gọi một lần khi session bắt đầu, sau `registry.freeze()` (Step 047); kết quả lưu trong session và ghi event.
+1. Đọc ADR-005, ADR-023, contracts v1 §2 (meta-tool) và §7 (`pinned_extra`), dữ liệu gọi tool của từng model ở Step 008. Ghi tóm tắt quy tắc vào docstring đầu `python/tools/discovery.py`.
+2. Hiện thực `build_surface(registry, agent, provider) -> ToolSurface` trong `python/tools/discovery.py`. Thứ tự tất định: tool kernel (thứ tự cố định của Step 031) → 5 meta-tool (thứ tự cố định) → tool trong `agent.tools.pinned` (mặc định là nhóm lõi) và `provider.pinned_extra`, sắp theo tên đầy đủ như `tool_definitions(pinned, extra)` của Step 031. Gọi một lần khi session bắt đầu, sau `registry.freeze()` (Step 047); kết quả lưu trong session và ghi event.
 3. Tên gửi provider: mặc định là `wire_name` của Step 031 (`group__tool`); tool pinned có thể có alias ngắn hơn lấy từ trường `alias` của tool trong manifest (tool-system §4.3) `[ĐỀ XUẤT]`. Mọi tên trong L0 phải khớp `^[a-zA-Z0-9_-]{1,64}$` (kiểm lại với dữ liệu Step 008) và không trùng nhau. Vi phạm khi dựng surface → lỗi cấu hình rõ ràng, session không bắt đầu. Registry giữ bảng `alias → group.tool` cạnh bảng `wire_name` để dispatch.
 4. Validate `pinned_extra` khi dựng surface, trước khi gọi `tool_definitions`: tên phải ở dạng `group.tool` và có trong registry đã đóng băng; tối đa 8 tool `[ĐỀ XUẤT]`. Tên không khớp tool nào → bỏ tên đó, phát event cảnh báo, session vẫn chạy (đã thống nhất trong kế hoạch, cùng quy tắc với Step 010 và Step 031 — [ISSUES I-23](../ISSUES.md#i-23)); vượt trần → bỏ phần dư theo cùng cách.
 5. Đăng ký meta-tool như tool kernel (effects `[read]`, đi qua dispatch và Gate như mọi tool). Input/output đúng contracts §2:
@@ -40,13 +40,13 @@ Phân lớp (Step 016): `shiro/tools/discovery.py` và `shiro/tools/bm25.py` thu
    - `tool_describe(tool)` → `{name, description, input_schema, effects, examples}`, thêm `alias` nếu tool đang pinned; tên lạ → `unknown_tool` + gợi ý (difflib của Step 031).
    - `tool_search(query, limit)` → `{results:[{name, group, summary, score}]}`; `limit` mặc định 5, tối đa 20; query rỗng → `invalid_arguments`.
 6. `tool_call(tool, arguments)`: xử lý trong `ToolRegistry.dispatch` như một bước phân giải. Resolve tool thật → validate `arguments` bằng schema của tool thật (provider không ép schema) → `PermissionGate.check` đúng một lần với effects của tool thật → invoke. `tool_call` tới meta-tool hoặc tool kernel → `invalid_arguments` kèm hint "gọi trực tiếp". Thêm `registry.effects_of_call(name, args)` trả effects của tool thật để Core (Step 037) quyết định chạy song song.
-7. Hiện thực `shiro/tools/bm25.py`: `tokenize(text)` (NFC, lowercase, tách theo ký tự không phải chữ/số kể cả `_`, `.`, `-`; với mỗi token có dấu thêm dạng bỏ dấu: NFD, bỏ ký tự loại Mn, `đ`→`d`); `BM25Index(docs, k1=1.2, b=0.75)`; tài liệu của mỗi tool gồm tên đầy đủ, summary, description với trọng số trường tên ×3, summary ×2, description ×1 `[ĐỀ XUẤT]`; điểm bằng nhau xếp theo tên tăng dần. Index dựng một lần mỗi session từ registry đã đóng băng; meta-tool và tool kernel không vào index.
+7. Hiện thực `python/tools/bm25.py`: `tokenize(text)` (NFC, lowercase, tách theo ký tự không phải chữ/số kể cả `_`, `.`, `-`; với mỗi token có dấu thêm dạng bỏ dấu: NFD, bỏ ký tự loại Mn, `đ`→`d`); `BM25Index(docs, k1=1.2, b=0.75)`; tài liệu của mỗi tool gồm tên đầy đủ, summary, description với trọng số trường tên ×3, summary ×2, description ×1 `[ĐỀ XUẤT]`; điểm bằng nhau xếp theo tên tăng dần. Index dựng một lần mỗi session từ registry đã đóng băng; meta-tool và tool kernel không vào index.
 8. Group MCP chưa liệt kê tool trong manifest không có tool trong index; `tool_search` trả thêm `hint` nêu các group đó và gợi ý `tool_list(group)`.
 9. Danh mục nhóm cho L2 là `registry.groups()` của Step 031 (tên + summary + số tool, tất định), truyền vào `ContextManager` qua tham số `group_catalog` (Step 036) sau khi registry đóng băng. Không đưa mô tả lấy từ MCP server vào L2.
-10. Event `tool_called`/`tool_result` của `tool_call` ghi thêm `resolved_tool`; meta-tool ghi `discovery: true` `[ĐỀ XUẤT]`. Mở rộng `shiro/runtime/metrics.py` (Step 044) với chỉ số theo provider: `discovery_error_rate` (meta-tool và `tool_call` trả `unknown_tool`/`invalid_arguments` trên tổng lời gọi khám phá), `discovery_abandon_rate` (chuỗi khám phá không kết thúc bằng một `tool_call` thành công trong 6 lượt), số lượt khám phá trung bình trước `tool_call` thành công đầu tiên.
+10. Event `tool_called`/`tool_result` của `tool_call` ghi thêm `resolved_tool`; meta-tool ghi `discovery: true` `[ĐỀ XUẤT]`. Mở rộng `python/runtime/metrics.py` (Step 044) với chỉ số theo provider: `discovery_error_rate` (meta-tool và `tool_call` trả `unknown_tool`/`invalid_arguments` trên tổng lời gọi khám phá), `discovery_abandon_rate` (chuỗi khám phá không kết thúc bằng một `tool_call` thành công trong 6 lượt), số lượt khám phá trung bình trước `tool_call` thành công đầu tiên.
 11. Đo ban đầu: chạy tập smoke của eval (Step 044) với từng provider đã cấu hình, ≥3 lần; ghi bảng chỉ số ở Task 10 vào `docs/testing/reports/discovery-by-provider.md`, kết quả máy sinh ra vào `bench/results/` (quy ước [README](../README.md) §7). Quy tắc đề xuất `[ĐỀ XUẤT]`: provider có `discovery_error_rate` hoặc `discovery_abandon_rate` > 20% thì thêm vào `pinned_extra` của mục provider đó (trong defaults config) các tool không pinned được gọi nhiều nhất, tối đa theo trần ở Task 4. Kết luận cuối ở Step 057.
-12. Thu danh sách pin mặc định ([ISSUES I-27](../ISSUES.md#i-27)): sửa `tools.pinned` của AgentSpec mặc định (`shiro/runtime/defaults/agents/default.<định dạng>`, Step 041) từ mọi tool builtin về nhóm tool lõi của ADR-005; `pinned_extra` theo provider vẫn được cộng thêm khi dựng surface. Đo tác động bằng runner của Step 044 trên eval v0, cùng model và ngân sách, ≥3 lần mỗi cấu hình: (A) cấu hình Phase 2 (pin mọi tool builtin, không meta-tool); (B) nhóm lõi + 5 meta-tool + `pinned_extra`. So sánh success rate (trung bình, min–max), token input/output mỗi task, cache hit rate, số lượt mỗi task. Ghi `docs/testing/reports/pin-set-reduction.md`, kết quả máy sinh ra vào `bench/results/`. Nếu success rate của B thấp hơn A quá biên dao động đặt ở Step 012: ghi nguyên nhân (tool nào phải khám phá nhiều lượt) và đề xuất giữ thêm tool đó trong pin mặc định hoặc `pinned_extra`, đo lại trước khi đóng Step.
-13. Tạo fixture `tests/fixtures/discovery/`: manifest các group giả (ví dụ `database`, `build_test`, `package`) để index có ≥30 tool; `queries.json` gồm 20 truy vấn kèm tool đúng: ≥6 tiếng Việt có dấu, ≥6 cùng nội dung không dấu, ≥4 tiếng Anh.
+12. Thu danh sách pin mặc định ([ISSUES I-27](../ISSUES.md#i-27)): sửa `tools.pinned` của AgentSpec mặc định (`python/runtime/defaults/agents/default.<định dạng>`, Step 041) từ mọi tool builtin về nhóm tool lõi của ADR-005; `pinned_extra` theo provider vẫn được cộng thêm khi dựng surface. Đo tác động bằng runner của Step 044 trên eval v0, cùng model và ngân sách, ≥3 lần mỗi cấu hình: (A) cấu hình Phase 2 (pin mọi tool builtin, không meta-tool); (B) nhóm lõi + 5 meta-tool + `pinned_extra`. So sánh success rate (trung bình, min–max), token input/output mỗi task, cache hit rate, số lượt mỗi task. Ghi `docs/testing/reports/pin-set-reduction.md`, kết quả máy sinh ra vào `bench/results/`. Nếu success rate của B thấp hơn A quá biên dao động đặt ở Step 012: ghi nguyên nhân (tool nào phải khám phá nhiều lượt) và đề xuất giữ thêm tool đó trong pin mặc định hoặc `pinned_extra`, đo lại trước khi đóng Step.
+13. Tạo fixture `python/tests/fixtures/discovery/`: manifest các group giả (ví dụ `database`, `build_test`, `package`) để index có ≥30 tool; `queries.json` gồm 20 truy vấn kèm tool đúng: ≥6 tiếng Việt có dấu, ≥6 cùng nội dung không dấu, ≥4 tiếng Anh.
 14. Cập nhật tool-system.md §4.2–§4.3 (alias, `pinned_extra`, `effects_of_call`) và contracts §2 nếu output khác; viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -106,13 +106,13 @@ def tokenize(text: str) -> list[str]: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/discovery.py` | `ToolSurface`, `build_surface`, 4 meta-tool khám phá |
-| Module | `shiro/tools/bm25.py` | `tokenize`, `BM25Index` |
-| Module | `shiro/tools/registry.py` | Phân giải `tool_call`, alias, `effects_of_call` |
-| Module | `shiro/runtime/metrics.py` | Chỉ số khám phá theo provider |
-| Test | `tests/unit/tools/test_discovery.py`, `test_bm25.py` | Unit test và test bytes L0 |
-| Fixture | `tests/fixtures/discovery/` | Manifest group giả, 20 truy vấn mẫu |
-| Cấu hình | `shiro/runtime/defaults/agents/default.<định dạng>` | Danh sách pin mặc định thu về nhóm tool lõi (I-27) |
+| Module | `python/tools/discovery.py` | `ToolSurface`, `build_surface`, 4 meta-tool khám phá |
+| Module | `python/tools/bm25.py` | `tokenize`, `BM25Index` |
+| Module | `python/tools/registry.py` | Phân giải `tool_call`, alias, `effects_of_call` |
+| Module | `python/runtime/metrics.py` | Chỉ số khám phá theo provider |
+| Test | `python/tests/unit/tools/test_discovery.py`, `test_bm25.py` | Unit test và test bytes L0 |
+| Fixture | `python/tests/fixtures/discovery/` | Manifest group giả, 20 truy vấn mẫu |
+| Cấu hình | `python/runtime/defaults/agents/default.<định dạng>` | Danh sách pin mặc định thu về nhóm tool lõi (I-27) |
 | Báo cáo | `docs/testing/reports/discovery-by-provider.md` | Chỉ số khám phá theo provider, đề xuất `pinned_extra` |
 | Báo cáo | `docs/testing/reports/pin-set-reduction.md` | So sánh cấu hình A/B ở Task 12: success rate, token, cache hit |
 | Kết quả | `bench/results/` | Kết quả máy sinh ra của các lần đo ở Task 11 và 12 |
@@ -128,14 +128,14 @@ def tokenize(text: str) -> list[str]: ...
 - [ ] AC6. Output của 4 meta-tool validate pass với JSON Schema theo contracts §2; nhóm ≤3 tool có `tools`, nhóm >3 tool không có.
 - [ ] AC7. Từ event log fixture, chỉ số ở Task 10 bằng giá trị mong đợi ghi trong fixture; `docs/testing/reports/discovery-by-provider.md` có bảng cho mọi provider đã cấu hình (≥3 lần chạy mỗi provider) và kết luận có/không cần `pinned_extra` cho từng provider; dữ liệu thô của các lần chạy nằm trong `bench/results/`.
 - [ ] AC8. `tools.pinned` của AgentSpec mặc định chỉ còn 6 tool của nhóm lõi (test đọc cấu hình mặc định). `docs/testing/reports/pin-set-reduction.md` có bảng cấu hình A và B ở Task 12 trên eval v0, cùng model, ≥3 lần mỗi cấu hình: success rate (trung bình, min–max), token input và output trung bình mỗi task, cache hit rate; dữ liệu thô trong `bench/results/`. Success rate của B không thấp hơn A quá biên dao động của Step 012, hoặc báo cáo ghi nguyên nhân, tool được giữ lại trong pin mặc định/`pinned_extra`, và số đo lại sau thay đổi đó.
-- [ ] AC9. `python -m pytest tests/unit/tools tests/unit/runtime/test_metrics.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/tools` không import `shiro/context`, `shiro/runtime`).
+- [ ] AC9. `python -m pytest python/tests/unit/tools python/tests/unit/runtime/test_metrics.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/tools` không import `python/context`, `python/runtime`).
 
 ## 8. Testing
 
 - **Unit:** `build_surface` (thứ tự, alias, trùng tên, tên sai regex, `pinned_extra` lạ/quá trần); từng meta-tool (đúng/sai tham số); `tool_call` (phân giải, validate, một lần Gate, chặn meta/kernel); `tokenize` (có dấu, không dấu, `đ`, tên `group.tool`); BM25 (20 truy vấn, tất định khi điểm bằng nhau); `effects_of_call`.
 - **Scripted-agent:** kịch bản 20 lượt với assertion bytes tool definitions (testing/strategy §4); kịch bản khám phá đủ tầng `tool_groups` → `tool_list` → `tool_describe` → `tool_call`.
 - **Đo với model thật:** chạy tập smoke theo Task 11 và eval v0 cho hai cấu hình A/B theo Task 12 qua runner của Step 044 (không chạy trong CI); ghi chi phí của mỗi lần chạy.
-- **Lệnh:** `python -m pytest tests/unit/tools/test_discovery.py tests/unit/tools/test_bm25.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/test_discovery.py python/tests/unit/tools/test_bm25.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
 

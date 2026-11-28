@@ -14,7 +14,7 @@ Thay đổi của mỗi job ghi được merge vào nhánh tích hợp của ses
 Cách tiếp cận `[ĐỀ XUẤT]`:
 - Merge là một phần của việc hoàn tất job ghi: sau khi job qua gate của chính nó và `finalize` (Step 073), Runtime chạy `integrate(job)`. Job chỉ `succeeded` khi đã merge và integration gate pass; conflict không giải được → `escalated: merge_conflict`; integration gate fail → `failed: integration_failed`. Không cần trạng thái job mới ([lifecycle](../../design/lifecycle-and-data-flow.md) §2).
 - Nhánh tích hợp được checkout trong một worktree riêng của session (`<worktrees_root>/<session>/_integration`), không bao giờ trong cây làm việc chính. Người dùng nhận nhánh tích hợp cùng báo cáo và tự quyết định đưa vào nhánh của mình.
-- Phân lớp: `shiro/execution/merge.py` chỉ làm thao tác git. Phần ghép merge → integration gate → hoàn lại đặt ở `shiro/multi_agent/integration.py`, vì Execution Engine không được import Evaluation Engine (quy tắc phân lớp của Step 016).
+- Phân lớp: `python/execution/merge.py` chỉ làm thao tác git. Phần ghép merge → integration gate → hoàn lại đặt ở `python/multi_agent/integration.py`, vì Execution Engine không được import Evaluation Engine (quy tắc phân lớp của Step 016).
 
 **Trong phạm vi:**
 - ADR đóng OQ-21: chiến lược merge và ai giải quyết conflict.
@@ -34,14 +34,14 @@ Cách tiếp cận `[ĐỀ XUẤT]`:
    - Dữ liệu cần: prototype cả ba chiến lược trên repo fixture có conflict (số lệnh git, thời gian, khả năng truy vết job, cách hoàn tác); tương thích version git tối thiểu (Step 029, [ISSUES I-07](../ISSUES.md#i-07)); hành vi với kết thúc dòng CRLF/LF trên Windows.
    - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)), đóng OQ-21; `merge.strategy` và `merge.max_conflict_attempts` vào cấu hình mặc định.
 2. Worktree tích hợp: tạo ở merge đầu tiên của session bằng `WorktreeManager` (Step 073) trên nhánh `shiro/<session>/integration`; gắn lại khi resume. Integration gate chạy trong worktree này.
-3. `shiro/execution/merge.py` — `merge(job, target, *, strategy) -> MergeResult`, chạy trong worktree tích hợp qua runner của Step 028:
+3. `python/execution/merge.py` — `merge(job, target, *, strategy) -> MergeResult`, chạy trong worktree tích hợp qua runner của Step 028:
    - `target` phải có tiền tố `shiro/<session>/`; khác → `MergeError` trước khi chạy lệnh git nào.
    - Lấy khoá merge của `target` (mỗi lúc một merge), ghi sha đỉnh trước merge.
    - Merge nhánh `shiro/<session>/<job>` theo chiến lược của ADR; thông điệp commit chứa id job.
    - Conflict → liệt kê file conflict (`git diff --name-only --diff-filter=U`), `git merge --abort` (hoặc reset về sha trước merge), kiểm worktree tích hợp sạch, trả `MergeConflict{files, base, ours, theirs}`.
    - Lỗi git khác → khôi phục về sha trước merge, trả `MergeError{reason, stderr_ref}`.
    - Không bao giờ dùng `-X ours`/`-X theirs` hay tự chọn một phía khi có conflict.
-4. `shiro/multi_agent/integration.py` — `integrate(job) -> IntegrationResult`, Runtime gọi khi job ghi đã qua gate của chính nó và có commit:
+4. `python/multi_agent/integration.py` — `integrate(job) -> IntegrationResult`, Runtime gọi khi job ghi đã qua gate của chính nó và có commit:
    1. `merge`; nếu `MergeOk` thì chạy integration gate qua `EvaluationEngine.verify` (Step 035) trong worktree tích hợp.
    2. Gate `pass` → kết quả `merged`; gọi `WorktreeManager.remove` cho worktree của job; job `succeeded`.
    3. Gate `fail` hoặc `inconclusive` → reset nhánh tích hợp về sha trước merge; job `failed: integration_failed`, kèm verdict và evidence; giữ worktree của job.
@@ -82,9 +82,9 @@ class MergeError:
 
 MergeResult = MergeOk | MergeConflict | MergeError
 
-def merge(job: str, target: str, *, strategy: MergeStrategy) -> MergeResult: ...   # shiro/execution/merge.py
+def merge(job: str, target: str, *, strategy: MergeStrategy) -> MergeResult: ...   # python/execution/merge.py
 
-# shiro/multi_agent/integration.py
+# python/multi_agent/integration.py
 async def integrate(job: JobRecord, ctx: IntegrationContext) -> IntegrationResult: ...
 # IntegrationResult.status: merged | conflict_resolved | escalated | integration_failed | error
 ```
@@ -123,10 +123,10 @@ async def integrate(job: JobRecord, ctx: IntegrationContext) -> IntegrationResul
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/execution/merge.py` | `merge`, `MergeResult`, khoá merge |
-| Module | `shiro/multi_agent/integration.py` | `integrate`, luồng conflict, hoàn lại khi gate fail |
-| Test | `tests/integration/execution/test_merge.py` | Merge sạch, conflict, lỗi git, merge đồng thời, bảo vệ nhánh người dùng |
-| Test | `tests/e2e/test_integration_flow.py` | Job sửa conflict và escalate qua HTTP API (ScriptedProvider) |
+| Module | `python/execution/merge.py` | `merge`, `MergeResult`, khoá merge |
+| Module | `python/multi_agent/integration.py` | `integrate`, luồng conflict, hoàn lại khi gate fail |
+| Test | `python/tests/integration/execution/test_merge.py` | Merge sạch, conflict, lỗi git, merge đồng thời, bảo vệ nhánh người dùng |
+| Test | `python/tests/e2e/test_integration_flow.py` | Job sửa conflict và escalate qua HTTP API (ScriptedProvider) |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-21 |
 | Tài liệu | `docs/architecture/execution-engine.md` | §4.2, §8 theo ADR |
 
@@ -141,14 +141,14 @@ async def integrate(job: JobRecord, ctx: IntegrationContext) -> IntegrationResul
 - [ ] AC7. Hai `integrate` chạy đồng thời → event merge của hai job không xen kẽ; nhánh tích hợp cuối chứa cả hai thay đổi.
 - [ ] AC8. `target` không có tiền tố `shiro/<session>/` → `MergeError`, không lệnh git nào được chạy (runner giả ghi nhận 0 lời gọi).
 - [ ] AC9. Sau toàn bộ kịch bản: `git for-each-ref refs/heads` (bỏ `refs/heads/shiro/`), `HEAD` và `git status --porcelain` của cây làm việc chính giống hệt trước khi chạy.
-- [ ] AC10. `python -m pytest tests/integration/execution tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`shiro/execution` không import `shiro/evaluation`).
+- [ ] AC10. `python -m pytest python/tests/integration/execution python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/execution` không import `python/evaluation`).
 
 ## 8. Testing
 
 - **Unit:** chọn kết quả `integrate` theo `MergeResult` và verdict (runner và engine giả); dựng JobSpec của job sửa; kiểm tiền tố `target`.
 - **Integration:** repo git tạm với ba nhánh job (một sạch, một conflict, một làm gate fail); merge đồng thời; resume khi có `MERGE_HEAD`.
 - **E2E:** qua HTTP API với ScriptedProvider: luồng conflict → job sửa → merged; luồng hết số lần → escalated.
-- **Lệnh:** `python -m pytest tests/integration/execution tests/e2e -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/integration/execution python/tests/e2e -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** `git log --graph shiro/<session>/integration` sau kịch bản e2e, xác nhận mỗi job truy vết được qua thông điệp commit.
 
 ## 9. Status

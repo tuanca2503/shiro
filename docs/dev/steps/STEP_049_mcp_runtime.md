@@ -13,7 +13,7 @@ Một tool group viết bằng ngôn ngữ bất kỳ được dùng qua MCP: m�
 
 MCP cần process sống lâu với stdin/stdout là pipe. Process runner của Step 028 có API `spawn(...)` cho việc này: process nằm trong Job Object, đọc output tăng dần, `terminate`, tự kill khi handle bị đóng; Step 054 dùng cùng API cho process nền ([ISSUES I-23](../ISSUES.md#i-23)).
 
-Phân lớp (Step 016): `shiro/tools/mcp/` thuộc lớp tools, dùng `shiro/execution/runner.py`, `shiro/security/env.py`, `shiro/security/redaction.py` (lớp thấp hơn). `McpGroupActivator` hiện thực Protocol `GroupActivator` của Step 047; loader chọn activator theo `runtime.type`.
+Phân lớp (Step 016): `python/tools/mcp/` thuộc lớp tools, dùng `python/execution/runner.py`, `python/security/env.py`, `python/security/redaction.py` (lớp thấp hơn). `McpGroupActivator` hiện thực Protocol `GroupActivator` của Step 047; loader chọn activator theo `runtime.type`.
 
 **Trong phạm vi:**
 - ADR đóng OQ-13; client MCP stdio theo ADR Step 046.
@@ -30,17 +30,17 @@ Phân lớp (Step 016): `shiro/tools/mcp/` thuộc lớp tools, dùng `shiro/exe
 ## 3. Tasks
 
 1. Viết ADR mới (số kế tiếp trong decisions.md) đóng OQ-13 theo khuyến nghị của Step 046 (khuyến nghị hiện tại: chỉ stdio ở Phase 3; HTTP cần ADR mới). Ghi "Đóng bởi ADR-xxx" vào OQ-13; cập nhật tool-system §4.4 và §6. Manifest có `transport` khác `stdio` → bỏ qua với lý do `unsupported_runtime`.
-2. Khởi động server bằng API `spawn(...)` của runner (Step 028), dạng argv không qua shell, stdin là pipe giữ mở để gửi tin nhắn; env (`child_env` với `env_allowlist` của manifest), redaction, event lệnh đã chạy và Job Object do runner áp. Nếu API thiếu lựa chọn cần cho MCP (ví dụ ghi stdin tăng dần), đề xuất bổ sung vào Step 028; không tự spawn process trong `shiro/tools/mcp/`.
-3. Trong `shiro/tools/mcp/client.py`, hiện thực `McpClient` theo ADR Step 046 (bọc SDK, hoặc client tối thiểu):
+2. Khởi động server bằng API `spawn(...)` của runner (Step 028), dạng argv không qua shell, stdin là pipe giữ mở để gửi tin nhắn; env (`child_env` với `env_allowlist` của manifest), redaction, event lệnh đã chạy và Job Object do runner áp. Nếu API thiếu lựa chọn cần cho MCP (ví dụ ghi stdin tăng dần), đề xuất bổ sung vào Step 028; không tự spawn process trong `python/tools/mcp/`.
+3. Trong `python/tools/mcp/client.py`, hiện thực `McpClient` theo ADR Step 046 (bọc SDK, hoặc client tối thiểu):
    - Khung tin nhắn stdio: mỗi tin nhắn JSON-RPC 2.0 một dòng UTF-8, không có newline bên trong; dòng vượt 4 MiB `[ĐỀ XUẤT]` → lỗi giao thức.
    - `initialize` với `protocolVersion` ghim trong ADR, `clientInfo{name: "shiro", version}`, `capabilities: {}`; server trả version không hỗ trợ → đóng server, `tool_unavailable`.
    - `tools/list` lặp theo `nextCursor`, tối đa 20 trang và 500 tool `[ĐỀ XUẤT]`.
    - `tools/call{name, arguments}` với timeout; hết giờ → gửi `notifications/cancelled{requestId}` và bỏ qua phản hồi đến muộn.
    - Request từ server (ví dụ `sampling/createMessage`, `roots/list`) → trả lỗi JSON-RPC `-32601`; notification `notifications/tools/list_changed` chỉ ghi log (danh sách tool cố định trong session).
    - stderr của server: đọc liên tục, redact, giữ phần cuối 64 KiB và ghi đầy đủ vào artifact log khi group lỗi.
-4. Trong `shiro/tools/mcp/group.py`, hiện thực `McpGroupActivator` (Protocol `GroupActivator` của Step 047) và `McpToolGroup` (Protocol `ToolGroup` của Step 031). Spawn: `command` + `args` từ manifest; placeholder `${plugin_dir}` trong args được thay bằng thư mục plugin `[ĐỀ XUẤT]`; `cwd` là `workspace_root` của session `[ĐỀ XUẤT]`; env = `child_env(...)` của Step 017 với `runtime.env_allowlist` của manifest (luôn loại biến secret của Shiro, gồm key provider và token của HTTP API: token không bao giờ vào env của server, kể cả khi `env_allowlist` liệt kê tên biến chứa nó; tên khớp mẫu cấm phải nằm trong `pass_through` như Step 017 quy định).
+4. Trong `python/tools/mcp/group.py`, hiện thực `McpGroupActivator` (Protocol `GroupActivator` của Step 047) và `McpToolGroup` (Protocol `ToolGroup` của Step 031). Spawn: `command` + `args` từ manifest; placeholder `${plugin_dir}` trong args được thay bằng thư mục plugin `[ĐỀ XUẤT]`; `cwd` là `workspace_root` của session `[ĐỀ XUẤT]`; env = `child_env(...)` của Step 017 với `runtime.env_allowlist` của manifest (luôn loại biến secret của Shiro, gồm key provider và token của HTTP API: token không bao giờ vào env của server, kể cả khi `env_allowlist` liệt kê tên biến chứa nó; tên khớp mẫu cấm phải nằm trong `pass_through` như Step 017 quy định).
 5. Khởi động lười: manifest có liệt kê tool → đăng ký metadata lúc quét (Step 047), spawn ở lần `tool_call` đầu. Manifest không liệt kê tool → group xuất hiện trong `tool_groups` với `summary` của manifest; spawn ở lần `tool_list`/`tool_describe`/`tool_call` đầu tới group; tool đọc được gắn vào registry bằng `registry.attach_listed_tools(group, specs)`, chỉ cho phép với group đánh dấu `lazy_listing` (không đổi L0). Mỗi group spawn tối đa một lần mỗi session (`asyncio.Lock`).
-6. Ánh xạ trong `shiro/tools/mcp/mapping.py`:
+6. Ánh xạ trong `python/tools/mcp/mapping.py`:
    - Tên: chữ thường, `-` và `.` thành `_`; phải khớp `^[a-z0-9_]+$`; hai tool trùng tên sau chuẩn hoá → bỏ cả hai + cảnh báo. Giữ bảng tên Shiro → tên server.
    - Manifest có liệt kê tool: chỉ các tool đó được dùng; tool server có mà manifest không có → bỏ qua; tool manifest có mà server không có → `tool_unavailable` cho riêng tool đó.
    - Schema: ưu tiên `input_schema_ref` của manifest; nếu không có thì dùng `inputSchema` của server sau khi `check_schema` pass (không pass → bỏ tool + cảnh báo).
@@ -49,8 +49,8 @@ Phân lớp (Step 016): `shiro/tools/mcp/` thuộc lớp tools, dùng `shiro/exe
    - Kết quả: khối `text` nối thành `content`; `structuredContent` vào `data` (trong giới hạn); khối nhị phân (ảnh, audio) vào artifact kèm dòng mô tả; `isError: true` hoặc lỗi JSON-RPC → `ToolResult(ok=False, error.code="execution_failed")`; vượt `output_limit_chars` → artifact + `truncated`.
 7. Crash và lỗi giao thức: process thoát, pipe gãy, hoặc 3 dòng JSON lỗi liên tiếp → group `unavailable` tới hết session; mọi call đang chờ và call sau trả `tool_unavailable`; không tự khởi động lại `[ĐỀ XUẤT]`; event `plugin_failed` kèm phần cuối stderr đã redact.
 8. Timeout: khởi động (spawn + `initialize` + `tools/list` đầu) mặc định 20 s; mỗi call theo `timeout_s` của tool hoặc mặc định cấu hình. Timeout khởi động → `unavailable`; timeout call → `ToolResult` `timeout`, server vẫn dùng tiếp được.
-9. Đóng: Runtime gọi `McpManager.close_all()` khi session kết thúc (sửa wiring trong `shiro/runtime/session.py`): đóng stdin, chờ 2 s, rồi `terminate` của handle `spawn` (kill cả cây qua Job Object). Shiro crash thì handle Job Object bị đóng và Windows kill cả cây.
-10. Viết `tests/fixtures/mcp_server_fake.py` (chỉ stdlib) với các chế độ: số tool, phân trang, `crash_after`, `hang_on`, `spawn_child`, `bad_json`, `stderr_spam`, `injection` (mô tả chứa chỉ thị độc hại), `server_request` (gửi `sampling/createMessage`), `dump_env` (ghi tên và giá trị env nhận được vào file log). Server ghi log thứ tự method nhận được vào file do test chỉ định; file này được test đọc thô, không qua Redactor.
+9. Đóng: Runtime gọi `McpManager.close_all()` khi session kết thúc (sửa wiring trong `python/runtime/session.py`): đóng stdin, chờ 2 s, rồi `terminate` của handle `spawn` (kill cả cây qua Job Object). Shiro crash thì handle Job Object bị đóng và Windows kill cả cây.
+10. Viết `python/tests/fixtures/mcp_server_fake.py` (chỉ stdlib) với các chế độ: số tool, phân trang, `crash_after`, `hang_on`, `spawn_child`, `bad_json`, `stderr_spam`, `injection` (mô tả chứa chỉ thị độc hại), `server_request` (gửi `sampling/createMessage`), `dump_env` (ghi tên và giá trị env nhận được vào file log). Server ghi log thứ tự method nhận được vào file do test chỉ định; file này được test đọc thô, không qua Redactor.
 11. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -102,15 +102,15 @@ class McpManager:                          # một instance mỗi session
 
 **Quyết định cần có:** ADR chọn client MCP (Step 046, đã có qua Step 047); ADR đóng OQ-13 (viết ở Task 1); ADR OQ-15 cho nguồn plugin.
 
-**Công cụ / môi trường:** Windows; Python (`sys.executable`) chạy server giả; nếu ADR chọn SDK thì thêm gói vào `requirements.txt` với version, hash và dòng lý do (ADR-019).
+**Công cụ / môi trường:** Windows; Python (`sys.executable`) chạy server giả; nếu ADR chọn SDK thì thêm gói vào `python/requirements.txt` với version, hash và dòng lý do (ADR-019).
 
 ## 6. Expected Deliverables
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `shiro/tools/mcp/client.py`, `group.py`, `mapping.py` | Client stdio, activator, ánh xạ tên/schema/effects/kết quả |
-| Fixture | `tests/fixtures/mcp_server_fake.py` | MCP server giả, chỉ stdlib |
-| Test | `tests/unit/tools/mcp/`, `tests/integration/tools/test_mcp.py` | Unit (ánh xạ, khung tin nhắn) và integration (process thật) |
+| Module | `python/tools/mcp/client.py`, `group.py`, `mapping.py` | Client stdio, activator, ánh xạ tên/schema/effects/kết quả |
+| Fixture | `python/tests/fixtures/mcp_server_fake.py` | MCP server giả, chỉ stdlib |
+| Test | `python/tests/unit/tools/mcp/`, `python/tests/integration/tools/test_mcp.py` | Unit (ánh xạ, khung tin nhắn) và integration (process thật) |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-13 |
 | Tài liệu | `docs/architecture/tool-system.md` §4.4, §6 | Transport, client đã chọn |
 
@@ -126,13 +126,13 @@ class McpManager:                          # một instance mỗi session
 - [ ] AC8. Chế độ `injection`: chuỗi chỉ thị trong mô tả chỉ xuất hiện trong content của tool result `tool_list`/`tool_describe`; không xuất hiện trong bytes L0–L2 của bất kỳ request nào ScriptedProvider ghi lại; mô tả dài 10.000 ký tự bị cắt còn ≤4.000.
 - [ ] AC9. Chế độ `server_request`: client trả lỗi `-32601`, session tiếp tục, call kế tiếp thành công. Manifest `transport: http` bị bỏ qua với lý do `unsupported_runtime`.
 - [ ] AC10. decisions.md có ADR đóng OQ-13; open-questions.md ghi "Đóng bởi ADR-xxx".
-- [ ] AC11. `python -m pytest tests/unit/tools/mcp tests/integration/tools/test_mcp.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC11. `python -m pytest python/tests/unit/tools/mcp python/tests/integration/tools/test_mcp.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing
 
 - **Unit:** khung tin nhắn (dòng quá dài, JSON lỗi, ghép id); `initialize` sai version; phân trang; chuẩn hoá tên và trùng tên; chọn schema; effects mặc định và annotation; ánh xạ nội dung (text, structured, ảnh → artifact, `isError`); placeholder `${plugin_dir}`.
 - **Integration (process thật):** mọi chế độ của server giả ở Task 10; dọn process khi session kết thúc và khi đóng handle Job Object đột ngột; nhiều call đồng thời tới một server.
-- **Lệnh:** `python -m pytest tests/unit/tools/mcp tests/integration/tools/test_mcp.py -q`; `ruff check .`; `ruff format --check .`.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/mcp python/tests/integration/tools/test_mcp.py -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** cấu hình một MCP server có thật đã ghim version, gọi một tool qua HTTP API, xác nhận event và log không chứa secret.
 
 ## 9. Status
