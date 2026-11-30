@@ -11,6 +11,9 @@ shiro_api: "0.1"
 name: operating_system              # duy nhất, [a-z0-9_]
 version: 0.1.0
 summary: "Đọc, ghi, sửa, liệt kê file và thư mục trong workspace."   # ≤120 ký tự, dùng ở tầng 1
+enabled_by_default: true
+depends_on: []                      # "<kind>:<name>" (ADR-035)
+controls: []                        # dịch vụ của lõi mà tool điều khiển cần, ví dụ [finish, ask_user] (ADR-037)
 runtime:
   type: python                      # python | mcp
   entry: "shiro_tools_os:plugin"    # chỉ dùng với python; import khi cần
@@ -26,6 +29,7 @@ tools:
     input_schema_ref: schemas/write.json                              # JSON Schema 2020-12
     effects: [write]                # read | write | exec | network | destructive
     pinned_candidate: true
+    # alias: finish                 # tuỳ chọn: tên ngắn gửi model; tên chuẩn vẫn là group.tool (ADR-037)
     timeout_s: 30
     output_limit_chars: 20000
 ```
@@ -59,6 +63,8 @@ Quy tắc:
 }
 ```
 
+Trường tuỳ chọn `control` là tín hiệu cho lõi, ví dụ `{"finish": {"summary": "…"}}`; chỉ có hiệu lực khi group được cấp control tương ứng trong manifest (ADR-037).
+
 Các mã lỗi chuẩn: `unknown_tool`, `invalid_arguments`, `permission_denied`, `approval_timeout`, `tool_unavailable`, `timeout`, `execution_failed`, `interactive_prompt_detected`, `internal_error`.
 
 ## 4. AgentSpec
@@ -72,6 +78,7 @@ tools:
   pinned: [operating_system.read, operating_system.write, operating_system.edit, search.grep, shell.run]
 skills: [systematic-debugging]
 delegate_targets: []                       # manager: [code.worker]; PM: [team:analysis, team:code, team:test]
+depends_on: [tool-group:agent, tool-group:operating_system, tool-group:search, tool-group:shell, tool-group:git]   # ADR-037
 permissions: { write: from_job, network: deny }
 limits: { max_turns: 60, max_tokens: 400000, max_cost_usd: 2.0, timeout_s: 1800 }
 ```

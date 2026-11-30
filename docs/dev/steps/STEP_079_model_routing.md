@@ -43,7 +43,7 @@ Phân lớp: `python/providers` nằm dưới `multi_agent`, nên resolver nhậ
    - Selector `{tier, role}`: lọc provider trong `inputs.allowed` theo `roles`, `tier` và năng lực bắt buộc của vai trò (ví dụ `capabilities.tool_calling`), rồi chọn tất định: `eval.success_rate` cao hơn trước (thiếu dữ liệu xếp sau), rồi giá thấp hơn, rồi `id` theo thứ tự chữ cái. Ghi các tiêu chí đã dùng vào `reason`.
    - Không nguồn nào có selector → dùng `session.provider` theo vị trí chốt ở ADR; không có `session.provider` → `no_eligible_model`. Không còn ứng viên → `no_eligible_model`. Chỉ có một provider được phép → mọi vai trò phân giải về provider đó, `reason` ghi rõ.
 5. PM: `role == "pm"` chỉ nhận nguồn người dùng (Step 077); không có → lỗi; không bao giờ dùng gợi ý registry cho PM.
-6. Gợi ý của PM cho job con: chỉ là selector `{tier, role}` hoặc id thuộc `session.allowed_providers`; id ngoài → `delegate` trả `invalid_arguments`. PM xem dữ liệu registry qua tool kernel chỉ đọc `model_registry_list` `[ĐỀ XUẤT]`: trả id, `model`, tier, roles, giá, `eval` của provider được phép; không trả `api_key`. PM không chọn model bằng hiểu biết riêng (ADR-008); prompt của template PM nêu rõ điều này.
+6. Gợi ý của PM cho job con: chỉ là selector `{tier, role}` hoặc id thuộc `session.allowed_providers`; id ngoài → `delegate` trả `invalid_arguments`. PM xem dữ liệu registry qua tool điều khiển chỉ đọc `model_registry_list` `[ĐỀ XUẤT]`: trả id, `model`, tier, roles, giá, `eval` của provider được phép; không trả `api_key`. PM không chọn model bằng hiểu biết riêng (ADR-008); prompt của template PM nêu rõ điều này.
 7. Ghi lý do và provider: payload `job_created` có `model: {provider, model, source, reason}`; `status()` liệt kê provider và model của từng job đang chạy (ADR-023); `model_called` giữ trường provider theo ADR-023. Nếu contracts v1 chưa có các trường này, đề xuất bổ sung contracts trước khi code. Không ghi `api_key`.
 8. Dự phòng: lần lượt theo `session.fallback_providers`, rồi provider cùng tier theo Step 026; chỉ chọn trong `session.allowed_providers`; `source: fallback`; ghi lý do (lỗi của provider chính) vào event.
 9. Viết test theo mục 8.
@@ -108,7 +108,7 @@ class ModelRegistry:                        # bổ sung vào Step 026
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/providers/registry.py` | `resolve_for_role`, `RoutingInputs`, `Resolution`, áp `session.provider`/`fallback_providers`/`allowed_providers` |
-| Module | `python/tools/kernel.py` | Tool kernel chỉ đọc `model_registry_list` `[ĐỀ XUẤT]` |
+| Plugin | `python/plugins/tool_group/models/` | Tool điều khiển chỉ đọc `model_registry_list` `[ĐỀ XUẤT]` |
 | Test | `python/tests/unit/providers/test_routing.py` | Thứ tự nguồn, tập được phép, phá hoà, lỗi |
 | Test | `python/tests/e2e/test_model_routing.py` | Event và `status()` có provider và lý do |
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-16 |

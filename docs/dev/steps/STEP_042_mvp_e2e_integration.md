@@ -1,11 +1,11 @@
 # Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2–§3, §7; [testing/strategy](../../testing/strategy.md) §3–§4, §6; ADR-022; ADR-023; ADR-024; ADR-025; ADR-034; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2–§3, §7; [testing/strategy](../../testing/strategy.md) §3–§4, §6; ADR-022; ADR-023; ADR-024; ADR-025; ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Toàn bộ MVP cấp 0 chạy được qua HTTP API thật: 9 kịch bản end-to-end với ScriptedProvider chạy trong CI trên Windows, và 3 task smoke với model thật (`@pytest.mark.live`) có event log đã redact được lưu làm fixture replay. Đây là bằng chứng đầu tiên rằng các Step 014–041 ghép lại đúng sequence của [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §3.
+Toàn bộ MVP cấp 0 chạy được đầu–cuối: agent sửa code bằng các tool có sẵn; test đóng vai client, gửi việc, nhận event và phê duyệt qua HTTP API thật. Có 9 kịch bản end-to-end với ScriptedProvider chạy trong CI trên Windows, và 3 task smoke với model thật (`@pytest.mark.live`) có event log đã redact được lưu làm fixture replay. Đây là bằng chứng đầu tiên rằng các Step 014–041 ghép lại đúng sequence của [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §3.
 
 ## 2. Description
 
@@ -56,7 +56,8 @@ Smoke thật dùng danh sách provider của người dùng (ADR-023): mỗi pro
 7. `python/tests/e2e/README.md`: điều kiện (Windows, Python, git; biến env của provider), lệnh chạy (`python -m pytest python/tests/e2e -q`, `python -m pytest python/tests/e2e -m live -q`), ước lượng chi phí, cách làm mới fixture live và kiểm redaction, cách đọc event log khi test fail.
 8. Ghi mọi lỗi tích hợp phát hiện được vào nhật ký Step này kèm Step sở hữu đã sửa.
 9. Theo ADR-034, thêm kiểm lại thực tế cho mọi kịch bản e2e: chạy lại lệnh kiểm chứng, đọc lại file đích và so hash các file không liên quan (phải giữ nguyên từng byte); thêm bộ replay từ session đã ghi, chạy không cần key.
-10. Kết thúc giai đoạn A (ADR-036): (a) demo qua HTTP API với model thật: agent sửa một bug trong repo Python mẫu, có phê duyệt ghi file; (b) smoke eval 5–10 task trong `python/tests/e2e/smoke/` (repo mẫu tự tạo, có test ẩn, không chứa code nội bộ), chạy với một provider thật, ghi số task đạt trên tổng, model và ngày; (c) xác nhận mọi Step giai đoạn A `COMPLETED`; (d) viết `docs/testing/reports/stage-a.md`, cập nhật PROGRESS.md (mở cổng giai đoạn B) và roadmap.md.
+10. Kết thúc giai đoạn A (ADR-036): (a) demo với model thật: người dùng gửi việc từ client qua HTTP API, agent dùng tool sửa một bug trong repo Python mẫu, có phê duyệt ghi file; (b) smoke eval 5–10 task trong `python/tests/e2e/smoke/` (repo mẫu tự tạo, có test ẩn, không chứa code nội bộ), chạy với một provider thật, ghi số task đạt trên tổng, model và ngày; (c) xác nhận mọi Step giai đoạn A `COMPLETED` và test phân lớp của Step 095 pass (lõi không chứa code tool, ADR-037); (d) viết `docs/testing/reports/stage-a.md`, cập nhật PROGRESS.md (mở cổng giai đoạn B) và roadmap.md.
+11. Theo ADR-038: thêm một kịch bản e2e chạy qua HTTP API với adapter `openai_compatible` thật trỏ tới server OpenAI giả của Step 022 (không dùng ScriptedProvider), để đi hết đường transport, adapter, Core, Runtime và SSE.
 
 ## 4. Technical Requirements
 
@@ -124,6 +125,7 @@ def client(server) -> E2EClient: ...                       # post/get có token,
 - [ ] AC8. `python/tests/e2e/README.md` tồn tại và có đủ các mục ở task 7; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC9. Mỗi kịch bản e2e có bước kiểm lại thực tế; ít nhất một session ghi sẵn được replay trong CI mà không cần key và cho kết quả giống lần ghi (ADR-034).
 - [ ] AC10. Báo cáo `docs/testing/reports/stage-a.md` có kết quả demo và smoke eval (số task đạt trên tổng, model, ngày); test e2e không có thao tác ghi nào ra ngoài workspace; mọi Step giai đoạn A `COMPLETED`; PROGRESS.md ghi cổng giai đoạn B đã mở.
+- [ ] AC11. Kịch bản e2e dùng server OpenAI giả pass trong CI: job sửa file theo kịch bản, client nhận đủ event qua SSE, không có kết nối mạng nào ngoài loopback (ADR-038).
 
 ## 8. Testing
 
@@ -144,3 +146,4 @@ def client(server) -> E2EClient: ...                       # post/get có token,
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 9 và AC9 (kiểm lại thực tế, replay session đã ghi) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; đổi tên Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: Step này kết thúc giai đoạn A; thêm task 10 và AC10 (demo, smoke eval, báo cáo) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 11 và AC11 (kịch bản e2e với server OpenAI giả) |

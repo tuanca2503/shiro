@@ -51,7 +51,7 @@ Push không có tool riêng (tool-system §4.6); agent chỉ push được qua `
 
 **`git.commit` và push:**
 
-9. Trong `python/tools/builtin/git/`, hiện thực `git.commit(message, paths?)`, effects `[write]`, chạy qua runner (Step 028). Trước khi commit, tool tự kiểm lại chính sách (phòng thủ nhiều lớp, quyết định vẫn do Gate): nhánh hiện tại phải là nhánh riêng của job khi bảng yêu cầu; chỉ stage và commit file đã đổi nằm trong `scope.write` của job; message có giới hạn độ dài; author/committer lấy từ cấu hình.
+9. Trong `python/plugins/tool_group/git/`, hiện thực `git.commit(message, paths?)`, effects `[write]`, chạy qua runner (Step 028). Trước khi commit, tool tự kiểm lại chính sách (phòng thủ nhiều lớp, quyết định vẫn do Gate): nhánh hiện tại phải là nhánh riêng của job khi bảng yêu cầu; chỉ stage và commit file đã đổi nằm trong `scope.write` của job; message có giới hạn độ dài; author/committer lấy từ cấu hình.
 10. Hook git của repo là code của repo, tức dữ liệu không tin cậy với agent. `git.commit` chạy với hook bị tắt (`-c core.hooksPath=<thư mục rỗng do Shiro tạo>`) `[ĐỀ XUẤT]`; nếu người dùng muốn kiểm như hook, khai báo thành gate. Phương án thay thế là coi commit có effects `exec`; hai phương án đã gom ở [ISSUES I-23](../ISSUES.md#i-23). Ghi lựa chọn cuối trong ADR.
 11. Thêm luật vào Permission Gate (Step 030) để bảng chính sách được áp ở Gate: `git.commit` theo loại workspace của job (nhánh riêng hay cây làm việc chính) và chế độ tự chủ.
 12. Thêm mẫu lệnh push vào `python/security/patterns.py`: mọi lời gọi `git ... push` qua `shell.run` (kể cả `git -C <dir> push`, `--force`, `--force-with-lease`, `--mirror`, `--delete`, refspec `:branch`) được coi là effects `network`; `--force`, `--mirror`, `--delete` thêm `destructive`. Quyết định là `ask` hoặc `deny` theo ADR ở mọi chế độ, và luật "duyệt cho cả phiên" không áp cho push `[ĐỀ XUẤT]`. Ghi giới hạn heuristic (alias git, script bọc) như security §10.
@@ -113,7 +113,7 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 |---|---|---|
 | Module | `python/runtime/` (cập nhật) | `list_checkpoints`, `restore_checkpoint` |
 | Module | `python/interfaces/http/` (cập nhật) | Endpoint checkpoint |
-| Tool | `python/tools/builtin/git/` (cập nhật) | `git.commit` |
+| Tool | `python/plugins/tool_group/git/` (cập nhật) | `git.commit` |
 | Module | `python/security/gate.py`, `patterns.py` (cập nhật) | Luật commit, mẫu push |
 | Test | `python/tests/unit/security/test_git_policy.py`, `python/tests/integration/execution/test_restore.py`, `python/tests/e2e/test_checkpoint_api.py` | Bảng chính sách, khôi phục, e2e |
 | Tài liệu | ADR mới; `docs/open-questions.md`; `execution-engine.md` §4.3; `security.md`; `docs/design/http-api.md`; `docs/dev/ISSUES.md` (I-11) | Chốt OQ-22, endpoint mới |

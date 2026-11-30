@@ -112,6 +112,7 @@ SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets 
 - Parser tool call của vLLM phụ thuộc vào chat template của từng model, vì vậy cần có chế độ `text` làm dự phòng.
 - Cập nhật chỉ số trong registry sau mỗi đợt eval.
 - Adapter ánh xạ lỗi của provider sang bộ mã chuẩn: `context_window_exceeded`, `empty_response`, `timeout`, `rate_limited`, `auth_failed`, `aborted`, `provider_error`. Stream không nhận chunk nào quá `stream_idle_s` (mặc định 300 giây `[ĐỀ XUẤT]`) thì bị huỷ với mã `timeout` `[THỐNG NHẤT · ADR-034]`.
+- Lỗi lời gọi model có `delivery`: `not_sent` (request chưa được gửi), `ambiguous` (đã gửi nhưng mất kết nối trước khi có phản hồi), `sent` (đã nhận phản hồi lỗi), để quyết định retry và ghi chi phí `[THỐNG NHẤT · ADR-038]`.
 
 ## 11. Open Questions
 

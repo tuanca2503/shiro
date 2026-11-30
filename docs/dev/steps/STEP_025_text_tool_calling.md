@@ -11,9 +11,9 @@ Model có `capabilities.tool_calling: text` vẫn dùng được toàn bộ tool
 
 [model-provider](../../architecture/model-provider.md) §4.3 có hai chế độ gọi tool: `native` (tool API của provider) và `text` (tool mô tả trong prompt, model trả khối JSON, adapter tự phân tích). §10 nói rõ parser tool call của vLLM phụ thuộc chat template của từng model, nên cần `text` làm dự phòng. OQ-01 đã đóng (ADR-023): model local chỉ là một provider do người dùng cấu hình, nên chế độ này cần khi người dùng cấu hình một provider local gọi tool yếu; model nào cần, theo kết quả T7 ([Step 008](STEP_008_research_provider_tool_calling.md)). Phân loại Important ([ISSUES I-14](../ISSUES.md#i-14)).
 
-ADR-005 (Accepted) giữ danh sách tool cố định trong phiên. Trong chế độ `text`, danh sách đó (tool kernel, meta-tool, nhóm tool lõi, `pinned_extra` của provider) được render thành văn bản tất định và đặt ở L0; request gửi provider không có tool native nào. `pinned_extra` (theo dõi của ADR-005) và chế độ `text` cùng giúp model local yếu, nhưng độc lập nhau: `pinned_extra` đổi nội dung danh sách tool, còn chế độ `text` đổi cách gửi danh sách đó.
+ADR-005 (Accepted) giữ danh sách tool cố định trong phiên. Trong chế độ `text`, danh sách đó (tool điều khiển, meta-tool, nhóm tool cơ bản, `pinned_extra` của provider) được render thành văn bản tất định và đặt ở L0; request gửi provider không có tool native nào. `pinned_extra` (theo dõi của ADR-005) và chế độ `text` cùng giúp model local yếu, nhưng độc lập nhau: `pinned_extra` đổi nội dung danh sách tool, còn chế độ `text` đổi cách gửi danh sách đó.
 
-Khi endpoint vLLM hỗ trợ structured output / guided decoding, adapter dùng nó để ép output theo JSON Schema của khối tool call; khả năng này phụ thuộc version vLLM, kiểm lúc làm. Định dạng edit tạm và danh sách tool lõi lấy từ [Step 005](STEP_005_research_tool_interface_edit.md).
+Khi endpoint vLLM hỗ trợ structured output / guided decoding, adapter dùng nó để ép output theo JSON Schema của khối tool call; khả năng này phụ thuộc version vLLM, kiểm lúc làm. Định dạng edit tạm và danh sách tool cơ bản lấy từ [Step 005](STEP_005_research_tool_interface_edit.md).
 
 Nối vào factory adapter: [Step 026](STEP_026_model_registry.md) bọc adapter bằng `wrap_text_mode` khi hồ sơ có `tool_calling: text`. Step 026 không phụ thuộc Step này, nên Step 026 nạp module có điều kiện; nếu chưa có module thì hồ sơ `text` bị từ chối khi validate.
 
@@ -24,7 +24,7 @@ Nối vào factory adapter: [Step 026](STEP_026_model_registry.md) bọc adapter
 - Bộ ≥30 mẫu cho parser; smoke với model thật cần chế độ `text`.
 
 **Ngoài phạm vi:**
-- Đếm output sai định dạng và dừng `malformed_output`: [Step 037](STEP_037_agent_core_v0.md). Chọn tool lõi và alias: [Step 048](STEP_048_tool_discovery.md). Đo lại theo provider: [Step 086](STEP_086_cost_cache_registry_calibration.md).
+- Đếm output sai định dạng và dừng `malformed_output`: [Step 037](STEP_037_agent_core_v0.md). Chọn tool cơ bản và alias: [Step 048](STEP_048_tool_discovery.md). Đo lại theo provider: [Step 086](STEP_086_cost_cache_registry_calibration.md).
 
 ## 3. Tasks
 
@@ -83,7 +83,7 @@ def wrap_text_mode(adapter: ProviderAdapter, profile: ProviderProfile) -> Provid
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit](STEP_005_research_tool_interface_edit.md): danh sách tool lõi và định dạng edit tạm, dùng cho bộ mẫu và smoke.
+- [Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit](STEP_005_research_tool_interface_edit.md): danh sách tool cơ bản và định dạng edit tạm, dùng cho bộ mẫu và smoke.
 - [Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](STEP_008_research_provider_tool_calling.md): model nào cần chế độ `text`, version vLLM và chat template của chúng.
 - [Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](STEP_022_adapter_openai_compatible.md): adapter được bọc trong thực tế; ánh xạ `response_schema` sang `response_format`.
 
@@ -112,7 +112,7 @@ def wrap_text_mode(adapter: ProviderAdapter, profile: ProviderProfile) -> Provid
 - [ ] AC5. `stop_reason`: response có 1 lời gọi hợp lệ → `tool_use`; chỉ có văn bản → `end_turn`; chỉ có khối hỏng → `end_turn` kèm block có `parse_error`.
 - [ ] AC6. `wrap_text_mode` trả nguyên adapter với hồ sơ `native` và trả `TextToolCallingAdapter` với hồ sơ `text`.
 - [ ] AC7. `FORMAT_DECISION.md` có bảng tỷ lệ parse thành công của hai định dạng trên ≥20 prompt mỗi model; model-provider.md §4.3 có định dạng đã chốt và ví dụ.
-- [ ] AC8. Smoke (`@pytest.mark.live`, thủ công) với model cần chế độ `text`: yêu cầu "tạo file abc.py in ra hello" chạy 10 lần, ≥9 lần cho một lời gọi hợp lệ tới tool ghi file của nhóm lõi với `path` là `abc.py`; kết quả ghi vào mục 9.
+- [ ] AC8. Smoke (`@pytest.mark.live`, thủ công) với model cần chế độ `text`: yêu cầu "tạo file abc.py in ra hello" chạy 10 lần, ≥9 lần cho một lời gọi hợp lệ tới tool ghi file của nhóm cơ bản với `path` là `abc.py`; kết quả ghi vào mục 9.
 - [ ] AC9. `python -m pytest python/tests/unit/providers/test_text_tools.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing

@@ -21,7 +21,7 @@ Ba điểm thiết kế `[ĐỀ XUẤT]`:
 - **Lệnh từ `AGENTS.md`:** Context Manager (Step 036) đã trích lệnh từ `AGENTS.md`; Runtime đưa dữ liệu này vào `ToolContext` (`ctx.project.commands`), `build_test` không import `python/context`.
 
 **Trong phạm vi:**
-- Manifest `python/tools/builtin/build_test/` với 4 tool, ví dụ cho từng tool.
+- Manifest `python/plugins/tool_group/build_test/` với 4 tool, ví dụ cho từng tool.
 - Phát hiện và chạy lệnh cho .NET, Python và PL/SQL Oracle (công cụ chạy test của Oracle chọn khi hiện thực).
 - Parser JUnit XML (pytest; utPLSQL hoặc công cụ Oracle khác có reporter JUnit) và TRX (dotnet).
 - Fixture dự án mẫu theo stack.
@@ -33,8 +33,8 @@ Ba điểm thiết kế `[ĐỀ XUẤT]`:
 
 ## 3. Tasks
 
-1. Đọc ADR-027 (stack MVP), ADR-026 (profile `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn; 5.1 không có `&&`/`||`), Step 035 (nguồn gate, lệnh trích từ `AGENTS.md`). Ghi bảng stack được hỗ trợ vào docstring đầu `python/tools/builtin/build_test/__init__.py`.
-2. Tạo manifest `python/tools/builtin/build_test/manifest.json` và `schemas/`: `detect_commands()` effects `[read]`; `run_tests(selector?, timeout_s?)`, `run_build(timeout_s?)`, `run_lint(timeout_s?)` effects `[exec]`; mỗi tool ≥1 ví dụ (định dạng `examples` của contracts v1). `run_lint` chỉ kiểm, không sửa file (sửa thì agent dùng `edit` hoặc `shell.run`), để effects tĩnh vẫn đúng.
+1. Đọc ADR-027 (stack MVP), ADR-026 (profile `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn; 5.1 không có `&&`/`||`), Step 035 (nguồn gate, lệnh trích từ `AGENTS.md`). Ghi bảng stack được hỗ trợ vào docstring đầu `python/plugins/tool_group/build_test/__init__.py`.
+2. Tạo manifest `python/plugins/tool_group/build_test/manifest.json` và `schemas/`: `detect_commands()` effects `[read]`; `run_tests(selector?, timeout_s?)`, `run_build(timeout_s?)`, `run_lint(timeout_s?)` effects `[exec]`; mỗi tool ≥1 ví dụ (định dạng `examples` của contracts v1). `run_lint` chỉ kiểm, không sửa file (sửa thì agent dùng `edit` hoặc `shell.run`), để effects tĩnh vẫn đúng.
 3. Hiện thực `detect_commands` trong `detect.py`, thứ tự nguồn: thiết lập riêng của dự án do người dùng khai ở phía agent (`~/.shiro/`, ví dụ `~/.shiro/projects/<project>/`, khoá `build_test.commands.{test,build,lint}`; cách định danh dự án theo ADR-025 `[ĐỀ XUẤT]`) → `ctx.project.commands` (trích từ `AGENTS.md`, đọc như dữ liệu) → suy luận. Shiro không đọc cấu hình từ repo đích (ADR-025). Kết quả: `{stacks, commands: {test: [...], build: [...], lint: [...]}, notes}`, mỗi lệnh có `command`, `source` (`user_project` | `agents_md` | `inferred`), `cwd` tương đối.
 4. Suy luận (chỉ đọc file qua workspace API, không chạy lệnh):
    - .NET: `*.sln` ở gốc (nhiều file → liệt kê hết, ghi `notes`), nếu không có thì `*.csproj`; test project nhận ra qua tham chiếu `Microsoft.NET.Test.Sdk`. Lệnh: `dotnet test <sln>`, `dotnet build <sln>`, `dotnet format <sln> --verify-no-changes`.
@@ -116,7 +116,7 @@ def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/tools/builtin/build_test/` (`manifest`, `schemas/`, `detect.py`, `run.py`) | Tool group `build_test` |
+| Module | `python/plugins/tool_group/build_test/` (`manifest`, `schemas/`, `detect.py`, `run.py`) | Tool group `build_test` |
 | Module | `python/execution/test_reports.py` | Parser JUnit XML và TRX dùng chung |
 | Module | `python/contracts/` | `TestReport`, `FailedTest` |
 | Module | `python/tools/spec.py`, `python/tools/registry.py` | `PermissionHints.resolve_command` và bước gọi trong dispatch |
@@ -141,7 +141,7 @@ def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 - **Unit:** từng quy tắc suy luận (.NET nhiều sln, csproj không sln, Python theo từng file cấu hình, venv có/không, PL/SQL có/không thiết lập dự án); lệnh chuỗi có `&&` với profile `powershell`; thứ tự nguồn; regex `selector`; `resolve_command`; parser (xunit1, xunit2, TRX, gộp, DOCTYPE, quá lớn, hỏng); cắt `failed` và `message`.
 - **Integration:** chạy thật pytest trên fixture Python; `dotnet test`/`build`/`format` trên fixture .NET (đánh dấu `requires_dotnet`); bộ test utPLSQL trên database dev (đánh dấu `requires_oracle`); timeout với test treo.
 - **Lệnh:** `python -m pytest python/tests/unit/tools/build_test python/tests/unit/execution/test_test_reports.py python/tests/integration/tools/test_build_test.py -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** chạy `run_tests` trên một repo .NET nội bộ qua HTTP API, so số test pass/fail với kết quả `dotnet test` chạy tay.
+- **Kiểm tra thủ công:** gửi việc để agent chạy `run_tests` trên một repo .NET nội bộ, so số test pass/fail với kết quả `dotnet test` chạy tay.
 
 ## 9. Status
 

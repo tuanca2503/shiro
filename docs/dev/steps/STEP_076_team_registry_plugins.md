@@ -18,7 +18,7 @@ Manifest theo [contracts](../../design/contracts.md) §5: `agents`, `roles` (`ma
 Bố cục template builtin ([ISSUES I-06](../ISSUES.md#i-06)) — chỉ có file dữ liệu, không có file `.py`:
 
 ```
-python/multi_agent/teams/<team>/
+python/plugins/team/<team>/
 ├── team.json        # manifest kind: team (contracts §5)
 ├── agents/manager.json    # AgentSpec mẫu, delegate_targets: [<team>.worker]
 ├── agents/worker.json     # nếu team có worker
@@ -55,7 +55,7 @@ python/multi_agent/teams/<team>/
 7. Mở rộng `spawn_child` (Step 072): đích `team:<name>` → job giao cho `roles.manager` của team. Team không có trong registry → `permission_denied`. Không truyền `budget` → dùng `default_budget` của team, cắt xuống phần còn lại của cha.
 8. `max_instances`: số job chưa ở trạng thái cuối của cùng một agent worker trong session đạt `max_instances` → `delegate` trả lỗi có cấu trúc với `hint` chờ job hiện có bằng `await_jobs`.
 9. `TeamRegistry.team_of(agent_id)` trả tên team của agent; Step 078 dùng nó làm khoá team cho scheduler.
-10. Bốn template trong `python/multi_agent/teams/` `[ĐỀ XUẤT nội dung vai trò]`:
+10. Bốn template trong `python/plugins/team/` `[ĐỀ XUẤT nội dung vai trò]`:
     - `analysis`: manager tạo Requirements, Plan, TaskGraph (validate bằng Step 058); `accepts: [request]`, `produces: [requirements, plan, task_graph]`; `write_access` theo ADR.
     - `code`: manager chia việc theo TaskGraph, truyền tham chiếu artifact thay vì diễn giải lại; worker chỉ sửa file trong `scope`; `write_access: true`; `produces: [change_set, job_report]`.
     - `test`: manager + tester chạy và viết test theo Requirements; `write_access: true` (để viết test), giới hạn bằng `scope` của job; `produces: [verdict, test_report]`.
@@ -64,7 +64,7 @@ python/multi_agent/teams/<team>/
     - `max_instances`, `default_budget` trong contracts §5 chỉ là minh hoạ; giá trị thật theo ADR OQ-14 và OQ-12.
 11. Skill theo team: `skills_dir` nạp bằng loader của Step 052, giới hạn theo vai trò (`metadata.shiro-roles`); skill của một team chỉ hiện với agent của team đó.
 12. Plugin ngoài lõi: tạo `python/tests/fixtures/teams/fixture_docs/` (team giả chỉ có manager) được nạp chỉ bằng cấu hình thư mục plugin; giao việc tới `team:fixture_docs` chạy được trong e2e.
-13. Cập nhật overview §10 (thư mục `python/multi_agent/teams/`) và multi-agent §4.2 (tên team đã chốt) trong cùng thay đổi.
+13. Cập nhật overview §10 (thư mục `python/plugins/team/`) và multi-agent §4.2 (tên team đã chốt) trong cùng thay đổi.
 14. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -133,7 +133,7 @@ class TeamRegistry:
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/multi_agent/teams.py` | `TeamRegistry`, handler `kind: team`, áp `write_access` |
-| Template | `python/multi_agent/teams/{analysis,code,test,review}/` | Manifest, AgentSpec mẫu, prompt, skill (chỉ file dữ liệu) |
+| Template | `python/plugins/team/{analysis,code,test,review}/` | Manifest, AgentSpec mẫu, prompt, skill (chỉ file dữ liệu) |
 | Schema | `python/contracts/schemas/team.json` | Schema manifest team (nếu contracts v1 chưa có) |
 | Fixture | `python/tests/fixtures/teams/fixture_docs/` | Team plugin ngoài lõi |
 | Test | `python/tests/unit/multi_agent/test_teams.py` | Validate, quyền, `team:<name>`, `max_instances`, skill, không có code theo vai trò |
@@ -144,14 +144,14 @@ class TeamRegistry:
 ## 7. Acceptance Criteria
 
 - [ ] AC1. ADR đóng OQ-19 có trong decisions.md; open-questions.md trỏ tới ADR; nhật ký Step có xác nhận tên team của chủ dự án.
-- [ ] AC2. `TeamRegistry.list()` trả đúng 4 team mẫu (tên theo xác nhận), mỗi team có `summary` ≤120 ký tự; manifest của cả 4 pass schema; `python/multi_agent/teams/` không chứa file `.py` nào.
+- [ ] AC2. `TeamRegistry.list()` trả đúng 4 team mẫu (tên theo xác nhận), mỗi team có `summary` ≤120 ký tự; manifest của cả 4 pass schema; `python/plugins/team/` không chứa file `.py` nào.
 - [ ] AC3. Bảng manifest lỗi (≥7 trường hợp: thiếu `roles.manager`, `$ref` có `..`, agent không tồn tại, team chỉ đọc có AgentSpec ghi, trường lạ, trùng tên, plugin team có file code) → plugin bị bỏ qua với `plugin_failed` có lý do; các team còn lại vẫn có trong `list()`.
 - [ ] AC4. Agent của team chỉ đọc gọi tool ghi workspace → `policy_denied`; job con do agent đó giao cũng không ghi được; ghi artifact theo ADR thành công (nếu ADR chọn (a)).
 - [ ] AC5. Team fixture có AgentSpec khai quyền rộng hơn job cha → quyền thực tế của job vẫn ⊆ quyền cha (test so quyền hiệu lực).
 - [ ] AC6. `delegate` tới `team:code` tạo job cho `roles.manager`; tới team không tồn tại → `permission_denied`; không truyền `budget` → dùng `default_budget` đã cắt theo phần còn lại của cha.
 - [ ] AC7. Khi đã có `max_instances` job chưa kết thúc của một worker, `delegate` thêm một job cho worker đó → lỗi có cấu trúc kèm `hint`.
 - [ ] AC8. `skill_list` của agent team `code` có skill trong `skills_dir` của team `code`, không có skill của team `test`.
-- [ ] AC9. Team `fixture_docs` từ `python/tests/fixtures/teams/` nạp chỉ bằng cấu hình và chạy được trong e2e. Test AST quét string literal trong `python/` (bỏ `python/multi_agent/teams/`) không thấy literal nào bằng đúng tên team hay id vai trò của template (ví dụ `"analysis"`, `"code.worker"`).
+- [ ] AC9. Team `fixture_docs` từ `python/tests/fixtures/teams/` nạp chỉ bằng cấu hình và chạy được trong e2e. Test AST quét string literal trong `python/` (bỏ `python/plugins/team/`) không thấy literal nào bằng đúng tên team hay id vai trò của template (ví dụ `"analysis"`, `"code.worker"`).
 - [ ] AC10. `python -m pytest python/tests/unit/multi_agent python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 
 ## 8. Testing

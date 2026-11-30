@@ -133,7 +133,7 @@ class McpManager:                          # một instance mỗi session
 - **Unit:** khung tin nhắn (dòng quá dài, JSON lỗi, ghép id); `initialize` sai version; phân trang; chuẩn hoá tên và trùng tên; chọn schema; effects mặc định và annotation; ánh xạ nội dung (text, structured, ảnh → artifact, `isError`); placeholder `${plugin_dir}`.
 - **Integration (process thật):** mọi chế độ của server giả ở Task 10; dọn process khi session kết thúc và khi đóng handle Job Object đột ngột; nhiều call đồng thời tới một server.
 - **Lệnh:** `python -m pytest python/tests/unit/tools/mcp python/tests/integration/tools/test_mcp.py -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** cấu hình một MCP server có thật đã ghim version, gọi một tool qua HTTP API, xác nhận event và log không chứa secret.
+- **Kiểm tra thủ công:** cấu hình một MCP server có thật đã ghim version, gửi một yêu cầu để agent gọi một tool của server đó, xác nhận event và log không chứa secret.
 
 ## 9. Status
 

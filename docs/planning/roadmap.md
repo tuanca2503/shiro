@@ -26,19 +26,21 @@ Phase P1–P7 của bản 0.1 được giữ làm "khối" chức năng để nh
 
 ## Giai đoạn A — Lõi tối thiểu
 
-- **Mục tiêu:** một agent đơn sửa được code thật trên Windows qua HTTP API, với an toàn tối thiểu.
+- **Mục tiêu:** một agent đơn sửa được code thật trên Windows bằng các tool có sẵn, với an toàn tối thiểu. Tool có sẵn vẫn là plugin tool; lõi không chứa code của tool nào (ADR-037). HTTP API chỉ là lớp kết nối giữa backend và giao diện.
 - **Tính năng:**
   - Vòng lặp agent với điều kiện dừng và ngân sách tối thiểu (số lượt, token).
   - Event log JSONL; cấu hình `~/.shiro/config.json`, key trong `secrets.json`.
   - Một provider `openai_compatible` và provider giả để test; Model Registry v0.
-  - Tool cơ bản dạng plugin: file (đọc, ghi, sửa), tìm kiếm, git đọc, `shell.run` (PowerShell 5.1).
+  - Plugin loader v0: nạp plugin đi kèm từ `python/plugins/` theo manifest, bật, tắt bằng cấu hình (Step 095).
+  - Tool cơ bản dạng plugin: file (đọc, ghi, sửa), tìm kiếm, git đọc, `shell.run` (PowerShell 5.1); `finish` và `ask_user` cũng là plugin (`tool-group:agent`).
   - Context Manager v0: các tầng, cắt output lớn, đọc `AGENTS.md`.
   - An toàn tối thiểu: chỉ trong workspace, hỏi trước khi chạy lệnh hay ghi file, bỏ qua file bí mật, che secret, HTTP API có token.
-  - HTTP API rút gọn: gửi việc, stream event, phê duyệt, gửi tin cho job đang chạy.
+  - HTTP API rút gọn để giao diện kết nối với backend: gửi việc, stream event, phê duyệt, gửi tin cho job đang chạy.
 - **Điều kiện kết thúc (Step 042):**
-  - Agent sửa được một bug trong repo Python mẫu bằng model thật, qua HTTP API.
+  - Agent dùng tool sửa được một bug trong repo Python mẫu bằng model thật; người dùng gửi việc, theo dõi và phê duyệt từ giao diện.
   - Smoke eval 5–10 task có kết quả ghi lại.
   - Không có thao tác ghi nào ra ngoài workspace trong test e2e.
+  - Lõi không chứa code tool: mọi tool nạp từ `python/plugins/` qua loader; test phân lớp của Step 095 pass.
 
 ## Giai đoạn B — Plugin hoá và nhóm công việc
 

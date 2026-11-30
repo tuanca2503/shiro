@@ -1,6 +1,6 @@
 # Step 003 – Thiết kế HTTP API v0 và chọn stack HTTP
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** ADR-024 (đóng OQ-25), ADR-022, ADR-028 (OQ-11), ADR-019; ADR-023, ADR-025, ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-09](../ISSUES.md#i-09), [I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21); ADR-034; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** ADR-024 (đóng OQ-25), ADR-022, ADR-028 (OQ-11), ADR-019; ADR-023, ADR-025, ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-09](../ISSUES.md#i-09), [I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21); ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -53,6 +53,7 @@ Chọn stack theo ADR-019 và [ISSUES I-09](../ISSUES.md#i-09): server cần asy
 13. Viết ADR mới (số kế tiếp trong decisions.md) chọn stack: quyết định, lý do, bảng so sánh, danh sách gói kéo theo kèm version tại ngày đo, có dùng cho client provider không và vì sao. Hash được ghim khi thêm vào `python/requirements.txt` ở Step 021/040. **Chủ dự án duyệt đặc tả và ADR stack.**
 14. Cập nhật tài liệu: thêm đường dẫn file token (nếu đặc tả chọn lưu file) vào danh sách mẫu file bí mật ở security §4.5; ở agent-runtime §5, đổi `design/http-api.md` thành link khi file đã có; thêm `design/http-api.md` vào cây "Cấu trúc" của [docs/README.md](../../README.md). Các nhãn OQ-25 ở agent-runtime §5, [overview](../../architecture/overview.md) §5, security §4.1 và §4.4 đã được đổi sang ADR-024 ngày 2026-11-28.
 15. Theo ADR-034, thêm vào bảng endpoint thao tác gửi tin cho session: `followup` (xếp cho lượt sau), `steer` (nhận ở ranh giới bước kế tiếp của job đang chạy), `inject` (thêm context, không đánh thức session đang rỗi); ghi hành vi khi session không có job đang chạy và khi job đã kết thúc. Ghi thêm hai quy định: cấu hình bind khác loopback bị từ chối ngay lúc nạp; mọi route, kể cả route thêm sau, mặc định yêu cầu token.
+16. Theo ADR-038: đặc tả `message_id` do client đặt cho `followup` / `steer` / `inject` (gửi lại cùng id và cùng nội dung là idempotent, khác nội dung thì lỗi), thao tác huỷ tin chưa giao, và diff trong payload của `approval_requested`. Chọn cách sinh OpenAPI từ stack HTTP đã chọn và nơi đặt file (`docs/api/openapi.json` `[ĐỀ XUẤT]`), kèm test chống lệch.
 
 ## 4. Technical Requirements
 
@@ -130,6 +131,7 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 - [ ] AC11. Mục Launcher liệt kê đóng các tham số; không có lệnh con hay tham số thao tác agent.
 - [ ] AC12. Bảng endpoint có các endpoint quản lý provider và key theo ADR-032; response mẫu của chúng không chứa giá trị key (chỉ tên và trạng thái đã đặt); đặc tả ghi rõ cách ghi file (file tạm rồi đổi tên, quyền chỉ cho user hiện tại) và việc không ghi body đặt key vào log hay event; mọi endpoint này yêu cầu token.
 - [ ] AC13. Bảng endpoint có `followup`, `steer`, `inject` kèm request, response mẫu và mã lỗi; đặc tả ghi rằng cấu hình bind khác loopback bị từ chối lúc nạp và route mới mặc định yêu cầu token (ADR-034).
+- [ ] AC14. Đặc tả có `message_id`, thao tác huỷ tin chưa giao, diff trong yêu cầu phê duyệt, và mục OpenAPI nêu cách sinh, nơi đặt file và test chống lệch (ADR-038).
 
 ## 8. Testing
 
@@ -149,3 +151,4 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 | 2026-11-28 | NOT_STARTED | Theo ADR-031, ADR-032: thêm endpoint cho giao diện quản lý provider và key (`secrets.json`), AC12 |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 15 và AC13 (followup/steer/inject, bind loopback, route mặc định cần token) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P1 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 16 và AC14 (`message_id`, huỷ tin, diff, OpenAPI) |

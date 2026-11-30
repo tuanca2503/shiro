@@ -1,6 +1,6 @@
 # Step 040 – HTTP API v0 (P2-14)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-14; ADR-022; ADR-023; ADR-024 (đóng OQ-25); ADR-025; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21); ADR-034; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-14; ADR-022; ADR-023; ADR-024 (đóng OQ-25); ADR-025; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21); ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -59,6 +59,7 @@ Token là cách chặn lệnh do chính agent chạy (`shell.run`, script test, 
 11. Cập nhật `docs/design/http-api.md`: endpoint đã hiện thực, mã lỗi, token bắt buộc và cách phân phối, kiểm `Origin`/`Host`, rủi ro còn lại (process cùng user cố ý đọc token).
 12. Viết test theo mục 8.
 13. Theo ADR-034, hiện thực endpoint `followup`, `steer`, `inject` theo đặc tả Step 003; server từ chối khởi động nếu cấu hình bind khác loopback lọt qua Step 018; route mới mặc định yêu cầu token.
+14. Theo ADR-038: (a) endpoint `followup` / `steer` / `inject` nhận `message_id`; thêm thao tác huỷ tin chưa giao theo đặc tả của Step 003. (b) Payload SSE của `approval_requested` có diff (Step 038). (c) Sinh `openapi.json` từ định nghĩa route và model request/response, commit theo vị trí Step 003 chốt; test sinh lại và so với file đã commit, lệch thì fail.
 
 ## 4. Technical Requirements
 
@@ -138,6 +139,7 @@ class HttpConfig:
 - [ ] AC10. Đặt key qua endpoint của ADR-032 → `secrets.json` có key, `icacls` chỉ cho user hiện tại; endpoint đọc chỉ trả tên và trạng thái đã đặt; quét log, event log, response và SSE → giá trị key 0 lần; session mới sau khi đặt key gọi được provider giả bằng key mới mà không khởi động lại server.
 - [ ] AC11. `python -m pytest python/tests/integration/http -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC12. Qua server thật: `steer` vào job đang chạy xuất hiện trong request model kế tiếp; ba endpoint này trả 401 khi thiếu token; khởi động với bind `0.0.0.0` bị từ chối (ADR-034).
+- [ ] AC13. Gửi lại `steer` cùng `message_id` qua HTTP → cùng kết quả, không giao hai lần; huỷ tin đã giao → 409; thêm một route mà chưa sinh lại `openapi.json` → test chống lệch fail (ADR-038).
 
 ## 8. Testing
 
@@ -158,3 +160,4 @@ class HttpConfig:
 | 2026-11-28 | NOT_STARTED | Theo ADR-031, ADR-032: route quản lý provider và key, ghi `config.json`/`secrets.json`; thêm AC10 (AC cũ AC10 thành AC11) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 13 và AC12 (endpoint followup/steer/inject) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 039 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 14 và AC13 (`message_id`, huỷ tin, diff trong SSE, OpenAPI) |

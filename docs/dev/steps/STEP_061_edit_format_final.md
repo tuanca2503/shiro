@@ -1,6 +1,6 @@
 # Step 061 – Thử nghiệm và chốt định dạng edit (OQ-06)
 
-> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** OQ-06; [roadmap](../../planning/roadmap.md) Phase 4; [tool-system](../../architecture/tool-system.md) §4.6; [benchmark](../../testing/benchmark-and-metrics.md) §5–§6; ADR-036
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** OQ-06; [roadmap](../../planning/roadmap.md) Phase 4; [tool-system](../../architecture/tool-system.md) §4.6; [benchmark](../../testing/benchmark-and-metrics.md) §5–§6; ADR-036; ADR-038
 > **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -11,7 +11,7 @@
 
 Phase 2 dùng định dạng tạm do [Step 005](STEP_005_research_tool_interface_edit.md) (T3) đề xuất, hiện thực ở [Step 032](STEP_032_tools_operating_system.md). OQ-06 hỏi chọn search/replace, unified patch hay ghi lại toàn file, và quy định quyết định bằng thử trên eval với ≥2 model. Định dạng edit ảnh hưởng trực tiếp tới tool call error rate (model viết sai khối sửa, khớp nhầm chỗ) và tới token (ghi lại toàn file tốn nhiều output).
 
-`edit` thuộc nhóm tool lõi nạp sẵn (ADR-005): schema đầy đủ nằm trong L0 và cố định trong suốt phiên. Vì vậy định dạng được chọn lúc mở session bằng cờ cấu hình; đổi giữa phiên không có hiệu lực. Cờ chỉ tồn tại trong thời gian thí nghiệm và bị gỡ cùng các định dạng thua.
+`edit` thuộc nhóm tool cơ bản nạp sẵn (ADR-005): schema đầy đủ nằm trong L0 và cố định trong suốt phiên. Vì vậy định dạng được chọn lúc mở session bằng cờ cấu hình; đổi giữa phiên không có hiệu lực. Cờ chỉ tồn tại trong thời gian thí nghiệm và bị gỡ cùng các định dạng thua.
 
 **Trong phạm vi:**
 - Tách phần áp dụng sửa thành interface chung; thêm 1–2 định dạng ứng viên sau cờ cấu hình.
@@ -28,7 +28,7 @@ Phase 2 dùng định dạng tạm do [Step 005](STEP_005_research_tool_interfac
 **Chuẩn bị:**
 
 1. Đọc báo cáo T3 (`docs/research/t3-tool-interface.md`, Step 005) và code `operating_system.edit` (Step 032). Gọi định dạng hiện tại là F0. Chọn 1–2 ứng viên F1, F2 theo đề xuất của T3, trong ba họ của OQ-06 (search/replace, unified patch, ghi lại toàn file). Ghi lựa chọn và lý do vào đầu báo cáo thí nghiệm trước khi chạy.
-2. Tách phần áp dụng sửa ra `python/tools/builtin/operating_system/edit_formats/`: mỗi định dạng một module gồm schema tham số, mô tả cho model và hàm thuần `apply(original, args) -> EditOutcome`. Cờ `tools.operating_system.edit_format` `[ĐỀ XUẤT]` chọn định dạng lúc tạo session.
+2. Tách phần áp dụng sửa ra `python/plugins/tool_group/operating_system/edit_formats/`: mỗi định dạng một module gồm schema tham số, mô tả cho model và hàm thuần `apply(original, args) -> EditOutcome`. Cờ `tools.operating_system.edit_format` `[ĐỀ XUẤT]` chọn định dạng lúc tạo session.
 3. Yêu cầu chung cho mọi định dạng, kiểm bằng một bộ test chạy cho từng định dạng:
    - Giữ nguyên kiểu xuống dòng của file (CRLF hay LF), BOM UTF-8 và encoding; so khớp chịu được khác biệt CRLF/LF giữa nội dung model gửi và file.
    - Khớp phải duy nhất. Không khớp hoặc khớp nhiều chỗ → `ToolResult` lỗi `execution_failed`, `hint` chỉ ra vùng gần nhất (số dòng và vài dòng ngữ cảnh); file không đổi.
@@ -51,6 +51,7 @@ Phase 2 dùng định dạng tạm do [Step 005](STEP_005_research_tool_interfac
 
 9. Gỡ hẳn định dạng thua: xoá module, schema, mô tả, test riêng của chúng và cờ `edit_format` (kể cả khoá trong schema config của Step 018). Không giữ code chết hay cờ không còn tác dụng. Test của định dạng thắng giữ nguyên nội dung.
 10. Nếu định dạng thắng khác F0: cập nhật prompt vai trò mặc định (Step 041) ở chỗ nhắc tới cách sửa file, rồi chạy lại smoke eval.
+11. Theo ADR-038: nếu Step 005 đề xuất chọn định dạng theo provider, đưa cách chọn đó vào thử nghiệm như một ứng viên; ADR chốt OQ-06 ghi rõ dùng một định dạng chung hay định dạng theo provider.
 
 ## 4. Technical Requirements
 
@@ -105,8 +106,8 @@ class EditFormat(Protocol):
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/tools/builtin/operating_system/edit_formats/` | Interface chung; sau khi chốt chỉ còn định dạng thắng |
-| Module | `python/tools/builtin/operating_system/` (cập nhật) | `edit` dùng định dạng thắng; không còn cờ |
+| Module | `python/plugins/tool_group/operating_system/edit_formats/` | Interface chung; sau khi chốt chỉ còn định dạng thắng |
+| Module | `python/plugins/tool_group/operating_system/` (cập nhật) | `edit` dùng định dạng thắng; không còn cờ |
 | Test | `python/tests/unit/tools/operating_system/test_edit_formats.py` | Bộ test dùng chung (CRLF, BOM, khớp duy nhất…) |
 | Báo cáo | `docs/research/oq06-edit-format.md` | Thiết kế thí nghiệm, số liệu, kết luận |
 | Tài liệu | `docs/design/decisions.md` (ADR mới), `docs/open-questions.md`, `docs/architecture/tool-system.md` | Đóng OQ-06 |
@@ -121,6 +122,7 @@ class EditFormat(Protocol):
 - [ ] AC6. `git diff <commit trước khi gỡ> -- <file test của định dạng thắng>` rỗng.
 - [ ] AC7. False completion rate của định dạng thắng bằng 0 trên mọi lần chạy của thí nghiệm.
 - [ ] AC8. `python -m pytest python/tests/unit/tools -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC9. ADR chốt OQ-06 nêu rõ dùng một định dạng chung hay theo provider, kèm số đo của cả hai cách nếu Step 005 đề xuất cách theo provider (ADR-038).
 
 ## 8. Testing
 
@@ -139,3 +141,4 @@ class EditFormat(Protocol):
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 11 và AC9 (ứng viên định dạng theo provider) |

@@ -53,7 +53,8 @@ docs/
 ├── research/
 │   ├── landscape.md                # Thị trường 11/2026, kế hoạch nghiên cứu T1–T10
 │   ├── reference-systems.md        # Ghi chú từng hệ thống, bằng chứng tham khảo
-│   └── dsh-comparison.md           # So sánh với DeepSeek Harness (ADR-034)
+│   ├── dsh-comparison.md           # So sánh với DeepSeek Harness (ADR-034)
+│   └── opencode-comparison.md      # So sánh với OpenCode (ADR-038)
 └── testing/
     ├── strategy.md                 # Kiểm thử chính codebase Shiro
     └── benchmark-and-metrics.md    # Benchmark, eval nội bộ, chỉ số

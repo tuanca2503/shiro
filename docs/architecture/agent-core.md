@@ -95,7 +95,7 @@ flowchart TD
 
 - Chế độ gọi tool là `native` (function calling) hoặc `text` (phân tích từ văn bản theo định dạng quy ước), tuỳ theo hồ sơ model. `[ĐỀ XUẤT]`
 - Khi model trả về nhiều tool call: tool chỉ đọc được chạy song song; tool có hiệu ứng ghi hoặc thực thi chạy tuần tự theo đúng thứ tự model đưa ra. `[ĐỀ XUẤT]`
-- Tool kernel (`finish`, `ask_user`, `delegate`, các meta-tool khám phá…) được liệt kê trong `tool-system.md` §4.6.
+- Tool điều khiển (`finish`, `ask_user`, `delegate`, các meta-tool khám phá…) là tool của plugin đi kèm, không nằm trong lõi (ADR-037); danh sách ở `tool-system.md` §4.6. Core nhận tín hiệu kết thúc qua trường `control` của `ToolResult`, không theo tên tool.
 
 ## 5. Interfaces
 
@@ -131,7 +131,7 @@ Lịch sử hội thoại của agent được tái dựng từ event log; Core 
 
 ## 9. Security Considerations
 
-- Mọi tool call có hiệu ứng đều đi qua Permission Gate, kể cả tool kernel. `ToolRegistry.dispatch` là đường thực thi duy nhất, nên không có lối nào bỏ qua Gate.
+- Mọi tool call có hiệu ứng đều đi qua Permission Gate, kể cả tool điều khiển. `ToolRegistry.dispatch` là đường thực thi duy nhất, nên không có lối nào bỏ qua Gate.
 - ToolResult được đóng khung là dữ liệu. Prompt vai trò nêu rõ không làm theo chỉ thị nằm trong dữ liệu.
 - `delegate` không thể tạo job con có quyền rộng hơn job cha.
 
@@ -141,6 +141,7 @@ Lịch sử hội thoại của agent được tái dựng từ event log; Core 
 - Lịch sử lưu ở định dạng message trung lập; việc chuyển đổi sang định dạng của từng provider nằm trong adapter.
 - Không đặt logic chọn team hay workflow trong Core.
 - Trước mỗi lần gọi model, ghi header của request (provider, model, tham số, hash của tool definitions và system prompt) vào event log, để request dựng lại được từ log; lần gọi thất bại ghi thành event riêng kèm mã lỗi và usage, không vào lịch sử model nhìn thấy `[THỐNG NHẤT · ADR-034]`.
+- Chạm `max_turns` thì có thêm một lượt không cho gọi tool (vẫn gửi tool definitions để giữ cache) để agent tóm tắt trạng thái vào `JobResult`; không áp khi hết token, chi phí hay thời gian. Mỗi lần retry lời gọi model ghi event `model_retry_scheduled` kèm `delivery` của lỗi `[THỐNG NHẤT · ADR-038]`.
 
 ## 11. Open Questions
 

@@ -35,7 +35,7 @@ Mọi dependency mới theo ADR-019: ghim version và hash, một dòng lý do. 
 
 **Hiện thực theo phương án đã chọn:**
 
-7. Plugin `python/tools/builtin/code_intel/` có manifest (Step 047): `repo_map`, `symbols`, `references`, `definition`, effects `[read]`, `summary` ≤ 120 ký tự, mỗi tool có ví dụ cho conformance (Step 050). Group không nằm trong nhóm tool lõi nạp sẵn (tool-system §4.6); model khám phá qua meta-tool. Provider có thể nạp thêm qua `pinned_extra` (contracts §7) nếu số đo cho thấy cần.
+7. Plugin `python/plugins/tool_group/code_intel/` có manifest (Step 047): `repo_map`, `symbols`, `references`, `definition`, effects `[read]`, `summary` ≤ 120 ký tự, mỗi tool có ví dụ cho conformance (Step 050). Group không nằm trong nhóm tool cơ bản nạp sẵn (tool-system §4.6); model khám phá qua meta-tool. Provider có thể nạp thêm qua `pinned_extra` (contracts §7) nếu số đo cho thấy cần.
 8. Tham số và kết quả:
    - `repo_map(path=".", max_tokens?, focus?)`: bản đồ file và symbol chính, xếp hạng theo mức liên quan; không bao giờ vượt `max_tokens` (ước lượng bằng `tokens.py` của Step 036, mặc định từ cấu hình); vượt thì `truncated: true` kèm gợi ý thu hẹp `path`.
    - `symbols(path | query, kind?)`, `references(symbol, path?, limit)`, `definition(symbol, path?)`: danh sách `{path, line, kind, excerpt}`; `path` tương đối với `workspace_root`, phân cách `/`.
@@ -86,8 +86,8 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 
 **Step phụ thuộc:**
 - [Step 006 – Nghiên cứu T4: context và repo lớn](STEP_006_research_context_large_repo.md): phương án repo map / LSP / index và đề xuất cho OQ-07.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, validate tham số, dispatch qua Permission Gate, `ToolResult`, `ToolContext`.
-- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest tool group, kích hoạt lười, cấu trúc `python/tools/builtin/`.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `ToolSpec`, validate tham số, dispatch qua Permission Gate, `ToolResult`, `ToolContext`.
+- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest tool group, kích hoạt lười, cấu trúc `python/plugins/tool_group/`.
 
 **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
@@ -99,7 +99,7 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `python/tools/builtin/code_intel/` | Manifest, schema, hiện thực 4 tool, `CodeIndex` |
+| Plugin | `python/plugins/tool_group/code_intel/` | Manifest, schema, hiện thực 4 tool, `CodeIndex` |
 | Contract | `python/contracts/` (cập nhật) | Protocol `TestMapper` (nếu phương án hỗ trợ) |
 | Test | `python/tests/unit/tools/code_intel/` | Unit test trên repo fixture theo stack MVP |
 | Fixture | `python/tests/fixtures/projects/<stack>/` (bổ sung) | Repo nhỏ có symbol và đáp án biết trước |

@@ -64,8 +64,8 @@ flowchart TB
       HB[Hook Bus]
     end
   end
-  subgraph Plugins["Plugins — phát triển độc lập"]
-    TG["Tool groups<br/>Python / MCP"]
+  subgraph Plugins["Plugins — phát triển độc lập, kể cả bản đi kèm (python/plugins/)"]
+    TG["Tool groups<br/>Python / MCP<br/>gồm cả tool điều khiển"]
     TM[Teams]
     PA[Provider adapters]
     SK[Skills]
@@ -193,6 +193,11 @@ python/                     # package `shiro` (tên theo ADR-029, bố cục the
 ├── evaluation/             # Evaluation Engine
 ├── security/               # Permission Gate, redaction
 ├── multi_agent/            # Multi-Agent (Phase 6)
+├── plugins/                # plugin đi kèm, KHÔNG thuộc lõi: <kind>/<name>/ có manifest.json (ADR-037)
+│   ├── tool_group/         # operating_system, search, git, shell, agent, discovery…
+│   ├── provider/           # openai_compatible, anthropic, gemini
+│   ├── team/               # code, test, analysis
+│   └── skill/, context_strategy/, sandbox/, eval_gate/, hook/, workflow/
 ├── interfaces/
 │   ├── http/               # giao diện hiện tại (P2-14)
 │   └── cli/                # DỰ TRÙ — chỉ có README cảnh báo, không can thiệp
@@ -207,6 +212,7 @@ python/                     # package `shiro` (tên theo ADR-029, bố cục the
 - Package con mới phải thêm vào danh sách `packages` trong `python/pyproject.toml`; tên không được trùng module chuẩn của Python (ADR-030).
 - Dependency: `python/requirements.txt` (lúc chạy) và `python/requirements-dev.txt` (test, lint), ghim version và hash theo ADR-019.
 - Gần như mọi thứ là plugin `[THỐNG NHẤT · ADR-035]`. Lõi cố định gồm vòng lặp agent, event log, plugin loader và registry, cấu hình, HTTP API, Permission Gate, Redactor và xử lý secret; plugin chỉ thêm luật chặt hơn, không nới. Các loại plugin: `tool-group`, `team`, `skill`, `hook`, `workflow`, `provider`, `context-strategy`, `eval-gate`, `sandbox`.
+- Lõi không chứa code của tool hay plugin đi kèm nào `[THỐNG NHẤT · ADR-037]`. Plugin đi kèm nằm ở `python/plugins/<kind>/<name>/`, chỉ import `shiro.contracts`; lõi không import gì từ `python/plugins/` (test phân lớp). `plugins/` không nằm trong danh sách package của lõi; loader nạp theo đường dẫn, và bản đóng gói mang thư mục này theo dạng dữ liệu của package (Step 095).
 - Thứ tự xây theo giai đoạn A–E: lõi tối thiểu, plugin hoá và nhóm công việc, độ tin cậy, evals, nâng cao `[THỐNG NHẤT · ADR-036]` (`planning/roadmap.md`).
 
 ## 11. Open Questions

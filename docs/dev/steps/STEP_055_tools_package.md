@@ -16,7 +16,7 @@ Stack theo ADR-027: C#/.NET (NuGet qua `dotnet`), Python (pip); PL/SQL Oracle kh
 Tham số do tool tự dựng thành argv; model không truyền được cờ dòng lệnh. Gate cần thấy lệnh thật: dùng `PermissionHints.resolve_command(args, ctx)` (thiết kế ở Step 053; nếu chưa có thì bổ sung vào `PermissionHints` của Step 031 trong `python/tools/spec.py` theo cùng thiết kế) để Registry điền lệnh đã phân giải vào `PermissionRequest.command` trước khi gọi Gate.
 
 **Trong phạm vi:**
-- Manifest `python/tools/builtin/package/` với `install`, `restore`; manager `pip`, `dotnet`.
+- Manifest `python/plugins/tool_group/package/` với `install`, `restore`; manager `pip`, `dotnet`.
 - Kiểm tên/version gói, chặn cờ nguy hiểm, bắt buộc venv cho pip, chặn khi chạy với quyền nâng cao.
 - Tôn trọng requirements có hash và `packages.lock.json`.
 - Test offline với index/feed cục bộ.
@@ -28,7 +28,7 @@ Tham số do tool tự dựng thành argv; model không truyền được cờ d
 
 ## 3. Tasks
 
-1. Đọc ADR-027 (stack MVP), security §4.1 và §4.3, ADR-019. Ghi danh sách manager được hỗ trợ và lý do vào docstring đầu `python/tools/builtin/package/__init__.py`.
+1. Đọc ADR-027 (stack MVP), security §4.1 và §4.3, ADR-019. Ghi danh sách manager được hỗ trợ và lý do vào docstring đầu `python/plugins/tool_group/package/__init__.py`.
 2. Tạo manifest và `schemas/`:
    - `install(manager, packages: [{name, version}], dev?: bool, project?: string)` effects `[exec, network]`. `dev` dành cho manager có khái niệm dependency dev (chưa có manager nào như vậy ở MVP); với `pip`, `dotnet` mà `dev: true` → `invalid_arguments`.
    - `restore(manager, project?: string, file?: string)` effects `[exec, network]`.
@@ -104,7 +104,7 @@ def build_restore_argv(manager: Literal["pip", "dotnet"], ctx: ToolContext, *,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/tools/builtin/package/` (`manifest`, `schemas/`, `pip.py`, `dotnet.py`) | Tool group `package` |
+| Module | `python/plugins/tool_group/package/` (`manifest`, `schemas/`, `pip.py`, `dotnet.py`) | Tool group `package` |
 | Module | `python/runtime/config.py` (danh sách khoá nhạy cảm) | Khoá index của pip không ghi đè bằng request |
 | Fixture | `python/tests/fixtures/package/` | Index pip và feed NuGet cục bộ, dự án mẫu |
 | Test | `python/tests/unit/tools/package/`, `python/tests/integration/tools/test_package.py` | Validate tham số, dựng argv, chạy offline |
@@ -126,7 +126,7 @@ def build_restore_argv(manager: Literal["pip", "dotnet"], ctx: ToolContext, *,
 - **Unit:** regex tên/version cho pip và NuGet; dựng argv cho từng nhánh (hash, lockfile, locked mode, `project`, `file`); `resolve_command`; phát hiện venv; chặn quyền nâng cao; khoá index không ghi đè bằng request.
 - **Integration:** venv thật tạo trong thư mục tạm, pip cài từ index cục bộ; `dotnet restore`/`dotnet add package` với feed cục bộ (đánh dấu `requires_dotnet`).
 - **Lệnh:** `python -m pytest python/tests/unit/tools/package python/tests/integration/tools/test_package.py -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** trên một repo .NET nội bộ, gọi `package.restore` qua HTTP API ở chế độ `ask`, xác nhận yêu cầu phê duyệt hiển thị đúng lệnh `dotnet restore …`.
+- **Kiểm tra thủ công:** trên một repo .NET nội bộ, gửi việc để agent gọi `package.restore` ở chế độ `ask`, xác nhận yêu cầu phê duyệt gửi về client hiển thị đúng lệnh `dotnet restore …`.
 
 ## 9. Status
 

@@ -1,6 +1,6 @@
 # Step 036 – Context Manager v0 (P2-08)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-08; ADR-005; ADR-020; ADR-023; ADR-025; [context-and-memory](../../architecture/context-and-memory.md) §4–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §4.6; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-08; ADR-005; ADR-020; ADR-023; ADR-025; [context-and-memory](../../architecture/context-and-memory.md) §4–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §4.6; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -13,7 +13,7 @@ Có `ContextManager.build(agent_spec, job, history, budget) -> CanonicalRequest`
 
 | Tầng | Nội dung v0 | Vị trí trong request `[ĐỀ XUẤT]` | Đổi khi |
 |---|---|---|---|
-| L0 | Tool definitions: tool trong `tools.pinned` (ở P2 là toàn bộ tool builtin — [I-27](../ISSUES.md#i-27)) + kernel (Step 031) | `tools` | Không đổi trong phiên |
+| L0 | Tool definitions: tool trong `tools.pinned` (ở P2 là toàn bộ tool builtin — [I-27](../ISSUES.md#i-27)) + `agent.finish`, `agent.ask_user` (Step 031) | `tools` | Không đổi trong phiên |
 | L1 | Prompt vai trò của `agent_spec` | `system` khối 1 | Không đổi theo agent |
 | L2 | `AGENTS.md` + danh mục tool group (và skill, từ Step 052): tên + mô tả ngắn | `system` khối 2 | Không đổi trong phiên |
 | L3 | Job brief: `goal`, `acceptance`, `scope`, ràng buộc, tên các `context_refs` | message `user` đầu tiên | Không đổi trong job |
@@ -47,6 +47,7 @@ Theo quy tắc phân lớp (Step 016), `python/context` không import `python/to
 9. `python/context/tokens.py`: `estimate_tokens(request, profile)` dùng `ProviderAdapter.estimate_tokens` nếu adapter hỗ trợ; nếu không, heuristic thiên về an toàn: `ceil(số byte UTF-8 / 3)` + 4 token mỗi message + phần schema tool. Ngân sách context = `context_window − max_output − 5%`. Vượt `context.trim_threshold` (theo OQ-12) → bỏ đơn vị cũ nhất của L5 cho tới khi ≤ `context.trim_target` (ví dụ 50%) để không phải cắt mỗi lượt. Một đơn vị = một message assistant cùng mọi `tool_result` của nó (không bao giờ tách cặp tool call/kết quả). Luôn giữ đơn vị mới nhất; đơn vị mới nhất vẫn quá lớn → thay nội dung `tool_result` lớn bằng excerpt của `register_large_output`. L4 ghi "N earlier turns omitted". L0–L4 riêng đã vượt ngân sách → `ContextExhaustedError` (Core kết thúc `failed: context_exhausted`).
 10. `history_from_events(events, artifacts) -> list[Message]`: duyệt event của job theo `seq`; `model_called` → message assistant (nội dung từ payload, hoặc từ artifact nếu payload chỉ có ref); `tool_result` → message tool đã đóng khung (đọc `content_ref` từ artifact nếu có), sắp theo thứ tự tool call trong message assistant tương ứng chứ không theo `seq`, để các tool chạy song song (Step 037) vẫn cho lịch sử tất định; `verdict_recorded` với `fail`/`inconclusive` → message user theo mẫu phản hồi; `budget_warning` → message user theo mẫu cảnh báo ngân sách; `model_called` có `stop_reason == "max_tokens"` → message user theo mẫu yêu cầu tiếp tục; `model_called` không có tool call → message user theo mẫu lời nhắc. Thứ tự và nội dung tất định.
 11. Viết test theo mục 8, gồm test bằng assertion của ScriptedProvider (Step 020).
+12. Theo ADR-038: (a) `AGENTS.md` (ở gốc hoặc trong `context.instructions_paths`) đổi trong phiên thì L2 giữ nguyên; Context Manager thêm một message delta vào lịch sử, đóng khung nguồn `instructions:<path>` kèm hash mới và nội dung mới. (b) Khi event `tool_result` của `operating_system.read` cho thấy agent đọc file trong một thư mục có `AGENTS.md` chưa nạp, thêm message delta với nội dung file đó, một lần cho mỗi cặp (đường dẫn, hash). Chỉ nhận thư mục trong workspace, áp giới hạn kích thước như L2 và bỏ qua file bí mật.
 
 ## 4. Technical Requirements
 
@@ -94,7 +95,7 @@ class ContextExhaustedError(Exception): ...
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): kiểu event để tái dựng lịch sử, artifact cho output lớn và nội dung đã cắt.
 - [Step 020 – Định dạng canonical, ProviderAdapter và provider giả](STEP_020_canonical_format_scripted_provider.md): `CanonicalRequest`, `Message`, `ToolDefinition`, `estimate_tokens` của adapter, ScriptedProvider có assertion.
 - [Step 026 – Model Registry v0 (P2-06)](STEP_026_model_registry.md): `context_window`, `max_output` của provider đang dùng.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `tool_definitions` cho L0 và danh mục group cho L2 (truyền vào dưới dạng dữ liệu).
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `tool_definitions` cho L0 và danh mục group cho L2 (truyền vào dưới dạng dữ liệu).
 
 **Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
@@ -126,6 +127,7 @@ class ContextExhaustedError(Exception): ...
 - [ ] AC8. `history_from_events` trên event log fixture cho đúng danh sách message mong đợi, gồm message sinh từ verdict fail, `budget_warning`, `stop_reason == "max_tokens"` và lượt không có tool call; nội dung `content_ref` được đọc từ artifact; đảo thứ tự `seq` của hai `tool_result` cùng lượt không đổi kết quả.
 - [ ] AC9. Trên `python/tests/fixtures/context/token_samples.json` (văn bản + số token thật ghi sẵn), heuristic cho kết quả ≥ số token thật ở 100% mẫu.
 - [ ] AC10. `python -m pytest python/tests/unit/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/context` không import `shiro.tools`, `shiro.core`, `shiro.runtime`).
+- [ ] AC11. Sửa `AGENTS.md` giữa hai lượt → L0–L2 của request sau giống từng byte request trước, lịch sử có message delta với hash mới; đọc `sub/x.py` khi có `sub/AGENTS.md` → request sau có delta của `sub/AGENTS.md` đúng một lần; `AGENTS.md` khớp mẫu bí mật không được nạp (ADR-038).
 
 ## 8. Testing
 
@@ -144,3 +146,4 @@ class ContextExhaustedError(Exception): ...
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 12 và AC11 (`AGENTS.md` dạng delta, nạp theo thư mục con) |

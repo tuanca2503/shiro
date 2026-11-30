@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Một agent có `delegate_targets` giao được việc cho agent khác bằng tool kernel `delegate` và nhận kết quả bằng `await_jobs`. `RuntimeHandle.spawn_child` chỉ tạo job con khi đích thuộc `delegate_targets`, quyền con ⊆ quyền cha, ngân sách con không vượt phần còn lại của cha, và các giới hạn `max_depth`, `max_children`, `max_active_jobs` còn chỗ. Step này hiện thực và chốt giá trị cho ba điểm "cần bổ sung" của ADR-010 (giới hạn, truyền context, kế thừa quyền) theo đề xuất ở multi-agent §4.8. Job con chạy tuần tự ở Step này. Step 073 (worktree), 074 (scheduler song song) và 076 (team) xây trực tiếp trên cơ chế này.
+Một agent có `delegate_targets` giao được việc cho agent khác bằng tool điều khiển `delegate` và nhận kết quả bằng `await_jobs`. `RuntimeHandle.spawn_child` chỉ tạo job con khi đích thuộc `delegate_targets`, quyền con ⊆ quyền cha, ngân sách con không vượt phần còn lại của cha, và các giới hạn `max_depth`, `max_children`, `max_active_jobs` còn chỗ. Step này hiện thực và chốt giá trị cho ba điểm "cần bổ sung" của ADR-010 (giới hạn, truyền context, kế thừa quyền) theo đề xuất ở multi-agent §4.8. Job con chạy tuần tự ở Step này. Step 073 (worktree), 074 (scheduler song song) và 076 (team) xây trực tiếp trên cơ chế này.
 
 ## 2. Description
 
@@ -24,7 +24,7 @@ Hợp đồng job theo ADR-012 ([contracts](../../design/contracts.md) §6): `go
 Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác với tool"): "quyền của job cha" là quyền hiệu lực của cha, tức đã giao với AgentSpec của cha. Agent điều phối cần giao việc ghi (template PM ở Step 077, manager ở Step 076) phải có `permissions.write: from_job`; nó không tự ghi được vì không có nhóm tool ghi trong `tools.groups`, không phải vì bị `deny`.
 
 **Trong phạm vi:**
-- Tool kernel `delegate`, `await_jobs`: schema, handler, chỉ có trong L0 của agent có `delegate_targets`.
+- Tool điều khiển `delegate`, `await_jobs`: schema, handler, chỉ có trong L0 của agent có `delegate_targets`.
 - `RuntimeHandle.spawn_child` và thao tác chờ job con, với thứ tự kiểm tra cố định.
 - Ba điểm của §4.8: hiện thực, giá trị mặc định, quyết định của chủ dự án.
 - Bộ chạy job con tuần tự, huỷ dây chuyền, event `job_created` có `parent`, reducer cây job.
@@ -44,7 +44,7 @@ Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác
    - Người quyết định: chủ dự án. Kết quả: ghi vào decisions.md theo quy tắc của file đó (ADR mới — số kế tiếp — hoặc cập nhật mục "Cần bổ sung" của ADR-010), đổi nhãn multi-agent §4.8 thành THỐNG NHẤT, giá trị mặc định vào `python/runtime/defaults/config.json`. `max_children` và `max_active_jobs` lấy giá trị tạm theo OQ-12; ADR đóng OQ-14 ở Step 074 rà lại `max_active_jobs`.
 2. Đọc JobSpec, JobResult, AgentSpec, Event và Protocol `RuntimeHandle` trong contracts v1 (Step 016). Nếu Protocol chưa có thao tác chờ job con, hoặc payload `job_created` chưa có `parent` và `depth`, đề xuất bổ sung contracts (tăng version theo quy tắc của contracts.md) và cập nhật [agent-runtime](../../architecture/agent-runtime.md) §5 trước khi viết code. Không tự thêm trường ngoài contracts.
 3. Tạo `python/multi_agent/delegate.py` gồm:
-   - `DELEGATE_SPEC`, `AWAIT_JOBS_SPEC`: `ToolSpec` của tool kernel (Step 031); input schema ở `python/multi_agent/schemas/delegate.json`, `await_jobs.json`.
+   - Tool `delegate`, `await_jobs` thuộc plugin đi kèm `python/plugins/tool_group/jobs/` (Step 093, ADR-037, `controls: ["jobs"]`); schema ở `schemas/delegate.json`, `schemas/await_jobs.json` của plugin.
    - `handle_delegate(args, ctx)`: validate, dựng `JobSpec` con, gọi `spawn_child`, trả `ToolResult{ok: true, data: {job_id}}`.
    - `handle_await_jobs(args, ctx)`: gọi thao tác chờ, trả danh sách `JobResult` rút gọn; nội dung lớn chỉ ở dạng tham chiếu artifact.
    - Truy cập Runtime qua một cổng hẹp trong `ToolContext` (chỉ `spawn_child` và chờ job con); nếu `ToolContext` của Step 031 chưa có, bổ sung đúng hai thao tác đó.
@@ -132,7 +132,7 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): kiểu `JobSpec`, `JobResult`, `AgentSpec`, Protocol `RuntimeHandle`, tập loại event, test phân lớp (`multi_agent` nằm trên `core`, dưới `runtime`).
 - [Step 027 – Budget manager và kế toán usage (P2-13)](STEP_027_budget_manager.md): cấp ngân sách cho job con, cộng dồn usage, dừng khi hết ngân sách.
 - [Step 030 – Permission Gate v0 (P2-11)](STEP_030_permission_gate.md): thứ tự 6 bước (phạm vi trước luật `allow`), chế độ tự chủ, luật phiên, event `policy_denied`; Gate vẫn áp cho mọi tool call trong job con.
-- [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): vòng lặp dùng chung cho cha và con; tool kernel đi qua `ToolRegistry.dispatch`.
+- [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): vòng lặp dùng chung cho cha và con; tool điều khiển đi qua `ToolRegistry.dispatch`.
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): state machine của job, `RuntimeHandle`, huỷ job, chế độ không giám sát, stream event.
 - [Step 039 – Resume và phục hồi sau crash (P2-02 phần)](STEP_039_resume_recovery.md): `resume(session_id)` dựng lại cây job từ event log, xử lý tool call có hiệu ứng chưa có kết quả; Step này mở rộng cho job con và cha đang chờ `await_jobs`.
 - [Step 093 – Delegate một cấp, chạy tuần tự](STEP_093_delegate_single_level.md): delegate một cấp; bản đầy đủ mở rộng từ đây.
@@ -147,7 +147,8 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/multi_agent/delegate.py` | Tool kernel `delegate`, `await_jobs`; `effective_permissions`, `check_child_envelope` |
+| Module | `python/multi_agent/delegate.py` | Dịch vụ job con cho control `jobs`: `effective_permissions`, `check_child_envelope` |
+| Plugin | `python/plugins/tool_group/jobs/` (cập nhật) | Tool `delegate`, `await_jobs` |
 | Schema | `python/multi_agent/schemas/delegate.json`, `await_jobs.json` | Input schema của hai tool |
 | Module | `python/runtime/handle.py`, `python/runtime/jobs.py`, `python/runtime/resume.py` | `spawn_child`, chờ job con, bộ chạy tuần tự, huỷ dây chuyền, resume cây có job con |
 | Cấu hình | `python/runtime/defaults/config.json` | `max_depth`, `max_children`, `max_active_jobs` |

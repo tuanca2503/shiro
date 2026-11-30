@@ -29,7 +29,7 @@ Stack theo ADR-027 (đóng OQ-05): C#/.NET, PL/SQL Oracle và Python; ở MVP da
    - `safe-refactoring`, `impact-analysis` (dùng `references` của `code_intel` nếu ADR OQ-07 có, `git log`, `search.grep`).
    - Checklist review cho vai trò reviewer (Step 069), nếu báo cáo của Step 069 cho thấy notes bỏ sót loại lỗi lặp lại.
    - Ứng viên không có lỗi tương ứng thì không viết.
-4. Viết mỗi skill trong `python/skills/builtin/<skill>/SKILL.md` theo chuẩn Agent Skills (frontmatter `name`, `description`, `metadata.shiro-roles`; contracts §10), kèm `references/` khi cần. `description` đủ để model chọn đúng (skill được chọn qua mô tả ngắn ở L2). Script trong `python/scripts/` chỉ chạy qua `shell.run` và chịu Permission Gate; không chạy khi skill được nạp.
+4. Viết mỗi skill trong `python/plugins/skill/<skill>/SKILL.md` theo chuẩn Agent Skills (frontmatter `name`, `description`, `metadata.shiro-roles`; contracts §10), kèm `references/` khi cần. `description` đủ để model chọn đúng (skill được chọn qua mô tả ngắn ở L2). Script trong `python/scripts/` chỉ chạy qua `shell.run` và chịu Permission Gate; không chạy khi skill được nạp.
 5. Rà nội dung từng skill: không chứa bước bắt buộc kiểu "phải chạy test trước khi finish" hay "không được sửa file ngoài phạm vi" — những điều đó là gate hoặc quy tắc trong prompt vai trò. Ghi kết quả rà cho từng skill vào báo cáo.
 6. Giới hạn vai trò: cập nhật `skills` trong AgentSpec mặc định (Step 041) và AgentSpec reviewer (Step 069) để chỉ vai trò cần mới thấy skill.
 7. Đo trước/sau cho từng skill: chọn ≥3 task liên quan (có nhãn stack hoặc loại lỗi tương ứng) trong eval; chạy mỗi task với skill bật và tắt, ≥3 lần mỗi cấu hình, cùng commit, model, ngân sách (benchmark §6). Đo: task success rate trên các task liên quan, số lần xuất hiện của lỗi mục tiêu, số lần `skill_load` (agent có nạp skill không), token và chi phí.
@@ -72,7 +72,7 @@ Stack theo ADR-027 (đóng OQ-05): C#/.NET, PL/SQL Oracle và Python; ở MVP da
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Skill | `python/skills/builtin/<skill>/` | Các skill được giữ sau khi đo |
+| Skill | `python/plugins/skill/<skill>/` | Các skill được giữ sau khi đo |
 | Cấu hình | AgentSpec mặc định và reviewer (cập nhật `skills`) | Giới hạn skill theo vai trò |
 | Test | `python/tests/unit/skills/test_builtin_skills.py` | Frontmatter, giới hạn, vai trò, nạp không chạy process |
 | Báo cáo | `docs/research/skill-library-v1.md` | Bảng lỗi, phân loại, số đo trước/sau, quyết định giữ/gỡ |

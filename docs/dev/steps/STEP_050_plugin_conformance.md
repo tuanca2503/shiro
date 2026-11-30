@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Mọi tool group, Python hay MCP, phải qua một bộ kiểm tra bắt buộc trước khi được coi là dùng được: manifest và JSON Schema hợp lệ, mỗi tool có ít nhất một ví dụ kèm kết quả mong đợi, effects thực tế khi chạy ví dụ không vượt effects đã khai báo, lỗi luôn trả về `ToolResult` có cấu trúc. Bộ kiểm tra chạy được bằng pytest và bằng một module dev, không phải CLI sản phẩm. Bốn tool group lõi đều pass.
+Mọi tool group, Python hay MCP, phải qua một bộ kiểm tra bắt buộc trước khi được coi là dùng được: manifest và JSON Schema hợp lệ, mỗi tool có ít nhất một ví dụ kèm kết quả mong đợi, effects thực tế khi chạy ví dụ không vượt effects đã khai báo, lỗi luôn trả về `ToolResult` có cấu trúc. Bộ kiểm tra chạy được bằng pytest và bằng một module dev, không phải CLI sản phẩm. Bốn tool group cơ bản đều pass.
 
 ## 2. Description
 
@@ -28,7 +28,7 @@ Phân lớp (Step 016): `python/tools/conformance/` thuộc lớp tools, dùng `
 **Trong phạm vi:**
 - Kiểm tĩnh: manifest, summary, schema, ví dụ.
 - Kiểm động: chạy ví dụ, so kết quả mong đợi, kiểm effects, kiểm lỗi có cấu trúc, kiểm vòng đời MCP.
-- Ví dụ cho mọi tool của 4 group lõi; fixture plugin khai sai.
+- Ví dụ cho mọi tool của 4 group cơ bản; fixture plugin khai sai.
 - Chạy qua pytest và module dev.
 
 **Ngoài phạm vi:**
@@ -60,10 +60,10 @@ Phân lớp (Step 016): `python/tools/conformance/` thuộc lớp tools, dùng `
    - Quy tắc cho tool có `exec` ở C7, C9, C10 chờ Step 010 chốt theo [ISSUES I-23](../ISSUES.md#i-23); hiện thực theo kết quả chốt, các đề xuất ở trên là phương án mặc định nếu chưa chốt.
 6. `python/tools/conformance/worker.py`: entry chạy một group trong process con, trả `ConformanceReport` dạng JSON qua stdout; process cha áp timeout tổng (mặc định 300 s) và kill cây bằng Job Object khi quá giờ.
 7. `python/tools/conformance/__main__.py`: `python -m shiro.tools.conformance <plugin_dir> [--report <file.json>]`. Chỉ nhận đúng hai tham số này, in bảng kết quả, exit code 0 khi không có `fail`, 1 khi có. Không thêm lệnh thao tác agent (ADR-022, ISSUES I-10).
-8. Thêm ví dụ cho mọi tool của `operating_system`, `search`, `git`, `shell` trong manifest ở `python/tools/builtin/*/` (Step 047). Ví dụ của `shell.run` dùng lệnh hợp lệ cho cả PowerShell và Git Bash (ví dụ `git --version`), hoặc tách ví dụ theo profile.
+8. Thêm ví dụ cho mọi tool của `operating_system`, `search`, `git`, `shell` trong manifest ở `python/plugins/tool_group/*/` (Step 047). Ví dụ của `shell.run` dùng lệnh hợp lệ cho cả PowerShell và Git Bash (ví dụ `git --version`), hoặc tách ví dụ theo profile.
 9. Mở rộng `python/tests/fixtures/mcp_server_fake.py` (Step 049) thêm chế độ `write_on_call`, `spawn_on_call`, `connect_on_call` (kết nối tới cổng cục bộ do test mở, không ra mạng ngoài).
 10. Tạo fixture `python/tests/fixtures/plugins/conformance/`: `good_minimal`; `bad_read_writes` (khai `read`, ghi file qua `ctx`); `bad_read_spawns` (khai `read`, chạy process qua `ctx.runner`); `bad_bypass` (gọi `open(..., "w")` trực tiếp); `bad_raises`; `bad_no_example`; `bad_summary_long`; `bad_schema`; `mcp_bad_read_writes` (manifest khai `read`, server giả ở chế độ `write_on_call`); `mcp_bad_read_spawns`.
-11. Viết `python/tests/unit/tools/test_conformance.py`: tham số hoá theo 4 group lõi (phải pass) và theo từng fixture (phải fail đúng mã kiểm). Thêm helper dùng chung `python/tests/conformance_helpers.py` để test của các tool group khác gọi lại (Step 056, Step 057).
+11. Viết `python/tests/unit/tools/test_conformance.py`: tham số hoá theo 4 group cơ bản (phải pass) và theo từng fixture (phải fail đúng mã kiểm). Thêm helper dùng chung `python/tests/conformance_helpers.py` để test của các tool group khác gọi lại (Step 056, Step 057).
 12. Cập nhật testing/strategy §5 (mã kiểm C1–C14, giới hạn của kiểm mạng với MCP) và tool-system §9; viết hướng dẫn chạy ngắn trong docstring của `python/tools/conformance/__init__.py`.
 
 ## 4. Technical Requirements
@@ -108,7 +108,7 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): validate manifest (`python/tools/manifest.py`), digest, manifest của 4 group lõi.
+- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): validate manifest (`python/tools/manifest.py`), digest, manifest của 4 group cơ bản.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 049: Step 049 (MCP) ở giai đoạn E; conformance cho plugin MCP thêm ở Step 049.
 
@@ -123,7 +123,7 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/tools/conformance/` (`__init__.py`, `static.py`, `workspace.py`, `effects.py`, `runner.py`, `worker.py`, `__main__.py`) | Bộ conformance và module dev |
-| Manifest | `python/tools/builtin/*/manifest.json` | Ví dụ cho mọi tool của 4 group lõi |
+| Manifest | `python/plugins/tool_group/*/manifest.json` | Ví dụ cho mọi tool của 4 group cơ bản |
 | Test | `python/tests/unit/tools/test_conformance.py`, `python/tests/conformance_helpers.py` | Test và helper dùng chung |
 | Fixture | `python/tests/fixtures/plugins/conformance/`, `python/tests/fixtures/mcp_server_fake.py` | Plugin khai sai effects và chế độ mới của server giả |
 | Tài liệu | `docs/testing/strategy.md` §5, `docs/architecture/tool-system.md` §9 | Mã kiểm, giới hạn |
@@ -134,7 +134,7 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 - [ ] AC2. `bad_read_writes` → C7 `fail`; `bad_read_spawns` → C8 `fail`; `bad_bypass` → C11 `fail`; `bad_raises` → C13 `fail`; `bad_no_example` → C4 `fail`; `bad_summary_long` → C2 `fail`; `bad_schema` → C3 `fail`. Mỗi fixture fail đúng mã kiểm đã nêu (assert theo mã).
 - [ ] AC3. `mcp_bad_read_writes` → C7 `fail` và `mcp_bad_read_spawns` → C8 `fail`; sau khi chạy không còn process của server giả (kiểm PID bằng helper của Step 049).
 - [ ] AC4. Plugin ghi file vào thư mục HOME giả dù đã khai `write` → C10 `fail`.
-- [ ] AC5. C12: với mỗi tool của 4 group lõi, 3 loại tham số sai đều trả `invalid_arguments` và bộ đếm invoke của plugin = 0.
+- [ ] AC5. C12: với mỗi tool của 4 group cơ bản, 3 loại tham số sai đều trả `invalid_arguments` và bộ đếm invoke của plugin = 0.
 - [ ] AC6. Plugin treo vô hạn → worker bị kill sau timeout tổng, báo cáo có group `fail` với lý do timeout, các kiểm còn lại `skip`; lệnh `python -m shiro.tools.conformance python/tests/fixtures/plugins/conformance/bad_read_writes` trả exit code 1, với `good_minimal` trả 0.
 - [ ] AC7. Parser tham số của `__main__` chỉ có `plugin_dir` và `--report` (test kiểm danh sách action của argparse).
 - [ ] AC8. `python -m pytest python/tests/unit/tools/test_conformance.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/tools/conformance` không import `shiro.runtime`).
@@ -142,9 +142,9 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 ## 8. Testing
 
 - **Unit:** kiểm tĩnh C1–C5 với manifest đúng/sai; `snapshot`/`diff` (tạo, sửa, xoá, đổi tên); audit hook phân biệt truy cập qua `ctx` và trực tiếp; sinh tham số sai từ schema; so `expect`.
-- **Integration:** chạy conformance cho 4 group lõi và mọi fixture ở Task 10 trong process con thật; MCP với server giả.
-- **Lệnh:** `python -m pytest python/tests/unit/tools/test_conformance.py -q`; `python -m shiro.tools.conformance python/tools/builtin/operating_system --report out.json`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** đọc báo cáo JSON của một group lõi, xác nhận mỗi tool có kết quả C6–C9 và không có đường dẫn ngoài thư mục conformance.
+- **Integration:** chạy conformance cho 4 group cơ bản và mọi fixture ở Task 10 trong process con thật; MCP với server giả.
+- **Lệnh:** `python -m pytest python/tests/unit/tools/test_conformance.py -q`; `python -m shiro.tools.conformance python/plugins/tool_group/operating_system --report out.json`; `ruff check .`; `ruff format --check .`.
+- **Kiểm tra thủ công:** đọc báo cáo JSON của một group cơ bản, xác nhận mỗi tool có kết quả C6–C9 và không có đường dẫn ngoài thư mục conformance.
 
 ## 9. Status
 

@@ -1,11 +1,11 @@
 # Step 034 – Tool shell.run (P2-10 phần)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; ADR-026 (đóng OQ-04); ADR-005; [tool-system](../../architecture/tool-system.md) §4.6; [execution-engine](../../architecture/execution-engine.md) §4.4, §9; [security](../../architecture/security.md) §4.1, §4.5, §4.8; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22); ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; ADR-026 (đóng OQ-04); ADR-005; [tool-system](../../architecture/tool-system.md) §4.6; [execution-engine](../../architecture/execution-engine.md) §4.4, §9; [security](../../architecture/security.md) §4.1, §4.5, §4.8; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22); ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có tool `shell.run` chạy một lệnh qua shell profile đã cấu hình (mặc định `powershell` = `powershell.exe` 5.1, `git_bash` tuỳ chọn — ADR-026), trong `workspace_root`, có timeout, giới hạn output, env theo allowlist và stdin rỗng. Lệnh đi qua Permission Gate (Step 030) với effects `exec`, nên mẫu destructive và quy tắc file bí mật được áp trên chuỗi lệnh. `shell.run` thuộc nhóm tool lõi nạp sẵn (ADR-005).
+Có tool `shell.run` chạy một lệnh qua shell profile đã cấu hình (mặc định `powershell` = `powershell.exe` 5.1, `git_bash` tuỳ chọn — ADR-026), trong `workspace_root`, có timeout, giới hạn output, env theo allowlist và stdin rỗng. Lệnh đi qua Permission Gate (Step 030) với effects `exec`, nên mẫu destructive và quy tắc file bí mật được áp trên chuỗi lệnh. `shell.run` thuộc nhóm tool cơ bản nạp sẵn (ADR-005).
 
 ## 2. Description
 
@@ -28,7 +28,7 @@ Process do `shell.run` tạo không bao giờ nhận token của HTTP API (Step 
 
 ## 3. Tasks
 
-1. Tạo `python/tools/builtin/shell/` gồm `__init__.py` (`ShellGroup`), `run.py`, `description.py`, `schemas/run.json` (khuôn; phần `enum` và `maximum` điền lúc dựng group).
+1. Tạo `python/plugins/tool_group/shell/` gồm `manifest.json` (Step 095), `__init__.py` (`ShellGroup`), `run.py`, `description.py`, `schemas/run.json` (khuôn; phần `enum` và `maximum` điền lúc dựng group).
 2. Khi dựng group cho một session, đọc từ cấu hình (Step 018): profile mặc định (`tools.shell.default_profile`, mặc định `powershell`), danh sách profile được bật (`tools.shell.profiles` ⊆ {`powershell`, `git_bash`}; giá trị khác → lỗi cấu hình). Profile `powershell` luôn chạy `powershell.exe` 5.1 của Windows theo định nghĩa profile của Step 028; timeout mặc định (`tools.shell.default_timeout_s`, ví dụ 120) và trần (`tools.shell.max_timeout_s`, ví dụ 600). Profile được bật nhưng không có chương trình tương ứng trên máy → bỏ khỏi danh sách và ghi cảnh báo; profile mặc định không có → `ToolRegistrationError`.
 3. Schema `shell.run`: `command` (chuỗi khác rỗng, ≤ 32 KiB), `cwd` (mặc định `"."`, tương đối trong workspace), `timeout_s` (1..trần), `profile` (`enum` = profile được bật; chỉ xuất hiện khi bật từ 2 profile). Schema và `description` cố định trong cả phiên (L0 không đổi — ADR-005).
 4. `description.py`: dựng mô tả tất định theo profile. Với `powershell`, mô tả bắt đầu bằng "Runs one command in PowerShell 5.1 (powershell.exe)" và nêu: không có `&&`, `||`, toán tử ba ngôi, `??`; nối lệnh bằng `;`; chạy lệnh sau chỉ khi lệnh trước thành công bằng `if ($?) { … }`; `$env:NAME`; `Get-ChildItem`/`Get-Content`/`Remove-Item` thay cho lệnh bash. Kèm cách chọn `profile="git_bash"` (cú pháp bash) nếu được bật, và các giới hạn: stdin rỗng, không tương tác, timeout, output bị cắt.
@@ -43,8 +43,9 @@ Process do `shell.run` tạo không bao giờ nhận token của HTTP API (Step 
    - Mọi trường hợp: `data = {exit_code, duration_s, timed_out, profile, cwd, stdout_ref, stderr_ref}`, `artifacts` = các ref output đầy đủ.
 8. Redaction: excerpt và artifact chứa văn bản do runner tạo đi qua Redactor (Step 017) trước khi trả về; Registry (Step 031) redact mọi `ToolResult`; event (Step 019) và context (Step 036) redact thêm ở đầu ra của chúng. Token HTTP API đã được đăng ký vào Redactor (Step 040), nên dù lệnh in được token, token cũng không vào context hay event.
 9. Ghi lệnh đầy đủ (đã redact) vào `data.command` để phục vụ audit ([execution-engine](../../architecture/execution-engine.md) §10).
-10. Đăng ký group trong `register_builtin(registry)`.
+10. Viết `manifest.json` của plugin (Step 095); Runtime đăng ký group qua loader, plugin không gọi Registry và chỉ import `shiro.contracts`.
 11. Viết unit test (runner giả) và integration test chạy PowerShell thật theo mục 8. Test Git Bash bị skip khi máy không có Git Bash hoặc profile không được bật.
+12. Theo ADR-038: ở giai đoạn A, hết timeout vẫn dừng cây process. Ghi trong docstring rằng Step 054 đổi hành vi này thành chuyển lệnh sang chạy nền.
 
 ## 4. Technical Requirements
 
@@ -83,8 +84,9 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 
 **Step phụ thuộc:**
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): shell profile, chạy process, timeout, kill cây bằng Job Object, encoding, phát hiện chờ nhập, giới hạn output, env allowlist.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `PermissionHints`, `dispatch`, artifact cho output lớn.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `PermissionHints`, `dispatch`, artifact cho output lớn.
 - [Step 092 – Guard tối thiểu cho giai đoạn A](STEP_092_guard_minimal.md): `shell.run` xin phép trước khi chạy qua guard tối thiểu.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): định dạng manifest, nạp plugin `tool-group`.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 030: Step 030 ở giai đoạn C; `shell.run` xin phép qua guard tối thiểu của Step 092; mẫu lệnh nguy hiểm và luật đầy đủ thêm ở Step 030.
 
@@ -98,7 +100,7 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/tools/builtin/shell/` | `ShellGroup`, `run.py`, `description.py`, schema |
+| Module | `python/plugins/tool_group/shell/` | `ShellGroup`, `run.py`, `description.py`, schema |
 | Test | `python/tests/unit/tools/shell/` | Ánh xạ kết quả, schema theo cấu hình, mô tả theo profile (runner giả) |
 | Test | `python/tests/integration/tools/test_shell_run.py` | PowerShell thật; Git Bash khi có |
 
@@ -131,3 +133,5 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 030; Thêm phụ thuộc Step 092 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 12 (ghi chú hết timeout ở giai đoạn A) |

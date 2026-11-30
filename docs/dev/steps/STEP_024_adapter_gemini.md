@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-`GeminiAdapter` hiện thực `ProviderAdapter` cho Gemini qua `generateContent` và `streamGenerateContent`: function declarations ↔ canonical, JSON Schema của tool được chuyển sang tập con Gemini hỗ trợ (lỗi rõ khi không chuyển được), usage chuẩn hoá, phản hồi bị chặn bởi safety trả `stop_reason = error` kèm lý do. Mọi schema tool lõi chuyển được, kiểm bằng test tự phát hiện schema.
+`GeminiAdapter` hiện thực `ProviderAdapter` cho Gemini qua `generateContent` và `streamGenerateContent`: function declarations ↔ canonical, JSON Schema của tool được chuyển sang tập con Gemini hỗ trợ (lỗi rõ khi không chuyển được), usage chuẩn hoá, phản hồi bị chặn bởi safety trả `stop_reason = error` kèm lý do. Mọi schema tool cơ bản chuyển được, kiểm bằng test tự phát hiện schema.
 
 ## 2. Description
 
@@ -27,7 +27,7 @@ Phân loại Important: thiếu adapter này agent vẫn chạy với hai adapte
 
 ## 3. Tasks
 
-1. `python/providers/gemini.py`: `GeminiAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "gemini"`, `base_url` là `https://`. URL `<base_url>/models/<model>:generateContent` và `<base_url>/models/<model>:streamGenerateContent?alt=sse`. Header `x-goog-api-key`.
+1. Plugin `python/plugins/provider/gemini/` (`manifest.json` theo Step 095; chỉ import `shiro.contracts`, ADR-037): `GeminiAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "gemini"`, `base_url` là `https://`. URL `<base_url>/models/<model>:generateContent` và `<base_url>/models/<model>:streamGenerateContent?alt=sse`. Header `x-goog-api-key`.
 2. Request:
    - Message `system` → `systemInstruction: {"parts": [{"text": ...}]}`.
    - `user` → `{"role": "user", "parts": [{"text"} | {"inlineData": {"mimeType", "data"}}]}`; `assistant` → `{"role": "model", "parts": [{"text"} | {"functionCall": {"name", "args"}}]}`.
@@ -45,7 +45,7 @@ Phân loại Important: thiếu adapter này agent vẫn chạy với hai adapte
 7. Stream: mỗi event SSE `data:` là một `GenerateContentResponse` từng phần; nối text theo thứ tự; `functionCall` thường đến trọn trong một chunk; usage ở chunk cuối.
 8. `normalize_error`: 429 / `RESOURCE_EXHAUSTED` → `rate_limit`, `retry_after` đọc từ `RetryInfo.retryDelay` (dạng `"12s"`) trong `error.details` nếu không có header; 503 / `UNAVAILABLE` → `overloaded`; 500 / `INTERNAL` → `server`; 401, 403 / `UNAUTHENTICATED`, `PERMISSION_DENIED` → `auth`; 400 / `INVALID_ARGUMENT` có message vượt giới hạn token → `context_overflow`, còn lại → `invalid_request`; 404 → `invalid_request`.
 9. Cassette trong `python/tests/fixtures/providers/gemini/`: `text`, `function_call_1`, `function_call_parallel_2`, `malformed_function_call`, `max_tokens`, `safety_blocked`, `rate_limit_429`, `auth_401`, cùng bản stream của `text` và `function_call_1`. Kịch bản khó tạo từ model thật viết tay, có `"synthetic": true`.
-10. Test chuyển schema tự phát hiện: tham số hoá theo mọi file `*.json` dưới `python/tools/builtin/**/` và `python/tests/fixtures/providers/gemini/schemas/`. Tool lõi ([Step 032](STEP_032_tools_operating_system.md)–[034](STEP_034_tools_shell_run.md)) được làm sau Step này, nên ở thời điểm làm Step này thư mục fixture có ít nhất 6 schema đại diện (đọc theo dải dòng, ghi file, sửa file theo định dạng tạm của Step 005, liệt kê thư mục, grep, chạy lệnh); khi Step 032–034 thêm schema thật, test tự bao phủ chúng mà không sửa code test.
+10. Test chuyển schema tự phát hiện: tham số hoá theo mọi file `*.json` dưới `python/plugins/tool_group/**/` và `python/tests/fixtures/providers/gemini/schemas/`. Tool cơ bản ([Step 032](STEP_032_tools_operating_system.md)–[034](STEP_034_tools_shell_run.md)) được làm sau Step này, nên ở thời điểm làm Step này thư mục fixture có ít nhất 6 schema đại diện (đọc theo dải dòng, ghi file, sửa file theo định dạng tạm của Step 005, liệt kê thư mục, grep, chạy lệnh); khi Step 032–034 thêm schema thật, test tự bao phủ chúng mà không sửa code test.
 11. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -81,6 +81,7 @@ def to_gemini_schema(schema: Mapping[str, Any], *, tool: str) -> dict[str, Any]:
 
 **Step phụ thuộc:**
 - [Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](STEP_021_provider_transport.md): `Transport`, `with_retry`, `SseParser`, `default_status_error`, cassette; qua Step 021 có kiểu canonical và `ToolNameCodec` của Step 020.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): định dạng manifest, nạp plugin `provider`.
 
 **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
@@ -92,7 +93,7 @@ def to_gemini_schema(schema: Mapping[str, Any], *, tool: str) -> dict[str, Any]:
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/providers/gemini.py` | Adapter, `to_gemini_schema`, stream, phân loại lỗi |
+| Module | `python/plugins/provider/gemini/` | Adapter, `to_gemini_schema`, stream, phân loại lỗi |
 | Fixture | `python/tests/fixtures/providers/gemini/`, `.../gemini/schemas/` | Cassette; schema đại diện |
 | Test | `python/tests/unit/providers/test_gemini.py`, `test_gemini_schema.py` | Replay, chuyển đổi, chuyển schema tự phát hiện |
 | Test | `python/tests/integration/providers/test_gemini_live.py` | Ghi cassette, đánh dấu `live` |
@@ -100,7 +101,7 @@ def to_gemini_schema(schema: Mapping[str, Any], *, tool: str) -> dict[str, Any]:
 ## 7. Acceptance Criteria
 
 - [ ] AC1. Bảng ít nhất 15 trường hợp `to_gemini_schema`: `const` → `enum`; kiểu hợp với `null` → `nullable`; `$ref` cục bộ được inline; `$ref` đệ quy → `SchemaConversionError` có `pointer`; `not` → lỗi; `additionalProperties` và `$schema` bị bỏ; schema lồng 3 cấp giữ nguyên `required` và `enum`.
-- [ ] AC2. Test tự phát hiện chạy trên mọi schema dưới `python/tools/builtin/**/` và `python/tests/fixtures/providers/gemini/schemas/` (≥6 schema tại thời điểm làm Step này): tất cả chuyển được, hoặc nằm trong danh sách lỗi mong đợi có ghi lý do.
+- [ ] AC2. Test tự phát hiện chạy trên mọi schema dưới `python/plugins/tool_group/**/` và `python/tests/fixtures/providers/gemini/schemas/` (≥6 schema tại thời điểm làm Step này): tất cả chuyển được, hoặc nằm trong danh sách lỗi mong đợi có ghi lý do.
 - [ ] AC3. Replay: `text` → `TextBlock`, `end_turn`; `function_call_1` → `ToolCallBlock` tên đã giải mã, `tool_use`; `function_call_parallel_2` → 2 block, id khác nhau; `malformed_function_call` → `error`, `stop_detail="malformed_function_call"`; `max_tokens` → `max_tokens`; `safety_blocked` → `error` với `stop_detail` có danh mục safety; `rate_limit_429` → `rate_limit` với `retry_after` đọc từ `retryDelay`; `auth_401` → `auth`.
 - [ ] AC4. Response có `promptTokenCount=1500`, `cachedContentTokenCount=1000`, `candidatesTokenCount=40` → `Usage(input=1500, output=40, cache_read=1000, cache_write=0)`.
 - [ ] AC5. Request: key chỉ nằm ở header `x-goog-api-key`; không URL nào trong cassette chứa `key=`; `functionResponse.name` của một tool result bằng tên của tool call cùng `call_id` trong lịch sử.
@@ -111,7 +112,7 @@ def to_gemini_schema(schema: Mapping[str, Any], *, tool: str) -> dict[str, Any]:
 
 - **Unit:** chuyển đổi message và part (bảng); tra tên function theo `call_id`; id tất định cho function call; `to_gemini_schema` (AC1, AC2); `finishReason`; usage; phân loại lỗi và `retryDelay`.
 - **Replay:** cassette ở Task 9 với fixture chặn mạng.
-- **Live (thủ công, `@pytest.mark.live`):** ghi cassette; kiểm schema thật của tool lõi được API chấp nhận khi Step 032–034 xong.
+- **Live (thủ công, `@pytest.mark.live`):** ghi cassette; kiểm schema thật của tool cơ bản được API chấp nhận khi Step 032–034 xong.
 - **Lệnh:** `python -m pytest python/tests/unit/providers/test_gemini.py python/tests/unit/providers/test_gemini_schema.py -q`; `ruff check .`; `ruff format --check .`.
 
 ## 9. Status
@@ -124,3 +125,4 @@ def to_gemini_schema(schema: Mapping[str, Any], *, tool: str) -> dict[str, Any]:
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P2 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |

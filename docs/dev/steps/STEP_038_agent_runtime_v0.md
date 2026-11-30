@@ -1,6 +1,6 @@
 # Step 038 – Agent Runtime v0: session, job và phê duyệt
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** ADR-015; ADR-022; ADR-023; ADR-025; ADR-028; ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §3–§5, §8–§10; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §1–§3; [security](../../architecture/security.md) §4.3–§4.4; ADR-034; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** ADR-015; ADR-022; ADR-023; ADR-025; ADR-028; ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §3–§5, §8–§10; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §1–§3; [security](../../architecture/security.md) §4.3–§4.4; ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -30,7 +30,7 @@ Phê duyệt theo [security](../../architecture/security.md) §4.4: duyệt mộ
 
 **Trong phạm vi:**
 - `Runtime`, `Session`, state machine job + reducer, `ApprovalManager`, `RuntimeHandle`.
-- Dựng session: cấu hình, provider đang chọn, Tool Registry + tool group lõi, Context Manager, Evaluation Engine, Agent Core.
+- Dựng session: cấu hình, plugin đi kèm qua loader v0 (Step 095), provider đang chọn, Tool Registry + tool group của plugin đang bật, Context Manager, Evaluation Engine, Agent Core.
 - Tạo job gốc từ request, phân giải gate, checkpoint trước khi chạy, điền `JobResult.changes`.
 
 **Ngoài phạm vi:**
@@ -40,8 +40,8 @@ Phê duyệt theo [security](../../architecture/security.md) §4.4: duyệt mộ
 ## 3. Tasks
 
 1. `python/runtime/jobs.py`: enum `JobState`, bảng chuyển ở mục 2 (gồm hai cạnh resume của lifecycle §2), `JobStateMachine.transition(job_id, to, reason)` phát `job_state_changed{from, to, reason}`; chuyển không hợp lệ → `InvalidTransitionError`, không ghi event. Đăng ký reducer cho `job_created` và `job_state_changed` vào registry của Step 019.
-2. `python/runtime/session.py`: `Session` giữ `EventStore`/`ArtifactStore` (Step 019), cấu hình đã gộp (Step 018), `PermissionPolicy` (Step 030), `ToolRegistry` đã đăng ký tool group lõi (Step 032–034 qua `register_builtin`), L0 dựng một lần bằng `tool_definitions(agent.tools.pinned, provider.pinned_extra, events=<EventStore của session>)` (Step 031: tên `pinned_extra` không tồn tại bị bỏ kèm cảnh báo, tool lõi thiếu là lỗi), `ContextManager`, `EvaluationEngine`, `AgentCore`, hàng đợi job FIFO và tối đa một job `running` (job `blocked` hoặc kết thúc thì nhả slot).
-3. `start_session(workspace, options) -> SessionInfo`: kiểm workspace, tạo session với state trong `~/.shiro/sessions/<id>/` (Step 019, ADR-025: không ghi state vào repo đích), nạp cấu hình chỉ từ phía agent (Step 018, không đọc `<repo>/.shiro/`), nạp `AGENTS.md` như dữ liệu (Step 036), chọn provider theo cấu hình (Model Registry, Step 026; người dùng chọn — ADR-023), phát `session_started{workspace, provider: {id, model}, mode, unattended, schema}`. Repo không phải git → cảnh báo trong payload (execution-engine §8).
+2. `python/runtime/session.py`: `Session` giữ `EventStore`/`ArtifactStore` (Step 019), cấu hình đã gộp (Step 018), `PermissionPolicy` (Step 030), `ToolRegistry` đã đăng ký mọi tool group của plugin đang bật (`load_bundled` của Step 095, kèm `controls` đã cấp; gồm `agent` và 4 group cơ bản của Step 032–034), L0 dựng một lần bằng `tool_definitions(agent.tools.pinned, provider.pinned_extra, events=<EventStore của session>)` (Step 031: tên `pinned_extra` không tồn tại bị bỏ kèm cảnh báo, tool pinned thiếu là lỗi), `ContextManager`, `EvaluationEngine`, `AgentCore`, hàng đợi job FIFO và tối đa một job `running` (job `blocked` hoặc kết thúc thì nhả slot).
+3. `start_session(workspace, options) -> SessionInfo`: kiểm workspace, tạo session với state trong `~/.shiro/sessions/<id>/` (Step 019, ADR-025: không ghi state vào repo đích), nạp cấu hình chỉ từ phía agent (Step 018, không đọc `<repo>/.shiro/`), nạp `AGENTS.md` như dữ liệu (Step 036), chọn provider theo cấu hình (adapter lấy từ plugin `provider` đã nạp; Model Registry, Step 026; người dùng chọn — ADR-023), phát `session_started{workspace, provider: {id, model}, mode, unattended, schema}`. Repo không phải git → cảnh báo trong payload (execution-engine §8).
 4. `submit(session_id, request, options) -> job_id`: phát `request_received{text, options}`; dựng `JobSpec` gốc: `agent` = AgentSpec mặc định (Step 041, inject được), `goal` = nội dung request, `acceptance`/`scope` từ `options` (mặc định `scope.write = ["**"]`), `gates = resolve_gates(options.gates, user_project_gates, instructions.test_commands)` (Step 035; `user_project_gates` lấy từ thiết lập theo dự án của người dùng trong `~/.shiro/`, không đọc từ repo đích — ADR-025), `budget` từ cấu hình (OQ-12) và `options`, `mode` (mặc định `ask` — ADR-028) và `unattended` theo luật ghi đè của Step 018. Phát `job_created{spec, gates, mode, unattended}` rồi chuyển `pending → ready`.
 5. Chạy job khi có slot: `ready → running`; tạo checkpoint (Step 029, có sẵn qua Step 037) trước khi Core chạy và ghi ref vào payload `job_state_changed`; chạy `AgentCore.run(job, spec, handle)` trong `asyncio.Task`. Khi có `JobResult`: điền `changes.files` từ diff so với checkpoint, chuyển sang `status` của kết quả kèm `reason`, đặt `JobResult` trong payload của `job_state_changed` cuối.
 6. `python/runtime/approvals.py`: `ApprovalManager`:
@@ -59,6 +59,7 @@ Phê duyệt theo [security](../../architecture/security.md) §4.4: duyệt mộ
 12. `close()`: ngừng nhận request, huỷ task Core với cờ `shutting_down` (không ghi `cancelled`, để job còn `running` cho resume), đợi runner dọn process, phát `session_ended{reason: "shutdown"}`, đóng store.
 13. Viết test theo mục 8; test AST: không module nào trong `python/runtime` gọi `.complete(` hoặc `.stream(` của adapter; không có biến cấp module có thể thay đổi giữ trạng thái session.
 14. Theo ADR-034, thêm hàng đợi tin cho session: `followup` xếp cho lượt sau; `steer` được nhận ở ranh giới bước kế tiếp của job đang chạy (trước lời gọi model tiếp theo), không huỷ job; `inject` thêm context cho lượt kế tiếp, không đánh thức session đang rỗi. Mỗi tin được ghi event trước khi model thấy.
+15. Theo ADR-038: (a) `ApprovalRequest` của tool có effect `write` kèm diff unified đã redact; diff vượt giới hạn thì phần dư lưu artifact. (b) Người dùng từ chối một yêu cầu thì các lời gọi chưa chạy trong cùng lượt không chạy; mỗi lời gọi đó trả `permission_denied` với `data.reason = "sibling_denied"`. (c) Tin `followup` / `steer` / `inject` có `message_id` do client đặt: gửi lại cùng id và cùng nội dung là idempotent, khác nội dung thì lỗi; tin chưa giao huỷ được bằng `cancel_message(job_id, message_id)`; mục điều khiển giữ thứ tự, `steer` gửi sau không được giao trước nó. (d) `cancel(job_id)` huỷ hợp tác trước, chờ `runtime.cancel_grace_s` (mặc định 5) rồi mới dừng cứng cây process qua Job Object.
 
 ## 4. Technical Requirements
 
@@ -107,6 +108,7 @@ class ApprovalManager:
 - [Step 027 – Budget manager và kế toán usage (P2-13)](STEP_027_budget_manager.md): ngân sách theo job, cập nhật từ `model_called`, `budget_remaining`, `budget_warning`.
 - [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): `AgentCore.run`, Protocol `RuntimeHandle`, `JobResult`.
 - [Step 092 – Guard tối thiểu cho giai đoạn A](STEP_092_guard_minimal.md): phê duyệt và chế độ không giám sát qua guard tối thiểu.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): `load_bundled` khi dựng session, `controls` đã cấp.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 030: Step 030 ở giai đoạn C; phê duyệt và chế độ không giám sát dùng guard tối thiểu của Step 092; chế độ `plan`/`auto` thêm ở Step 030.
 
@@ -140,6 +142,7 @@ class ApprovalManager:
 - [ ] AC9. `replay` event log của một session mẫu bằng reducer ra trạng thái job và luật phiên bằng trạng thái trong bộ nhớ trước đó; test AST của task 13 pass.
 - [ ] AC10. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC11. Job đang chạy nhận `steer` → lời gọi model kế tiếp có tin đó và job không bị huỷ; `followup` gửi khi job đang chạy chỉ chạy sau khi job xong; `inject` vào session rỗi không mở lượt mới, lượt kế tiếp thấy nội dung đó (ADR-034).
+- [ ] AC12. Ghi đè file cần phê duyệt → `approval_requested` có diff; từ chối lời gọi đầu trong một lượt có 3 lời gọi → hai lời gọi sau có `sibling_denied` và không chạy; gửi `steer` hai lần cùng `message_id` → chỉ giao một lần; huỷ tin chưa giao → tin không xuất hiện trong request; `cancel` khi `shell.run` chạy lệnh bỏ qua tín hiệu dừng → cây process bị dừng trong vòng `cancel_grace_s` + 1 giây (ADR-038).
 
 ## 8. Testing
 
@@ -159,3 +162,5 @@ class ApprovalManager:
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 14 và AC11 (hàng đợi tin followup/steer/inject) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 030; Thêm phụ thuộc Step 092 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 15 và AC12 (diff khi phê duyệt, `sibling_denied`, `message_id`, huỷ có thời hạn) |

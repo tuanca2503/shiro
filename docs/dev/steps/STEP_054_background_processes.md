@@ -1,6 +1,6 @@
 # Step 054 – Quản lý process nền
 
-> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (`shell`); [execution-engine](../../architecture/execution-engine.md) §4.4, §5, §8; ADR-026 (đóng OQ-04); ADR-034; ADR-036
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (`shell`); [execution-engine](../../architecture/execution-engine.md) §4.4, §5, §8; ADR-026 (đóng OQ-04); ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -37,7 +37,7 @@ Mỗi process nền là một handle `spawn` riêng (một Job Object): `stop` k
 4. `read_output(handle, since, max_chars)`: trả phần mới từ `since`, tối đa `max_chars` (mặc định 8.000); nếu `since` nhỏ hơn đầu buffer vòng thì trả `dropped` > 0 và hint đọc artifact (hoặc file log khi process còn chạy) theo dải dòng. Handle không thuộc job đang gọi → `invalid_arguments`.
 5. `stop(handle)`: gọi `terminate` của handle `spawn` (kill cả cây qua Job Object, Step 028), chờ tối đa 5 s cho process thoát; đóng log, `ArtifactStore.put` file log, xoá file tạm; trả `{exit_code, output_ref}`. Process tự thoát trước đó → ghi `exit_code`, `running: false`, phát event.
 6. Giới hạn: `background.max_per_job` (mặc định 3) và `background.max_per_session` (mặc định 6) trong config `[ĐỀ XUẤT]`; vượt → `ToolResult` `execution_failed` với hint dừng bớt handle.
-7. Thêm 3 tool vào manifest của group `shell` (`python/tools/builtin/shell/`, Step 047), có schema và ví dụ:
+7. Thêm 3 tool vào manifest của group `shell` (`python/plugins/tool_group/shell/`, Step 047), có schema và ví dụ:
    - `shell.start_background(command, cwd?)` effects `[exec]` → `{handle, pid}`; Gate kiểm mẫu destructive trên `command` như `shell.run`.
    - `shell.read_output(handle, since?, max_chars?)` effects `[read]`.
    - `shell.stop(handle)` effects `[exec]` `[ĐỀ XUẤT]`.
@@ -48,6 +48,7 @@ Mỗi process nền là một handle `spawn` riêng (một Job Object): `stop` k
 11. Viết `python/tests/fixtures/dev_server_fake.py` (chỉ stdlib): in `listening on <port>` rồi một dòng mỗi 100 ms; tuỳ chọn tạo process con, thoát sau N dòng với exit code cho trước, in chuỗi canary, in một khối 5 MiB, `dump_env` (ghi tên và giá trị env nhận được vào file do test chỉ định).
 12. Cập nhật execution-engine §4.4, §5 và tool-system §4.6 theo hành vi đã làm; viết test theo mục 8.
 13. Theo ADR-034, đặt giới hạn mặc định `[ĐỀ XUẤT]`: tối đa 10 process nền mỗi session (`execution.background.max_per_session`); giữ 256 KiB output gần nhất khi đang chạy và 16 KiB sau khi kết thúc, phần còn lại vào artifact; người xem đọc theo offset, không làm lệch vị trí đọc của model; process của session bị dừng khi session đóng.
+14. Theo ADR-038: `shell.run` hết `timeout_s` mà lệnh còn chạy thì chuyển lệnh thành process nền thay vì dừng: giữ Job Object, đăng ký handle như `start_background`, `ToolResult` trả output tới lúc đó, `handle` và câu báo đã chuyển nền. Khi process đó kết thúc, Runtime chèn một tin `followup` có mã thoát và phần cuối output vào job, đánh thức job nếu đang chờ. Mô tả của `shell.run` và `start_background` dặn model không gọi `read_output` liên tục để chờ. Process chuyển nền tính vào giới hạn số process nền của job; đã đủ giới hạn thì dừng lệnh như Step 034.
 
 ## 4. Technical Requirements
 
@@ -103,7 +104,7 @@ class BackgroundManager:
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): API `spawn(...)` cho process sống lâu (Job Object, đọc output tăng dần, `terminate`, tự kill khi đóng handle), giải mã output, shell profile.
 - [Step 034 – Tool shell.run (P2-10 phần)](STEP_034_tools_shell_run.md): group `shell`, cách bọc lệnh theo profile, kiểm destructive qua Gate.
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): state machine job, huỷ, đóng session để dừng process nền.
-- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest của group `shell` trong `python/tools/builtin/shell/` để khai báo 3 tool mới.
+- [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest của group `shell` trong `python/plugins/tool_group/shell/` để khai báo 3 tool mới.
 
 **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
@@ -116,7 +117,7 @@ class BackgroundManager:
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/execution/background.py` | `BackgroundManager`, buffer vòng, log thành artifact |
-| Manifest | `python/tools/builtin/shell/` | `start_background`, `read_output`, `stop` |
+| Manifest | `python/plugins/tool_group/shell/` | `start_background`, `read_output`, `stop` |
 | Module | `python/runtime/` (session, jobs, resume) | Dừng process nền theo vòng đời job/session; đánh dấu `stopped` khi resume |
 | Fixture | `python/tests/fixtures/dev_server_fake.py` | Dev server giả |
 | Test | `python/tests/integration/execution/test_background.py`, `python/tests/unit/execution/test_background_buffer.py` | Integration với process thật, unit buffer/offset |
@@ -135,13 +136,14 @@ class BackgroundManager:
 - [ ] AC9. Job B gọi `read_output`/`stop` với handle của job A → `invalid_arguments`. `start_background` với lệnh khớp mẫu destructive → Gate trả `ask` (chế độ `ask`) và `deny` (chế độ `plan`).
 - [ ] AC10. `python -m pytest python/tests/integration/execution/test_background.py python/tests/unit/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC11. Process nền thứ 11 trong một session bị từ chối với lỗi rõ; output vượt 256 KiB vẫn đọc đủ qua artifact; hai người đọc ở hai offset không ảnh hưởng nhau; đóng session thì không còn process nền nào (ADR-034).
+- [ ] AC12. `shell.run` một lệnh ngủ 5 giây với `timeout_s=1` → kết quả có `handle`, process còn sống; lệnh xong thì job nhận tin có mã thoát và phần cuối output; khi đã đủ số process nền → lệnh bị dừng như Step 034 (ADR-038).
 
 ## 8. Testing
 
 - **Unit:** buffer vòng và offset (`since` trước đầu buffer, đúng biên, vượt cuối); gom dòng và redaction qua biên chunk; giới hạn số process; quyền sở hữu handle; `stop` idempotent.
 - **Integration (process thật):** AC1–AC8 với dev server giả; process tự thoát với exit code khác 0; dev server không tự thoát sau `stop` vẫn bị kill cả cây trong 5 s.
 - **Lệnh:** `python -m pytest python/tests/integration/execution/test_background.py python/tests/unit/execution -q`; `ruff check .`; `ruff format --check .`.
-- **Kiểm tra thủ công:** chạy một dev server thật (ví dụ `dotnet watch` trên repo mẫu) qua HTTP API, đọc log, kết thúc job, xác nhận bằng Task Manager không còn process.
+- **Kiểm tra thủ công:** gửi việc để agent chạy một dev server thật (ví dụ `dotnet watch` trên repo mẫu), đọc log, kết thúc job, xác nhận bằng Task Manager không còn process.
 
 ## 9. Status
 
@@ -154,3 +156,4 @@ class BackgroundManager:
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 13 và AC11 (giới hạn mặc định cho process nền) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 14 và AC12 (hết timeout thì chuyển nền) |

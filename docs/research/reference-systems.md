@@ -44,8 +44,8 @@
 
 ### OpenCode (MIT)
 
-- **Học:** kiến trúc client/server; agent `plan` chỉ đọc và hỏi trước khi chạy bash; không gắn với provider nào.
-- **Dùng cho:** chế độ `plan` trong `security.md`.
+- **Học:** kiến trúc client/server; không gắn với provider nào. Bản v2 (nhánh `dev`, 2026-11): `plan` là một agent cấm sửa file ngoài thư mục plan của nó, không phải chế độ do một cổng quyền thực thi; agent mặc định cho phép mọi thứ.
+- **Dùng cho:** chế độ `plan` trong `security.md`. So sánh chi tiết và đề xuất tiếp thu: [opencode-comparison.md](opencode-comparison.md).
 
 ### Aider (Apache-2.0, gần như dừng)
 

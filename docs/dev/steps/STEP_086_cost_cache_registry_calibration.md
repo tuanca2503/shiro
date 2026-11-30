@@ -9,7 +9,7 @@ Tăng tỷ lệ cache hit và giảm chi phí mỗi task thành công trên eval
 
 ## 2. Description
 
-[roadmap](../../planning/roadmap.md) Phase 7: tối ưu cache và chi phí; hiệu chỉnh Model Registry. ADR-005 (Accepted, đóng OQ-02): meta-tool cố định + nhóm tool lõi nạp sẵn (đọc/ghi/sửa file, chạy lệnh, tìm kiếm); adapter có thể ánh xạ sang cơ chế native của provider ([model-provider](../../architecture/model-provider.md) §4.1: adapter `anthropic` có thể ánh xạ sang tool search/defer loading). Theo dõi của ADR-005: nếu model local hay lỗi ở bước khám phá, nạp thêm tool trực tiếp theo từng provider (`pinned_extra`, [contracts](../../design/contracts.md) §7). ADR-008: chọn model dựa trên dữ liệu registry, cập nhật chỉ số sau mỗi đợt eval (model-provider §10). ADR-023: registry dựng từ danh sách provider do người dùng cấu hình.
+[roadmap](../../planning/roadmap.md) Phase 7: tối ưu cache và chi phí; hiệu chỉnh Model Registry. ADR-005 (Accepted, đóng OQ-02): meta-tool cố định + nhóm tool cơ bản nạp sẵn (đọc/ghi/sửa file, chạy lệnh, tìm kiếm); adapter có thể ánh xạ sang cơ chế native của provider ([model-provider](../../architecture/model-provider.md) §4.1: adapter `anthropic` có thể ánh xạ sang tool search/defer loading). Theo dõi của ADR-005: nếu model local hay lỗi ở bước khám phá, nạp thêm tool trực tiếp theo từng provider (`pinned_extra`, [contracts](../../design/contracts.md) §7). ADR-008: chọn model dựa trên dữ liệu registry, cập nhật chỉ số sau mỗi đợt eval (model-provider §10). ADR-023: registry dựng từ danh sách provider do người dùng cấu hình.
 
 Cache hit rate = `cache_read / input`, với `input` đã gồm phần đọc từ cache ([benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §5; model-provider §4.2). OQ-12 đã có giá trị tạm từ Step 012 và được hiệu chỉnh ở đây.
 
@@ -51,7 +51,7 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 **Step phụ thuộc:**
 - [Step 023 – Adapter anthropic (P2-05)](STEP_023_adapter_anthropic.md): cache breakpoint trên prefix L0–L3, usage gộp cache; nơi hiện thực ánh xạ tool search native.
 - [Step 026 – Model Registry v0 (P2-06)](STEP_026_model_registry.md): registry dựng từ danh sách provider (ADR-023), trường hồ sơ và `eval`, ghép dữ liệu.
-- [Step 048 – Giao thức khám phá tool: meta-tool và tool_search (P3-02)](STEP_048_tool_discovery.md): meta-tool, nhóm tool lõi nạp sẵn, tool nạp thêm theo provider (`pinned_extra`).
+- [Step 048 – Giao thức khám phá tool: meta-tool và tool_search (P3-02)](STEP_048_tool_discovery.md): meta-tool, nhóm tool cơ bản nạp sẵn, tool nạp thêm theo provider (`pinned_extra`).
 - [Step 084 – Eval nội bộ v1](STEP_084_eval_v1.md): tập task để đo trước/sau.
 
 **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
@@ -68,7 +68,7 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 | Kết quả máy | `python/bench/results/` | Output của eval runner cho baseline và từng thí nghiệm |
 | Dữ liệu | `python/runtime/defaults/model_eval.json` | Trường `eval` theo `model` `[ĐỀ XUẤT]` |
 | Script | `python/bench/` | Sinh dữ liệu `eval` từ báo cáo |
-| Module | `python/providers/anthropic.py`, cấu hình mặc định | Ánh xạ tool search native sau cờ; giá trị OQ-12 mới |
+| Module | `python/plugins/provider/anthropic/`, cấu hình mặc định | Ánh xạ tool search native sau cờ; giá trị OQ-12 mới |
 | ADR | `docs/design/decisions.md` | Hiệu chỉnh OQ-12; bổ sung ADR-005 nếu giữ tool search native |
 
 ## 7. Acceptance Criteria

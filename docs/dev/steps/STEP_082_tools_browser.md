@@ -43,7 +43,7 @@ Hai rủi ro riêng:
 **Interface** (lớp kiểm phía Shiro; tool thật do MCP server cung cấp):
 
 ```python
-# python/tools/builtin/browser/policy.py
+# python/plugins/tool_group/browser/policy.py
 def check_navigation(url: str, allowed: Sequence[Origin], blocked: Sequence[Origin]) -> UrlVerdict: ...
 def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá khi dừng
 ```
@@ -80,7 +80,7 @@ def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `python/tools/builtin/browser/` | Manifest MCP, `policy.py` (kiểm điều hướng, profile tạm) |
+| Plugin | `python/plugins/tool_group/browser/` | Manifest MCP, `policy.py` (kiểm điều hướng, profile tạm) |
 | Fixture | `python/tests/fixtures/web_app/` | Trang tĩnh có phần tử để kiểm |
 | Test | `python/tests/integration/tools/test_browser.py` | Kịch bản chuẩn, vòng đời, chặn origin |
 | Test | `python/tests/unit/tools/browser/test_policy.py` | Bảng điều hướng được phép/bị chặn |

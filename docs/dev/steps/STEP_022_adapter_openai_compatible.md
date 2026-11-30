@@ -1,6 +1,6 @@
 # Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-04; ADR-007; ADR-023; [model-provider](../../architecture/model-provider.md) §4.1; [ISSUES I-20](../ISSUES.md#i-20); ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-04; ADR-007; ADR-023; [model-provider](../../architecture/model-provider.md) §4.1; [ISSUES I-20](../ISSUES.md#i-20); ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -37,7 +37,7 @@ Adapter được dựng từ một `ProviderProfile` (Step 016, 020) và giá tr
 
 ## 3. Tasks
 
-1. `python/providers/openai_compatible.py`: lớp `OpenAICompatibleAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "openai_compatible"`; `base_url` là `https://`, hoặc `http://` tới `localhost`/`127.0.0.1`/`::1`, hoặc `http://` khác khi `allow_insecure_http: true` (ghi log cảnh báo một lần); `base_url` không chứa thông tin đăng nhập (`user:pass@`). Sai → `ValueError` nêu trường.
+1. Plugin `python/plugins/provider/openai_compatible/` (`manifest.json` theo Step 095; chỉ import `shiro.contracts`, ADR-037): lớp `OpenAICompatibleAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "openai_compatible"`; `base_url` là `https://`, hoặc `http://` tới `localhost`/`127.0.0.1`/`::1`, hoặc `http://` khác khi `allow_insecure_http: true` (ghi log cảnh báo một lần); `base_url` không chứa thông tin đăng nhập (`user:pass@`). Sai → `ValueError` nêu trường.
 2. URL: `<base_url bỏ "/" cuối>/chat/completions` hoặc `/responses`. Header: key trong `auth_header` (mặc định `Authorization: Bearer <key>`); provider local không bật xác thực (vLLM chạy không có `--api-key`) bỏ qua header này, nên người dùng trỏ `api_key` tới một biến env chứa giá trị giữ chỗ. Thêm `adapter_options.headers` nguyên văn.
 3. Request Chat Completions:
    - `system` → một message `{"role": <system_role>, "content": <các TextBlock nối bằng "\n\n">}`; `user` chỉ có text → `content` là chuỗi, có ảnh → danh sách part `text` và `image_url` (data URL base64).
@@ -58,6 +58,7 @@ Adapter được dựng từ một `ProviderProfile` (Step 016, 020) và giá tr
 9. `estimate_tokens` → `heuristic_estimate_tokens` (Step 020). `complete` bọc lời gọi bằng `with_retry` (Step 021).
 10. Cassette trong `python/tests/fixtures/providers/openai_compatible/chat/` và `.../responses/`: `text`, `tool_call_1`, `tool_call_parallel_2`, `malformed_args`, `max_tokens`, `rate_limit_429`, `auth_401`, cùng bản stream của 5 kịch bản đầu. Ghi bằng test `live` với OpenAI và, nếu chủ dự án có cấu hình, với một provider vLLM local. Kịch bản khó tạo từ model thật (`malformed_args`, `rate_limit_429`) được viết tay và có `"synthetic": true` trong cassette.
 11. Viết test theo mục 8.
+12. Theo ADR-038: thêm test mô phỏng. Một server OpenAI giả chạy trên `127.0.0.1` (cổng ngẫu nhiên), trả theo kịch bản: text, tool call, stream SSE, lỗi 429 kèm `retry-after`, lỗi 500, đứt kết nối giữa stream. Adapter thật và transport thật (Step 021) gọi tới server đó. Test này bổ sung cho cassette, không thay cassette.
 
 ## 4. Technical Requirements
 
@@ -93,6 +94,7 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-023 (danh sách provider, model local là một provider, người dùng chọn provider).
 - [Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](STEP_021_provider_transport.md): `Transport`, `with_retry`, `SseParser`, `default_status_error`, cassette.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): định dạng manifest, nạp plugin `provider`.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 008: Step 008 (đo khả năng gọi tool) ở giai đoạn D; adapter theo API OpenAI-compatible chuẩn, số đo của Step 008 bổ sung sau.
 
@@ -106,7 +108,7 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/providers/openai_compatible.py` | Adapter, chuyển đổi Chat Completions và Responses, stream, phân loại lỗi |
+| Module | `python/plugins/provider/openai_compatible/` | Adapter, chuyển đổi Chat Completions và Responses, stream, phân loại lỗi |
 | Fixture | `python/tests/fixtures/providers/openai_compatible/chat/`, `.../responses/` | Cassette (thật và `synthetic`) |
 | Test | `python/tests/unit/providers/test_openai_compatible.py` | Replay, chuyển đổi, usage, strict, lỗi |
 | Test | `python/tests/integration/providers/test_openai_compatible_live.py` | Ghi cassette, đánh dấu `live`, bỏ qua mặc định |
@@ -122,6 +124,7 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 - [ ] AC7. Test quét mã nguồn `openai_compatible.py` không thấy tên model (regex `gpt-|o[1-9]-|llama|qwen|mistral`, không phân biệt hoa thường); đổi `capabilities.parallel_tool_calls` trong hồ sơ làm body đổi theo mà không sửa code.
 - [ ] AC8. Không file nào dưới `python/tests/fixtures/providers/openai_compatible/` chứa header `authorization` hay chuỗi khớp mẫu key của Redactor.
 - [ ] AC9. `python -m pytest python/tests/unit/providers/test_openai_compatible.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. Test mô phỏng chạy adapter thật qua server giả: stream có tool call được ghép đúng; 429 có `retry-after` được retry; đứt kết nối giữa stream → `ProviderError` loại `network` với `delivery == "ambiguous"` (ADR-038).
 
 ## 8. Testing
 
@@ -140,3 +143,5 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 008 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 12 và AC10 (test mô phỏng với server OpenAI giả) |

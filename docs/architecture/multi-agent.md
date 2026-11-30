@@ -117,7 +117,7 @@ Các agent chỉ giao tiếp qua job và artifact. MVP không có kênh nhắn t
 
 ## 5. Interfaces
 
-- Tool kernel `delegate(job_spec) -> job_id` và `await_jobs(ids) -> [JobResult]`.
+- Tool điều khiển `delegate(job_spec) -> job_id` và `await_jobs(ids) -> [JobResult]`, thuộc plugin đi kèm `tool-group:jobs`; logic tạo và theo dõi job con là dịch vụ của lõi (ADR-037).
 - `TeamRegistry.list()`, `TeamRegistry.get(name)`.
 - `RuntimeHandle.spawn_child(job_spec, agent_spec)`: kiểm tra quyền con không vượt cha và cấp ngân sách cho job con.
 

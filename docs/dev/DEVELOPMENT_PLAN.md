@@ -1,6 +1,6 @@
 # Kế hoạch phát triển Shiro Harness
 
-> Cập nhật 2026-11-30 · 94 Step · Nguồn: toàn bộ `docs/` (bản 0.1, commit f9d5576 và ce3a41c) và khung code (commit ba6fac9).
+> Cập nhật 2026-11-30 · 95 Step · Nguồn: toàn bộ `docs/` (bản 0.1, commit f9d5576 và ce3a41c) và khung code (commit ba6fac9).
 > Trạng thái thật của từng Step nằm trong file Step và [PROGRESS.md](PROGRESS.md). Quy ước: [README.md](README.md).
 
 ## 1. Cách đọc
@@ -63,26 +63,27 @@
 | [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | A | P2 | Core | [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | NOT_STARTED |
 | [020](steps/STEP_020_canonical_format_scripted_provider.md) | Định dạng canonical, ProviderAdapter và provider giả | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md) | — | NOT_STARTED |
 | [021](steps/STEP_021_provider_transport.md) | Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay | A | P2 | Core | [003](steps/STEP_003_http_api_design.md), [017](steps/STEP_017_secrets_redaction_logging.md), [020](steps/STEP_020_canonical_format_scripted_provider.md) | — | NOT_STARTED |
-| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | P2 | Core | [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md) | — | NOT_STARTED |
 | [026](steps/STEP_026_model_registry.md) | Model Registry v0 (P2-06) | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md) | — | NOT_STARTED |
 | [027](steps/STEP_027_budget_manager.md) | Budget manager và kế toán usage (P2-13) | A | P2 | Core | [019](steps/STEP_019_session_store.md), [026](steps/STEP_026_model_registry.md) | — | NOT_STARTED |
 | [028](steps/STEP_028_process_runner_windows.md) | Process runner trên Windows (P2-09 phần 1) | A | P2 | Core | [002](steps/STEP_002_owner_decisions.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [019](steps/STEP_019_session_store.md) | — | NOT_STARTED |
 | [029](steps/STEP_029_workspace_path_checkpoint.md) | Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2) | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md) | — | NOT_STARTED |
 | [092](steps/STEP_092_guard_minimal.md) | Guard tối thiểu cho giai đoạn A | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [029](steps/STEP_029_workspace_path_checkpoint.md) | — | NOT_STARTED |
-| [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool kernel cơ bản | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md) | — | NOT_STARTED |
-| [032](steps/STEP_032_tools_operating_system.md) | Tool group operating_system (P2-10 phần) | A | P2 | Core | [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md) | — | NOT_STARTED |
-| [033](steps/STEP_033_tools_search_git_read.md) | Tool group search và git chỉ đọc (P2-10 phần) | A | P2 | Core | [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md) | — | NOT_STARTED |
-| [034](steps/STEP_034_tools_shell_run.md) | Tool shell.run (P2-10 phần) | A | P2 | Core | [028](steps/STEP_028_process_runner_windows.md), [031](steps/STEP_031_tool_registry.md), [092](steps/STEP_092_guard_minimal.md) | — | NOT_STARTED |
+| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md) | — | NOT_STARTED |
+| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | P2 | Core | [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool điều khiển cơ bản | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [032](steps/STEP_032_tools_operating_system.md) | Tool group operating_system (P2-10 phần) | A | P2 | Core | [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [033](steps/STEP_033_tools_search_git_read.md) | Tool group search và git chỉ đọc (P2-10 phần) | A | P2 | Core | [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [034](steps/STEP_034_tools_shell_run.md) | Tool shell.run (P2-10 phần) | A | P2 | Core | [028](steps/STEP_028_process_runner_windows.md), [031](steps/STEP_031_tool_registry.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
 | [036](steps/STEP_036_context_manager_v0.md) | Context Manager v0 (P2-08) | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [026](steps/STEP_026_model_registry.md), [031](steps/STEP_031_tool_registry.md) | — | NOT_STARTED |
 | [037](steps/STEP_037_agent_core_v0.md) | Agent Core v0 (P2-07) | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [027](steps/STEP_027_budget_manager.md), [031](steps/STEP_031_tool_registry.md), [036](steps/STEP_036_context_manager_v0.md) | — | NOT_STARTED |
-| [038](steps/STEP_038_agent_runtime_v0.md) | Agent Runtime v0: session, job và phê duyệt | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [027](steps/STEP_027_budget_manager.md), [037](steps/STEP_037_agent_core_v0.md), [092](steps/STEP_092_guard_minimal.md) | — | NOT_STARTED |
+| [038](steps/STEP_038_agent_runtime_v0.md) | Agent Runtime v0: session, job và phê duyệt | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [027](steps/STEP_027_budget_manager.md), [037](steps/STEP_037_agent_core_v0.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
 | [040](steps/STEP_040_http_api_v0.md) | HTTP API v0 (P2-14) | A | P2 | Core | [003](steps/STEP_003_http_api_design.md), [038](steps/STEP_038_agent_runtime_v0.md) | — | NOT_STARTED |
 | [041](steps/STEP_041_default_agent_prompt.md) | AgentSpec mặc định và prompt vai trò v0 | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md) | — | NOT_STARTED |
 | [042](steps/STEP_042_mvp_e2e_integration.md) | Kết thúc giai đoạn A: demo end-to-end và smoke eval | A | P2 | Core | [022](steps/STEP_022_adapter_openai_compatible.md), [040](steps/STEP_040_http_api_v0.md), [041](steps/STEP_041_default_agent_prompt.md) | — | NOT_STARTED |
-| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | B | P2 | Core | [021](steps/STEP_021_provider_transport.md) | Step 042 | NOT_STARTED |
-| [024](steps/STEP_024_adapter_gemini.md) | Adapter gemini (P2-05) | B | P2 | Important | [021](steps/STEP_021_provider_transport.md) | Step 042 | NOT_STARTED |
+| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | B | P2 | Core | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | NOT_STARTED |
+| [024](steps/STEP_024_adapter_gemini.md) | Adapter gemini (P2-05) | B | P2 | Important | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | NOT_STARTED |
 | [046](steps/STEP_046_research_extension_trust.md) | Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15 | B | P3 | Core | — | — | NOT_STARTED |
-| [047](steps/STEP_047_plugin_loader.md) | Plugin loader và validate manifest (P3-01) | B | P3 | Core | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md) | Step 042 | NOT_STARTED |
+| [047](steps/STEP_047_plugin_loader.md) | Plugin loader và validate manifest (P3-01) | B | P3 | Core | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | NOT_STARTED |
 | [048](steps/STEP_048_tool_discovery.md) | Giao thức khám phá tool: meta-tool và tool_search (P3-02) | B | P3 | Core | [002](steps/STEP_002_owner_decisions.md), [036](steps/STEP_036_context_manager_v0.md), [047](steps/STEP_047_plugin_loader.md) | Step 042 | NOT_STARTED |
 | [050](steps/STEP_050_plugin_conformance.md) | Bộ conformance cho plugin (P3-04) | B | P3 | Core | [047](steps/STEP_047_plugin_loader.md) | Step 042 | NOT_STARTED |
 | [051](steps/STEP_051_hook_bus.md) | Hook Bus (P3-07) | B | P3 | Important | [038](steps/STEP_038_agent_runtime_v0.md), [047](steps/STEP_047_plugin_loader.md) | Step 042 | NOT_STARTED |
@@ -148,7 +149,7 @@
 
 ## 5. Tóm tắt theo giai đoạn
 
-### A — Lõi tối thiểu (28 Step, kết thúc ở Step 042)
+### A — Lõi tối thiểu (29 Step, kết thúc ở Step 042)
 
 - **[Step 001 – Rà soát nhất quán bộ tài liệu planning (P1-01)](steps/STEP_001_docs_reconciliation.md)** · Core · khối P1 · phụ thuộc: —  
   Rà soát chéo toàn bộ tài liệu planning, sửa mâu thuẫn giữa các tài liệu và ghi phần chưa rõ thành OQ hoặc mục ISSUES.  
@@ -186,9 +187,6 @@
 - **[Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](steps/STEP_021_provider_transport.md)** · Core · khối P2 · phụ thuộc: [003](steps/STEP_003_http_api_design.md), [017](steps/STEP_017_secrets_redaction_logging.md), [020](steps/STEP_020_canonical_format_scripted_provider.md)  
   Lớp HTTP dùng chung cho mọi adapter: client async, timeout, retry có backoff và jitter, tôn trọng retry-after, chuẩn hoá lỗi, parser SSE, fixture record/replay không chứa key.  
   *Đầu ra:* python/providers/transport.py; python/tests/fixtures/providers/; python/tests/unit/providers/test_transport.py; python/requirements.txt (HTTP client)
-- **[Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](steps/STEP_022_adapter_openai_compatible.md)** · Core · khối P2 · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md)  
-  Adapter cho OpenAI và endpoint tương thích (vLLM): Chat Completions hoặc Responses theo cấu hình, tool calling native, usage, stream.  
-  *Đầu ra:* python/providers/openai_compatible.py; cassette fixtures; python/tests/unit/providers/test_openai_compatible.py
 - **[Step 026 – Model Registry v0 (P2-06)](steps/STEP_026_model_registry.md)** · Core · khối P2 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md)  
   Registry dựng từ danh sách provider do người dùng cấu hình (ADR-023): phân giải selector theo id/tier/role, provider dự phòng cùng tier, factory adapter, giá, cho biết provider đang dùng.  
   *Đầu ra:* python/providers/registry.py; dữ liệu hồ sơ v0 (từ Step 008) trong defaults config; python/tests/unit/providers/test_registry.py
@@ -204,25 +202,31 @@
 - **[Step 092 – Guard tối thiểu cho giai đoạn A](steps/STEP_092_guard_minimal.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [029](steps/STEP_029_workspace_path_checkpoint.md)  
   Hiện thực interface quyết định quyền mà Tool Registry gọi, ở mức tối thiểu: chỉ trong workspace, hỏi trước khi chạy lệnh hay ghi file, chặn file bí mật, chặn mạng.  
   *Đầu ra:* python/security/guard.py; python/tests/unit/security/test_guard.py
-- **[Step 031 – Tool Registry v0 và tool kernel cơ bản](steps/STEP_031_tool_registry.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md)  
-  ToolSpec, đăng ký tool in-process, validate JSON Schema, dispatch qua Permission Gate (điểm gọi duy nhất), ToolResult chuẩn, tool kernel finish và ask_user.  
-  *Đầu ra:* python/tools/spec.py; python/tools/registry.py; python/tools/kernel.py; python/tools/context.py (ToolContext); python/tests/unit/tools/
-- **[Step 032 – Tool group operating_system (P2-10 phần)](steps/STEP_032_tools_operating_system.md)** · Core · khối P2 · phụ thuộc: [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md)  
+- **[Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](steps/STEP_095_plugin_loader_v0.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md)  
+  Tìm, validate và nạp plugin đi kèm ở python/plugins/<kind>/<name>/ từ manifest.json; bật, tắt bằng cấu hình, kiểm depends_on, cấp controls; test phân lớp giữa lõi và plugin.  
+  *Đầu ra:* python/runtime/plugins.py; python/runtime/schemas/plugin_manifest.json; python/plugins/; python/tests/unit/runtime/test_plugins_v0.py
+- **[Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](steps/STEP_022_adapter_openai_compatible.md)** · Core · khối P2 · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
+  Adapter cho OpenAI và endpoint tương thích (vLLM): Chat Completions hoặc Responses theo cấu hình, tool calling native, usage, stream.  
+  *Đầu ra:* python/plugins/provider/openai_compatible/; cassette fixtures; python/tests/unit/providers/test_openai_compatible.py
+- **[Step 031 – Tool Registry v0 và tool điều khiển cơ bản](steps/STEP_031_tool_registry.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md)  
+  ToolSpec, đăng ký tool in-process, validate JSON Schema, dispatch qua Permission Gate (điểm gọi duy nhất), ToolResult chuẩn, tool điều khiển finish và ask_user.  
+  *Đầu ra:* python/tools/spec.py; python/tools/registry.py; python/contracts/tools.py; python/plugins/tool_group/agent/; python/tools/context.py (ToolContext); python/tests/unit/tools/
+- **[Step 032 – Tool group operating_system (P2-10 phần)](steps/STEP_032_tools_operating_system.md)** · Core · khối P2 · phụ thuộc: [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   read theo dải dòng, write, edit (định dạng tạm từ T3), list_dir, glob, move, delete — mọi truy cập qua workspace API.  
-  *Đầu ra:* python/tools/builtin/operating_system/ (schema JSON + implementation); python/tests/unit/tools/operating_system/
-- **[Step 033 – Tool group search và git chỉ đọc (P2-10 phần)](steps/STEP_033_tools_search_git_read.md)** · Core · khối P2 · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md)  
+  *Đầu ra:* python/plugins/tool_group/operating_system/ (schema JSON + implementation); python/tests/unit/tools/operating_system/
+- **[Step 033 – Tool group search và git chỉ đọc (P2-10 phần)](steps/STEP_033_tools_search_git_read.md)** · Core · khối P2 · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   search.grep, search.find_files và git.status/diff/log/show/blame (chỉ đọc), chạy qua runner, giới hạn output.  
-  *Đầu ra:* python/tools/builtin/search/; python/tools/builtin/git/; python/tests/unit/tools/search/, python/tests/unit/tools/git/
-- **[Step 034 – Tool shell.run (P2-10 phần)](steps/STEP_034_tools_shell_run.md)** · Core · khối P2 · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [031](steps/STEP_031_tool_registry.md), [092](steps/STEP_092_guard_minimal.md)  
+  *Đầu ra:* python/plugins/tool_group/search/; python/plugins/tool_group/git/; python/tests/unit/tools/search/, python/tests/unit/tools/git/
+- **[Step 034 – Tool shell.run (P2-10 phần)](steps/STEP_034_tools_shell_run.md)** · Core · khối P2 · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [031](steps/STEP_031_tool_registry.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   shell.run chạy lệnh qua shell profile đã chốt, trong workspace, có timeout, giới hạn output, mẫu destructive kiểm qua Gate.  
-  *Đầu ra:* python/tools/builtin/shell/; python/tests/unit/tools/shell/; python/tests/integration/tools/test_shell_run.py
+  *Đầu ra:* python/plugins/tool_group/shell/; python/tests/unit/tools/shell/; python/tests/integration/tools/test_shell_run.py
 - **[Step 036 – Context Manager v0 (P2-08)](steps/STEP_036_context_manager_v0.md)** · Core · khối P2 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [026](steps/STEP_026_model_registry.md), [031](steps/STEP_031_tool_registry.md)  
   Lắp request theo tầng L0–L5, neo job brief, xử lý output lớn, nạp AGENTS.md từ vị trí tin cậy, đóng khung dữ liệu không tin cậy, cắt cơ học khi gần tràn.  
   *Đầu ra:* python/context/manager.py, tiers.py, framing.py, instructions.py, tokens.py; python/tests/unit/context/
 - **[Step 037 – Agent Core v0 (P2-07)](steps/STEP_037_agent_core_v0.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [027](steps/STEP_027_budget_manager.md), [031](steps/STEP_031_tool_registry.md), [036](steps/STEP_036_context_manager_v0.md)  
   Vòng lặp theo lượt: lắp context → gọi model → xử lý tool call (song song chỉ khi đều chỉ đọc) → finish → gate; điều kiện dừng đầy đủ; event cho từng bước.  
   *Đầu ra:* python/core/loop.py, tool_calls.py, stop.py; python/tests/unit/core/ (scripted-agent tests)
-- **[Step 038 – Agent Runtime v0: session, job và phê duyệt](steps/STEP_038_agent_runtime_v0.md)** · Core · khối P2 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [027](steps/STEP_027_budget_manager.md), [037](steps/STEP_037_agent_core_v0.md), [092](steps/STEP_092_guard_minimal.md)  
+- **[Step 038 – Agent Runtime v0: session, job và phê duyệt](steps/STEP_038_agent_runtime_v0.md)** · Core · khối P2 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [027](steps/STEP_027_budget_manager.md), [037](steps/STEP_037_agent_core_v0.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   Runtime API độc lập transport: session, job gốc, state machine job, phê duyệt (một lần / mẫu phiên / từ chối / hết hạn), huỷ, chế độ không giám sát, status, stream event.  
   *Đầu ra:* python/runtime/runtime.py, session.py, jobs.py, approvals.py, handle.py; python/tests/unit/runtime/, python/tests/integration/runtime/
 - **[Step 040 – HTTP API v0 (P2-14)](steps/STEP_040_http_api_v0.md)** · Core · khối P2 · phụ thuộc: [003](steps/STEP_003_http_api_design.md), [038](steps/STEP_038_agent_runtime_v0.md)  
@@ -232,25 +236,25 @@
   AgentSpec mặc định cho job cấp 0 và prompt vai trò L1 mã hoá các quy tắc bắt buộc: không giả định file chưa đọc, dữ liệu không phải chỉ thị, bằng chứng trước khi hoàn thành, chỉ sửa file liên quan.  
   *Đầu ra:* python/runtime/defaults/agents/default.json; python/runtime/defaults/prompts/default.md; python/tests/unit/runtime/test_default_agent.py
 - **[Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](steps/STEP_042_mvp_e2e_integration.md)** · Core · khối P2 · phụ thuộc: [022](steps/STEP_022_adapter_openai_compatible.md), [040](steps/STEP_040_http_api_v0.md), [041](steps/STEP_041_default_agent_prompt.md)  
-  Ghép toàn bộ MVP cấp 0 qua HTTP API; 9 kịch bản end-to-end với ScriptedProvider chạy trong CI và smoke với model thật.  
+  Ghép toàn bộ MVP cấp 0: agent sửa code bằng tool, client gửi việc và phê duyệt qua HTTP API; 9 kịch bản end-to-end với ScriptedProvider chạy trong CI và smoke với model thật.  
   *Đầu ra:* python/tests/e2e/ (kịch bản + client HTTP); python/tests/e2e/README.md (cách chạy smoke thủ công); fixture event log đã redact
 
 ### B — Plugin hoá và nhóm công việc (13 Step, kết thúc ở Step 094)
 
-- **[Step 023 – Adapter anthropic (P2-05)](steps/STEP_023_adapter_anthropic.md)** · Core · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md)  
+- **[Step 023 – Adapter anthropic (P2-05)](steps/STEP_023_adapter_anthropic.md)** · Core · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   Adapter Claude (Messages API): tool use, cache breakpoint trên prefix ổn định L0–L3, usage gộp cache, stream.  
-  *Đầu ra:* python/providers/anthropic.py; cassette fixtures; python/tests/unit/providers/test_anthropic.py
-- **[Step 024 – Adapter gemini (P2-05)](steps/STEP_024_adapter_gemini.md)** · Important · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md)  
+  *Đầu ra:* python/plugins/provider/anthropic/; cassette fixtures; python/tests/unit/providers/test_anthropic.py
+- **[Step 024 – Adapter gemini (P2-05)](steps/STEP_024_adapter_gemini.md)** · Important · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   Adapter Gemini: function calling, chuyển JSON Schema sang tập con được hỗ trợ, usage, stream.  
-  *Đầu ra:* python/providers/gemini.py; cassette fixtures; python/tests/unit/providers/test_gemini.py
+  *Đầu ra:* python/plugins/provider/gemini/; cassette fixtures; python/tests/unit/providers/test_gemini.py
 - **[Step 046 – Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15](steps/STEP_046_research_extension_trust.md)** · Core · khối P3 · phụ thuộc: —  
   Nghiên cứu ranh giới skills/MCP/hooks/plugin và cơ chế tin cậy plugin; so sánh MCP SDK chính thức với client tối thiểu; đóng OQ-15.  
   *Đầu ra:* docs/research/t9-extension.md; ADR đóng OQ-15; đề xuất OQ-13
-- **[Step 047 – Plugin loader và validate manifest (P3-01)](steps/STEP_047_plugin_loader.md)** · Core · khối P3 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md)  
-  Quét thư mục plugin được phép, validate manifest và shiro_api, kiểm tin cậy, đăng ký metadata, kích hoạt lười; chuyển các tool group lõi sang manifest.  
-  *Đầu ra:* python/runtime/plugins.py; manifest cho python/tools/builtin/*; python/tests/unit/runtime/test_plugins.py
+- **[Step 047 – Plugin loader và validate manifest (P3-01)](steps/STEP_047_plugin_loader.md)** · Core · khối P3 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md), [095](steps/STEP_095_plugin_loader_v0.md)  
+  Quét thư mục plugin được phép, validate manifest và shiro_api, kiểm tin cậy, đăng ký metadata, kích hoạt lười; chuyển các tool group cơ bản sang manifest.  
+  *Đầu ra:* python/runtime/plugins.py; manifest cho python/plugins/tool_group/*; python/tests/unit/runtime/test_plugins.py
 - **[Step 048 – Giao thức khám phá tool: meta-tool và tool_search (P3-02)](steps/STEP_048_tool_discovery.md)** · Core · khối P3 · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [036](steps/STEP_036_context_manager_v0.md), [047](steps/STEP_047_plugin_loader.md)  
-  Meta-tool cố định (tool_groups, tool_list, tool_describe, tool_search, tool_call), BM25 tự viết, nhóm tool lõi nạp sẵn có alias, tool nạp thêm theo từng provider; danh sách tool không đổi trong phiên.  
+  Meta-tool cố định (tool_groups, tool_list, tool_describe, tool_search, tool_call), BM25 tự viết, nhóm tool cơ bản nạp sẵn có alias, tool nạp thêm theo từng provider; danh sách tool không đổi trong phiên.  
   *Đầu ra:* python/tools/discovery.py; python/tools/bm25.py; python/tests/unit/tools/test_discovery.py
 - **[Step 050 – Bộ conformance cho plugin (P3-04)](steps/STEP_050_plugin_conformance.md)** · Core · khối P3 · phụ thuộc: [047](steps/STEP_047_plugin_loader.md)  
   Bộ kiểm tra bắt buộc cho mọi tool group (Python và MCP): manifest, schema, ví dụ, kiểm chứng effects thực tế, lỗi có cấu trúc.  
@@ -260,19 +264,19 @@
   *Đầu ra:* python/runtime/hooks.py; python/tests/unit/runtime/test_hooks.py
 - **[Step 052 – Skills loader và bộ skill đầu tiên (P3-06)](steps/STEP_052_skills_system.md)** · Important · khối P3 · phụ thuộc: [036](steps/STEP_036_context_manager_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   Nạp skill theo chuẩn Agent Skills, skill_list/skill_load, giới hạn theo vai trò, 3–5 skill đầu tiên rút từ lỗi thật trong báo cáo M2.  
-  *Đầu ra:* python/skills/registry.py, loader.py; python/skills/builtin/<skill>/SKILL.md; python/tests/unit/skills/
+  *Đầu ra:* python/skills/registry.py, loader.py; python/plugins/skill/<skill>/SKILL.md; python/tests/unit/skills/
 - **[Step 053 – Tool group build_test (P3-08)](steps/STEP_053_tools_build_test.md)** · Important · khối P3 · phụ thuộc: [034](steps/STEP_034_tools_shell_run.md), [047](steps/STEP_047_plugin_loader.md)  
   detect_commands, run_tests với kết quả có cấu trúc, run_build, run_lint theo các stack ưu tiên.  
-  *Đầu ra:* python/tools/builtin/build_test/; parser kết quả test dùng chung; python/tests/fixtures/projects/<stack>/
+  *Đầu ra:* python/plugins/tool_group/build_test/; parser kết quả test dùng chung; python/tests/fixtures/projects/<stack>/
 - **[Step 054 – Quản lý process nền](steps/STEP_054_background_processes.md)** · Important · khối P3 · phụ thuộc: [028](steps/STEP_028_process_runner_windows.md), [034](steps/STEP_034_tools_shell_run.md), [038](steps/STEP_038_agent_runtime_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   shell.start_background, read_output (tăng dần), stop; giới hạn số process; tự dừng khi job kết thúc, bị huỷ hoặc crash.  
   *Đầu ra:* python/execution/background.py; tools trong group shell; python/tests/integration/execution/test_background.py
 - **[Step 093 – Delegate một cấp, chạy tuần tự](steps/STEP_093_delegate_single_level.md)** · Core · khối P6 · phụ thuộc: [037](steps/STEP_037_agent_core_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [047](steps/STEP_047_plugin_loader.md)  
   Tool `delegate` một cấp: agent gốc giao việc cho một team plugin, job con chạy tuần tự trong cùng workspace, agent gốc chờ kết quả có cấu trúc.  
-  *Đầu ra:* python/runtime/delegate.py; tool kernel delegate; python/tests/unit/runtime/test_delegate.py
+  *Đầu ra:* python/runtime/delegate.py; python/plugins/tool_group/jobs/ (tool delegate); python/tests/unit/runtime/test_delegate.py
 - **[Step 076 – Team Registry và team plugin (P6b)](steps/STEP_076_team_registry_plugins.md)** · Advanced · khối P6 · phụ thuộc: [047](steps/STEP_047_plugin_loader.md), [052](steps/STEP_052_skills_system.md), [093](steps/STEP_093_delegate_single_level.md)  
   Plugin type team, TeamRegistry, 4 team mẫu analysis/code/test/review dưới dạng template cấu hình (ADR-010); chốt quyền team chỉ đọc (OQ-19).  
-  *Đầu ra:* python/multi_agent/teams.py; python/multi_agent/teams/<team>/; ADR đóng OQ-19; python/tests/unit/multi_agent/
+  *Đầu ra:* python/multi_agent/teams.py; python/plugins/team/<team>/; ADR đóng OQ-19; python/tests/unit/multi_agent/
 - **[Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](steps/STEP_094_stage_b_exit.md)** · Core · khối P3 · phụ thuộc: [023](steps/STEP_023_adapter_anthropic.md), [024](steps/STEP_024_adapter_gemini.md), [046](steps/STEP_046_research_extension_trust.md), [047](steps/STEP_047_plugin_loader.md), [048](steps/STEP_048_tool_discovery.md), [050](steps/STEP_050_plugin_conformance.md), [051](steps/STEP_051_hook_bus.md), [052](steps/STEP_052_skills_system.md), [053](steps/STEP_053_tools_build_test.md), [054](steps/STEP_054_background_processes.md), [076](steps/STEP_076_team_registry_plugins.md), [093](steps/STEP_093_delegate_single_level.md)  
   Kiểm điều kiện kết thúc giai đoạn B: bật, tắt team và tool group bằng cấu hình; nạp một tool group từ thư mục riêng mà không sửa lõi; conformance pass cho mọi plugin đi kèm.  
   *Đầu ra:* docs/testing/reports/stage-b.md; PROGRESS.md; roadmap.md
@@ -295,7 +299,7 @@
 ### D — Evals (11 Step, kết thúc ở Step 045)
 
 - **[Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit](steps/STEP_005_research_tool_interface_edit.md)** · Core · khối P1 · phụ thuộc: —  
-  Nghiên cứu tool có cấu trúc vs bash-only và định dạng sửa code; đề xuất định dạng `edit` tạm cho Phase 2, tool cụ thể trong nhóm tool lõi đã chốt (ADR-005) và ứng viên `pinned_extra`.  
+  Nghiên cứu tool có cấu trúc vs bash-only và định dạng sửa code; đề xuất định dạng `edit` tạm cho Phase 2, tool cụ thể trong nhóm tool cơ bản đã chốt (ADR-005) và ứng viên `pinned_extra`.  
   *Đầu ra:* docs/research/t3-tool-interface.md; đề xuất cho OQ-06
 - **[Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](steps/STEP_008_research_provider_tool_calling.md)** · Core · khối P1 · phụ thuộc: [002](steps/STEP_002_owner_decisions.md)  
   Đo khả năng gọi tool, gọi song song, strict schema, cache của các provider trong danh sách dự kiến của team (gồm model local nếu dùng — ADR-023) → dữ liệu cho Model Registry v0.  
@@ -338,7 +342,7 @@
   *Đầu ra:* python/tools/mcp/; python/tests/fixtures/mcp_server_fake.py; python/tests/integration/tools/test_mcp.py
 - **[Step 055 – Tool group package](steps/STEP_055_tools_package.md)** · Important · khối P3 · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [034](steps/STEP_034_tools_shell_run.md), [047](steps/STEP_047_plugin_loader.md)  
   Cài/khôi phục dependency (pip, dotnet restore/NuGet; npm chỉ khi có ADR mới thêm stack JS) với effects exec + network qua Gate.  
-  *Đầu ra:* python/tools/builtin/package/; python/tests/integration/tools/test_package.py
+  *Đầu ra:* python/plugins/tool_group/package/; python/tests/integration/tools/test_package.py
 - **[Step 056 – Tool group mẫu ngoài repo lõi (C# qua MCP) và hướng dẫn viết plugin (P3-09)](steps/STEP_056_external_plugin_sample_guide.md)** · Core · khối P3 · phụ thuộc: [049](steps/STEP_049_mcp_runtime.md), [050](steps/STEP_050_plugin_conformance.md)  
   Chứng minh tool group phát triển ngoài repo lõi (C# qua MCP) được nạp chỉ bằng cấu hình; viết hướng dẫn viết plugin.  
   *Đầu ra:* Repo/thư mục mẫu ngoài repo lõi (đề xuất `shiro-tools-sample`); docs/guides/plugin-authoring.md
@@ -346,7 +350,7 @@
   Bộ test chọn tool 20–30 yêu cầu cho mỗi group, đo tool selection accuracy và cache hit rate khi bật khám phá; kiểm tra điều kiện M3.  
   *Đầu ra:* python/bench/tool_selection/; báo cáo M3
 - **[Step 058 – Planning Engine v0: artifact kế hoạch và validate](steps/STEP_058_planning_artifacts.md)** · Core · khối P4 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [031](steps/STEP_031_tool_registry.md)  
-  Schema và validate Requirements/Plan/TaskGraph/Progress, tool kernel update_task/get_progress, re-plan có kiểm soát.  
+  Schema và validate Requirements/Plan/TaskGraph/Progress, tool điều khiển update_task/get_progress, re-plan có kiểm soát.  
   *Đầu ra:* python/planning/artifacts.py, schemas/, progress.py; python/tests/unit/planning/
 - **[Step 059 – Workflow engine và workflow small_task](steps/STEP_059_workflow_engine_small_task.md)** · Core · khối P4 · phụ thuộc: [035](steps/STEP_035_evaluation_engine_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [058](steps/STEP_058_planning_artifacts.md)  
   Workflow khai báo (stage, on, loops, on_limit) với small_task một agent cấp 0; ghi quyết định cấp điều phối; Runtime chạy job gốc qua workflow.  
@@ -359,7 +363,7 @@
   *Đầu ra:* Báo cáo so sánh định dạng edit; ADR đóng OQ-06; operating_system.edit theo định dạng thắng
 - **[Step 062 – Tool group code_intel (OQ-07)](steps/STEP_062_code_intel.md)** · Important · khối P4 · phụ thuộc: [006](steps/STEP_006_research_context_large_repo.md), [031](steps/STEP_031_tool_registry.md), [047](steps/STEP_047_plugin_loader.md)  
   Chốt OQ-07 và hiện thực repo_map, symbols, references, definition theo phương án đã chọn (repo map và/hoặc LSP).  
-  *Đầu ra:* ADR đóng OQ-07; python/tools/builtin/code_intel/; python/tests/unit/tools/code_intel/
+  *Đầu ra:* ADR đóng OQ-07; python/plugins/tool_group/code_intel/; python/tests/unit/tools/code_intel/
 - **[Step 063 – Hoàn tác qua checkpoint và chính sách commit/push (OQ-22)](steps/STEP_063_undo_and_commit_policy.md)** · Important · khối P4 · phụ thuộc: [029](steps/STEP_029_workspace_path_checkpoint.md), [030](steps/STEP_030_permission_gate.md), [033](steps/STEP_033_tools_search_git_read.md), [040](steps/STEP_040_http_api_v0.md)  
   Endpoint liệt kê/khôi phục checkpoint, chốt OQ-22 về commit/push, tool git.commit theo chính sách.  
   *Đầu ra:* ADR đóng OQ-22; endpoint checkpoint trong python/interfaces/http/; git.commit; cập nhật http-api.md
@@ -383,12 +387,12 @@
   *Đầu ra:* python/evaluation/review.py; agent spec reviewer; python/tests/unit/evaluation/test_review.py
 - **[Step 070 – Thư viện skill v1 theo lỗi eval](steps/STEP_070_skill_library_v1.md)** · Important · khối P5 · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [052](steps/STEP_052_skills_system.md)  
   Mở rộng skill theo stack (ADR-027), safe-refactoring, impact-analysis, checklist review — mỗi skill gắn với lỗi quan sát được và có số đo trước/sau.  
-  *Đầu ra:* python/skills/builtin/<skill>/; báo cáo đo trước/sau
+  *Đầu ra:* python/plugins/skill/<skill>/; báo cáo đo trước/sau
 - **[Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](steps/STEP_071_phase5_exit_m5.md)** · Core · khối P5 · phụ thuộc: [044](steps/STEP_044_metrics_eval_runner.md), [065](steps/STEP_065_baseline_regression_gates.md), [066](steps/STEP_066_failure_memory_no_progress.md), [067](steps/STEP_067_test_selection.md), [068](steps/STEP_068_escalation_flow.md), [069](steps/STEP_069_review_gate.md), [070](steps/STEP_070_skill_library_v1.md)  
   Kiểm tra regression rate và tỷ lệ lặp lại cách sửa đã thất bại giảm so với Phase 4.  
   *Đầu ra:* Báo cáo M5
 - **[Step 072 – delegate, await_jobs và job con (P6a)](steps/STEP_072_delegate_subjobs.md)** · Advanced · khối P6 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [027](steps/STEP_027_budget_manager.md), [030](steps/STEP_030_permission_gate.md), [037](steps/STEP_037_agent_core_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [039](steps/STEP_039_resume_recovery.md), [093](steps/STEP_093_delegate_single_level.md)  
-  Tool kernel delegate/await_jobs; spawn_child kiểm delegate_targets, quyền con ⊆ cha, cấp ngân sách, giới hạn độ sâu và số job con.  
+  Tool điều khiển delegate/await_jobs; spawn_child kiểm delegate_targets, quyền con ⊆ cha, cấp ngân sách, giới hạn độ sâu và số job con.  
   *Đầu ra:* python/multi_agent/delegate.py; RuntimeHandle.spawn_child; python/tests/unit/multi_agent/; python/tests/e2e/
 - **[Step 073 – Worktree cho job ghi (P6a)](steps/STEP_073_worktree_lifecycle.md)** · Advanced · khối P6 · phụ thuộc: [029](steps/STEP_029_workspace_path_checkpoint.md), [039](steps/STEP_039_resume_recovery.md), [072](steps/STEP_072_delegate_subjobs.md)  
   Mỗi job ghi chạy trong worktree và nhánh shiro/<session>/<job> riêng; tạo, gán workspace_root, dọn, gắn lại khi resume.  
@@ -410,7 +414,7 @@
   *Đầu ra:* Cập nhật python/providers/registry.py; ADR đóng OQ-16; python/tests/unit/providers/test_routing.py
 - **[Step 080 – Tool group web (fetch)](steps/STEP_080_tools_web_fetch.md)** · Advanced · khối P6 · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [036](steps/STEP_036_context_manager_v0.md), [047](steps/STEP_047_plugin_loader.md), [050](steps/STEP_050_plugin_conformance.md)  
   web.fetch tài liệu với effects network, allowlist domain, làm sạch HTML, đóng khung nội dung, chống rò rỉ dữ liệu qua URL.  
-  *Đầu ra:* python/tools/builtin/web/; python/tests/unit/tools/web/
+  *Đầu ra:* python/plugins/tool_group/web/; python/tests/unit/tools/web/
 - **[Step 081 – Tool group database qua MCP](steps/STEP_081_tools_database_mcp.md)** · Advanced · khối P6 · phụ thuộc: [030](steps/STEP_030_permission_gate.md), [049](steps/STEP_049_mcp_runtime.md), [050](steps/STEP_050_plugin_conformance.md)  
   Truy vấn Oracle/PostgreSQL qua MCP, mặc định chỉ đọc; câu lệnh ghi là write/destructive và phải qua phê duyệt.  
   *Đầu ra:* Manifest MCP database + phân loại câu lệnh SQL; python/tests/integration/tools/test_database.py

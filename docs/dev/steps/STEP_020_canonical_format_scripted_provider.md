@@ -9,6 +9,8 @@ Mọi tầng phía trên provider (Context Manager, Agent Core, Runtime) làm vi
 
 ## 2. Description
 
+**Theo ADR-037:** adapter provider là plugin, chỉ import `shiro.contracts`. Vì vậy kiểu canonical (task 1) và kiểu của `base.py` (task 5) đặt ở `python/contracts/providers.py`; `canonical.py` và `base.py` chỉ import lại. Provider giả (`scripted.py`) là công cụ test, không phải plugin đi kèm.
+
 [model-provider](../../architecture/model-provider.md) §4.2 định nghĩa message (role `system`/`user`/`assistant`/`tool`, block `text`, `tool_call`, `tool_result`, `image`), tool definition, response và quy ước usage: `input` là tổng token input, **đã gồm** `cache_read` và `cache_write`. §5 định nghĩa các thao tác của adapter và 7 loại lỗi. [agent-core](../../architecture/agent-core.md) §10 yêu cầu lịch sử lưu ở định dạng trung lập; việc chuyển đổi nằm trong adapter.
 
 Request mang ranh giới các tầng L0–L3 ([context-and-memory](../../architecture/context-and-memory.md) §4.1) để adapter đặt cache breakpoint đúng chỗ (Step 023). Danh sách tool cố định trong phiên (ADR-005), nên tool schema được serialize tất định.
@@ -36,7 +38,7 @@ Tên tool đầy đủ có dạng `group.tool` ([tool-system](../../architecture
 5. `python/providers/base.py`: `ProviderErrorKind`, `RETRYABLE_KINDS`, `ProviderError`, Protocol `ProviderAdapter`, các kiểu sự kiện stream, `collect_stream(events) -> CanonicalResponse`, `heuristic_estimate_tokens(request)`. Không định nghĩa kiểu năng lực riêng: dùng `ProviderProfile` và `ModelCapabilities` của `shiro.contracts` (Step 016, ADR-023); `base.py` chỉ re-export `Capabilities = ModelCapabilities` cho gọn. Mỗi adapter được dựng từ một `ProviderProfile` (`base_url`, `model`, `adapter_options`, năng lực, `context_window`, `max_output`) cùng giá trị key đã đọc qua SecretStore; adapter không đọc cấu hình hay biến môi trường.
 6. Trong `base.py`, `ToolNameCodec`: mã hoá `.` thành `__` (`operating_system.write` → `operating_system__write`); kiểm tên sau mã hoá khớp regex của provider và không quá `max_len`. Hai tên khác nhau mà trùng nhau sau mã hoá → `ValueError` khi dựng codec. `decode` dùng bảng tra dựng từ chính danh sách tool của request; tên lạ trả nguyên văn để Core báo `unknown_tool`.
 7. `heuristic_estimate_tokens`: `ceil(số byte UTF-8 của request_to_jsonable / 3) + 4 × số message` `[ĐỀ XUẤT]`. Công thức chủ ý ước lượng thừa (an toàn, [context-and-memory](../../architecture/context-and-memory.md) §10); adapter dùng tokenizer của provider nếu có mà không cần thêm dependency.
-8. `python/providers/scripted.py`: `ScriptStep`, `ScriptedProvider` và các hàm dựng `text()`, `tool_call()`, `finish()` (tool call tới tool kernel `finish`), `fail(kind)`. Hành vi:
+8. `python/providers/scripted.py`: `ScriptStep`, `ScriptedProvider` và các hàm dựng `text()`, `tool_call()`, `finish()` (tool call tới tool điều khiển `finish`), `fail(kind)`. Hành vi:
    - Trả phản hồi theo đúng thứ tự kịch bản; bước có `error` thì ném `ProviderError` đó.
    - Ghi bản sao sâu của mọi request vào `requests`, để test khác kiểm tra sau (ví dụ quét secret ở Step 043).
    - Hết kịch bản → `ScriptExhaustedError` nêu số bước đã dùng và tóm tắt request cuối.

@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Khi session bắt đầu, lõi tìm plugin chỉ trong các thư mục được phép, đọc và validate manifest (schema và `shiro_api`), kiểm tin cậy theo ADR của Step 046, rồi đăng ký metadata vào registry mà không import code và không khởi động process nào. Module Python của plugin chỉ được import ở lần dùng đầu tiên. Bốn tool group lõi (`operating_system`, `search`, `git`, `shell`) chuyển từ đăng ký bằng code (Step 031) sang manifest trong `python/tools/builtin/*/`, hành vi không đổi.
+Khi session bắt đầu, lõi tìm plugin chỉ trong các thư mục được phép, đọc và validate manifest (schema và `shiro_api`), kiểm tin cậy theo ADR của Step 046, rồi đăng ký metadata vào registry mà không import code và không khởi động process nào. Module Python của plugin chỉ được import ở lần dùng đầu tiên. Plugin đi kèm ở `python/plugins/` đã nạp bằng loader v0 từ giai đoạn A (Step 095); Step này mở rộng loader sang thư mục của người dùng, quy tắc tin cậy, kiểm `shiro_api` theo dải và nạp lười. Hành vi của plugin đi kèm không đổi.
 
 ## 2. Description
 
@@ -20,7 +20,7 @@ Loader chạy một lần khi session bắt đầu ([lifecycle](../../design/lif
 **Trong phạm vi:**
 - Tìm plugin, đọc manifest JSON (ADR-031), validate schema, kiểm `shiro_api`, kiểm tin cậy, ghim version và digest, cảnh báo khi đổi.
 - Loại plugin: `tool-group` runtime `python` (đăng ký đầy đủ và kích hoạt lười); `skill` và `hook` (tìm, kiểm tin cậy, validate phần chung, chuyển cho handler theo loại).
-- Chuyển 4 tool group lõi sang manifest.
+- Chuyển plugin đi kèm (Step 095) sang nạp lười.
 - Event `plugin_loaded`, `plugin_failed`.
 
 **Ngoài phạm vi:**
@@ -44,8 +44,8 @@ Loader chạy một lần khi session bắt đầu ([lifecycle](../../design/lif
 11. Hiện thực `PythonGroupActivator` trong `python/runtime/plugins.py`: lần dispatch đầu tới group → `importlib.import_module` + `getattr`; kiểm object hiện thực Protocol `ToolGroup` của Step 031 (`invoke(tool, args, ctx)`); tên tool mà object công bố (`specs()`, hoặc `describe()` theo tool-system §5) phải khớp manifest (lệch → `describe_mismatch`). Mỗi group kích hoạt tối đa một lần mỗi session (`asyncio.Lock`). Mọi exception khi import hoặc `describe()` được bắt tại ranh giới: group chuyển `unavailable` cho tới hết session, mọi lời gọi sau trả `ToolResult` `tool_unavailable`, không import lại.
 12. `PluginLoader.load_session(...)`: `scan()` → `register_all()` với handler theo loại → `registry.freeze()`. Gọi từ Runtime khi tạo session (sửa `python/runtime/session.py` của Step 038). Thêm Protocol `KindHandler`; Step 051 và 052 đăng ký handler cho `hook` và `skill`; trước đó record của hai loại này được giữ trong `ScanReport` và báo `handler_missing` ở mức cảnh báo.
 13. Phát event cho mỗi plugin: `plugin_loaded` (`stage: registered | activated`, name, kind, version, source, digest, `changed_from` nếu đổi) và `plugin_failed` (path, reason, detail đã redact). Mỗi plugin bị bỏ cũng ghi một dòng log cảnh báo.
-14. Chuyển 4 group lõi: tạo `python/tools/builtin/<group>/manifest.json` và `schemas/*.json` cho `operating_system`, `search`, `git`, `shell`; mỗi package có object `plugin` hiện thực `ToolGroup` (Step 031), gọi lại hiện thực của Step 032–034. Bỏ phần đăng ký bằng code trong wiring của runtime. Mô tả của `shell.run` cần nêu profile đang dùng (ADR-026: mặc định `powershell` chạy `powershell.exe` 5.1, `git_bash` tuỳ chọn): cho phép placeholder `{shell_profile}` trong description, chỉ placeholder thuộc danh sách trắng, điền lúc đăng ký `[ĐỀ XUẤT]`.
-15. Cập nhật [overview](../../architecture/overview.md) §10 (thư mục `python/tools/builtin/`, ISSUES I-06) và agent-runtime §4.4 nếu chi tiết khác tài liệu.
+14. Chuyển plugin đi kèm (Step 095) sang nạp lười: lúc mở session chỉ đọc manifest và đăng ký metadata; module của plugin chỉ được import ở lần dùng đầu. Mô tả của `shell.run` cần nêu profile đang dùng (ADR-026: mặc định `powershell` chạy `powershell.exe` 5.1, `git_bash` tuỳ chọn): cho phép placeholder `{shell_profile}` trong description, chỉ placeholder thuộc danh sách trắng, điền lúc đăng ký `[ĐỀ XUẤT]`.
+15. Cập nhật [overview](../../architecture/overview.md) §10 (thư mục `python/plugins/tool_group/`, ISSUES I-06) và agent-runtime §4.4 nếu chi tiết khác tài liệu.
 16. Viết test theo mục 8.
 
 ## 4. Technical Requirements
@@ -95,8 +95,9 @@ class KindHandler(Protocol):
 
 **Step phụ thuộc:**
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): khoá `plugins.dirs`, hàm đọc JSON (ADR-031), chặn request ghi đè khoá nhạy cảm.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolRegistry`, `ToolContext`, dispatch qua Gate.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolRegistry`, `ToolContext`, dispatch qua Gate.
 - [Step 046 – Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15](STEP_046_research_extension_trust.md): ADR tin cậy, cấu trúc thư mục, tên file manifest, cách tính digest.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): loader v0 mà Step này mở rộng.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 010: Step 010 ở giai đoạn D; schema manifest do Step này định nghĩa theo contracts.md §1 bản hiện tại, ADR-031 và ADR-035.
 
@@ -113,7 +114,7 @@ class KindHandler(Protocol):
 | Module | `python/runtime/plugins.py` | `PluginLoader`, `TrustPolicy`, `PinStore`, `PythonGroupActivator`, `KindHandler`, `ScanReport` |
 | Module | `python/tools/registry.py` | `register_group_meta`, `freeze`, Protocol `GroupActivator` |
 | Module | `python/tools/manifest.py` | Hàm validate thuần cho manifest `tool-group` (dùng chung với Step 050) |
-| Manifest | `python/tools/builtin/{operating_system,search,git,shell}/manifest.json`, `schemas/*.json` | 4 group lõi chuyển sang manifest |
+| Manifest | `python/plugins/*/*/manifest.json` (cập nhật) | Plugin đi kèm qua schema đầy đủ của Step này |
 | Schema | `python/contracts/schemas/` | Schema manifest còn thiếu (nếu có) |
 | Test | `python/tests/unit/runtime/test_plugins.py` | Unit test loader, tin cậy, kích hoạt lười |
 | Fixture | `python/tests/fixtures/plugins/` | 50 manifest hợp lệ, 10 manifest lỗi, plugin ngoài allowlist, junction |
@@ -134,7 +135,7 @@ class KindHandler(Protocol):
 ## 8. Testing
 
 - **Unit:** discover (độ sâu, thư mục ẩn, junction); parse và validate từng lý do lỗi; `shiro_api`; trust và bản ghim (lần đầu, đổi version, đổi digest, file ghim hỏng); trùng tên; kích hoạt lười (một lần, lỗi import, `describe_mismatch`, đồng thời 10 lời gọi đầu tiên chỉ import một lần); freeze; tất định (hai lần quét cho cùng bytes).
-- **Integration:** session thật với 4 group lõi qua manifest; chạy lại test của Step 032–034.
+- **Integration:** session thật với 4 group cơ bản qua manifest; chạy lại test của Step 032–034.
 - **Lệnh:** `python -m pytest python/tests/unit/runtime/test_plugins.py python/tests/unit/tools -q`; `ruff check .`; `ruff format --check .`.
 - **Kiểm tra thủ công:** đặt một plugin vào thư mục chưa cấu hình, mở session, xác nhận log có cảnh báo `untrusted_source` và group không xuất hiện.
 
@@ -148,3 +149,4 @@ class KindHandler(Protocol):
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3; Bỏ phụ thuộc Step 010 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |

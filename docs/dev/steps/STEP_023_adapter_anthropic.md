@@ -26,7 +26,7 @@ Provider khai báo rõ `adapter: anthropic` (mặc định của trường này 
 
 ## 3. Tasks
 
-1. `python/providers/anthropic.py`: `AnthropicAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "anthropic"`, `base_url` là `https://`, có `api_key`. URL `<base_url>/v1/messages`. Header `x-api-key`, `anthropic-version`, `content-type: application/json`.
+1. Plugin `python/plugins/provider/anthropic/` (`manifest.json` theo Step 095; chỉ import `shiro.contracts`, ADR-037): `AnthropicAdapter(profile, *, api_key, transport, retry)`. Kiểm khi dựng: `profile.adapter == "anthropic"`, `base_url` là `https://`, có `api_key`. URL `<base_url>/v1/messages`. Header `x-api-key`, `anthropic-version`, `content-type: application/json`.
 2. System: mọi message `role=system` (theo thứ tự) thành mảng `system` gồm các block `{"type": "text", "text": ...}`; không có message `system` nào trong `messages`. Dùng dạng mảng để đặt `cache_control` trên từng block.
 3. Messages:
    - `user` → block `text`, `image` (`source.type = "base64"`, `media_type`, `data`).
@@ -78,6 +78,7 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 
 **Step phụ thuộc:**
 - [Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](STEP_021_provider_transport.md): `Transport`, `with_retry`, `SseParser`, `default_status_error`, cassette; qua Step 021 có kiểu canonical, `ToolNameCodec` của Step 020.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): định dạng manifest, nạp plugin `provider`.
 
 **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
@@ -89,7 +90,7 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/providers/anthropic.py` | Adapter, `build_messages_body`, đặt breakpoint, stream, phân loại lỗi |
+| Module | `python/plugins/provider/anthropic/` | Adapter, `build_messages_body`, đặt breakpoint, stream, phân loại lỗi |
 | Fixture | `python/tests/fixtures/providers/anthropic/` | Cassette (thật và `synthetic`) |
 | Test | `python/tests/unit/providers/test_anthropic.py` | Chuyển đổi, breakpoint, usage, replay, ổn định cache |
 | Test | `python/tests/integration/providers/test_anthropic_live.py` | Ghi cassette, kiểm cache hit thật, đánh dấu `live` |
@@ -123,3 +124,4 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P2 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |

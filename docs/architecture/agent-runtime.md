@@ -114,6 +114,9 @@ Agent Core, Planning Engine, Execution Engine, các registry, filesystem cho sta
 - Không dùng trạng thái toàn cục; mọi thứ đi qua session.
 - Session nhận tin theo ba kiểu: `followup` (chạy ở lượt sau), `steer` (nhận ở ranh giới bước kế tiếp của job đang chạy), `inject` (thêm context, không đánh thức session đang rỗi). Mỗi tin được ghi event trước khi model thấy `[THỐNG NHẤT · ADR-034]`.
 - Event có cờ `ignorable`: reader gặp loại event lạ có cờ thì bỏ qua, không có thì từ chối đọc. Event log có version định dạng; đổi không tương thích thì tạo file thế hệ mới, không sửa file cũ. Khôi phục sau crash ghi thêm event đóng `interrupted`, không xoá event nào `[THỐNG NHẤT · ADR-034]`.
+- Tin gửi cho session có `message_id` do client đặt: gửi lại cùng id là idempotent; tin chưa giao huỷ được; mục điều khiển giữ thứ tự, `steer` gửi sau không được giao trước nó `[THỐNG NHẤT · ADR-038]`.
+- `cancel` dừng hợp tác trước, sau `runtime.cancel_grace_s` (mặc định 5 giây) mới dừng cứng cây process. Resume đếm số lần cho cùng một lượt; quá `runtime.max_resume_per_turn` (mặc định 3) thì job `blocked` với lý do `resume_limit` `[THỐNG NHẤT · ADR-038]`.
+- HTTP API có `openapi.json` sinh từ định nghĩa route, commit trong repo; test báo lỗi khi file lệch với code, để giao diện dùng chung một hợp đồng `[THỐNG NHẤT · ADR-038]`.
 - Plugin loader nạp mọi loại plugin của ADR-035 từ thư mục đi kèm và `plugins.dirs`. Mỗi plugin là một thư mục có `manifest.json` (`kind`, `name`, `version`, `shiro_api`, `enabled_by_default`, `depends_on`); `plugins.enabled` và `plugins.disabled` (tên dạng `<kind>:<name>`, ví dụ `team:analysis`) ghi đè giá trị mặc định. Danh sách plugin cố định trong một session `[THỐNG NHẤT · ADR-035]`.
 
 ## 11. Open Questions

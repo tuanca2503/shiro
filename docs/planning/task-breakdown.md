@@ -34,7 +34,7 @@
 | P2-07 | Agent Core + điều kiện dừng + provider giả | P2-02, P2-04 | Scripted-agent tests |
 | P2-08 | Context Manager v0 (các tầng, cắt output, đọc `AGENTS.md`) | P2-07 | Test các tầng, cắt output và nạp `AGENTS.md` |
 | P2-09 | Execution Engine v0 (process, đường dẫn, checkpoint) + `platforms/windows/` | P2-01, OQ-04 | Integration test trên Windows |
-| P2-10 | Tool lõi in-process (fs, search, shell, git đọc) | P2-09 | Conformance test |
+| P2-10 | Tool cơ bản dạng plugin đi kèm (fs, search, shell, git đọc); lõi không chứa code tool (ADR-037) | P2-09 | Conformance test |
 | P2-11 | Permission Gate v0 | P2-10 | Bộ test bảo mật |
 | P2-12 | Evaluation v0 (`command`, `scope`) | P2-09 | Không bao giờ ra `pass` khi thiếu evidence |
 | P2-13 | Budget manager | P2-07 | Test hết ngân sách |

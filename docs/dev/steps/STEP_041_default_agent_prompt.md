@@ -15,7 +15,7 @@ ADR-010 (Accepted): agent là cấu hình. Agent mặc định là một agent k
 
 Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được tối ưu chủ yếu bằng tiếng Anh và tài liệu tool (Step 031–034) cũng viết tiếng Anh. Quyết định ghi trong đầu file prompt và nhật ký Step này. Theo I-16, smoke với model thật chạy ở Step 042 và eval chạy ở Step 045; kết quả của hai lần đó là căn cứ giữ hay đổi ngôn ngữ.
 
-Ở Phase 2 chưa có meta-tool khám phá (Step 048), nên model chỉ gọi được tool có trong L0. Vì vậy AgentSpec mặc định ở P2 pin **toàn bộ** tool builtin của Step 032–034 (15 tool) cộng tool kernel; danh sách vẫn cố định trong phiên ([I-27](../ISSUES.md#i-27)). Registry không cần cơ chế riêng. Khi Step 048 thêm meta-tool, danh sách pin mặc định thu về nhóm tool lõi của ADR-005 (đọc/ghi/sửa file, chạy lệnh, tìm kiếm) cộng `pinned_extra` của provider.
+Ở Phase 2 chưa có meta-tool khám phá (Step 048), nên model chỉ gọi được tool có trong L0. Vì vậy AgentSpec mặc định ở P2 pin **toàn bộ** tool của 4 group cơ bản (Step 032–034, 15 tool) cộng `agent.finish`, `agent.ask_user`; danh sách vẫn cố định trong phiên ([I-27](../ISSUES.md#i-27)). Registry không cần cơ chế riêng. Khi Step 048 thêm meta-tool, danh sách pin mặc định thu về nhóm tool cơ bản của ADR-005 (đọc/ghi/sửa file, chạy lệnh, tìm kiếm) cộng `pinned_extra` của provider.
 
 **Trong phạm vi:**
 - File AgentSpec mặc định, file prompt vai trò, cơ chế nạp và ghi đè qua cấu hình, khoá version của prompt.
@@ -24,7 +24,7 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
 - Prompt cho PM, manager, worker, reviewer: Step 069, 076, 077.
 - Đo chất lượng prompt bằng eval: [Step 044](STEP_044_metrics_eval_runner.md), [Step 045](STEP_045_phase2_exit_m2.md).
 - Chèn prompt vào request (L1) và thay biến mẫu: [Step 036](STEP_036_context_manager_v0.md).
-- Thu danh sách pin mặc định về nhóm tool lõi của ADR-005 + `pinned_extra` và đo tác động: [Step 048](STEP_048_tool_discovery.md).
+- Thu danh sách pin mặc định về nhóm tool cơ bản của ADR-005 + `pinned_extra` và đo tác động: [Step 048](STEP_048_tool_discovery.md).
 
 ## 3. Tasks
 
@@ -33,8 +33,8 @@ Ngôn ngữ prompt `[ĐỀ XUẤT · I-16]`: tiếng Anh, vì model được t�
    - `id: default`, `role_prompt_ref: prompts/default.md`.
    - `model: {tier: <theo Step 012>, role: coding}`: selector chỉ chọn trong danh sách provider người dùng đã cấu hình và chọn (ADR-023).
    - `tools.groups: [operating_system, search, shell, git]`.
-   - `tools.pinned` ở P2 (I-27): `operating_system.read`, `write`, `edit`, `list_dir`, `glob`, `move`, `delete`; `search.grep`, `search.find_files`; `git.status`, `git.diff`, `git.log`, `git.show`, `git.blame`; `shell.run` — đủ 15 tool builtin của Step 032–034. Ghi chú trong file: nhóm tool lõi của ADR-005 là `operating_system.read`/`write`/`edit`/`list_dir`, `search.grep`, `shell.run`; Step 048 thu danh sách về nhóm này.
-   - Tool kernel `finish`, `ask_user` luôn được Registry thêm (Step 031), không cần khai báo.
+   - `tools.pinned` ở P2 (I-27): `operating_system.read`, `write`, `edit`, `list_dir`, `glob`, `move`, `delete`; `search.grep`, `search.find_files`; `git.status`, `git.diff`, `git.log`, `git.show`, `git.blame`; `shell.run` — đủ 15 tool builtin của Step 032–034. Ghi chú trong file: nhóm tool cơ bản của ADR-005 là `operating_system.read`/`write`/`edit`/`list_dir`, `search.grep`, `shell.run`; Step 048 thu danh sách về nhóm này.
+   - `agent.finish`, `agent.ask_user` (plugin `tool-group:agent`, Step 031) có trong `tools.pinned`. AgentSpec khai `depends_on` tới `tool-group:agent` và 4 group cơ bản, nên tắt một trong các plugin này là lỗi khi nạp, nêu tên AgentSpec (ADR-037).
    - `skills: []`, `delegate_targets: []`, `permissions: {write: from_job, network: deny}`.
    - `limits: {max_turns, max_tokens, max_cost_usd, timeout_s}` lấy đúng giá trị của ADR đóng OQ-12.
    - `prompt_version` và `prompt_sha256` `[ĐỀ XUẤT]`: version và hash nội dung prompt đang dùng.
@@ -73,7 +73,7 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 
 **Hành vi:**
 - Cùng cấu hình cho cùng AgentSpec và cùng byte prompt; L1 không đổi trong session (Step 036).
-- L0 ở P2 gồm 15 tool builtin + 2 tool kernel, cố định trong phiên (I-27); chi phí token của L0 lớn hơn nhưng nằm trong phần prefix được cache.
+- L0 ở P2 gồm 15 tool của 4 group cơ bản + 2 tool của group `agent`, cố định trong phiên (I-27); chi phí token của L0 lớn hơn nhưng nằm trong phần prefix được cache.
 - Ghi đè theo dự án của người dùng thay cả file; không trộn từng dòng giữa prompt mặc định và prompt ghi đè. File `.shiro/` trong repo đích không bao giờ được đọc (ADR-025).
 
 **Xử lý lỗi:**
@@ -90,7 +90,7 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 
 **Step phụ thuộc:**
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): nạp mặc định, thiết lập theo dự án của người dùng trong `~/.shiro/`, khoá nhạy cảm.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): kiểm tool pinned tồn tại, tool kernel trong L0, `registry.list()`.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): kiểm tool pinned tồn tại, tool điều khiển trong L0, `registry.list()`.
 - [Step 032 – Tool group operating_system (P2-10 phần)](STEP_032_tools_operating_system.md): 7 tool `operating_system.*`, cách ẩn file bí mật.
 - [Step 033 – Tool group search và git chỉ đọc (P2-10 phần)](STEP_033_tools_search_git_read.md): `search.grep`, `search.find_files`, 5 tool `git.*`.
 - [Step 034 – Tool shell.run (P2-10 phần)](STEP_034_tools_shell_run.md): `shell.run`, shell profile và ghi chú cú pháp.

@@ -26,7 +26,7 @@ ADR-035 đặt mục tiêu "gần như mọi thứ là plugin": nhóm công vi�
 1. Viết tool group mẫu trong một thư mục tạm ngoài `python/` (fixture `python/tests/fixtures/external_plugin/` được chép ra thư mục tạm khi test): một tool đọc, có `manifest.json`, chỉ import `shiro.contracts`. Khai thư mục đó trong `plugins.dirs`, mở session, xác nhận tool xuất hiện và gọi được; `git diff --stat -- python` rỗng.
 2. Tắt `team:analysis` và `tool-group:git` trong cấu hình, mở session mới: team không còn trong mô tả `delegate`, tool `git` không còn trong registry; bật lại thì xuất hiện lại.
 3. Chạy bộ conformance của Step 050 cho mọi plugin đi kèm (tool group, team, skill, provider) và lưu báo cáo JSON.
-4. Demo qua HTTP API với model thật: agent gốc giao một việc cho team `code` rồi team `test` bằng `delegate` (Step 093), ghi event log đã redact.
+4. Demo với model thật: người dùng gửi việc từ client qua HTTP API; agent gốc giao một việc cho team `code` rồi team `test` bằng `delegate` (Step 093), ghi event log đã redact.
 5. Kiểm mọi Step của giai đoạn B đã `COMPLETED`.
 6. Viết báo cáo `docs/testing/reports/stage-b.md` với bảng điều kiện ở mục 2 có cột bằng chứng; cập nhật PROGRESS.md (mở cổng giai đoạn C) và roadmap.md.
 
@@ -72,7 +72,7 @@ ADR-035 đặt mục tiêu "gần như mọi thứ là plugin": nhóm công vi�
 - [ ] AC1. Tool group ở thư mục ngoài `python/` được nạp và gọi được; `git diff --stat -- python` rỗng; test AST xác nhận nó chỉ import `shiro.contracts` và thư viện chuẩn.
 - [ ] AC2. Tắt `team:analysis` và `tool-group:git` bằng cấu hình → session mới không có team và tool đó; bật lại → có lại; không sửa dòng code nào.
 - [ ] AC3. Bộ conformance exit code 0 cho mọi plugin đi kèm; báo cáo JSON được lưu.
-- [ ] AC4. Demo `delegate` tới team `code` rồi `test` qua HTTP API với model thật có event log (đã redact) trong báo cáo.
+- [ ] AC4. Demo với model thật: agent gốc `delegate` tới team `code` rồi `test`, việc gửi từ client qua HTTP API; event log (đã redact) có trong báo cáo.
 - [ ] AC5. Mọi Step của giai đoạn B ở trạng thái `COMPLETED`; báo cáo `stage-b.md` có bảng điều kiện với cột bằng chứng đã điền; PROGRESS.md ghi cổng giai đoạn C đã mở.
 
 ## 8. Testing

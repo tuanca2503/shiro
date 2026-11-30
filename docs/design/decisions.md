@@ -40,6 +40,8 @@
 | ADR-034 | Tiếp thu một số cơ chế từ DeepSeek Harness | Accepted (2026-11-30) |
 | ADR-035 | Gần như mọi thứ là plugin; lõi nhỏ cố định | Accepted (2026-11-30) |
 | ADR-036 | Thứ tự xây theo giai đoạn A–E | Accepted (2026-11-30) |
+| ADR-037 | Lõi không chứa code tool; tool và plugin đi kèm nằm ở `python/plugins/` | Accepted (2026-11-30) |
+| ADR-038 | Tiếp thu một số cơ chế từ OpenCode | Accepted (2026-11-30) |
 
 ---
 
@@ -67,13 +69,13 @@
 
 - Yêu cầu của chủ dự án. Chi tiết: `architecture/tool-system.md` §4.1.
 
-### ADR-005 — Meta-tool cố định + nhóm tool lõi nạp sẵn · Accepted
+### ADR-005 — Meta-tool cố định + nhóm tool cơ bản nạp sẵn · Accepted
 
 - **Bối cảnh:** Với Anthropic, sửa tool definitions làm mất toàn bộ prompt cache. Mỗi tầng khám phá tốn thêm một lượt gọi model.
 - **Phương án:**
   - A: danh sách tool cố định; schema trả về dưới dạng tool result.
   - B: chèn schema vào danh sách tools.
-- **Quyết định (2026-11-28, đóng OQ-02):** A — meta-tool cố định + nhóm tool lõi nạp sẵn (pinned): đọc/ghi/sửa file, chạy lệnh, tìm kiếm. Adapter có thể ánh xạ sang cơ chế native của provider khi có.
+- **Quyết định (2026-11-28, đóng OQ-02):** A — meta-tool cố định + nhóm tool cơ bản nạp sẵn (pinned): đọc/ghi/sửa file, chạy lệnh, tìm kiếm. Adapter có thể ánh xạ sang cơ chế native của provider khi có.
 - **Hệ quả:** Lõi phải tự validate tham số của `tool_call`.
 - **Theo dõi:** nếu model local hay lỗi ở bước khám phá, cho phép nạp thêm tool trực tiếp theo từng provider. Danh sách nạp thêm khai báo trong cấu hình provider, nên vẫn cố định trong suốt phiên `[ĐỀ XUẤT về cơ chế]`.
 
@@ -349,7 +351,7 @@
 - **Quyết định (2026-11-30, bổ sung ADR-004, ADR-006, ADR-009):**
   - Lõi nhỏ cố định, không tắt được và không thay bằng plugin: vòng lặp agent, event log, plugin loader và registry, cấu hình, HTTP API, Permission Gate, Redactor và xử lý secret. Plugin chỉ được thêm luật chặt hơn, không được nới (ADR-034). Lý do: nếu Gate là plugin thì một plugin lỗi hay độc có thể tắt toàn bộ lớp bảo vệ.
   - Mọi phần khác là plugin, chia theo loại (`kind`): `tool-group`, `team`, `skill`, `hook`, `workflow`, `provider` (model adapter), `context-strategy` (cắt và nén context), `eval-gate` (gate kiểm chứng), `sandbox` (backend cô lập process). Mỗi loại có interface trong `shiro.contracts`; bản mặc định đi kèm Shiro cũng là plugin.
-  - Mỗi plugin là một thư mục có `manifest.json` (`kind`, `name`, `version`, `shiro_api`, `enabled_by_default`, `depends_on`), code và test riêng. Plugin đi kèm đặt theo loại: tool group ở `python/tools/builtin/<group>/`, skill ở `python/skills/builtin/<name>/`, team ở `python/multi_agent/teams/<team>/`, provider ở `python/providers/<adapter>/`. Plugin của người dùng nằm ở thư mục khai trong `plugins.dirs` của `~/.shiro/config.json` (ADR-025).
+  - Mỗi plugin là một thư mục có `manifest.json` (`kind`, `name`, `version`, `shiro_api`, `enabled_by_default`, `depends_on`), code và test riêng. Plugin đi kèm đặt ở `python/plugins/<kind>/<name>/`, tách khỏi package của lõi (ADR-037). Plugin của người dùng nằm ở thư mục khai trong `plugins.dirs` của `~/.shiro/config.json` (ADR-025).
   - Bật, tắt bằng cấu hình: `plugins.disabled` và `plugins.enabled` nhận tên dạng `<kind>:<name>` (ví dụ `team:analysis`), ghi đè `enabled_by_default`. Thêm plugin là thêm thư mục, không sửa lõi. Danh sách plugin cố định trong một session (ADR-005).
   - Plugin chỉ import `shiro.contracts`, không import code lõi; bộ conformance kiểm từng loại plugin. Plugin phát triển, test và nâng version độc lập, khai tương thích bằng `shiro_api`.
   - Giai đoạn hiện tại chỉ có plugin Python chạy trong process. Runtime MCP để giai đoạn E (ADR-036).
@@ -373,3 +375,51 @@
   - Roadmap viết lại theo giai đoạn; PHASES, DEPENDENCIES, PROGRESS sinh lại theo giai đoạn.
   - Một số phụ thuộc bị cắt để Step giai đoạn trước không chờ Step giai đoạn sau; mỗi chỗ cắt ghi lý do trong mục 5 của Step.
   - Step mới: 092 (guard tối thiểu, A), 093 (delegate một cấp, B), 094 (kết thúc giai đoạn B). Step 042, 043, 045 trở thành Step kết thúc giai đoạn; Step 013 không còn là cổng.
+
+### ADR-037 — Lõi không chứa code tool; tool và plugin đi kèm là plugin · Accepted
+
+- **Bối cảnh:** chủ dự án (2026-11-30): làm sẵn tool cũng được, nhưng tool đó phải thiết kế dạng plugin tool; không được viết code của tool hay plugin có sẵn vào lõi. Bản trước còn ba chỗ trái nguyên tắc này: "tool kernel thuộc lõi" (`finish`, `ask_user`, meta-tool khám phá, `skill_load`, `update_task`, `delegate`…); giai đoạn A đăng ký tool group bằng code vì loader ở giai đoạn B; plugin đi kèm đặt trong package của lõi (`python/tools/builtin/`, `python/skills/builtin/`, `python/multi_agent/teams/`, adapter trong `python/providers/`).
+- **Quyết định (2026-11-30, bổ sung ADR-035):**
+  - Lõi không chứa code của tool nào. Mọi tool thuộc một plugin `tool-group`, kể cả tool điều khiển (trước gọi là "tool kernel").
+  - Lõi giữ cơ chế: registry, dispatch, Permission Gate, Redactor, session và job, catalog tool, loader. Tool điều khiển dùng dịch vụ của lõi qua interface trong `shiro.contracts`, có trong `ToolContext`: hỏi người, catalog tool, tạo và chờ job con, skill, kế hoạch. Plugin khai dịch vụ cần dùng trong manifest (`controls`); loader chỉ cấp cho plugin đi kèm, nguồn khác theo quyết định tin cậy của OQ-15 (Step 046, 047).
+  - Lõi nhận tín hiệu kết thúc hay dừng job qua trường `control` của `ToolResult`, không theo tên tool; chỉ tool có `controls` tương ứng mới phát được tín hiệu đó.
+  - Plugin đi kèm đặt ở `python/plugins/<kind>/<name>/`, tách khỏi package của lõi; tên thư mục loại viết snake_case (`tool_group`, `team`, `skill`, `provider`, `context_strategy`, `eval_gate`, `sandbox`, `hook`, `workflow`). Lõi không import gì từ `python/plugins/`; plugin chỉ import `shiro.contracts` và thư viện chuẩn (test phân lớp, Step 016). Loader nạp plugin đi kèm theo cùng đường với plugin của người dùng; khác biệt duy nhất là thư mục này luôn được tin cậy.
+  - Tên chuẩn của mọi tool là `group.tool`; không còn group dành riêng `kernel`. Tool khai được `alias` là tên ngắn gửi cho model (tool-system §4.3), nên model vẫn thấy `finish`, `ask_user`, `tool_call`… như trước. Alias trùng là lỗi khi nạp.
+  - Giai đoạn A có loader v0 (Step 095): tìm và validate manifest của plugin đi kèm, bật, tắt bằng `plugins.enabled` / `plugins.disabled`, kiểm `depends_on`. Step 047 (giai đoạn B) mở rộng sang thư mục của người dùng, tin cậy, kiểm `shiro_api` và nạp lười.
+  - Plugin mà agent cần (ví dụ `tool-group:agent` chứa `finish`, `ask_user`) vẫn tắt được như mọi plugin. AgentSpec khai `depends_on`; tắt một plugin mà AgentSpec đang bật cần tới là lỗi khi nạp, thông báo nêu tên bên phụ thuộc.
+- **Hệ quả:**
+  - Đổi tên gọi: "tool kernel" thành "tool điều khiển"; "nhóm tool lõi" của ADR-005 thành "nhóm tool cơ bản", để không lẫn với lõi.
+  - Đường dẫn: `python/tools/builtin/<group>/` → `python/plugins/tool_group/<group>/`; `python/skills/builtin/<skill>/` → `python/plugins/skill/<skill>/`; `python/multi_agent/teams/<team>/` → `python/plugins/team/<team>/`; adapter `python/providers/<adapter>.py` → `python/plugins/provider/<adapter>/`. Bản mặc định của `context_strategy`, `eval_gate` và `sandbox` (ADR-035) cũng đặt ở `python/plugins/<kind>/default/`; Step tương ứng ghi đường dẫn khi được làm. Bỏ `python/tools/kernel.py` và `python/runtime/skill_tools.py`.
+  - Tool điều khiển chia theo group: `agent` (`finish`, `ask_user`, Step 031), `discovery` (meta-tool, Step 048), `skills` (Step 052), `planning` (`update_task`, `get_progress`, `submit_artifact`, `record_decision`; Step 058, 077), `jobs` (`delegate`, `await_jobs`; Step 093, 072), `models` (`model_registry_list`, Step 079), `memory` (`memory_write`, Step 088).
+  - Thêm Step 095 (giai đoạn A). Step 031–034, 022, 038, 041 đổi theo; các Step sau đổi đường dẫn và tên gọi.
+
+### ADR-038 — Tiếp thu một số cơ chế từ OpenCode · Accepted
+
+- **Bối cảnh:** so sánh với OpenCode (nhánh `dev`, commit `7badd5f`, 2026-11-29) ngày 2026-11-30, dựa trên mã nguồn: [research/opencode-comparison.md](../research/opencode-comparison.md). Chủ dự án duyệt toàn bộ 13 đề xuất ở mục 5 của tài liệu đó.
+- **Quyết định (2026-11-30, bổ sung ADR-034):**
+  1. **Shell hết timeout:** `shell.run` hết `timeout_s` mà lệnh còn chạy thì chuyển thành process nền, và job được báo khi lệnh xong. Mô tả tool dặn model không poll (Step 054). Trước khi có Step 054, hết timeout vẫn dừng lệnh (Step 034).
+  2. **Quyền theo lệnh con:** Gate tách lệnh shell thành các lệnh con, hiểu cú pháp PowerShell 5.1 và Git Bash, rồi áp luật cho từng lệnh con (ví dụ `git push`). Lệnh không phân tích được thì `ask`, và không tạo được luật "luôn cho phép" cho lệnh đó (Step 030).
+  3. **Phê duyệt:**
+     - Yêu cầu phê duyệt cho tool có effect `write` kèm diff đã redact.
+     - Người dùng từ chối một yêu cầu thì các lời gọi chưa chạy trong cùng lượt không chạy nữa (Step 038, 040).
+  4. **Edit:**
+     - So khớp ba tầng: chính xác; rồi chuẩn hoá dấu nháy, gạch, khoảng trắng kiểu chữ; rồi bỏ khoảng trắng cuối dòng. Chỉ áp khi khớp đúng một chỗ.
+     - Giữ kiểu xuống dòng của từng vùng. Không khớp thì gợi ý các dòng gần nhất, trừ file bí mật (Step 032).
+     - Chọn định dạng edit theo provider được đưa vào phạm vi thử của OQ-06 (Step 005, 061).
+  5. **Tin gửi cho job đang chạy:** `followup` / `steer` / `inject` có `message_id` do client đặt.
+     - Gửi lại cùng id là idempotent; tin chưa giao huỷ được.
+     - Mục điều khiển giữ thứ tự: `steer` gửi sau không được giao trước nó (Step 003, 038, 040).
+  6. **Huỷ job:** dừng tool hợp tác trước; quá thời hạn (mặc định 5 giây) mới dừng cứng cây process (Step 037, 038).
+  7. **Chạm `max_turns`:** thêm một lượt cuối không cho gọi tool, vẫn gửi tool definitions để giữ prefix cache, để agent tóm tắt trạng thái vào `JobResult`. Không áp dụng khi hết token, chi phí hay thời gian (Step 037).
+  8. **Lỗi model có `delivery`:** `not_sent`, `ambiguous` hoặc `sent` (Step 021). Mỗi lần retry ghi event `model_retry_scheduled` (Step 037).
+  9. **Resume:** đếm số lần resume cho cùng một lượt bằng event trong log. Quá giới hạn (mặc định 3) thì job chuyển `blocked`, lý do `resume_limit`, và không chạy lại (Step 039).
+  10. **`AGENTS.md`:**
+      - Thay đổi giữa phiên vào context dạng message delta, không viết lại L2.
+      - Tool đọc file trong thư mục con có `AGENTS.md` thì file đó được nạp dạng delta, một lần cho mỗi cặp đường dẫn và hash (Step 036).
+  11. **Nén context:** tính sẵn bản tóm tắt ở nền khi gần ngưỡng. Tóm tắt có cấu trúc và giữ nguyên văn các định danh (Step 060).
+  12. **OpenAPI:** sinh `openapi.json` từ định nghĩa HTTP API và commit vào repo. Test so file sinh lại với file đã commit và báo lỗi khi lệch (Step 003, 040).
+  13. **Test mô phỏng:** adapter `openai_compatible` thật chạy với một server OpenAI giả trên loopback, trong test của Step 022 và một kịch bản e2e của Step 042.
+- **Không tiếp thu và hoãn:** theo §6 và §7 của tài liệu so sánh. Không lấy các chỗ làm yếu Gate, Redactor hay event log: projection làm nguồn sự thật, allow mặc định, hook sửa tham số, cấu hình trong repo, trả key qua API.
+- **Hệ quả:**
+  - Các Step trên có thêm task và AC.
+  - Danh sách I-23 thêm event `model_retry_scheduled`, `resume_attempted`; trường `delivery` của lỗi model; `message_id` của tin; lý do `sibling_denied`, `resume_limit`; khoá `runtime.cancel_grace_s`, `runtime.max_resume_per_turn`.

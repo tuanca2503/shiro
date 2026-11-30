@@ -36,7 +36,7 @@ Bench chọn tool chỉ cần biết model chọn tool nào, không cần tool c
 4. Chạy runner với mỗi provider dùng cho M3, ≥3 lần. Báo cáo accuracy theo group và theo provider (trung bình, min–max), số lượt khám phá trung bình, `discovery_error_rate`.
 5. Chạy eval v0 bằng runner của Step 044 với cấu hình Phase 3, cùng model và tập task như M2, ≥3 lần. Tính cache hit rate và đặt cạnh số M2; ghi kèm success rate và chi phí để thấy tác động phụ.
 6. Chốt `pinned_extra`: từ số đo Task 4 và đề xuất tạm của Step 048, quyết định cho từng provider (cần hay không, tool nào); cập nhật hồ sơ provider trong defaults config; nếu đổi `pinned_extra` thì chạy lại Task 4 cho provider đó.
-7. Chạy `python -m shiro.tools.conformance` cho mọi tool group (4 group lõi, `build_test`, `package`, `dotnet_inspect`); lưu báo cáo JSON.
+7. Chạy `python -m shiro.tools.conformance` cho mọi tool group (4 group cơ bản, `build_test`, `package`, `dotnet_inspect`); lưu báo cáo JSON.
 8. Kiểm tính năng Phase 3 của roadmap: plugin loader (047), giao thức khám phá (048), runtime MCP (049), conformance (050), Hook Bus (051), skills + 3–5 skill (052), `build_test` (053); và Step 054, 055 đã `COMPLETED`.
 9. Viết báo cáo M3 tại `docs/testing/reports/m3.md` (quy ước [README](../README.md) §7; cùng định dạng với báo cáo M2 của Step 045), kết quả máy sinh ra tại `python/bench/results/`: cấu hình đầy đủ theo benchmark §6, bảng điều kiện ở mục 2 có cột bằng chứng đã điền, phân tích các yêu cầu chọn sai (theo group, theo provider) làm đầu vào cho Phase 4.
 10. Không đạt điều kiện nào: ghi nguyên nhân, tạo việc sửa trong Step liên quan hoặc Step mới (quy tắc [README](../README.md) §6), giữ Step này ở `IN_PROGRESS`. Đạt hết: cập nhật PROGRESS.md (mở cổng khối P4) và trạng thái M3 trong roadmap.md.

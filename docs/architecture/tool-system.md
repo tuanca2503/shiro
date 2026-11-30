@@ -1,6 +1,6 @@
 # Tool System
 
-> Draft 0.1 · 2026-11-28 · Liên quan: ADR-004, ADR-005, ADR-006
+> Draft 0.1 · 2026-11-28 · Liên quan: ADR-004, ADR-005, ADR-006, ADR-037
 
 ## 1. Purpose
 
@@ -26,6 +26,7 @@ Cho phép dùng số lượng lớn tool, mỗi nhóm tool là một plugin đ�
 ### 4.1 Yêu cầu đã thống nhất `[THỐNG NHẤT · ADR-004]`
 
 - Mỗi tool group là một plugin, phát triển độc lập, không phải sửa lõi.
+- Lõi không chứa code của tool nào, kể cả tool điều khiển ở §4.6. Tool group đi kèm Shiro nằm ở `python/plugins/tool_group/<group>/` và được nạp như plugin của người dùng `[THỐNG NHẤT · ADR-037]`.
 - Lõi chỉ nạp metadata.
 - Khám phá theo tầng:
   1. Danh sách nhóm + mô tả ngắn.
@@ -45,7 +46,9 @@ Danh sách tool gửi tới provider **cố định trong suốt phiên**:
 | `tool_describe(tool)` | Tầng 3: mô tả, `input_schema`, effects, ví dụ |
 | `tool_search(query, limit)` | Đường tắt: tìm theo tên và mô tả (BM25) |
 | `tool_call(tool, arguments)` | Gọi tool đã khám phá |
-| Nhóm tool lõi nạp sẵn (pinned) | Đọc/ghi/sửa file, chạy lệnh, tìm kiếm; có schema đầy đủ, gọi native |
+| Nhóm tool cơ bản nạp sẵn (pinned) | Đọc/ghi/sửa file, chạy lệnh, tìm kiếm; có schema đầy đủ, gọi native |
+
+Meta-tool thuộc plugin đi kèm `tool-group:discovery`, đọc catalog tool qua `ToolContext` (ADR-037). Với `tool_call`, lõi phân giải tool thật, validate và gọi Permission Gate với effects của tool thật.
 
 Lý do:
 1. Thay đổi danh sách tool giữa phiên làm mất toàn bộ prompt cache.
@@ -63,14 +66,14 @@ Ví dụ "tạo cho tôi file abc.py":
 
 ### 4.3 Đặt tên tool
 
-- Tên đầy đủ có dạng `group.tool`, ví dụ `operating_system.write`.
-- Tool pinned có thể có alias ngắn hơn khi gửi cho model. `[ĐỀ XUẤT]`
+- Tên đầy đủ có dạng `group.tool`, ví dụ `operating_system.write`. Mọi tool đều theo dạng này, kể cả tool điều khiển (`agent.finish`) `[THỐNG NHẤT · ADR-037]`.
+- Tool khai được `alias` trong manifest: tên ngắn gửi cho model, ví dụ `finish` cho `agent.finish`, `tool_call` cho `discovery.tool_call`. Alias trùng là lỗi khi nạp `[THỐNG NHẤT · ADR-037]`. Alias cho tool pinned khác vẫn là `[ĐỀ XUẤT]`.
 
 ### 4.4 Runtime plugin `[ĐỀ XUẤT · ADR-006]`
 
 | Runtime | Dùng cho | Đặc điểm |
 |---|---|---|
-| `python` (trong process) | Tool lõi, tool cần hiệu năng | Import khi dùng lần đầu; lỗi được bắt tại ranh giới plugin |
+| `python` (trong process) | Tool group đi kèm, tool cần hiệu năng | Import khi dùng lần đầu; lỗi được bắt tại ranh giới plugin |
 | `mcp` (ngoài process) | Tool viết bằng ngôn ngữ bất kỳ (C#, Node…), hệ thống ngoài | Một MCP server = một tool group; khởi động khi dùng lần đầu; transport theo OQ-13 |
 
 Không tạo thêm giao thức plugin thứ ba.
@@ -81,16 +84,16 @@ Mọi tool trả về `ToolResult` (`contracts.md` §3). Lỗi là dữ liệu d
 
 ### 4.6 Danh mục tool dự kiến
 
-**Tool kernel** (thuộc lõi):
+**Tool điều khiển** (trước gọi là tool kernel): là tool của plugin đi kèm, không nằm trong lõi; dùng dịch vụ của lõi qua `ToolContext` và khai dịch vụ cần dùng trong `controls` của manifest `[THỐNG NHẤT · ADR-037]`. Model thấy tên alias ở cột đầu.
 
-| Tool | Mục đích | Ưu tiên |
-|---|---|---|
-| Các meta-tool ở §4.2 | Khám phá và gọi tool | Core |
-| `finish(summary)` | Kết thúc job, kích hoạt verification | Core |
-| `ask_user(question)` | Hỏi người | Core |
-| `update_task`, `get_progress` | Theo dõi tiến độ | Core |
-| `skill_list`, `skill_load` | Nạp skill | Important |
-| `delegate`, `await_jobs` | Giao việc và chờ kết quả | Advanced (Phase 6) |
+| Tool (alias) | Group | Mục đích | Ưu tiên |
+|---|---|---|---|
+| Các meta-tool ở §4.2 | `discovery` | Khám phá và gọi tool | Core |
+| `finish(summary)` | `agent` | Kết thúc job, kích hoạt verification | Core |
+| `ask_user(question)` | `agent` | Hỏi người | Core |
+| `update_task`, `get_progress` | `planning` | Theo dõi tiến độ | Core |
+| `skill_list`, `skill_load` | `skills` | Nạp skill | Important |
+| `delegate`, `await_jobs` | `jobs` | Giao việc và chờ kết quả | Advanced (Phase 6) |
 
 **Tool group plugin:**
 
@@ -116,6 +119,7 @@ Thao tác worktree và merge **không** phải là tool cho model; chúng do Exe
 
 - **`ToolRegistry`:** `groups()`, `list(group)`, `describe(tool)`, `search(q)`, `dispatch(tool, args, ctx)`, `effects(tool)`.
 - **Plugin Python** cung cấp `describe()` và `invoke(tool, args, ctx)`. Plugin chỉ được truy cập hệ thống qua `ctx` (Execution Engine), không tự gọi subprocess. `[ĐỀ XUẤT]`
+- **Dịch vụ cho tool điều khiển** trong `ctx`: hỏi người, catalog tool, job con, skill, kế hoạch. Interface nằm trong `shiro.contracts`; `ctx` chỉ có dịch vụ mà loader đã cấp theo `controls` của manifest (ADR-037).
 - Schema manifest và meta-tool: `contracts.md`.
 
 ## 6. Dependencies
@@ -147,9 +151,11 @@ Manifest → Registry → model khám phá → `tool_call` → validate → Perm
 
 - Mô tả ngắn chính là bộ định tuyến. Mỗi plugin cần kèm bộ kiểm thử chọn tool (`testing/strategy.md` §5).
 - Giới hạn độ dài: `summary` ≤ 120 ký tự.
-- Nhóm tool lõi đã chốt theo chức năng (ADR-005). Tool cụ thể trong nhóm được rà lại theo số liệu sử dụng thực tế sau Phase 2.
+- Nhóm tool cơ bản đã chốt theo chức năng (ADR-005). Tool cụ thể trong nhóm được rà lại theo số liệu sử dụng thực tế sau Phase 2.
 - Nguyên tắc pipeline: hook và bước kiểm tra không sửa được tham số của lời gọi; bước đứng sau một lần từ chối không mở lại được; `timeout_s` của tool không gửi cho model; nhiều lời gọi chỉ chạy song song khi mọi tool liên quan khai `concurrency_safe`, kết quả trả theo thứ tự model gọi `[THỐNG NHẤT · ADR-034]`.
 - Đọc trước khi sửa, bật mặc định: sửa hay ghi đè file đã có chỉ được khi file đã được đọc trong session và chưa đổi từ lần đọc đó; tạo file mới yêu cầu file chưa tồn tại `[THỐNG NHẤT · ADR-034]`.
+- `edit` so khớp ba tầng (chính xác; chuẩn hoá dấu nháy, gạch, khoảng trắng kiểu chữ; bỏ khoảng trắng cuối dòng), chỉ áp khi khớp đúng một chỗ, giữ kiểu xuống dòng của từng vùng; không khớp thì gợi ý các dòng gần nhất, trừ file bí mật `[THỐNG NHẤT · ADR-038]`.
+- `shell.run` hết timeout mà lệnh còn chạy thì chuyển thành process nền và job được báo khi lệnh xong (từ Step 054; trước đó vẫn dừng lệnh) `[THỐNG NHẤT · ADR-038]`.
 - Giai đoạn hiện tại chỉ có tool group Python chạy trong process; runtime MCP làm ở giai đoạn E `[THỐNG NHẤT · ADR-035, ADR-036]`. Tool group chỉ import `shiro.contracts`, nên phát triển và test được độc lập với lõi.
 
 ## 11. Open Questions

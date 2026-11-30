@@ -75,13 +75,13 @@
 
 - **Mô tả:** contracts.md §12 nói chữ ký Python viết ở Phase 2 nhưng chưa nói đặt ở đâu. Nếu đặt kiểu dữ liệu trong package sở hữu (JobSpec ở runtime, ToolResult ở tools…) thì sẽ có vòng import: runtime gọi core, còn core cần kiểu của runtime; runtime ↔ planning cũng vậy.
 - **Ảnh hưởng:** Step 016 và mọi Step viết code sau đó.
-- **Đề xuất:** package trung lập `python/contracts/` (chỉ stdlib + thư viện JSON Schema) và quy tắc phân lớp: contracts → platforms, security → execution, providers → tools, context, evaluation, planning, skills → core → multi_agent → runtime → interfaces. Có test AST tự động. Ranh giới thành phần không đổi. Quy tắc "không import chéo giữa package cùng lớp" khiến một số Step đề xuất vị trí module riêng, ví dụ `python/execution/test_reports.py` (parser kết quả test dùng chung cho tools và evaluation), `python/tools/manifest.py`, `python/runtime/skill_tools.py`, và Protocol `ToolCallInterceptor` trong contracts cho hook. Các vị trí này đều ghi `[ĐỀ XUẤT]` trong Step. Lưu ý: thứ tự lớp tự nó không chặn Core (L4) import Planning (L3), nên Step 016 thêm luật cấm riêng `core → planning` để thực thi agent-core §6. "Runtime không gọi model trực tiếp" không kiểm được bằng import (Runtime cần registry để tính chi phí), nên kiểm bằng review và test. Theo evaluation-engine §6, Evaluation dùng dữ liệu của Planning và Context (cùng lớp): dữ liệu đi qua kiểu trong contracts hoặc do Runtime nối. Quy tắc này còn thực thi ràng buộc đã có trong tài liệu: Agent Core không phụ thuộc Planning Engine hay Team Registry (agent-core §6), Runtime không gọi model trực tiếp (overview §4.2).
+- **Đề xuất:** package trung lập `python/contracts/` (chỉ stdlib + thư viện JSON Schema) và quy tắc phân lớp: contracts → platforms, security → execution, providers → tools, context, evaluation, planning, skills → core → multi_agent → runtime → interfaces. Có test AST tự động. Ranh giới thành phần không đổi. Quy tắc "không import chéo giữa package cùng lớp" khiến một số Step đề xuất vị trí module riêng, ví dụ `python/execution/test_reports.py` (parser kết quả test dùng chung cho tools và evaluation), `python/tools/manifest.py`, `python/plugins/tool_group/skills/` (ADR-037), và Protocol `ToolCallInterceptor` trong contracts cho hook. Các vị trí này đều ghi `[ĐỀ XUẤT]` trong Step. Lưu ý: thứ tự lớp tự nó không chặn Core (L4) import Planning (L3), nên Step 016 thêm luật cấm riêng `core → planning` để thực thi agent-core §6. "Runtime không gọi model trực tiếp" không kiểm được bằng import (Runtime cần registry để tính chi phí), nên kiểm bằng review và test. Theo evaluation-engine §6, Evaluation dùng dữ liệu của Planning và Context (cùng lớp): dữ liệu đi qua kiểu trong contracts hoặc do Runtime nối. Quy tắc này còn thực thi ràng buộc đã có trong tài liệu: Agent Core không phụ thuộc Planning Engine hay Team Registry (agent-core §6), Runtime không gọi model trực tiếp (overview §4.2).
 
 ## I-06
 
 **Thư mục mới ngoài bố cục overview §10**
 
-- **Mô tả:** kế hoạch cần thêm: `python/bench/` (eval runner, test chọn tool), `python/scripts/` (kiểm tra, script nghiên cứu), `.github/workflows/`, `docs/guides/`, `python/runtime/defaults/` (cấu hình, agent và prompt mặc định), `python/tools/builtin/`, `python/skills/builtin/`, `python/multi_agent/teams/`, `python/tests/{unit,integration,e2e,security,fixtures}/`.
+- **Mô tả:** kế hoạch cần thêm: `python/bench/` (eval runner, test chọn tool), `python/scripts/` (kiểm tra, script nghiên cứu), `.github/workflows/`, `docs/guides/`, `python/runtime/defaults/` (cấu hình, agent và prompt mặc định), `python/plugins/tool_group/`, `python/plugins/skill/`, `python/plugins/team/`, `python/tests/{unit,integration,e2e,security,fixtures}/`.
 - **Ảnh hưởng:** Step 015, 016, 041, 044, 047, 052, 076.
 - **Đề xuất:** chấp nhận; mỗi Step tạo thư mục mới cập nhật overview §10 trong cùng thay đổi.
 
@@ -233,7 +233,7 @@
   - Event mới (§9): cập nhật task, quyết định cấp điều phối, khôi phục checkpoint, yêu cầu hỏi/phản hồi người, sửa đuôi log event (Step 019, 058, 059, 063, 068).
   - Workflow (§8): `stages[].gates` (evaluation-engine §4.2 cho phép gate theo stage); `on_limit: fail` cần một NextAction tương ứng, đề xuất `done(outcome=failed)` (Step 059).
   - JobResult (§6): trạng thái cho handoff khi tràn context, đề xuất `failed: context_exhausted` kèm `handoff_to` / `continuation_of` (Step 060).
-  - Tool kernel: `submit_artifact` để agent nộp artifact kế hoạch (Step 058).
+  - Tool điều khiển: `submit_artifact` để agent nộp artifact kế hoạch (Step 058).
   - Manifest (§1): `effects_classifier` cho tool có hiệu ứng phụ thuộc tham số, ví dụ SQL (Step 081).
   - Interface: Protocol `ReviewRunner` để Evaluation chạy reviewer mà không import Core (quy tắc phân lớp, Step 069).
   - Lưu trữ: cache index của code_intel đặt ở `~/.shiro/cache/` theo dự án (ADR-025, Step 062); file dữ liệu eval theo model để hiệu chỉnh registry, vì registry lấy từ danh sách provider của người dùng (Step 086).
@@ -254,6 +254,7 @@
   - Đường dẫn: hardlink trong workspace trỏ tới file ngoài workspace không bị `resolve()` phát hiện; đề xuất từ chối ghi vào file có số link > 1 (Step 029, 043).
   - Chỉ dùng cho test: provider giả cấu hình từ file (Step 042), hook ghi lại mọi thao tác ghi file (Step 043).
   - Theo ADR-034: event header của request model và event lần gọi thất bại (Step 037); cờ `ignorable` trên envelope event và version định dạng event log (Step 019); event đóng `interrupted` khi khôi phục (Step 039); bộ mã lỗi chuẩn của lời gọi model (Step 020); tin `followup`/`steer`/`inject` (Step 038, 040); trường `concurrency_safe` trong manifest tool (Step 031); lỗi `not_read`, `stale_file` của tool file (Step 032); `revision` của TaskGraph và lỗi `revision_conflict` (Step 058); `output_schema` của JobSpec và lỗi `invalid_output` (Step 072); mức `full`/`partial` và lỗi `sandbox_unavailable` (Step 087).
+  - Theo ADR-038: event `model_retry_scheduled` (Step 037) và `resume_attempted` (Step 039); trường `delivery` của lỗi model (Step 021); `message_id` của tin `followup`/`steer`/`inject` và thao tác huỷ tin (Step 003, 038, 040); diff trong `approval_requested`, lý do `sibling_denied` (Step 038); lý do `resume_limit` (Step 039); `tool_choice` trong `CanonicalRequest` (Step 020, 037); khoá `runtime.cancel_grace_s`, `runtime.max_resume_per_turn`, `compaction.precompute_ratio` (Step 038, 039, 060).
   - Theo ADR-035: trường manifest `enabled_by_default`, `depends_on`; khoá cấu hình `plugins.enabled`, `plugins.disabled` (tên dạng `<kind>:<name>`); interface cho các loại plugin `provider`, `context-strategy`, `eval-gate`, `sandbox`; interface `PermissionDecider` dùng chung cho guard tối thiểu và Gate (Step 016, 047, 092).
   - Đã thống nhất trong kế hoạch: tên trong `pinned_extra` không khớp tool nào thì bị bỏ, kèm event cảnh báo; session vẫn chạy (Step 010, 031, 048). Process chạy lâu (MCP server, process nền) dùng chung API `spawn` của Step 028.
 - **Ảnh hưởng:** Step 010 và các Step nêu trên.
@@ -288,6 +289,6 @@
 
 **Phase 2 chưa có meta-tool nên model chỉ gọi được tool pinned**
 
-- **Mô tả:** meta-tool khám phá (`tool_groups`, `tool_call`…) thuộc Step 048 ở Phase 3. Ở Phase 2, L0 chỉ gồm tool pinned và tool kernel, nên các tool không pinned của Step 032–033 (`git.*`, `glob`, `move`, `delete`, `find_files`) không gọi được.
+- **Mô tả:** meta-tool khám phá (`tool_groups`, `tool_call`…) thuộc Step 048 ở Phase 3. Ở Phase 2, L0 chỉ gồm tool pinned và tool điều khiển, nên các tool không pinned của Step 032–033 (`git.*`, `glob`, `move`, `delete`, `find_files`) không gọi được.
 - **Ảnh hưởng:** Step 031, 041, 042, 048.
-- **Đề xuất:** ở Phase 2, AgentSpec mặc định (Step 041) pin toàn bộ tool builtin đang có (khoảng 15 tool, vẫn cố định trong phiên). Không có cơ chế đặc biệt nào trong Registry. Khi Step 048 thêm meta-tool, danh sách pin mặc định thu về nhóm tool lõi của ADR-005 (+ `pinned_extra`), và đo tác động lên success rate và token.
+- **Đề xuất:** ở Phase 2, AgentSpec mặc định (Step 041) pin toàn bộ tool builtin đang có (khoảng 15 tool, vẫn cố định trong phiên). Không có cơ chế đặc biệt nào trong Registry. Khi Step 048 thêm meta-tool, danh sách pin mặc định thu về nhóm tool cơ bản của ADR-005 (+ `pinned_extra`), và đo tác động lên success rate và token.

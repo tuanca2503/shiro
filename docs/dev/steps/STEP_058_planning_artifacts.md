@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Planning Engine có schema và validator cho bốn artifact `Requirements`, `Plan`, `TaskGraph`, `Progress`. Artifact hợp lệ được lưu qua `ArtifactStore` (kind `requirements` / `plan` / `task_graph`); artifact sai bị trả lỗi có cấu trúc cho agent đã tạo ra nó. `Progress` sinh từ event; agent đọc và cập nhật qua tool kernel `get_progress` / `update_task`. Re-plan có kiểm soát: không task `succeeded` nào bị xoá âm thầm, mọi lần sửa TaskGraph phát `plan_revised` kèm lý do. Step 059 (workflow) và Step 074 (scheduler song song) dùng trực tiếp các phần này.
+Planning Engine có schema và validator cho bốn artifact `Requirements`, `Plan`, `TaskGraph`, `Progress`. Artifact hợp lệ được lưu qua `ArtifactStore` (kind `requirements` / `plan` / `task_graph`); artifact sai bị trả lỗi có cấu trúc cho agent đã tạo ra nó. `Progress` sinh từ event; agent đọc và cập nhật qua tool điều khiển `get_progress` / `update_task`. Re-plan có kiểm soát: không task `succeeded` nào bị xoá âm thầm, mọi lần sửa TaskGraph phát `plan_revised` kèm lý do. Step 059 (workflow) và Step 074 (scheduler song song) dùng trực tiếp các phần này.
 
 ## 2. Description
 
@@ -19,7 +19,7 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
 - Kiểm tra ngữ nghĩa TaskGraph: id duy nhất, phụ thuộc tồn tại, DAG không chu trình, mỗi task có tập file sở hữu và gate, mẫu đường dẫn nằm trong workspace.
 - `PlanningEngine.submit`: validate → kiểm tra re-plan → lưu qua `ArtifactStore` → `plan_revised`.
 - Reducer `Progress` từ event, đăng ký vào registry replay của Step 019.
-- Tool kernel `update_task`, `get_progress`, và `[ĐỀ XUẤT]` `submit_artifact`.
+- Tool điều khiển `update_task`, `get_progress`, và `[ĐỀ XUẤT]` `submit_artifact`.
 
 **Ngoài phạm vi:**
 - Workflow engine, `record_decision`: [Step 059](STEP_059_workflow_engine_small_task.md).
@@ -47,11 +47,11 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
 9. Re-plan (`revise_task_graph`): so sánh bản cũ, bản mới và trạng thái task trong `Progress`. Task `succeeded` mà biến mất hoặc bị đổi `owned_files`, `acceptance`, `gates` → từ chối với `silent_change_of_succeeded_task`, trừ khi bản mới liệt kê task đó trong `revision.dropped[]` hoặc `revision.changed[]` kèm `reason` không rỗng. `version` mới phải bằng bản trước + 1. Mỗi lần nộp được chấp nhận phát đúng một `plan_revised{from_version, to_version, reason, added[], removed[], changed[], artifact}`.
 10. Đếm số lần nộp lỗi liên tiếp theo `(job, kind)`, tái dựng được từ event. Đạt N (cấu hình; mặc định theo ADR đóng OQ-12): trả lỗi kèm `data.limit_reached = true` và thêm mục `invalid_artifact` vào `Progress.open_issues`, để workflow (Step 059) và báo cáo escalate (Step 068) dùng (planning-engine §8).
 11. Trong `python/planning/progress.py`, hiện thực reducer `Progress` và đăng ký vào registry replay (Step 019). Nguồn: `artifact_created` (kind `task_graph`), `plan_revised`, `tool_result` thành công của `update_task`, `job_state_changed`, `verdict_recorded`. Nếu contracts v1 có loại event riêng cho cập nhật task thì dùng loại đó; nếu không, không tự thêm loại event mà theo kết quả chốt ở Step 010 cho đề xuất đã gom ở [ISSUES I-23](../ISSUES.md#i-23).
-12. Tool kernel, đăng ký vào Registry của Step 031:
+12. Tool điều khiển trong plugin đi kèm `python/plugins/tool_group/planning/` (ADR-037, `controls: ["planning"]`), gọi Planning Engine qua dịch vụ trong `ToolContext`:
     - `get_progress()` → Progress hiện tại; vượt `output_limit_chars` thì rút gọn kèm tham chiếu artifact bản đầy đủ.
     - `update_task(task_id, status, note?, evidence?)`: chuyển trạng thái hợp lệ `pending → in_progress → succeeded | failed`, mọi trạng thái → `blocked`, `blocked → pending`. `succeeded` bắt buộc có `evidence` (tham chiếu artifact hoặc `seq` của `verdict_recorded`) theo ADR-017; thiếu → `invalid_arguments`, `field: "/evidence"`. Progress ghi `source` (`agent` | `verdict`) để báo cáo phân biệt trạng thái agent tự báo với trạng thái có verdict.
-    - `[ĐỀ XUẤT]` `submit_artifact(kind, content, reason?)`: đường để agent nộp artifact cho `PlanningEngine.submit`. tool-system.md §4.6 chưa có tool này; đề xuất đã gom ở [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt. Được chấp nhận thì cập nhật bảng tool kernel trong cùng thay đổi, không được chấp nhận thì artifact chỉ nộp qua API Python (Step 059, 077).
-    - Ba tool không ghi vào workspace và phải dùng được ở chế độ `plan`; effects khai theo quy ước tool kernel của Step 031.
+    - `[ĐỀ XUẤT]` `submit_artifact(kind, content, reason?)`: đường để agent nộp artifact cho `PlanningEngine.submit`. tool-system.md §4.6 chưa có tool này; đề xuất đã gom ở [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt. Được chấp nhận thì cập nhật bảng tool điều khiển trong cùng thay đổi, không được chấp nhận thì artifact chỉ nộp qua API Python (Step 059, 077).
+    - Ba tool không ghi vào workspace và phải dùng được ở chế độ `plan`; effects khai theo quy ước tool điều khiển của Step 031.
     - Nếu quy tắc phân lớp (Step 016) không cho `python/planning` import `python/tools`, đăng ký tool ở tầng lắp ráp trong `python/runtime`; handler chỉ phụ thuộc Protocol trong `python/contracts`.
 13. Giới hạn cấu hình được: số task tối đa mỗi TaskGraph, kích thước tối đa mỗi artifact. Vượt → `artifact_too_large`, không ghi.
 14. Nếu tên trường hoặc tên tool khác planning-engine §4.1, §5 hoặc tool-system §4.6, cập nhật các tài liệu đó trong cùng thay đổi.
@@ -114,7 +114,7 @@ class PlanningEngine:
 **Step phụ thuộc:**
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): thư viện JSON Schema, kiểu `ArtifactRef` và `Event`, serialize tất định, tập loại event, test phân lớp.
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): `ArtifactStore.put`, `EventStore.append`, registry reducer và `replay`.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, đăng ký tool kernel, `ToolResult` lỗi chuẩn, `ToolContext` (gồm workspace).
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `ToolSpec`, đăng ký tool điều khiển, `ToolResult` lỗi chuẩn, `ToolContext` (gồm workspace).
 
 **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 

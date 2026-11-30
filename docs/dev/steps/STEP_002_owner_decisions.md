@@ -13,7 +13,7 @@ Roadmap đặt điều kiện chuyển Phase 1: OQ-01..05 đã đóng, ADR-005 v
 
 Quyết định của chủ dự án ngày 2026-11-28 (đã ghi vào docs):
 - OQ-01 → ADR-023: agent chạy cục bộ; cấu hình là danh sách provider (`base_url`, `model`, `api_key`), model local chỉ là một provider; người dùng chọn provider để kiểm soát việc gửi code; bỏ `data_policy`; giữ hiển thị provider đang dùng và mặc định bỏ qua file bí mật. Khối "Cập nhật 2026-11-28" của ADR-023 chấp nhận I-19 (`api_key` dạng `env:NAME`), I-20 (trường `adapter`, mặc định `openai_compatible`) và I-22 (Gate hỏi lại khi lệnh nhắc tới file bí mật; output mọi tool qua Redactor).
-- OQ-02 → ADR-005 `Accepted`: meta-tool cố định + nhóm tool lõi nạp sẵn (đọc/ghi/sửa file, chạy lệnh, tìm kiếm); theo dõi `pinned_extra` theo từng provider.
+- OQ-02 → ADR-005 `Accepted`: meta-tool cố định + nhóm tool cơ bản nạp sẵn (đọc/ghi/sửa file, chạy lệnh, tìm kiếm); theo dõi `pinned_extra` theo từng provider.
 - OQ-03 → ADR-010 `Accepted`: agent là đơn vị duy nhất, giao việc là tool `delegate`; không cứng hoá PM/team/worker, chỉ cung cấp template cấu hình.
 - OQ-04 → ADR-022 (nền tảng Windows native, commit f9d5576) và ADR-026: tool `shell` có `profile`, mặc định `powershell.exe` 5.1 có sẵn trên Windows (không cài thêm gì, không cần `pwsh` 7), Git Bash tuỳ chọn; sandbox giai đoạn đầu là xin phép trước lệnh + Job Object; nâng lên restricted token hoặc tài khoản riêng khi public.
 - OQ-05 → ADR-027: C#/.NET, PL/SQL Oracle (stack đặc thù của team), Python (dùng trước để kiểm chứng khung eval); hoãn PostgreSQL, React/RN, C++; danh sách eval và skill dùng chung ở MVP.
@@ -52,7 +52,7 @@ Kế hoạch ban đầu có khảo sát máy của team (version PowerShell, Git
 | OQ | ADR | Nội dung chốt | Tài liệu đã sửa | Step dùng quyết định |
 |---|---|---|---|---|
 | OQ-01 | ADR-023 (+ khối cập nhật) | Danh sách provider do người dùng chọn; `api_key` dạng `env:NAME`; `adapter`; bỏ qua file bí mật | security, model-provider, contracts §7, overview, agent-runtime, context-and-memory, benchmark | 008, 011, 012, 018, 022, 026, 079 |
-| OQ-02 | ADR-005 | Meta-tool cố định + nhóm tool lõi nạp sẵn; theo dõi `pinned_extra` | tool-system | 048 |
+| OQ-02 | ADR-005 | Meta-tool cố định + nhóm tool cơ bản nạp sẵn; theo dõi `pinned_extra` | tool-system | 048 |
 | OQ-03 | ADR-010 | Agent là đơn vị duy nhất; `delegate` là tool | agent-core, multi-agent | 072, 076, 077 |
 | OQ-04 | ADR-022, ADR-026 | Windows native; `powershell.exe` 5.1 mặc định, Git Bash tuỳ chọn; sandbox giai đoạn đầu | execution-engine, security §4.8, tool-system, overview | 007, 028, 034, 041, 087 |
 | OQ-05 | ADR-027 | C#/.NET, PL/SQL Oracle, Python; eval và skill dùng chung danh sách | skills-system, benchmark | 006, 011, 052, 053, 062, 070, 081 |

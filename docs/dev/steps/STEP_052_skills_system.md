@@ -17,13 +17,13 @@ Stack của skill theo ADR-027 (đóng OQ-05): C#/.NET, PL/SQL Oracle (stack đ�
 
 Hai điểm cần giải quyết so với kiến trúc hiện tại `[ĐỀ XUẤT]`:
 - **Đọc tài nguyên ngoài workspace:** thư mục skill nằm ngoài `workspace_root`, nên chính sách đường dẫn của Step 029 sẽ chặn `operating_system.read`. Đề xuất: workspace API có thêm danh sách root chỉ đọc (thư mục skill đã qua kiểm tin cậy), chỉ áp cho thao tác đọc, liệt kê, tìm kiếm; ghi vẫn chỉ trong `workspace_root`. Đề xuất này đã ghi ở [ISSUES I-23](../ISSUES.md#i-23) để Step 010 chốt.
-- **Phân lớp:** `skill_list`/`skill_load` là tool kernel, nhưng `python/tools` và `python/skills` cùng lớp nên không import nhau (Step 016). Handler của hai tool đặt ở `python/runtime/skill_tools.py` và được đăng ký vào Tool Registry trước khi registry đóng băng ([ISSUES I-05](../ISSUES.md#i-05)).
+- **Phân lớp:** `skill_list`/`skill_load` là tool điều khiển của plugin đi kèm `tool-group:skills` (`python/plugins/tool_group/skills/`, ADR-037), có `controls: ["skills"]`; plugin đọc catalog skill qua dịch vụ trong `ToolContext`, không import `python/skills` hay `python/tools` ([ISSUES I-05](../ISSUES.md#i-05)).
 
 **Trong phạm vi:**
 - Đọc và validate `SKILL.md`; handler `kind: skill` cho loader của Step 047 (tin cậy nguồn theo ADR OQ-15).
 - `SkillRegistry`: lọc theo vai trò, danh mục cho L2, `load`.
-- Tool kernel `skill_list`, `skill_load`; root chỉ đọc cho tài nguyên skill.
-- 3–5 skill đầu tiên trong `python/skills/builtin/`.
+- Tool điều khiển `skill_list`, `skill_load`; root chỉ đọc cho tài nguyên skill.
+- 3–5 skill đầu tiên trong `python/plugins/skill/`.
 
 **Ngoài phạm vi:**
 - Thư viện skill v1 có số đo trước/sau: [Step 070](STEP_070_skill_library_v1.md).
@@ -41,7 +41,7 @@ Hai điểm cần giải quyết so với kiến trúc hiện tại `[ĐỀ XU�
 3. Đăng ký `KindHandler` cho `skill` vào loader của Step 047: thư mục có `SKILL.md` trong nguồn được phép; digest và bản ghim như plugin khác; skill lỗi bị bỏ kèm `plugin_failed` và lý do.
 4. Trong `python/skills/registry.py`, hiện thực `SkillRegistry` (interface ở mục 4). Skill hiển thị với agent khi: tên có trong `AgentSpec.skills`, và `shiro-roles` rỗng hoặc chứa `agent.id`. `catalog(agent)` trả tên + mô tả, sắp theo tên, tổng không vượt trần token cho L2 (mặc định 2.000 token ước lượng `[ĐỀ XUẤT]`); vượt thì cắt mô tả và thêm "…".
 5. Nối danh mục skill vào L2 qua dữ liệu Core truyền cho Context Manager (Step 036), cùng chỗ với danh mục tool group; nội dung `SKILL.md` không bao giờ vào L0–L4.
-6. Trong `python/runtime/skill_tools.py`, tạo hai tool kernel (effects `[read]`), đi qua `ToolRegistry.dispatch` và Gate như mọi tool:
+6. Trong plugin `python/plugins/tool_group/skills/`, tạo hai tool điều khiển `skills.list`, `skills.load` (alias `skill_list`, `skill_load`; effects `[read]`), đi qua `ToolRegistry.dispatch` và Gate như mọi tool:
    - `skill_list(filter?)` → `[{name, description}]` của skill hiển thị, `filter` là chuỗi con không phân biệt hoa thường.
    - `skill_load(name)` → `{content, resources[{path, kind, bytes}], truncated}`. Tên lạ → `invalid_arguments` (`field: /name`) + gợi ý tên gần nhất trong số skill được phép; skill tồn tại nhưng không được phép → `permission_denied`.
    - Hai tool có trong L0 khi agent có ≥1 skill hiển thị, quyết định khi session bắt đầu (danh sách tool cố định trong phiên).
@@ -111,11 +111,11 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
 | Module | `python/skills/loader.py`, `python/skills/registry.py` | Đọc `SKILL.md`, `SkillRegistry`, handler `kind: skill` |
-| Module | `python/runtime/skill_tools.py` | Tool kernel `skill_list`, `skill_load` |
+| Plugin | `python/plugins/tool_group/skills/` | Tool điều khiển `skill_list`, `skill_load` |
 | Module | `python/execution/workspace.py` | `extra_read_roots` chỉ đọc |
-| Skill | `python/skills/builtin/<skill>/SKILL.md` (+ `references/`, `python/scripts/` nếu cần) | 3–5 skill đầu tiên |
+| Skill | `python/plugins/skill/<skill>/SKILL.md` (+ `references/`, `python/scripts/` nếu cần) | 3–5 skill đầu tiên |
 | Cấu hình | `python/runtime/defaults/agents/default.json` | Thêm skill vào AgentSpec mặc định |
-| Test | `python/tests/unit/skills/`, `python/tests/unit/runtime/test_skill_tools.py` | Unit và scripted-agent test |
+| Test | `python/tests/unit/skills/`, `python/tests/unit/plugins/test_skills.py` | Unit và scripted-agent test |
 | Fixture | `python/tests/fixtures/skills/` | Skill hợp lệ và skill lỗi |
 | Tài liệu | `docs/architecture/skills-system.md`, `execution-engine.md` §4.1 | Định dạng trả về, root chỉ đọc |
 
@@ -128,15 +128,15 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 - [ ] AC5. `operating_system.read` đọc được một file trong `references/` của skill theo đường dẫn trong `resources`; `operating_system.write` vào thư mục skill → bị chặn bởi chính sách đường dẫn; file `.env` đặt trong thư mục skill không có trong `resources` và không đọc được.
 - [ ] AC6. `skill_load` một skill có `python/scripts/`: bộ đếm spawn của runner = 0. Chạy script đó bằng `shell.run` ở chế độ `ask` → có event `approval_requested`.
 - [ ] AC7. Thân `SKILL.md` 50.000 ký tự → `content` ≤20.000 ký tự, `truncated: true`, `hint` có đường dẫn và `start_line`.
-- [ ] AC8. `python/skills/builtin/` có 3–5 skill qua được loader; mỗi skill có `metadata.shiro-target-failure` trỏ tới một mục lỗi trong báo cáo M2; bảng "skill → lỗi M2" ghi trong bằng chứng ở mục 9; AgentSpec mặc định liệt kê các skill này.
+- [ ] AC8. `python/plugins/skill/` có 3–5 skill qua được loader; mỗi skill có `metadata.shiro-target-failure` trỏ tới một mục lỗi trong báo cáo M2; bảng "skill → lỗi M2" ghi trong bằng chứng ở mục 9; AgentSpec mặc định liệt kê các skill này.
 - [ ] AC9. Smoke eval (Step 044) chạy ≥3 lần với skill bật; tỷ lệ thành công không thấp hơn kết quả smoke của M2 quá biên dao động đặt ở Step 012; số liệu ghi trong bằng chứng.
-- [ ] AC10. `python -m pytest python/tests/unit/skills python/tests/unit/runtime/test_skill_tools.py python/tests/unit/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/skills` không import `python/tools`, `python/context`).
+- [ ] AC10. `python -m pytest python/tests/unit/skills python/tests/unit/plugins/test_skills.py python/tests/unit/execution -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/skills` không import `python/tools`, `python/context`).
 
 ## 8. Testing
 
 - **Unit:** parser frontmatter (tập con hợp lệ, cú pháp bị từ chối); ràng buộc `name`/`description`; `shiro-roles` dạng list và chuỗi; lọc theo vai trò; `catalog` (thứ tự, trần token); cắt skill dài; liệt kê tài nguyên bỏ file bí mật; `extra_read_roots` (đọc được, ghi bị chặn, đường dẫn thoát ra ngoài root bị chặn).
 - **Scripted-agent:** AC2, AC3, AC6 với ScriptedProvider ghi lại request.
-- **Lệnh:** `python -m pytest python/tests/unit/skills python/tests/unit/runtime/test_skill_tools.py -q`; `ruff check .`; `ruff format --check .`; smoke eval theo hướng dẫn của Step 044.
+- **Lệnh:** `python -m pytest python/tests/unit/skills python/tests/unit/plugins/test_skills.py -q`; `ruff check .`; `ruff format --check .`; smoke eval theo hướng dẫn của Step 044.
 - **Kiểm tra thủ công:** đọc từng `SKILL.md` đầu tiên, xác nhận nhắm đúng lỗi M2 đã ghi và không lặp lại quy tắc đã có trong prompt vai trò.
 
 ## 9. Status

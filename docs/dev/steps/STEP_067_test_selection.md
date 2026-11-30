@@ -105,7 +105,7 @@ def select_tests(changed_files: Sequence[str], mappers: Sequence[TestMapper],
 - [ ] AC5. Fixture có regression cố ý ở test ngoài tập chọn: tập chọn pass, bộ đầy đủ cho `fail{regression}`, `selection.missed` chứa id test đó; lần verify sau có test đó trong tập chọn.
 - [ ] AC6. 5 000 test được chọn: không lệnh nào vượt giới hạn độ dài dòng lệnh (kiểm độ dài từng lệnh); vượt số lần chia cho phép → chạy bộ đầy đủ.
 - [ ] AC7. Thời gian tiết kiệm và tỷ lệ bỏ sót tính trên event log fixture bằng giá trị kỳ vọng.
-- [ ] AC8. `python -m pytest python/tests/unit/evaluation python/tests/integration/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/evaluation` không import `python/tools/builtin`).
+- [ ] AC8. `python -m pytest python/tests/unit/evaluation python/tests/integration/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/evaluation` không import `python/plugins/`).
 
 ## 8. Testing
 

@@ -5,7 +5,7 @@
 
 ## 1. Objective
 
-Có tool group `search` (`grep`, `find_files`) và `git` chỉ đọc (`status`, `diff`, `log`, `show`, `blame`), đăng ký vào Tool Registry (Step 031). Lệnh ngoài chạy qua process runner (Step 028), output có giới hạn, output lớn thành artifact. File bí mật bị bỏ qua và không bao giờ được in ra (ADR-023). `search.grep` thuộc nhóm tool lõi nạp sẵn (ADR-005).
+Có tool group `search` (`grep`, `find_files`) và `git` chỉ đọc (`status`, `diff`, `log`, `show`, `blame`), đăng ký vào Tool Registry (Step 031). Lệnh ngoài chạy qua process runner (Step 028), output có giới hạn, output lớn thành artifact. File bí mật bị bỏ qua và không bao giờ được in ra (ADR-023). `search.grep` thuộc nhóm tool cơ bản nạp sẵn (ADR-005).
 
 ## 2. Description
 
@@ -26,7 +26,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 
 ## 3. Tasks
 
-1. Tạo `python/tools/builtin/search/` (`__init__.py` với `SearchGroup`, `grep.py`, `backend_rg.py`, `backend_py.py`, `ignore.py`, `find_files.py`, `schemas/`) và `python/tools/builtin/git/` (`__init__.py` với `GitGroup`, `commands.py`, `parse.py`, `secret_filter.py`, `schemas/`).
+1. Tạo `python/plugins/tool_group/search/` (`manifest.json`, `__init__.py` với `SearchGroup`, `grep.py`, `backend_rg.py`, `backend_py.py`, `ignore.py`, `find_files.py`, `schemas/`) và `python/plugins/tool_group/git/` (`manifest.json`, `__init__.py` với `GitGroup`, `commands.py`, `parse.py`, `secret_filter.py`, `schemas/`).
 2. Phát hiện ripgrep một lần khi dựng group: đường dẫn trong cấu hình `tools.search.rg_path`, nếu không có thì tìm trên `PATH` qua lớp platform (Step 028). Không thấy → backend Python, ghi `data.backend = "python"` trong mọi kết quả.
 3. `grep{pattern, regex=true, glob?, path=".", context=0, max_results=200, case="smart"}`: `context` 0..10, `max_results` ≤ 1000, `case` ∈ `smart|sensitive|insensitive`. Kết quả mỗi dòng `path:line:text` (dòng ngữ cảnh `path-line-text`), đường dẫn tương đối dạng `/`, sắp theo đường dẫn rồi số dòng. `data = {backend, total_matches, returned, files_with_matches, skipped_secret}`. Vượt `max_results` → trả phần đầu, toàn bộ kết quả lưu artifact, `truncated=True`.
 4. Backend ripgrep (`backend_rg.py`): chạy qua `ctx.runner` với argv cố định: `rg --json --no-config --hidden --no-require-git --no-ignore-global --no-ignore-parent --no-ignore-dot --no-ignore-exclude`, thêm `--glob !<thư mục bỏ qua>` cho `.git`, `.venv`, `node_modules`, `.shiro`, và `--glob !<mẫu>` sinh từ danh sách mẫu bí mật; `-F` khi `regex=false`; `-i`/`-s`/`-S` theo `case`; `-C n`. Phân tích output JSON (không phân tích văn bản, để đường dẫn có `:` không làm sai). Mã thoát 1 (không khớp) không phải lỗi; mã 2 → `execution_failed` kèm stderr.
@@ -45,7 +45,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
     `ref` và `paths` bắt đầu bằng `-` → `invalid_arguments` (chặn chèn tuỳ chọn). Mã thoát khác 0 → `execution_failed` kèm trích stderr.
 12. Lọc file bí mật trong git (`secret_filter.py`): `show <ref>:<path>` và `blame` với `path` bí mật → `permission_denied`. Output của `diff` và `show <commit>` được tách theo header `diff --git a/<x> b/<y>`; phần của file bí mật bị thay bằng một dòng `diff of <path> hidden (secret file)`. `--stat` giữ tên file (không có nội dung).
 13. Output lớn (vượt `output_limit_chars`, ví dụ diff 2 MB) → artifact + `truncated` theo Registry; `data` vẫn có danh sách file thay đổi.
-14. Khai báo `ToolSpec`: mọi tool effects `[read]`; `pinned_candidate=True` chỉ cho `search.grep`; `PermissionHints.path_args` cho `path`/`paths`. Đăng ký trong `register_builtin(registry)` của từng package.
+14. Khai báo `ToolSpec`: mọi tool effects `[read]`; `pinned_candidate=True` chỉ cho `search.grep`; `PermissionHints.path_args` cho `path`/`paths`. Khai trong `manifest.json` của từng plugin; Runtime đăng ký qua loader (Step 095), plugin chỉ import `shiro.contracts`.
 15. Viết test theo mục 8; fixture repo git tạo trong test bằng `git init` (không commit repo con vào repo Shiro).
 
 ## 4. Technical Requirements
@@ -89,7 +89,8 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 **Step phụ thuộc:**
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): chạy `rg` và `git` bằng argv, timeout, giới hạn output, encoding, tìm chương trình trên `PATH`.
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): duyệt thư mục cho backend Python và `find_files`, resolve đường dẫn, version git tối thiểu.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolGroup`, `ToolContext`, giới hạn output và artifact.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolGroup`, `ToolContext`, giới hạn output và artifact.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): định dạng manifest, nạp plugin `tool-group`.
 
 **Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
@@ -101,8 +102,8 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/tools/builtin/search/` | `grep` (2 backend), `find_files`, đọc `.gitignore` cơ bản |
-| Module | `python/tools/builtin/git/` | 5 tool chỉ đọc, phân tích output, lọc file bí mật |
+| Module | `python/plugins/tool_group/search/` | `grep` (2 backend), `find_files`, đọc `.gitignore` cơ bản |
+| Module | `python/plugins/tool_group/git/` | 5 tool chỉ đọc, phân tích output, lọc file bí mật |
 | Test | `python/tests/unit/tools/search/`, `python/tests/unit/tools/git/` | Unit test, test so sánh backend, test lọc bí mật |
 | Fixture | `python/tests/fixtures/search/` | Cây thư mục mẫu có `.gitignore`, file ẩn, nhị phân, BOM, `.env` canary |
 
@@ -135,3 +136,4 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |

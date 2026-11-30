@@ -23,6 +23,7 @@
 | Unit | Permission Gate, scheduler, budget, chữ ký lỗi, validate artifact, phân giải đường dẫn, redaction | Bảng tình huống; property-based cho đường dẫn và DAG | Mỗi commit |
 | Contract | Manifest (tool/team/skill/workflow), ToolResult, event schema | Validate bằng JSON Schema | Mỗi commit |
 | Adapter | Provider adapter | Record/replay fixture; chuyển đổi canonical ↔ provider; chuẩn hoá lỗi | Mỗi commit (replay); gọi API thật định kỳ, số lượng ít |
+| Mô phỏng | Adapter và transport thật, tới e2e qua HTTP API | Server OpenAI giả trên loopback trả theo kịch bản: stream, tool call, 429, 500, đứt kết nối (ADR-038) | Mỗi commit |
 | Scripted-agent | Agent Core + Runtime + tool | Provider giả trả chuỗi phản hồi định sẵn | Mỗi commit |
 | Replay | Event log | Phát lại log thật, trạng thái tái dựng phải khớp | Mỗi commit |
 | Integration | Execution Engine với git, worktree, process trên Windows | Dùng repo mẫu tạm | Mỗi PR |

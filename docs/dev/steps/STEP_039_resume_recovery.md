@@ -1,6 +1,6 @@
 # Step 039 – Resume và phục hồi sau crash (P2-02 phần)
 
-> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-02; ADR-015; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2, §7; [agent-runtime](../../architecture/agent-runtime.md) §7–§8; [agent-core](../../architecture/agent-core.md) §8; [ISSUES I-23](../ISSUES.md#i-23); ADR-034; ADR-036
+> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-02; ADR-015; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2, §7; [agent-runtime](../../architecture/agent-runtime.md) §7–§8; [agent-core](../../architecture/agent-core.md) §8; [ISSUES I-23](../ISSUES.md#i-23); ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -51,6 +51,7 @@ contracts §3 chưa có mã lỗi cho kết quả "không rõ" mà agent-runtime
 13. Viết test theo mục 8: fixture event log cho từng điểm crash trong `python/tests/fixtures/events/resume/`, và integration test kill process thật.
 14. Theo ADR-034, khôi phục sau crash không cắt log: với lượt đang dở, ghi thêm event đóng qua đúng write handle (tool call chưa có kết quả nhận kết quả lỗi `interrupted`, lượt kết thúc với lý do `interrupted`) rồi mới chạy tiếp; mở chỉ-đọc thì dựng các event đóng này trong bộ nhớ, không ghi file.
 15. Thêm endpoint resume vào HTTP API (Step 040) theo đặc tả của Step 003 (ADR-036: Step 040 ở giai đoạn A chưa có resume).
+16. Theo ADR-038: mỗi lần `resume` cho một job chạy tiếp, ghi event `resume_attempted{job_id, turn, attempt}`; `attempt` đếm số lần resume cho cùng một lượt, tính lại từ log. Vượt `runtime.max_resume_per_turn` (mặc định 3) thì không chạy lại; job chuyển `blocked`, lý do `resume_limit`, và `ResumeReport` nêu job đó.
 
 ## 4. Technical Requirements
 
@@ -126,6 +127,7 @@ class Runtime:
 - [ ] AC9. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC10. Kill process giữa một tool call: sau resume, log có event đóng `interrupted` cho tool call và lượt đó, không event nào bị xoá; mở chỉ-đọc không đổi file (ADR-034).
 - [ ] AC11. Qua server thật: kill server giữa một job, khởi động lại và gọi endpoint resume → job chạy tiếp từ event log; endpoint yêu cầu token.
+- [ ] AC12. Kill process 4 lần liên tiếp ở cùng một lượt, mỗi lần đều resume → 3 lần đầu job chạy tiếp, lần thứ 4 job `blocked` với `resume_limit`; lượt đó hoàn thành thì lượt mới bắt đầu đếm từ 0 (ADR-038).
 
 ## 8. Testing
 
@@ -146,3 +148,4 @@ class Runtime:
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 14 và AC10 (event đóng interrupted khi khôi phục) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn C, khối P2 |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: thêm task 15 và AC11 (endpoint resume); thêm phụ thuộc Step 040 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 16 và AC12 (giới hạn số lần resume mỗi lượt) |

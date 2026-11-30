@@ -9,7 +9,7 @@ Tool group `web` có tool `web.fetch` để agent đọc tài liệu trên mạn
 
 ## 2. Description
 
-[tool-system](../../architecture/tool-system.md) §4.6: group `web` — `fetch` tài liệu — effects `network` — Advanced; không thuộc nhóm tool lõi nạp sẵn (ADR-005), model tìm qua giao thức khám phá. Tool group là plugin Python trong process có manifest (Step 047).
+[tool-system](../../architecture/tool-system.md) §4.6: group `web` — `fetch` tài liệu — effects `network` — Advanced; không thuộc nhóm tool cơ bản nạp sẵn (ADR-005), model tìm qua giao thức khám phá. Tool group là plugin Python trong process có manifest (Step 047).
 
 Mối đe doạ liên quan ([security](../../architecture/security.md) §4.1):
 - Prompt injection từ trang web: nội dung được đóng khung là dữ liệu, không mở rộng được quyền (Step 036).
@@ -26,7 +26,7 @@ Mối đe doạ liên quan ([security](../../architecture/security.md) §4.1):
 
 ## 3. Tasks
 
-1. `python/tools/builtin/web/`: manifest `kind: tool-group`, `name: web`, tool `fetch` (effects `[network]`, `timeout_s`, `output_limit_chars`); schema `schemas/fetch.json` với `url` (bắt buộc) và `max_chars` (tuỳ chọn, ≤ giới hạn cấu hình).
+1. `python/plugins/tool_group/web/`: manifest `kind: tool-group`, `name: web`, tool `fetch` (effects `[network]`, `timeout_s`, `output_limit_chars`); schema `schemas/fetch.json` với `url` (bắt buộc) và `max_chars` (tuỳ chọn, ≤ giới hạn cấu hình).
 2. HTTP client: dùng thư viện HTTP đã chọn ở Step 003/021, không thêm dependency. Nếu buộc phải thêm (ví dụ parser HTML), ghim version + hash và ghi lý do (ADR-019). Truy cập mạng qua một cổng `fetch` hẹp trong `ToolContext` `[ĐỀ XUẤT]` để test thay bằng transport giả.
 3. Allowlist domain: khoá cấu hình `tools.web.allowed_domains` `[ĐỀ XUẤT]` trong `~/.shiro/` (kể cả thiết lập theo dự án; không đọc từ repo — ADR-025), khớp chính xác host hoặc `*.domain`; options của request không ghi đè được (Step 018). Host ngoài allowlist → `permission_denied` trước khi có kết nối nào, event `policy_denied`. Allowlist rỗng (mặc định) → mọi lời gọi bị từ chối kèm `hint` hướng dẫn cấu hình.
 4. Chặn địa chỉ nội bộ: chỉ `https` (thêm `http` khi cấu hình cho phép); phân giải DNS trước khi kết nối, từ chối IP loopback, private, link-local, multicast, `0.0.0.0` và các dải IPv6 tương ứng, trừ khi IP/host được liệt kê tường minh; kết nối tới đúng IP đã kiểm (chống DNS rebinding). Cổng HTTP API của Shiro luôn bị chặn, kể cả khi loopback được mở cho test.
@@ -44,11 +44,11 @@ Mối đe doạ liên quan ([security](../../architecture/security.md) §4.1):
 **Interface:**
 
 ```python
-# python/tools/builtin/web/plugin.py
+# python/plugins/tool_group/web/plugin.py
 def describe() -> ToolGroupManifest: ...
 async def invoke(tool: str, args: Mapping[str, Any], ctx: ToolContext) -> ToolResult: ...
 
-# python/tools/builtin/web/policy.py
+# python/plugins/tool_group/web/policy.py
 def check_url(url: str, policy: WebPolicy, redactor: Redactor) -> UrlVerdict: ...   # allow | deny(reason)
 def check_address(ip: IPAddress, policy: WebPolicy) -> UrlVerdict: ...
 def html_to_text(html: str) -> str: ...
@@ -86,7 +86,7 @@ def html_to_text(html: str) -> str: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Plugin | `python/tools/builtin/web/` | Manifest, `schemas/fetch.json`, `plugin.py`, `policy.py` |
+| Plugin | `python/plugins/tool_group/web/` | Manifest, `schemas/fetch.json`, `plugin.py`, `policy.py` |
 | Test | `python/tests/unit/tools/web/test_policy.py`, `test_html.py`, `test_fetch.py` | Allowlist, địa chỉ, exfiltration, HTML, giới hạn |
 | Fixture | `python/tests/fixtures/web/` | Trang HTML mẫu (có script, comment chứa chỉ thị) và văn bản mong đợi |
 

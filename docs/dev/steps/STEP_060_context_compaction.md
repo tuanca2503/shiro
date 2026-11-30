@@ -1,6 +1,6 @@
 # Step 060 – Nén context và handoff; chốt OQ-24
 
-> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [context-and-memory](../../architecture/context-and-memory.md) §4.3, §8; OQ-12, OQ-24; ADR-016, ADR-023; ADR-034; ADR-036
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [context-and-memory](../../architecture/context-and-memory.md) §4.3, §8; OQ-12, OQ-24; ADR-016, ADR-023; ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -48,6 +48,7 @@ Tóm tắt gửi lịch sử (có code) tới một model. Theo ADR-023, ngườ
 12. Lời gọi model tóm tắt phát `model_called` có `purpose: compaction` và tính vào ngân sách của job (Step 027). Bổ sung vào session report của Step 044: số lần nén, token trước/sau, chi phí tóm tắt, số lần fallback, số handoff.
 13. Viết test theo mục 8.
 14. Theo ADR-034, nén không phá dữ liệu: bản tóm tắt thay một đoạn trong phần model nhìn thấy, event gốc vẫn nằm trong log và được tham chiếu; trước khi tóm tắt, cắt output tool lớn theo đầu, giữa, cuối; nén khi gần đầy context và khi provider trả `context_window_exceeded` (nén rồi thử lại đúng một lần); ghi event bắt đầu và kết thúc nén để crash giữa chừng phát hiện được khi resume.
+15. Theo ADR-038: khi token ước tính vượt `compaction.precompute_ratio` của ngưỡng (mặc định 0,85 `[ĐỀ XUẤT]`), chạy tóm tắt ở nền cho đoạn sẽ bị nén, không chặn lượt hiện tại. Tới ngưỡng thì dùng bản đã tính nếu nó vẫn phủ đúng đoạn cần nén, không thì tóm tắt lại. Schema tóm tắt có mục định danh giữ nguyên văn (đường dẫn, tên hàm, id job, lệnh); prompt tóm tắt cấm diễn đạt lại các định danh này.
 
 ## 4. Technical Requirements
 
@@ -134,6 +135,7 @@ class ContextManager:  # mở rộng Step 036
 - [ ] AC11. Session report của fixture có số lần nén, token trước/sau, chi phí tóm tắt; chi phí này có trong usage của job.
 - [ ] AC12. `python -m pytest python/tests/unit/context python/tests/integration/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC13. Sau nén, event gốc vẫn đọc được trong log và request kế tiếp dùng bản tóm tắt; lỗi `context_window_exceeded` giả lập dẫn tới đúng một lần nén và một lần thử lại; crash giữa lúc nén để lại dấu phát hiện được khi resume (ADR-034).
+- [ ] AC14. Với ngưỡng thấp trong test: bản tóm tắt nền xong trước ngưỡng → lượt nén không gọi model tóm tắt thêm; lịch sử đổi khiến bản tính sẵn không còn phủ đúng → tóm tắt lại; mọi định danh trong danh sách kiểm có mặt nguyên văn trong tóm tắt (ADR-038).
 
 ## 8. Testing
 
@@ -154,3 +156,4 @@ class ContextManager:  # mở rộng Step 036
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 14 và AC13 (nén không phá dữ liệu, nén khi tràn context) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 15 và AC14 (tóm tắt tính sẵn ở nền, giữ định danh) |

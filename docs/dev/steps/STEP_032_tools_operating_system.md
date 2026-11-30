@@ -1,11 +1,11 @@
 # Step 032 – Tool group operating_system (P2-10 phần)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; OQ-06 (định dạng tạm); ADR-005; ADR-023; ADR-025; [tool-system](../../architecture/tool-system.md) §4.6, §9; [security](../../architecture/security.md) §4.5; ADR-034; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; OQ-06 (định dạng tạm); ADR-005; ADR-023; ADR-025; [tool-system](../../architecture/tool-system.md) §4.6, §9; [security](../../architecture/security.md) §4.5; ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có tool group `operating_system` gồm `read` (theo dải dòng), `write`, `edit` (định dạng tạm từ T3), `list_dir`, `glob`, `move`, `delete`, đăng ký vào Tool Registry (Step 031). Mọi truy cập file đi qua API workspace của Step 029. Tool không bao giờ trả nội dung file bí mật (ADR-023). Bốn tool `read`, `write`, `edit`, `list_dir` thuộc nhóm tool lõi nạp sẵn (ADR-005).
+Có tool group `operating_system` gồm `read` (theo dải dòng), `write`, `edit` (định dạng tạm từ T3), `list_dir`, `glob`, `move`, `delete`, đăng ký vào Tool Registry (Step 031). Mọi truy cập file đi qua API workspace của Step 029. Tool không bao giờ trả nội dung file bí mật (ADR-023). Bốn tool `read`, `write`, `edit`, `list_dir` thuộc nhóm tool cơ bản nạp sẵn (ADR-005).
 
 ## 2. Description
 
@@ -39,7 +39,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 ## 3. Tasks
 
 1. Đọc đề xuất định dạng `edit` và danh sách tool pinned của Step 005; đọc API workspace của Step 029 (đọc/ghi bytes nguyên tử, stat, liệt kê, glob, move, delete, mkdir). Ghi tên định dạng `edit` đang dùng vào docstring của `edit.py`.
-2. Tạo package `python/tools/builtin/operating_system/`: `__init__.py` (lớp `OperatingSystemGroup` hiện thực `ToolGroup`), `schemas/<tool>.json` (JSON Schema 2020-12, `additionalProperties: false`), `textfile.py` (encoding, BOM, xuống dòng), `read.py`, `write.py`, `edit.py`, `listing.py` (`list_dir`, `glob`), `files.py` (`move`, `delete`), `secrets.py` (lọc file bí mật). Tạo thư mục mới `python/tools/builtin/` thì cập nhật overview §10 trong cùng thay đổi ([ISSUES I-06](../ISSUES.md#i-06)).
+2. Tạo plugin `python/plugins/tool_group/operating_system/`: `manifest.json` (Step 095), `__init__.py` (object `plugin` là `OperatingSystemGroup` hiện thực `ToolGroup` của `shiro.contracts`), `schemas/<tool>.json` (JSON Schema 2020-12, `additionalProperties: false`), `textfile.py` (encoding, BOM, xuống dòng), `read.py`, `write.py`, `edit.py`, `listing.py` (`list_dir`, `glob`), `files.py` (`move`, `delete`), `secrets.py` (lọc file bí mật). Tạo thư mục mới `python/plugins/tool_group/` thì cập nhật overview §10 trong cùng thay đổi ([ISSUES I-06](../ISSUES.md#i-06)).
 3. Khai báo `ToolSpec` theo bảng ở mục 2, `PermissionHints.path_args` cho mọi tham số đường dẫn (`read`, `list_dir`, `glob`: read; `write`, `edit`, `move.src`, `move.dst`, `delete`: write), `pinned_candidate=True` cho 4 tool pinned.
 4. `textfile.py`: `decode(data: bytes) -> TextFile{text, encoding, bom, newline}`. Có NUL trong 8 KiB đầu → `BinaryFileError`. BOM UTF-8 → `utf-8-sig`. BOM UTF-16 LE/BE → giải mã và báo `utf-16-le`/`utf-16-be`. Không BOM thì giải mã UTF-8 strict; lỗi → `EncodingError` nêu offset byte lỗi, không đoán code page. `newline` là `crlf`, `lf` hoặc `mixed`. `encode(file, new_text)` làm ngược lại: giữ BOM và kiểu xuống dòng của file gốc.
 5. `read{path | artifact, start_line=1, end_line?, max_chars_per_line=2000}` (đúng một trong `path`, `artifact`): trả các dòng dạng `<số dòng>\t<nội dung>`. `artifact` `[ĐỀ XUẤT]` là id artifact của session hiện tại (khớp regex id của Step 019), đọc bằng `ctx.artifacts.read_text(ref, start_line, end_line)`: theo ADR-025 artifact nằm trong `~/.shiro/sessions/<id>/artifacts/`, ngoài `workspace_root`, nên không đọc được bằng `path`; id lạ hoặc của session khác → `execution_failed`. `artifact` không phải tham số đường dẫn, nên không có `PathTarget`. mặc định tối đa 2000 dòng mỗi lần; dòng dài hơn giới hạn bị cắt kèm dấu `…[+N chars]`. `data = {path, total_lines, start_line, end_line, encoding, newline}`. `start_line > total_lines` → `invalid_arguments`. File nhị phân, sai encoding → `execution_failed` kèm thông báo rõ.
@@ -49,10 +49,11 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 9. `glob{pattern, path="."}`: trả đường dẫn tương đối dạng `/`, sắp theo tên; bỏ các thư mục ở task 8 trừ khi mẫu bắt đầu bằng chính thư mục đó; tối đa 1000 kết quả.
 10. `move{src, dst}`: `dst` đã tồn tại → `execution_failed`, không ghi đè (để effects vẫn là `write`). `delete{path, recursive=false}`: thư mục cần `recursive=true`; từ chối xoá chính `workspace_root` và thư mục `.git` (`execution_failed`).
 11. File bí mật (`secrets.py`): đường dẫn tương đối khớp `is_secret_path` → `read` và `edit` trả `permission_denied`, `hint` nêu mẫu đã khớp và khoá cấu hình để mở ngoại lệ (theo Step 017/018). `edit` bị chặn vì thông báo ứng viên có thể làm lộ nội dung. `list_dir` và `glob` bỏ file khỏi kết quả, đặt `data.skipped_secret = N` và thêm một dòng "N file bí mật đã bị ẩn". Không đường nào đưa nội dung file bí mật vào `ToolResult`.
-12. Viết `description` (tầng 3) bằng tiếng Anh cho từng tool: ràng buộc, giới hạn, ví dụ một lời gọi. Đăng ký group trong hàm `register_builtin(registry)` để Runtime gọi khi dựng session (Step 038).
+12. Viết `description` (tầng 3) bằng tiếng Anh cho từng tool: ràng buộc, giới hạn, ví dụ một lời gọi. Xuất object `plugin` theo `runtime.entry` của manifest; Runtime đăng ký group qua loader (Step 095, 038), plugin không gọi Registry và chỉ import `shiro.contracts`.
 13. Test AST `python/tests/unit/tools/operating_system/test_no_direct_io.py`: package không import `os`, `io`, `shutil`, `subprocess`, không gọi `open(`, không dùng `pathlib.Path` (chỉ cho `PurePosixPath`/`PureWindowsPath`).
 14. Viết test theo mục 8, gọi qua `ToolRegistry.dispatch` với Gate thật (Step 030) và workspace thật trong thư mục tạm.
 15. Theo ADR-034, bật mặc định quy tắc đọc trước khi sửa: `edit` và `write` lên file đã có chỉ chạy khi file đã được `read` trong session và hash nội dung chưa đổi từ lần đọc đó; `write` tạo file mới yêu cầu file chưa tồn tại. Vi phạm → `ToolResult` lỗi `not_read` hoặc `stale_file` kèm gợi ý đọc lại. Tắt được bằng cấu hình người dùng.
+16. Theo ADR-038: `edit` so khớp `old` theo ba tầng và dừng ở tầng đầu tiên khớp đúng một chỗ: (1) chính xác; (2) chuẩn hoá dấu nháy cong, gạch dài, khoảng trắng không ngắt về dạng ASCII; (3) bỏ khoảng trắng cuối dòng. Khớp ở tầng 2 hay 3 thì thay đúng vùng gốc trong file và ghi tầng vào `data.match`. Giữ kiểu xuống dòng của từng vùng được sửa. Không khớp thì lỗi không khớp hiện có kèm `hint` gồm tối đa 5 dòng gần nhất có số dòng; file bí mật không có gợi ý.
 
 ## 4. Technical Requirements
 
@@ -100,13 +101,14 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 
 **Step phụ thuộc:**
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): API file của workspace, resolve đường dẫn, ghi nguyên tử.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolGroup`, `ToolContext`, `dispatch`.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolGroup`, `ToolContext`, `dispatch`.
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): định dạng manifest, nạp plugin `tool-group`.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 005: Step 005 (định dạng edit) ở giai đoạn D; `edit` dùng kiểu `old_string` khớp đúng một lần (ADR-034), Step 005 và 061 chốt định dạng sau.
 
 **Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
-**Quyết định cần có:** đề xuất OQ-06 của Step 005 (định dạng tạm); ADR-005 (nhóm tool lõi nạp sẵn); ADR-023 và danh sách mẫu file bí mật (Step 017).
+**Quyết định cần có:** đề xuất OQ-06 của Step 005 (định dạng tạm); ADR-005 (nhóm tool cơ bản nạp sẵn); ADR-023 và danh sách mẫu file bí mật (Step 017).
 
 **Công cụ / môi trường:** Windows (fixture có CRLF, BOM, UTF-16, tên file Unicode).
 
@@ -114,11 +116,11 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 
 | Loại | Đường dẫn | Mô tả |
 |---|---|---|
-| Module | `python/tools/builtin/operating_system/` | Group, 7 tool, `textfile.py`, `secrets.py`, `register_builtin` |
-| Schema | `python/tools/builtin/operating_system/schemas/*.json` | JSON Schema của từng tool |
+| Module | `python/plugins/tool_group/operating_system/` | `manifest.json`, group, 7 tool, `textfile.py`, `secrets.py` |
+| Schema | `python/plugins/tool_group/operating_system/schemas/*.json` | JSON Schema của từng tool |
 | Test | `python/tests/unit/tools/operating_system/` | Test từng tool, encoding, file bí mật, AST |
 | Fixture | `python/tests/fixtures/files/` | File CRLF+BOM, UTF-16, nhị phân, `.env` canary, `server.pem` |
-| Tài liệu | `docs/architecture/overview.md` | Bổ sung `python/tools/builtin/` vào §10 |
+| Tài liệu | `docs/architecture/overview.md` | Bổ sung `python/plugins/tool_group/` vào §10 |
 
 ## 7. Acceptance Criteria
 
@@ -133,6 +135,7 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 - [ ] AC9. Test AST của task 13 pass.
 - [ ] AC10. `python -m pytest python/tests/unit/tools/operating_system -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC11. `edit` file chưa đọc → `not_read`; đọc, sửa file từ bên ngoài, rồi `edit` → `stale_file`; đọc rồi `edit` → thành công; `write` lên file đã tồn tại mà chưa đọc → `not_read` (ADR-034).
+- [ ] AC12. File có dấu nháy cong, `old` dùng dấu nháy thẳng → sửa đúng vùng, `data.match == 2`; `old` khớp hai chỗ ở tầng 2 → lỗi khớp nhiều chỗ, file không đổi; file CRLF sửa một đoạn → các dòng còn lại giữ CRLF; không khớp → `hint` có dòng gần nhất kèm số dòng (ADR-038).
 
 ## 8. Testing
 
@@ -152,3 +155,5 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 15 và AC11 (đọc trước khi sửa, bật mặc định) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 005 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-037: plugin đi kèm ở `python/plugins/`, thêm phụ thuộc Step 095 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 16 và AC12 (so khớp ba tầng, gợi ý khi không khớp) |

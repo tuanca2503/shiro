@@ -11,7 +11,7 @@ Có `docs/research/t7-provider-tool-calling.md` với số đo cho từng provid
 
 OQ-01 đã đóng bằng ADR-023: agent chạy cục bộ; cấu hình là danh sách provider (`base_url`, `model`, `api_key`); model local chỉ là một provider; người dùng chọn provider và qua đó kiểm soát việc gửi code. Vì vậy Step này đo đúng các provider mà team dự định cấu hình.
 
-ADR-008: việc chọn model dựa trên dữ liệu trong registry, không dựa trên hiểu biết nội tại của model. Hồ sơ provider ([contracts](../../design/contracts.md) §7) gồm `id`, `base_url`, `model`, `api_key` (tham chiếu), `adapter`, `tier`, `roles`, `context_window`, `max_output`, `pricing`, `capabilities` (`tool_calling` `native` | `text`, `parallel_tool_calls`, `strict_schema`, `prompt_cache`), `pinned_extra`, `eval`. ADR-005 (`Accepted`) chốt meta-tool cố định + nhóm tool lõi nạp sẵn, kèm theo dõi: model local hay lỗi ở bước khám phá thì nạp thêm tool trực tiếp theo provider (`pinned_extra`). Parser tool call của vLLM phụ thuộc chat template của từng model, nên cần biết model nào phải dùng chế độ `text` ([model-provider](../../architecture/model-provider.md) §10, [ISSUES I-14](../ISSUES.md#i-14)).
+ADR-008: việc chọn model dựa trên dữ liệu trong registry, không dựa trên hiểu biết nội tại của model. Hồ sơ provider ([contracts](../../design/contracts.md) §7) gồm `id`, `base_url`, `model`, `api_key` (tham chiếu), `adapter`, `tier`, `roles`, `context_window`, `max_output`, `pricing`, `capabilities` (`tool_calling` `native` | `text`, `parallel_tool_calls`, `strict_schema`, `prompt_cache`), `pinned_extra`, `eval`. ADR-005 (`Accepted`) chốt meta-tool cố định + nhóm tool cơ bản nạp sẵn, kèm theo dõi: model local hay lỗi ở bước khám phá thì nạp thêm tool trực tiếp theo provider (`pinned_extra`). Parser tool call của vLLM phụ thuộc chat template của từng model, nên cần biết model nào phải dùng chế độ `text` ([model-provider](../../architecture/model-provider.md) §10, [ISSUES I-14](../ISSUES.md#i-14)).
 
 Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. Script chỉ dùng stdlib (ADR-019); key lấy từ biến môi trường và không bao giờ được ghi ra file hay log. Số liệu còn là đầu vào cho thứ tự chọn model theo vai trò (OQ-16, chốt ở [Step 079](STEP_079_model_routing.md)) và cho việc chọn 2 model baseline ở [Step 012](STEP_012_baseline_and_thresholds.md).
 
@@ -33,7 +33,7 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
    - **Gọi song song:** yêu cầu cần ≥2 tool độc lập; model có trả nhiều tool call trong một lượt không; có tôn trọng tuỳ chọn tắt song song không.
    - **Strict schema:** bật chế độ strict hoặc structured output của provider nếu có; ghi giới hạn tập con JSON Schema được nhận.
    - **50+ tool:** gửi 50–60 tool tổng hợp; đo tỷ lệ chọn đúng, token input, độ trễ.
-   - **Khám phá qua meta-tool (ADR-005):** danh sách tool gồm 5 meta-tool và nhóm tool lõi; yêu cầu cần một tool không nạp sẵn. Đo tỷ lệ đi hết chuỗi `tool_groups` → `tool_list` → `tool_describe` → `tool_call` với tham số hợp lệ, số lượt dùng, loại lỗi. So với kịch bản 50+ tool cùng yêu cầu.
+   - **Khám phá qua meta-tool (ADR-005):** danh sách tool gồm 5 meta-tool và nhóm tool cơ bản; yêu cầu cần một tool không nạp sẵn. Đo tỷ lệ đi hết chuỗi `tool_groups` → `tool_list` → `tool_describe` → `tool_call` với tham số hợp lệ, số lượt dùng, loại lỗi. So với kịch bản 50+ tool cùng yêu cầu.
    - **Cache:** hai request cùng prefix dài; đọc `cache_read_input_tokens` và `cache_creation_input_tokens` (Anthropic, `cache_control`), `prompt_tokens_details.cached_tokens` (OpenAI), trường tương ứng của Gemini và vLLM (prefix caching); quy đổi theo quy ước usage ở model-provider §4.2.
    - **vLLM:** với từng model local, parser có trả `tool_calls` đúng không; tỷ lệ phải rơi về phân tích văn bản.
    - **Giới hạn thật:** context window và max output, đo khi chi phí chấp nhận được; nếu quá đắt thì lấy từ tài liệu provider và ghi rõ nguồn.
@@ -66,7 +66,7 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-023 (OQ-01 đã chốt: cấu hình là danh sách provider, model local là một provider, người dùng chọn provider); ADR-005 `Accepted` (meta-tool cố định, nhóm tool lõi, theo dõi `pinned_extra`) cho kịch bản khám phá.
+- [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-023 (OQ-01 đã chốt: cấu hình là danh sách provider, model local là một provider, người dùng chọn provider); ADR-005 `Accepted` (meta-tool cố định, nhóm tool cơ bản, theo dõi `pinned_extra`) cho kịch bản khám phá.
 
 **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 

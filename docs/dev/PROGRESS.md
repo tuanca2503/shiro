@@ -6,15 +6,15 @@
 
 | Trạng thái | Số Step |
 |---|---|
-| NOT_STARTED | 90 |
+| NOT_STARTED | 91 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 1 |
 | COMPLETED | 3 |
-| **Tổng** | **94** |
+| **Tổng** | **95** |
 
 | Giai đoạn | Số Step | COMPLETED | IN_PROGRESS | BLOCKED | Step kết thúc giai đoạn |
 |---|---|---|---|---|---|
-| A — Lõi tối thiểu | 28 | 3 | 0 | 0 | [042](steps/STEP_042_mvp_e2e_integration.md) |
+| A — Lõi tối thiểu | 29 | 3 | 0 | 0 | [042](steps/STEP_042_mvp_e2e_integration.md) |
 | B — Plugin hoá và nhóm công việc | 13 | 0 | 0 | 0 | [094](steps/STEP_094_stage_b_exit.md) |
 | C — Độ tin cậy: quyền và resume | 4 | 0 | 0 | 0 | [043](steps/STEP_043_security_test_suite.md) |
 | D — Evals | 11 | 0 | 0 | 0 | [045](steps/STEP_045_phase2_exit_m2.md) |
@@ -59,13 +59,14 @@ Step chưa bắt đầu có mọi phụ thuộc đã COMPLETED:
 | [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [020](steps/STEP_020_canonical_format_scripted_provider.md) | Định dạng canonical, ProviderAdapter và provider giả | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [021](steps/STEP_021_provider_transport.md) | Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [026](steps/STEP_026_model_registry.md) | Model Registry v0 (P2-06) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [027](steps/STEP_027_budget_manager.md) | Budget manager và kế toán usage (P2-13) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [028](steps/STEP_028_process_runner_windows.md) | Process runner trên Windows (P2-09 phần 1) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [029](steps/STEP_029_workspace_path_checkpoint.md) | Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [092](steps/STEP_092_guard_minimal.md) | Guard tối thiểu cho giai đoạn A | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool kernel cơ bản | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool điều khiển cơ bản | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [032](steps/STEP_032_tools_operating_system.md) | Tool group operating_system (P2-10 phần) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [033](steps/STEP_033_tools_search_git_read.md) | Tool group search và git chỉ đọc (P2-10 phần) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [034](steps/STEP_034_tools_shell_run.md) | Tool shell.run (P2-10 phần) | A | Core | NOT_STARTED | 2026-11-28 | — |

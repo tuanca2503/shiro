@@ -30,7 +30,7 @@ Rủi ro chính:
    - Người quyết định: chủ dự án. Kết quả: ADR mới (số kế tiếp trong [decisions.md](../../design/decisions.md)) đóng OQ-10; cập nhật context-and-memory §4.5 và agent-runtime §9.
    - Nếu (a): cập nhật tài liệu, ghi ADR làm bằng chứng và đóng Step; không làm task 2–8.
 2. (Nếu chấp nhận) `python/context/memory.py`: `MemoryStore` lưu mục `{id, created, job, kind, content, evidence_refs}` dạng văn bản đọc được trong `~/.shiro/memory/<dự án>/`; `<dự án>` theo cách định danh dự án chốt ở contracts v1 ([ISSUES I-23](../ISSUES.md#i-23)); ghi nguyên tử; giới hạn số mục, độ dài mỗi mục, tổng kích thước (cấu hình); vượt → từ chối ghi, không tự xoá mục cũ `[ĐỀ XUẤT]`.
-3. Tool kernel ghi memory `memory_write` `[ĐỀ XUẤT]`, effects `write` vào thư mục memory của dự án, đi qua Gate theo chế độ tự chủ (với (c): luôn `ask`); Redactor chạy trước khi ghi; nội dung chứa secret hoặc trích từ file khớp mẫu bí mật (security §4.5) bị từ chối.
+3. Tool điều khiển ghi memory `memory_write` `[ĐỀ XUẤT]`, effects `write` vào thư mục memory của dự án, đi qua Gate theo chế độ tự chủ (với (c): luôn `ask`); Redactor chạy trước khi ghi; nội dung chứa secret hoặc trích từ file khớp mẫu bí mật (security §4.5) bị từ chối.
 4. Nạp: một lần khi bắt đầu job, danh sách memory của đúng dự án đó (rút gọn, có giới hạn token) vào tầng ổn định để không phá prefix cache; mục mới ghi trong job chỉ có hiệu lực từ job sau. Nội dung đóng khung là dữ liệu không tin cậy, ghi nguồn (job, thời điểm); memory không mở rộng được quyền và không được coi là chỉ thị (framing của Step 036).
 5. Xem/xoá: endpoint HTTP API liệt kê, xem, xoá từng mục và xoá tất cả của một dự án (cập nhật `docs/design/http-api.md`); file trong `~/.shiro/memory/<dự án>/` sửa hoặc xoá tay được, store đọc lại khi bắt đầu job.
 6. Không ghi gì vào repo đích: không tạo file, không sửa `.gitignore` của repo (ADR-025). Xoá toàn bộ memory của một dự án là xoá thư mục `~/.shiro/memory/<dự án>/`.
@@ -90,7 +90,7 @@ class MemoryStore:                                   # một instance cho một 
 |---|---|---|
 | ADR | `docs/design/decisions.md`, `docs/open-questions.md` | ADR đóng OQ-10 |
 | Module | `python/context/memory.py` (nếu chấp nhận) | `MemoryStore` theo dự án, nạp vào context |
-| Module | tool kernel `memory_write`, endpoint HTTP (nếu chấp nhận) | Ghi qua Gate; xem/xoá qua HTTP API |
+| Module | plugin `python/plugins/tool_group/memory/` (tool `memory_write`), endpoint HTTP (nếu chấp nhận) | Ghi qua Gate; xem/xoá qua HTTP API |
 | Test | `python/tests/unit/context/test_memory.py`, `python/tests/integration/http/test_memory_api.py`, `python/tests/security/test_memory_injection.py` | Chỉ khi chấp nhận |
 | Tài liệu | `docs/architecture/context-and-memory.md`, `docs/architecture/agent-runtime.md`, `docs/design/http-api.md` | §4.5, §9; endpoint memory |
 

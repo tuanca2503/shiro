@@ -1,6 +1,6 @@
 # Step 037 – Agent Core v0 (P2-07)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-07; ADR-010; ADR-017; [agent-core](../../architecture/agent-core.md) §3–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §8; ADR-034; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-07; ADR-010; ADR-017; [agent-core](../../architecture/agent-core.md) §3–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §8; ADR-034; ADR-036; ADR-038
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -52,8 +52,8 @@ Lịch sử không nằm trong bộ nhớ của Core. Đầu mỗi lượt, Core
    2. `history = history_from_events(handle.job_events(), artifacts)`; `request = context.build(agent_spec, job, history, budget)`. `ContextExhaustedError` → dừng `context_exhausted`.
    3. `response = await adapter.complete(request)`.
    4. Phát `model_called{turn, provider, model, stop_reason, usage{input, output, cache_read, cache_write}, cost_usd, duration_s, response}` (`input` đã gồm `cache_read` và `cache_write` — [model-provider](../../architecture/model-provider.md) §4.2). Response vượt giới hạn payload của Step 019 → lưu artifact, payload giữ `response_ref`. Budget manager cập nhật từ event này qua handle.
-4. `python/core/tool_calls.py`: `execute_calls(calls, registry, ctx) -> list[ToolResult]`. Nếu mọi call trong phản hồi có `registry.effects(tool) ⊆ {read}` và không có `ask_user` → chạy song song bằng `asyncio.gather`; còn lại chạy tuần tự đúng thứ tự model đưa ra. Tool không tồn tại coi như không chỉ đọc. `finish` luôn được xử lý sau cùng trong lượt. `call_id` lấy từ tool call của model.
-5. `finish`: dispatch `finish` qua Registry (validate `summary`, Gate được gọi như mọi tool) → `verdict = await evaluation.verify(job, workspace, job_gates)`. `pass` → `succeeded`. Không có gate → `verify` trả `unverified` → `succeeded` với verdict `unverified`, và `summary` của `JobResult` được thêm dòng "Not verified: no executable gate" nếu agent chưa ghi. `fail` → lặp tiếp (phản hồi đến từ `verdict_recorded`, Step 036). `inconclusive` → lặp tiếp một lần; lần thứ hai liên tiếp → `failed: verification_inconclusive`.
+4. `python/core/tool_calls.py`: `execute_calls(calls, registry, ctx) -> list[ToolResult]`. Nếu mọi call trong phản hồi có `registry.effects(tool) ⊆ {read}` và không có `ask_user` → chạy song song bằng `asyncio.gather`; còn lại chạy tuần tự đúng thứ tự model đưa ra. Tool không tồn tại coi như không chỉ đọc. `finish` (tool của group có control `finish`, hỏi qua `registry.controls_of(tool)`) luôn được xử lý sau cùng trong lượt. `call_id` lấy từ tool call của model.
+5. `finish`: dispatch qua Registry (validate `summary`, Gate được gọi như mọi tool); Core nhận lời kết thúc qua `ToolResult.control.finish` (Step 031), không so tên tool → `verdict = await evaluation.verify(job, workspace, job_gates)`. `pass` → `succeeded`. Không có gate → `verify` trả `unverified` → `succeeded` với verdict `unverified`, và `summary` của `JobResult` được thêm dòng "Not verified: no executable gate" nếu agent chưa ghi. `fail` → lặp tiếp (phản hồi đến từ `verdict_recorded`, Step 036). `inconclusive` → lặp tiếp một lần; lần thứ hai liên tiếp → `failed: verification_inconclusive`.
 6. `ask_user` và phê duyệt: `ToolResult` có `data.blocked == true` (Step 031) → dừng `blocked`, `reason="needs_human"`, `open_issues` chứa câu hỏi hoặc hành động đang chờ.
 7. Phản hồi sai định dạng: một lượt bị tính là "sai định dạng" khi adapter báo tool call không phân tích được, hoặc mọi tool call trong lượt trả `unknown_tool`/`invalid_arguments`, hoặc phản hồi không có tool call nào. Lượt có ít nhất một tool call thành công đặt lại bộ đếm. Bộ đếm ≥ `core.max_malformed_turns` (theo OQ-12) → `failed: malformed_output`.
 8. `stop_reason == "max_tokens"`: tool call có tham số chưa trọn không được chạy; lượt sau có message yêu cầu tiếp tục (sinh từ event, Step 036). Quá `core.max_continuations` lần liên tiếp (mặc định 2) → `failed: malformed_output`.
@@ -62,6 +62,7 @@ Lịch sử không nằm trong bộ nhớ của Core. Đầu mỗi lượt, Core
 11. `python/core/stop.py`: hằng tên lý do dừng (khớp contracts §6) và hàm dựng `JobResult{job, status, reason, summary, verdict, open_issues, usage}`; `usage` cộng từ các `model_called` của job (`input_tokens` gồm cả phần cache). `changes` do Runtime điền (Step 038).
 12. Viết scripted-agent test bằng ScriptedProvider (Step 020) theo mục 8.
 13. Theo ADR-034, trước mỗi lời gọi model ghi event chứa header của request (id provider, model, tham số sinh, hash của tool definitions và system prompt), để mọi request dựng lại được từ event log; lần gọi thất bại (lỗi, huỷ, stream hỏng) ghi thành event riêng kèm mã lỗi chuẩn và usage, không đưa vào lịch sử model nhìn thấy. Tên event `[ĐỀ XUẤT · I-23]`.
+14. Theo ADR-038: (a) chạm `max_turns` thì gọi thêm một lượt với `tool_choice: none`, vẫn gửi nguyên tool definitions để giữ prefix cache, kèm lời nhắc tóm tắt việc đã làm và việc còn dở; nội dung trả về vào `summary` của `JobResult`, job vẫn `failed: turn_limit`. Không làm lượt này khi hết token, chi phí hay thời gian. Thêm `tool_choice` vào `CanonicalRequest` nếu Step 020 chưa có. (b) Mỗi lần transport retry (callback `on_retry` của Step 021), Core ghi event `model_retry_scheduled{turn, attempt, kind, delivery, delay_s}`. (c) Khi job bị huỷ, Core huỷ coroutine của tool đang chạy để tool dừng hợp tác; dừng cứng sau thời hạn do Runtime làm (Step 038).
 
 ## 4. Technical Requirements
 
@@ -108,7 +109,7 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): event `model_called`/`model_failed`, artifact cho response lớn.
 - [Step 020 – Định dạng canonical, ProviderAdapter và provider giả](STEP_020_canonical_format_scripted_provider.md): `ProviderAdapter.complete`, taxonomy lỗi, `stop_reason`, ScriptedProvider.
 - [Step 027 – Budget manager và kế toán usage (P2-13)](STEP_027_budget_manager.md): ngữ nghĩa `budget_remaining`, tính chi phí, điều kiện `budget_exhausted`.
-- [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `dispatch`, `effects`, kernel `finish`/`ask_user`, dấu `data.blocked`.
+- [Step 031 – Tool Registry v0 và tool điều khiển cơ bản](STEP_031_tool_registry.md): `dispatch`, `effects`, tool `finish`/`ask_user` của plugin `agent`, tín hiệu `control.finish`, dấu `data.blocked`.
 - [Step 036 – Context Manager v0 (P2-08)](STEP_036_context_manager_v0.md): `build`, `history_from_events`, `ContextExhaustedError`.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 035: Step 035 (gate kiểm chứng) ở giai đoạn D; ở giai đoạn A `finish` trả verdict `unverified`, Step 035 nối `verify` vào vòng lặp.
@@ -140,6 +141,7 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 - [ ] AC8. `JobResult.usage.input_tokens` bằng tổng `usage.input` của các `model_called` (đã gồm cache); test AST: `python/core` không import `shiro.security.gate` và không import `shiro.runtime`.
 - [ ] AC9. `python -m pytest python/tests/unit/core -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
 - [ ] AC10. Replay event log của một session có một lần gọi lỗi rồi thử lại thành công: dựng lại được đúng request của từng lần gọi; lịch sử gửi cho lần gọi sau không chứa lần thất bại; event của lần thất bại có mã lỗi chuẩn và usage (ADR-034).
+- [ ] AC11. ScriptedProvider gọi tool liên tục với `max_turns=3` → request thứ 4 có `tool_choice: none` và tool definitions giống từng byte request thứ 3, `JobResult.summary` là nội dung lượt đó, trạng thái `failed: turn_limit`; hết token thì không có lượt thêm; transport giả retry 2 lần → 2 event `model_retry_scheduled` có `delivery` (ADR-038).
 
 ## 8. Testing
 
@@ -159,3 +161,4 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 13 và AC10 (ghi header request trước khi gọi model, event cho lần gọi thất bại) |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 035 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 14 và AC11 (lượt tóm tắt khi chạm `max_turns`, event retry, huỷ hợp tác) |

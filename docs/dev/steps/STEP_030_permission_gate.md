@@ -1,6 +1,6 @@
 # Step 030 – Permission Gate v0 (P2-11)
 
-> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-11; ADR-028 (đóng OQ-11); ADR-026; ADR-023; [security](../../architecture/security.md) §4.2–§4.5, §10; [contracts](../../design/contracts.md) §11; [ISSUES I-22](../ISSUES.md#i-22); ADR-036
+> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-11; ADR-028 (đóng OQ-11); ADR-026; ADR-023; [security](../../architecture/security.md) §4.2–§4.5, §10; [contracts](../../design/contracts.md) §11; [ISSUES I-22](../ISSUES.md#i-22); ADR-036; ADR-038
 > **Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -61,6 +61,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.2 bướ
 10. Trong cùng module, viết `build_policy(config) -> PermissionPolicy`: đọc các khoá `security.*` đã gộp của Step 018 (luật deny/allow, mẫu bổ sung, lệnh chỉ đọc bổ sung, profile shell mặc định và các profile được bật, danh sách mẫu file bí mật dùng chung với Step 017) và biên dịch sẵn mọi regex. Cấu hình sai schema → `PolicyConfigError` lúc khởi động; không âm thầm bỏ luật.
 11. Viết `python/tests/unit/security/test_gate.py` (bảng tình huống, property test) và `python/tests/unit/security/test_patterns.py` (mỗi dòng bảng T6 có ít nhất một lệnh khớp và một lệnh gần giống nhưng không khớp; ca file bí mật).
 12. Ghi giới hạn heuristic (gồm giới hạn của quy tắc file bí mật, I-22) và bảng `rule_id` vào docstring đầu `gate.py`. Nếu hành vi khác security.md §4.2–§4.5, sửa security.md trong cùng thay đổi.
+13. Theo ADR-038: tách lệnh shell thành lệnh con trước khi so luật và mẫu: `;`, `|`, `&&`, `||` (Git Bash), khối script và `-Command` lồng (PowerShell 5.1). Luật cấu hình và luật phiên áp theo từng lệnh con (ví dụ `git push`, `docker ps`); nhiều lệnh con thì `deny` thắng `ask`, `ask` thắng `allow`. Lệnh không phân tích được (ví dụ `Invoke-Expression`, chuỗi dựng lúc chạy, subshell lồng sâu) → `ask`, và không tạo được luật "luôn cho phép" cho lệnh đó. Ghi trong docstring rằng đây vẫn là heuristic (mục 2).
 
 ## 4. Technical Requirements
 
@@ -181,6 +182,7 @@ def build_policy(config: Mapping[str, Any]) -> PermissionPolicy: ...
 - [ ] AC7. `test_patterns.py`: 100% dòng của bảng T6 (Step 007) có ca khớp và ca không khớp; `Remove-Item -Recurse -Force`, `Remove-Item -Rec -Fo`, `rm -rf`, `rd /s /q`, `cmd /c rd /s /q x`, `git push --force`, `git reset --hard` được phân loại đúng như bảng; lệnh ghép `git status && Remove-Item -Recurse -Force src`, `git status; Remove-Item -Recurse -Force src`, `git status || rm -rf src` → mỗi lệnh có `destructive` ở cả profile `powershell` và `git_bash`.
 - [ ] AC8. Tính thuần: gọi `check` hai lần với cùng đầu vào cho cùng `Decision`; test AST xác nhận `gate.py` và `patterns.py` không import `os`, `pathlib`, `subprocess`, `time`, `shiro.runtime`, `shiro.tools`.
 - [ ] AC9. `python -m pytest python/tests/unit/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. `git status; git push origin main` với luật `allow` cho `git status` và `ask` cho `git push` → `ask`, lý do nêu `git push`; `powershell -Command "Remove-Item x"` tách ra được lệnh con `Remove-Item`; lệnh có `Invoke-Expression` → `ask`, yêu cầu tạo luật phiên cho lệnh đó bị từ chối (ADR-038).
 
 ## 8. Testing
 
@@ -199,3 +201,4 @@ def build_policy(config: Mapping[str, Any]) -> PermissionPolicy: ...
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn C, khối P2; Thêm phụ thuộc Step 092 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-038: thêm task 13 và AC10 (quyền theo lệnh con của shell) |

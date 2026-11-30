@@ -31,7 +31,7 @@ Quyết định chính xác những gì model nhìn thấy ở mỗi lượt, nh
 
 | Tầng | Nội dung | Mức thay đổi |
 |---|---|---|
-| L0 | Tool definitions: meta-tool, tool pinned, tool kernel | Cố định trong phiên |
+| L0 | Tool definitions: meta-tool, tool pinned, tool điều khiển | Cố định trong phiên |
 | L1 | Prompt vai trò, quy tắc chung | Cố định theo agent |
 | L2 | `AGENTS.md`, danh mục tool group và skill (chỉ tên + mô tả ngắn) | Hiếm khi đổi |
 | L3 | Job brief: mục tiêu, tiêu chí, phạm vi, ràng buộc | Cố định trong job |
@@ -108,6 +108,7 @@ Model Registry (context window, ước lượng token), event log, Evaluation En
 - Ngưỡng nén cấu hình riêng theo từng model.
 - Ước lượng token bằng tokenizer của provider nếu có; nếu không, dùng heuristic thiên về an toàn.
 - Nén không phá dữ liệu: bản tóm tắt thay một đoạn trong phần model nhìn thấy, event gốc vẫn nằm trong log và được tham chiếu; output tool lớn được cắt (đầu, giữa, cuối) trước khi tóm tắt; nén cả khi provider trả `context_window_exceeded`, rồi thử lại đúng một lần `[THỐNG NHẤT · ADR-034]`.
+- `AGENTS.md` đổi giữa phiên vào context dạng message delta, L2 giữ nguyên; `AGENTS.md` của thư mục con được nạp dạng delta khi agent đọc file trong thư mục đó. Bản tóm tắt được tính sẵn ở nền khi gần ngưỡng nén; tóm tắt giữ nguyên văn các định danh `[THỐNG NHẤT · ADR-038]`.
 
 ## 11. Open Questions
 

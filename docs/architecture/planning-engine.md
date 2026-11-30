@@ -96,7 +96,7 @@ stages:
 - `record_decision(OrchestrationDecision)`
 - `start_workflow(name, inputs) -> WorkflowRun`
 - `on_stage_finished(run, stage, result) -> NextAction` — một trong `start_stage`, `retry_stage`, `done`, `escalate`
-- Tool kernel cho agent: `update_task`, `get_progress`
+- Tool điều khiển cho agent (plugin đi kèm `tool-group:planning`, ADR-037): `update_task`, `get_progress`
 
 ## 6. Dependencies
 
