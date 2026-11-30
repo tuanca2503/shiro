@@ -112,6 +112,9 @@ Agent Core, Planning Engine, Execution Engine, các registry, filesystem cho sta
 - Event schema là API nội bộ quan trọng nhất: cần đánh version ngay từ đầu.
 - Mô hình đồng thời: asyncio phù hợp với tải I/O (gọi API, chạy process). `[ĐỀ XUẤT]`
 - Không dùng trạng thái toàn cục; mọi thứ đi qua session.
+- Session nhận tin theo ba kiểu: `followup` (chạy ở lượt sau), `steer` (nhận ở ranh giới bước kế tiếp của job đang chạy), `inject` (thêm context, không đánh thức session đang rỗi). Mỗi tin được ghi event trước khi model thấy `[THỐNG NHẤT · ADR-034]`.
+- Event có cờ `ignorable`: reader gặp loại event lạ có cờ thì bỏ qua, không có thì từ chối đọc. Event log có version định dạng; đổi không tương thích thì tạo file thế hệ mới, không sửa file cũ. Khôi phục sau crash ghi thêm event đóng `interrupted`, không xoá event nào `[THỐNG NHẤT · ADR-034]`.
+- Plugin loader nạp mọi loại plugin của ADR-035 từ thư mục đi kèm và `plugins.dirs`. Mỗi plugin là một thư mục có `manifest.json` (`kind`, `name`, `version`, `shiro_api`, `enabled_by_default`, `depends_on`); `plugins.enabled` và `plugins.disabled` (tên dạng `<kind>:<name>`, ví dụ `team:analysis`) ghi đè giá trị mặc định. Danh sách plugin cố định trong một session `[THỐNG NHẤT · ADR-035]`.
 
 ## 11. Open Questions
 

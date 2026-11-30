@@ -1,7 +1,7 @@
 # Step 084 – Eval nội bộ v1
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §4
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §4; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -51,7 +51,7 @@ Lưu trữ theo [ISSUES I-12](../ISSUES.md#i-12): task nằm ở repo riêng pri
 - [Step 011 – Xây eval v0: bộ task nội bộ (P1-08)](STEP_011_eval_v0_dataset.md): format task, script kiểm task, repo eval, mô tả bộ task v0.
 - [Step 044 – Chỉ số từ event log và eval runner](STEP_044_metrics_eval_runner.md): eval runner phải chạy được v1; chỉ số dùng để chọn loại task cần bổ sung.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** ADR-027 (Accepted: stack MVP C#/.NET, PL/SQL Oracle, Python); kích thước held-out (Step 009 hoặc chủ dự án); nơi lưu task ([ISSUES I-12](../ISSUES.md#i-12)).
 
@@ -91,3 +91,4 @@ Lưu trữ theo [ISSUES I-12](../ISSUES.md#i-12): task nằm ở repo riêng pri
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

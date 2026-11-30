@@ -1,7 +1,7 @@
 # Step 065 – Baseline gate, regression gate và test flaky
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** [evaluation-engine](../../architecture/evaluation-engine.md) §4.2, §4.5, §8; [contracts](../../design/contracts.md) §9 (`baseline_recorded`)
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** [evaluation-engine](../../architecture/evaluation-engine.md) §4.2, §4.5, §8; [contracts](../../design/contracts.md) §9 (`baseline_recorded`); ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -96,7 +96,7 @@ def regression_gate(base: BaselineRecord | None, current: TestRun,
 - [Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](STEP_035_evaluation_engine_v0.md): `verify`, `GateSpec`, `Verdict`, evidence, chạy lệnh gate qua Permission Gate, bất biến không `pass` khi thiếu evidence.
 - [Step 053 – Tool group build_test (P3-08)](STEP_053_tools_build_test.md): parser kết quả test có cấu trúc, `detect_commands`, chạy test theo stack.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** không có quyết định mở; các điểm `[ĐỀ XUẤT]` ở Task 6, 7 cần chủ dự án chấp nhận khi review.
 
@@ -141,3 +141,4 @@ def regression_gate(base: BaselineRecord | None, current: TestRun,
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5 |

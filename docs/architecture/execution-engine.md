@@ -100,6 +100,8 @@ Tool plugin → Execution Engine → hệ điều hành → `ExecResult` → art
 - Trên Windows, kill cây process cần cơ chế riêng (job objects).
 - Chuẩn hoá encoding của output (UTF-8 và code page của Windows).
 - Ghi lệnh đầy đủ vào event log để phục vụ audit.
+- Giới hạn mặc định cho process nền: 10 process mỗi session; giữ 256 KiB output gần nhất khi đang chạy và 16 KiB sau khi kết thúc, phần còn lại vào artifact `[ĐỀ XUẤT · ADR-034]`.
+- Sandbox báo mức áp dụng `full` hoặc `partial` trong event của từng lệnh; thiếu backend thì từ chối với `sandbox_unavailable`, không bao giờ chạy lệnh mà không cô lập; nới quyền cho một lệnh cần phê duyệt `[THỐNG NHẤT · ADR-034]`.
 
 ## 11. Open Questions
 

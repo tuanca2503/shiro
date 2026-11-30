@@ -1,7 +1,7 @@
 # Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [model-provider](../../architecture/model-provider.md) §8; ADR-007; ADR-019; [ISSUES I-09](../ISSUES.md#i-09)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [model-provider](../../architecture/model-provider.md) §8; ADR-007; ADR-019; [ISSUES I-09](../ISSUES.md#i-09); ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -43,6 +43,7 @@ Transport ở `python/providers/` (L2), không đọc cấu hình: Runtime đọ
 13. Log: mức INFO chỉ ghi method, host, path (không query), mã trạng thái, thời gian, lần thử, request id. Không bao giờ ghi header hay body ở INFO; ở DEBUG, body đã che và cắt còn 4 KiB, header đã lọc như Task 12.
 14. Test: `python/tests/conftest.py` có fixture autouse chặn mạng cho mọi test không có marker `live`: `socket.socket.connect` ném lỗi khi địa chỉ đích không phải loopback (`127.0.0.1`, `::1`), để server giả do chính test mở trên loopback vẫn dùng được. Dùng marker `live` của Step 015; nếu Step 015 chưa làm thì đăng ký marker và cơ chế skip ở đây.
 15. Viết test theo mục 8.
+16. Theo ADR-034, thêm timeout khi stream đứng im: không nhận chunk nào trong `transport.timeouts.stream_idle_s` (mặc định 300 giây `[ĐỀ XUẤT]`) thì huỷ request, đóng kết nối và trả mã `timeout`; đồng hồ chỉ chạy khi đang chờ chunk.
 
 ## 4. Technical Requirements
 
@@ -105,7 +106,7 @@ class CassetteTransport:             # hiện thực Transport
 - [Step 017 – Secrets, redaction và logging có cấu trúc](STEP_017_secrets_redaction_logging.md): `Redactor`, `SecretValue`, logging JSON.
 - [Step 020 – Định dạng canonical, ProviderAdapter và provider giả](STEP_020_canonical_format_scripted_provider.md): `ProviderError`, `ProviderErrorKind`, `RETRYABLE_KINDS`.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR chọn stack HTTP (Step 003); version Python (I-17) để ghim hash; giá trị mặc định của retry và timeout (cấu hình `transport` của Step 018).
 
@@ -133,6 +134,7 @@ class CassetteTransport:             # hiện thực Transport
 - [ ] AC8. Log INFO và DEBUG ghi được trong một request có header chứa secret và URL có `?key=`: không có secret, không có chuỗi `key=`.
 - [ ] AC9. `python/requirements.txt` có thư viện client và mọi gói kéo theo với `==`, hash, dòng lý do; `pip install --require-hashes -r python/requirements-dev.txt` thành công trong venv sạch.
 - [ ] AC10. `python -m pytest python/tests/unit/providers -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (chỉ `transport.py` import thư viện HTTP).
+- [ ] AC11. Stream giả dừng giữa chừng lâu hơn `stream_idle_s` (đặt nhỏ trong test) → request bị huỷ với mã `timeout`, kết nối được đóng; stream chậm nhưng đều không bị huỷ (ADR-034).
 
 ## 8. Testing
 
@@ -149,3 +151,5 @@ class CassetteTransport:             # hiện thực Transport
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 16 và AC11 (timeout khi stream đứng im) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

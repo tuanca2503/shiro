@@ -1,7 +1,7 @@
 # Step 088 – Memory dài hạn do agent ghi (OQ-10)
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Advanced · **Ánh xạ:** OQ-10; [context-and-memory](../../architecture/context-and-memory.md) §4.5
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Advanced · **Ánh xạ:** OQ-10; [context-and-memory](../../architecture/context-and-memory.md) §4.5; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -78,7 +78,7 @@ class MemoryStore:                                   # một instance cho một 
 - [Step 066 – Chữ ký lỗi, failure memory và phát hiện không tiến triển](STEP_066_failure_memory_no_progress.md): failure memory trong job — mô hình dữ liệu và ranh giới với memory dài hạn.
 - [Step 084 – Eval nội bộ v1](STEP_084_eval_v1.md): tập task để đo lợi ích có/không memory.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** OQ-10 (chốt trong Step này bằng ADR); ADR-025 (state chỉ ở `~/.shiro/`) và ADR-029 (tên thư mục `~/.shiro/`); cách định danh dự án ([ISSUES I-23](../ISSUES.md#i-23), chốt ở contracts v1).
 
@@ -121,3 +121,4 @@ class MemoryStore:                                   # một instance cho một 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

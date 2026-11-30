@@ -1,7 +1,7 @@
 # Step 039 – Resume và phục hồi sau crash (P2-02 phần)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-02; ADR-015; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2, §7; [agent-runtime](../../architecture/agent-runtime.md) §7–§8; [agent-core](../../architecture/agent-core.md) §8; [ISSUES I-23](../ISSUES.md#i-23)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-02; ADR-015; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2, §7; [agent-runtime](../../architecture/agent-runtime.md) §7–§8; [agent-core](../../architecture/agent-core.md) §8; [ISSUES I-23](../ISSUES.md#i-23); ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -49,6 +49,8 @@ contracts §3 chưa có mã lỗi cho kết quả "không rõ" mà agent-runtime
 11. Đưa job `ready` vào hàng đợi của session (Step 038); `AgentCore.run` tự tái dựng lịch sử từ event và chạy tiếp.
 12. Idempotent: event bổ sung chỉ ghi cho tool call chưa có `tool_result` và approval chưa có `approval_resolved`; resume lần hai (sau một crash khác hoặc ngay sau đó) không tạo event bổ sung trùng `call_id` hay `request_id`.
 13. Viết test theo mục 8: fixture event log cho từng điểm crash trong `python/tests/fixtures/events/resume/`, và integration test kill process thật.
+14. Theo ADR-034, khôi phục sau crash không cắt log: với lượt đang dở, ghi thêm event đóng qua đúng write handle (tool call chưa có kết quả nhận kết quả lỗi `interrupted`, lượt kết thúc với lý do `interrupted`) rồi mới chạy tiếp; mở chỉ-đọc thì dựng các event đóng này trong bộ nhớ, không ghi file.
+15. Thêm endpoint resume vào HTTP API (Step 040) theo đặc tả của Step 003 (ADR-036: Step 040 ở giai đoạn A chưa có resume).
 
 ## 4. Technical Requirements
 
@@ -93,8 +95,9 @@ class Runtime:
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): `EventStore.open()` + `OpenReport`, `replay`, `UnsupportedSchemaError`, registry reducer.
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): liệt kê checkpoint ref dưới `refs/shiro/checkpoints/`, kiểm workspace.
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): state machine có hai cạnh resume của lifecycle §2, reducer job/luật phiên, hàng đợi job, `RuntimeHandle`.
+- [Step 040 – HTTP API v0 (P2-14)](STEP_040_http_api_v0.md): thêm endpoint resume vào server (ADR-036).
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md).
 
 **Quyết định cần có:** OQ-08 và chiến lược sửa đuôi log (Step 004); contracts v1 (Step 010) đã chốt các mục của [I-23](../ISSUES.md#i-23) nêu ở task 1.
 
@@ -121,6 +124,8 @@ class Runtime:
 - [ ] AC7. Ngân sách: usage tái dựng sau resume bằng usage trước crash (so tổng token và chi phí); checkpoint ref của session vẫn còn (`git for-each-ref refs/shiro/checkpoints/<session>/` cho cùng danh sách trước và sau).
 - [ ] AC8. Integration: process con chạy Runtime với ScriptedProvider, job đang chạy `shell.run` 30 giây thì bị `TerminateProcess`; Runtime mới trong test gọi `resume` → tool call đó nhận `unknown_outcome`, job chạy tiếp tới `succeeded`; file mà job ghi trước crash chỉ có đúng một lần nội dung (không ghi trùng).
 - [ ] AC9. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. Kill process giữa một tool call: sau resume, log có event đóng `interrupted` cho tool call và lượt đó, không event nào bị xoá; mở chỉ-đọc không đổi file (ADR-034).
+- [ ] AC11. Qua server thật: kill server giữa một job, khởi động lại và gọi endpoint resume → job chạy tiếp từ event log; endpoint yêu cầu token.
 
 ## 8. Testing
 
@@ -138,3 +143,6 @@ class Runtime:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 14 và AC10 (event đóng interrupted khi khôi phục) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn C, khối P2 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: thêm task 15 và AC11 (endpoint resume); thêm phụ thuộc Step 040 |

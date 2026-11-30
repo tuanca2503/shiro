@@ -1,7 +1,7 @@
 # Step 079 – Chọn model theo vai trò từ registry; chốt OQ-16 (P6b)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-008; OQ-16
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-008; OQ-16; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -97,7 +97,7 @@ class ModelRegistry:                        # bổ sung vào Step 026
 - [Step 076 – Team Registry và team plugin (P6b)](STEP_076_team_registry_plugins.md): selector `AgentSpec.model` trong template team (nguồn "team manifest").
 - [Step 077 – PM agent và quyết định cấp điều phối (P6b)](STEP_077_pm_agent_orchestration.md): model PM do người dùng chọn; gợi ý `{tier, role}` của PM cho job con.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** OQ-16 (chốt trong Step này bằng ADR); ADR-023 (Accepted: danh sách provider do người dùng cấu hình và chọn); ADR-008; `api_key` dạng `env:NAME` hoặc `secret:NAME` và trường `adapter` mặc định `openai_compatible` đã chốt trong ADR-023 ([ISSUES I-19](../ISSUES.md#i-19), [I-20](../ISSUES.md#i-20)); tên khoá `session.provider`, `session.fallback_providers`, `session.allowed_providers` ([ISSUES I-23](../ISSUES.md#i-23), chốt ở contracts v1); ADR-025 (cấu hình chỉ ở `~/.shiro/`, không đọc từ repo đích).
 
@@ -142,3 +142,4 @@ class ModelRegistry:                        # bổ sung vào Step 026
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

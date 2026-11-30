@@ -1,7 +1,7 @@
 # Step 059 – Workflow engine và workflow small_task
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [planning-engine](../../architecture/planning-engine.md) §4.2–§4.3, §5; ADR-011, ADR-014; [contracts](../../design/contracts.md) §8
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [planning-engine](../../architecture/planning-engine.md) §4.2–§4.3, §5; ADR-011, ADR-014; [contracts](../../design/contracts.md) §8; ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -122,7 +122,7 @@ class WorkflowEngine:
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): `submit`, job gốc, state machine job, huỷ, stream event.
 - [Step 058 – Planning Engine v0: artifact kế hoạch và validate](STEP_058_planning_artifacts.md): `ValidationReport`, regex id, khung `python/planning/`.
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** ADR-031 (workflow là JSON, đã chốt); `stages[].gates`, NextAction cho `on_limit: fail` và event quyết định điều phối ([ISSUES I-23](../ISSUES.md#i-23), Step 010 chốt). ADR-011 và ADR-014 vẫn ở trạng thái Proposed; Step này hiện thực đúng nội dung đề xuất, không đổi chúng.
 
@@ -168,3 +168,4 @@ class WorkflowEngine:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |

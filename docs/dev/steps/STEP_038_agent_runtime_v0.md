@@ -1,13 +1,15 @@
 # Step 038 – Agent Runtime v0: session, job và phê duyệt
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** ADR-015; ADR-022; ADR-023; ADR-025; ADR-028; ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §3–§5, §8–§10; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §1–§3; [security](../../architecture/security.md) §4.3–§4.4
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** ADR-015; ADR-022; ADR-023; ADR-025; ADR-028; ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §3–§5, §8–§10; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §1–§3; [security](../../architecture/security.md) §4.3–§4.4; ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có Runtime API độc lập transport: `start_session`, `submit`, `approve`/`deny`, `cancel`, `status`, `subscribe_events`. Runtime tạo job gốc cấp 0, chạy Agent Core, quản lý state machine của job, phê duyệt (một lần / mẫu cho cả phiên / từ chối / hết hạn), huỷ, chế độ không giám sát, và luôn cho biết provider và model đang dùng (ADR-023). HTTP API (Step 040) chỉ ánh xạ các thao tác này.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 030 ở giai đoạn C; phê duyệt và chế độ không giám sát dùng guard tối thiểu của Step 092; chế độ `plan`/`auto` thêm ở Step 030.
 
 [agent-runtime](../../architecture/agent-runtime.md) §5 định nghĩa tập thao tác client → Runtime, độc lập transport (ADR-022); `resume` là [Step 039](STEP_039_resume_recovery.md). Runtime không gọi model trực tiếp ([overview](../../architecture/overview.md) §4.2): nó dựng và inject các thành phần, còn Agent Core gọi adapter. Không có trạng thái toàn cục; mọi thứ đi qua session (§10).
 
@@ -56,6 +58,7 @@ Phê duyệt theo [security](../../architecture/security.md) §4.4: duyệt mộ
 11. `subscribe_events(session_id, from_seq=1) -> AsyncIterator[Event]` dùng `EventStore.subscribe` (Step 019).
 12. `close()`: ngừng nhận request, huỷ task Core với cờ `shutting_down` (không ghi `cancelled`, để job còn `running` cho resume), đợi runner dọn process, phát `session_ended{reason: "shutdown"}`, đóng store.
 13. Viết test theo mục 8; test AST: không module nào trong `python/runtime` gọi `.complete(` hoặc `.stream(` của adapter; không có biến cấp module có thể thay đổi giữ trạng thái session.
+14. Theo ADR-034, thêm hàng đợi tin cho session: `followup` xếp cho lượt sau; `steer` được nhận ở ranh giới bước kế tiếp của job đang chạy (trước lời gọi model tiếp theo), không huỷ job; `inject` thêm context cho lượt kế tiếp, không đánh thức session đang rỗi. Mỗi tin được ghi event trước khi model thấy.
 
 ## 4. Technical Requirements
 
@@ -102,10 +105,12 @@ class ApprovalManager:
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): cấu hình 5 lớp, `options` của `submit` là lớp 5, chặn ghi đè khoá nhạy cảm.
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): `SessionStore`, `EventStore.subscribe`, registry reducer, `replay`.
 - [Step 027 – Budget manager và kế toán usage (P2-13)](STEP_027_budget_manager.md): ngân sách theo job, cập nhật từ `model_called`, `budget_remaining`, `budget_warning`.
-- [Step 030 – Permission Gate v0 (P2-11)](STEP_030_permission_gate.md): `PermissionPolicy`, `SessionRule` cho luật phiên.
 - [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): `AgentCore.run`, Protocol `RuntimeHandle`, `JobResult`.
+- [Step 092 – Guard tối thiểu cho giai đoạn A](STEP_092_guard_minimal.md): phê duyệt và chế độ không giám sát qua guard tối thiểu.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 030: Step 030 ở giai đoạn C; phê duyệt và chế độ không giám sát dùng guard tối thiểu của Step 092; chế độ `plan`/`auto` thêm ở Step 030.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-028 (chế độ `plan`/`ask`/`auto`, mặc định `ask`, UX phê duyệt); ADR-025 và ADR-029 (cấu hình và state chỉ ở `~/.shiro/`, tên `shiro`); ADR-023 (hiển thị provider).
 
@@ -134,6 +139,7 @@ class ApprovalManager:
 - [ ] AC8. Hai `submit` liên tiếp trong một session: job thứ hai ở `ready` cho tới khi job đầu kết thúc, rồi mới `running`; `spawn_child` ném `NotSupportedError`.
 - [ ] AC9. `replay` event log của một session mẫu bằng reducer ra trạng thái job và luật phiên bằng trạng thái trong bộ nhớ trước đó; test AST của task 13 pass.
 - [ ] AC10. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC11. Job đang chạy nhận `steer` → lời gọi model kế tiếp có tin đó và job không bị huỷ; `followup` gửi khi job đang chạy chỉ chạy sau khi job xong; `inject` vào session rỗi không mở lượt mới, lượt kế tiếp thấy nội dung đó (ADR-034).
 
 ## 8. Testing
 
@@ -151,3 +157,5 @@ class ApprovalManager:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 14 và AC11 (hàng đợi tin followup/steer/inject) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 030; Thêm phụ thuộc Step 092 |

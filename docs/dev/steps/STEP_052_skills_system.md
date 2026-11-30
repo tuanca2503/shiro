@@ -1,13 +1,15 @@
 # Step 052 – Skills loader và bộ skill đầu tiên (P3-06)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** P3-06; ADR-016; ADR-027 (đóng OQ-05); OQ-15; [skills-system](../../architecture/skills-system.md); [contracts](../../design/contracts.md) §10; [context-and-memory](../../architecture/context-and-memory.md) §4.1
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** P3-06; ADR-016; ADR-027 (đóng OQ-05); OQ-15; [skills-system](../../architecture/skills-system.md); [contracts](../../design/contracts.md) §10; [context-and-memory](../../architecture/context-and-memory.md) §4.1; ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Agent nạp được tri thức và quy trình theo nhu cầu bằng skill theo chuẩn Agent Skills: lúc khởi động chỉ tên và mô tả của skill được phép vào L2; `skill_load` trả nội dung `SKILL.md` dưới dạng tool result mà không đổi tool definitions; quyền dùng skill giới hạn theo `AgentSpec.skills` và vai trò. Có 3–5 skill đầu tiên, mỗi skill nhắm vào một lỗi thật quan sát được trong báo cáo M2 (Step 045).
 
 ## 2. Description
+
+**Theo ADR-036:** Step 045 (báo cáo M2) ở giai đoạn D; bộ skill đầu chọn theo lỗi quan sát ở smoke eval (Step 042), chọn lại theo báo cáo M2 ở Step 070.
 
 [skills-system](../../architecture/skills-system.md) §4.2–§4.3 (ADR-016): skill là thư mục có `SKILL.md` (frontmatter `name`, `description`, `metadata.shiro-roles`) và tuỳ chọn `python/scripts/`, `references/`, `assets/`; skill không tự thực thi; tài nguyên phụ đọc bằng `operating_system.read`; script chạy bằng `shell.run` qua Permission Gate và không tự chạy khi nạp. §10: viết skill theo lỗi thực tế trong eval, không viết trước theo cảm tính.
 
@@ -94,10 +96,11 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 
 **Step phụ thuộc:**
 - [Step 036 – Context Manager v0 (P2-08)](STEP_036_context_manager_v0.md): tầng L2 cho danh mục skill, tool result vào L5, đóng khung dữ liệu, ước lượng token.
-- [Step 045 – Kết thúc Phase 2: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md): phân tích lỗi trong báo cáo M2 để chọn skill.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): quét nguồn được phép, kiểm tin cậy, digest, `KindHandler`.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 045: Step 045 (báo cáo M2) ở giai đoạn D; bộ skill đầu chọn theo lỗi quan sát ở smoke eval (Step 042), chọn lại theo báo cáo M2 ở Step 070.
+
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
 **Quyết định cần có:** ADR OQ-15 (Step 046); ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python; danh sách skill dùng chung với eval); ngôn ngữ prompt (Step 041, I-16).
 
@@ -145,3 +148,4 @@ def parse_skill_dir(path: Path) -> SkillMeta: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3; Bỏ phụ thuộc Step 045 |

@@ -1,7 +1,7 @@
 # Step 044 – Chỉ số từ event log và eval runner
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-15 (tiền đề); ADR-018; ADR-023; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §4–§6; [model-provider](../../architecture/model-provider.md) §4.2; [ISSUES I-06](../ISSUES.md#i-06), [I-12](../ISSUES.md#i-12)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-15 (tiền đề); ADR-018; ADR-023; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §4–§6; [model-provider](../../architecture/model-provider.md) §4.2; [ISSUES I-06](../ISSUES.md#i-06), [I-12](../ISSUES.md#i-12); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -107,7 +107,7 @@ class TaskRunResult:
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): đọc event log, kiểu `Event`.
 - [Step 040 – HTTP API v0 (P2-14)](STEP_040_http_api_v0.md): driver `http`; Runtime API (Step 038) qua server.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ADR-018; format task (Step 009); giá trị ngân sách mặc định (OQ-12, Step 012); chấp nhận thư mục `python/bench/` ([I-06](../ISSUES.md#i-06)) và nơi lưu task ([I-12](../ISSUES.md#i-12)).
 
@@ -153,3 +153,4 @@ class TaskRunResult:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P2 |

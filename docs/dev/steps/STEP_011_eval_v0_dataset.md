@@ -1,7 +1,7 @@
 # Step 011 – Xây eval v0: bộ task nội bộ (P1-08)
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-08, OQ-05 (ADR-027), ADR-018; ADR-023; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §2, §4, §7; [ISSUES I-12](../ISSUES.md#i-12)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-08, OQ-05 (ADR-027), ADR-018; ADR-023; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §2, §4, §7; [ISSUES I-12](../ISSUES.md#i-12); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -60,7 +60,7 @@ Mỗi task phải chạy và chấm được trên Windows native (ADR-022; phư
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-027 (đóng OQ-05: C#/.NET, PL/SQL Oracle, Python là stack của task, Python làm trước); ADR-023 (người dùng chọn provider nhận code của task).
 - [Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](STEP_009_research_evaluation_method.md): format task v0, quy định giữ test ẩn, phương án runner trên Windows, giao thức chạy.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ADR-027, ADR-023 (đã có, Step 002); phương án eval trên Windows (Step 009).
 
@@ -99,3 +99,4 @@ Mỗi task phải chạy và chấm được trên Windows native (ADR-022; phư
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1 |

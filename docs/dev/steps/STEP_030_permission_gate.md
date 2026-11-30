@@ -1,7 +1,7 @@
 # Step 030 – Permission Gate v0 (P2-11)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-11; ADR-028 (đóng OQ-11); ADR-026; ADR-023; [security](../../architecture/security.md) §4.2–§4.5, §10; [contracts](../../design/contracts.md) §11; [ISSUES I-22](../ISSUES.md#i-22)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-11; ADR-028 (đóng OQ-11); ADR-026; ADR-023; [security](../../architecture/security.md) §4.2–§4.5, §10; [contracts](../../design/contracts.md) §11; [ISSUES I-22](../ISSUES.md#i-22); ADR-036
+> **Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -152,8 +152,9 @@ def build_policy(config: Mapping[str, Any]) -> PermissionPolicy: ...
 - [Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows](STEP_007_research_security_windows.md): bảng mẫu lệnh phá huỷ và denylist theo shell, danh sách lệnh chỉ đọc, đặc thù đường dẫn Windows.
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): kiểu `PermissionRequest`, `Decision`, `JobScope`; test phân lớp (`security` là lớp thấp, không import `tools` hay `runtime`).
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): khoá `security.*` đã gộp để dựng `PermissionPolicy`; chặn request ghi đè chế độ và luật.
+- [Step 092 – Guard tối thiểu cho giai đoạn A](STEP_092_guard_minimal.md): interface và luật tối thiểu mà Gate đầy đủ thay thế, giữ nguyên nơi gọi.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md).
 
 **Quyết định cần có:** ADR-028 (chế độ, mặc định `ask`) và ADR-026 (shell profile); mục Permission request/decision của contracts v1 (Step 010); ADR-023 (file bí mật) và danh sách mẫu bí mật của Step 017 (dùng qua Step 018); [I-22](../ISSUES.md#i-22) (đã chấp nhận).
 
@@ -197,3 +198,4 @@ def build_policy(config: Mapping[str, Any]) -> PermissionPolicy: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn C, khối P2; Thêm phụ thuộc Step 092 |

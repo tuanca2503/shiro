@@ -1,7 +1,7 @@
 # Step 025 – Chế độ gọi tool `text` cho model gọi tool yếu
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Important · **Ánh xạ:** [model-provider](../../architecture/model-provider.md) §4.3, §10; OQ-01 (đã đóng bằng ADR-023); [ISSUES I-14](../ISSUES.md#i-14)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Important · **Ánh xạ:** [model-provider](../../architecture/model-provider.md) §4.3, §10; OQ-01 (đã đóng bằng ADR-023); [ISSUES I-14](../ISSUES.md#i-14); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -87,7 +87,7 @@ def wrap_text_mode(adapter: ProviderAdapter, profile: ProviderProfile) -> Provid
 - [Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](STEP_008_research_provider_tool_calling.md): model nào cần chế độ `text`, version vLLM và chat template của chúng.
 - [Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](STEP_022_adapter_openai_compatible.md): adapter được bọc trong thực tế; ánh xạ `response_schema` sang `response_format`.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ADR-023 (đã chốt, quyết định vai trò của chế độ này); ADR-005 (Accepted); định dạng khối chốt trong Step này; ngôn ngữ hint theo I-16.
 
@@ -130,3 +130,4 @@ def wrap_text_mode(adapter: ProviderAdapter, profile: ProviderProfile) -> Provid
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P2 |

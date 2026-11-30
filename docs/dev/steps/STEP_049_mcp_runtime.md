@@ -1,7 +1,7 @@
 # Step 049 – Runtime MCP qua stdio (P3-03)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-03; ADR-006; OQ-13; [tool-system](../../architecture/tool-system.md) §4.4, §8, §9; [contracts](../../design/contracts.md) §1; [ISSUES I-08](../ISSUES.md#i-08)
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-03; ADR-006; OQ-13; [tool-system](../../architecture/tool-system.md) §4.4, §8, §9; [contracts](../../design/contracts.md) §1; [ISSUES I-08](../ISSUES.md#i-08); ADR-036
+> **Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -98,7 +98,7 @@ class McpManager:                          # một instance mỗi session
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): API `spawn(...)` cho process sống lâu (Job Object, đọc output tăng dần, `terminate`, tự kill khi đóng handle), encoding, artifact cho output.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): quét và validate manifest `runtime: mcp`, `GroupActivator`, registry theo session.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md).
 
 **Quyết định cần có:** ADR chọn client MCP (Step 046, đã có qua Step 047); ADR đóng OQ-13 (viết ở Task 1); ADR OQ-15 cho nguồn plugin.
 
@@ -144,3 +144,4 @@ class McpManager:                          # một instance mỗi session
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P3 |

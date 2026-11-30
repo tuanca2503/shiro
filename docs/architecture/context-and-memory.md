@@ -107,6 +107,7 @@ Model Registry (context window, ước lượng token), event log, Evaluation En
 - Đo token mỗi lượt và tỷ lệ cache hit ngay từ Phase 2.
 - Ngưỡng nén cấu hình riêng theo từng model.
 - Ước lượng token bằng tokenizer của provider nếu có; nếu không, dùng heuristic thiên về an toàn.
+- Nén không phá dữ liệu: bản tóm tắt thay một đoạn trong phần model nhìn thấy, event gốc vẫn nằm trong log và được tham chiếu; output tool lớn được cắt (đầu, giữa, cuối) trước khi tóm tắt; nén cả khi provider trả `context_window_exceeded`, rồi thử lại đúng một lần `[THỐNG NHẤT · ADR-034]`.
 
 ## 11. Open Questions
 

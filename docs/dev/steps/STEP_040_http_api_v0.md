@@ -1,13 +1,15 @@
 # Step 040 – HTTP API v0 (P2-14)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-14; ADR-022; ADR-023; ADR-024 (đóng OQ-25); ADR-025; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-14; ADR-022; ADR-023; ADR-024 (đóng OQ-25); ADR-025; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21); ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có server HTTP theo đặc tả của Step 003: endpoint cho mọi thao tác Runtime (Step 038, 039), stream event bằng SSE có reconnect, phê duyệt bằng `POST` riêng, bind `127.0.0.1`, bắt buộc token cho mọi endpoint và bắt buộc kiểm tra `Origin`/`Host`. `status` cho biết provider và model đang dùng. Launcher chỉ khởi động server.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 039 (resume) ở giai đoạn C; endpoint resume thêm ở Step 039.
 
 ADR-022: HTTP API là giao diện duy nhất ở giai đoạn này; lớp HTTP chỉ ánh xạ thao tác sang endpoint, không chứa logic nghiệp vụ. ADR-024 (Accepted, đóng OQ-25) quy định; bảng endpoint, cách phân phối token và stack nằm trong đặc tả `docs/design/http-api.md` của Step 003:
 
@@ -56,6 +58,7 @@ Token là cách chặn lệnh do chính agent chạy (`shell.run`, script test, 
 10. `__main__.py`: `python -m shiro.interfaces.http --config <path> [--host H] [--port P]`. Chỉ nhận tham số khởi động server (danh sách cho phép: `--config`, `--host`, `--port`), không có subcommand hay lệnh thao tác agent ([ISSUES I-10](../ISSUES.md#i-10)). In địa chỉ đang nghe và cách lấy token theo Step 003 (không in giá trị token, trừ khi Step 003 chọn in ra console làm kênh phân phối).
 11. Cập nhật `docs/design/http-api.md`: endpoint đã hiện thực, mã lỗi, token bắt buộc và cách phân phối, kiểm `Origin`/`Host`, rủi ro còn lại (process cùng user cố ý đọc token).
 12. Viết test theo mục 8.
+13. Theo ADR-034, hiện thực endpoint `followup`, `steer`, `inject` theo đặc tả Step 003; server từ chối khởi động nếu cấu hình bind khác loopback lọt qua Step 018; route mới mặc định yêu cầu token.
 
 ## 4. Technical Requirements
 
@@ -98,9 +101,10 @@ class HttpConfig:
 **Step phụ thuộc:**
 - [Step 003 – Thiết kế HTTP API v0 và chọn stack HTTP](STEP_003_http_api_design.md): đặc tả theo ADR-024 (endpoint, schema, mã lỗi, SSE, cách phân phối token), ADR stack HTTP.
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): toàn bộ thao tác Runtime, `status` có provider, `close()`.
-- [Step 039 – Resume và phục hồi sau crash (P2-02 phần)](STEP_039_resume_recovery.md): `resume` và các lỗi của nó.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 039: Step 039 (resume) ở giai đoạn C; endpoint resume thêm ở Step 039.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-024; ADR stack HTTP và cách phân phối token trong đặc tả của Step 003 ([I-21](../ISSUES.md#i-21)); ADR-022, ADR-023, ADR-025.
 
@@ -133,6 +137,7 @@ class HttpConfig:
 - [ ] AC9. Test AST: `python/interfaces/http` không import `shiro.core`, `shiro.tools`, `shiro.security.gate`; không thêm file nào vào `python/interfaces/cli/` (`git ls-files python/interfaces/cli` chỉ có `README.md`).
 - [ ] AC10. Đặt key qua endpoint của ADR-032 → `secrets.json` có key, `icacls` chỉ cho user hiện tại; endpoint đọc chỉ trả tên và trạng thái đã đặt; quét log, event log, response và SSE → giá trị key 0 lần; session mới sau khi đặt key gọi được provider giả bằng key mới mà không khởi động lại server.
 - [ ] AC11. `python -m pytest python/tests/integration/http -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC12. Qua server thật: `steer` vào job đang chạy xuất hiện trong request model kế tiếp; ba endpoint này trả 401 khi thiếu token; khởi động với bind `0.0.0.0` bị từ chối (ADR-034).
 
 ## 8. Testing
 
@@ -151,3 +156,5 @@ class HttpConfig:
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | Theo ADR-031, ADR-032: route quản lý provider và key, ghi `config.json`/`secrets.json`; thêm AC10 (AC cũ AC10 thành AC11) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 13 và AC12 (endpoint followup/steer/inject) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 039 |

@@ -1,7 +1,7 @@
 # Step 055 – Tool group package
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6; [security](../../architecture/security.md) §4.1 (supply chain), §4.3; ADR-027 (đóng OQ-05); ADR-019
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6; [security](../../architecture/security.md) §4.1 (supply chain), §4.3; ADR-027 (đóng OQ-05); ADR-019; ADR-036
+> **Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -94,7 +94,7 @@ def build_restore_argv(manager: Literal["pip", "dotnet"], ctx: ToolContext, *,
 - [Step 034 – Tool shell.run (P2-10 phần)](STEP_034_tools_shell_run.md): cách chạy lệnh qua runner trong workspace, giới hạn output, kiểm destructive.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest group builtin, kích hoạt lười.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md).
 
 **Quyết định cần có:** ADR-027 (stack MVP; npm chỉ khi có ADR mới thêm JavaScript).
 
@@ -137,3 +137,4 @@ def build_restore_argv(manager: Literal["pip", "dotnet"], ctx: ToolContext, *,
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P3 |

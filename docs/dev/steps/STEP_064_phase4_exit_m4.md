@@ -1,11 +1,11 @@
-# Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)
+# Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** M4; [roadmap](../../planning/roadmap.md) Phase 4; [benchmark](../../testing/benchmark-and-metrics.md) §4–§6
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** M4; [roadmap](../../planning/roadmap.md) Phase 4; [benchmark](../../testing/benchmark-and-metrics.md) §4–§6; ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có báo cáo M4 chứng minh bằng số đo: Shiro cải thiện trên nhóm task nhiều file và task dài so với M2, và không mất mục tiêu sau khi nén context (kiểm bằng các task dài trong eval). Mỗi điều kiện chuyển Phase 4 có bằng chứng; đạt hết thì cổng Phase 5 mở.
+Có báo cáo M4 chứng minh bằng số đo: Shiro cải thiện trên nhóm task nhiều file và task dài so với M2, và không mất mục tiêu sau khi nén context (kiểm bằng các task dài trong eval). Mỗi điều kiện của khối P4 có bằng chứng; đạt hết thì cổng khối P5 mở.
 
 ## 2. Description
 
@@ -45,7 +45,7 @@ Roadmap Phase 4 đặt đầu ra "cải thiện đo được trên nhóm task nh
 - [Step 062 – Tool group code_intel (OQ-07)](STEP_062_code_intel.md): `code_intel` theo phương án đã chốt.
 - [Step 063 – Hoàn tác qua checkpoint và chính sách commit/push (OQ-22)](STEP_063_undo_and_commit_policy.md): hoàn tác qua checkpoint, chính sách commit/push.
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** ngưỡng tương đối cho P4 (Step 012); ADR đóng OQ-06, OQ-07, OQ-22, OQ-24.
 
@@ -92,3 +92,4 @@ Roadmap Phase 4 đặt đầu ra "cải thiện đo được trên nhóm task nh
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4; đổi tên Step |

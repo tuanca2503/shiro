@@ -1,7 +1,7 @@
 # Step 058 – Planning Engine v0: artifact kế hoạch và validate
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [planning-engine](../../architecture/planning-engine.md) §3–§5, §8; ADR-012; [contracts](../../design/contracts.md) §9
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [planning-engine](../../architecture/planning-engine.md) §3–§5, §8; ADR-012; [contracts](../../design/contracts.md) §9; ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -56,6 +56,7 @@ Planning Engine có schema và validator cho bốn artifact `Requirements`, `Pla
 13. Giới hạn cấu hình được: số task tối đa mỗi TaskGraph, kích thước tối đa mỗi artifact. Vượt → `artifact_too_large`, không ghi.
 14. Nếu tên trường hoặc tên tool khác planning-engine §4.1, §5 hoặc tool-system §4.6, cập nhật các tài liệu đó trong cùng thay đổi.
 15. Viết test theo mục 8.
+16. Theo ADR-034, TaskGraph có `revision` tăng mỗi lần sửa; `update_task` nhận `expected_revision` và từ chối khi lệch với lỗi `revision_conflict` (compare-and-set), để hai agent không ghi đè nhau.
 
 ## 4. Technical Requirements
 
@@ -115,7 +116,7 @@ class PlanningEngine:
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): `ArtifactStore.put`, `EventStore.append`, registry reducer và `replay`.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, đăng ký tool kernel, `ToolResult` lỗi chuẩn, `ToolContext` (gồm workspace).
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** ADR-031 (artifact là JSON, đã chốt); ngưỡng N lần nộp lỗi liên tiếp (OQ-12, Step 012); chấp nhận hoặc bỏ tool `submit_artifact` và event cập nhật task ([ISSUES I-23](../ISSUES.md#i-23), Step 010).
 
@@ -148,6 +149,7 @@ class PlanningEngine:
 - [ ] AC10. Nộp lỗi liên tiếp N lần (N lấy từ cấu hình test) → lần thứ N trả `data.limit_reached = true` và `Progress.open_issues` có mục `invalid_artifact`; sau replay bộ đếm giữ nguyên giá trị.
 - [ ] AC11. Validate TaskGraph 1000 task, 5000 cạnh mất dưới 1 giây (đánh dấu `@pytest.mark.slow` nếu cần).
 - [ ] AC12. `python -m pytest python/tests/unit/planning -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC13. Hai lời gọi `update_task` cùng `expected_revision` → một thành công, một bị từ chối với `revision_conflict`; `revision` tăng đúng 1 sau mỗi lần sửa (ADR-034).
 
 ## 8. Testing
 
@@ -165,3 +167,5 @@ class PlanningEngine:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 16 và AC13 (revision và compare-and-set cho TaskGraph) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |

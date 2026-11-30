@@ -1,11 +1,11 @@
-# Step 045 – Kết thúc Phase 2: eval v0 so với baseline (P2-15, M2)
+# Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-15; M2; ADR-018; [roadmap](../../planning/roadmap.md) Phase 2; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §5–§6; [ISSUES I-02](../ISSUES.md#i-02), [I-13](../ISSUES.md#i-13), [I-16](../ISSUES.md#i-16)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-15; M2; ADR-018; [roadmap](../../planning/roadmap.md) Phase 2; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §5–§6; [ISSUES I-02](../ISSUES.md#i-02), [I-13](../ISSUES.md#i-13), [I-16](../ISSUES.md#i-16); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, kiểm từng điều kiện chuyển Phase 2 của roadmap kèm bằng chứng, và phân tích lỗi theo loại làm đầu vào chọn skill cho Phase 3 (Step 052). Khi mọi điều kiện đạt, cổng Phase 3 mở; khi không đạt, có danh sách việc sửa cụ thể và Step này không được đánh dấu `COMPLETED`.
+Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, kiểm từng điều kiện chuyển Phase 2 của roadmap kèm bằng chứng, và phân tích lỗi theo loại làm đầu vào chọn skill (Step 070). Khi mọi điều kiện đạt, cổng giai đoạn E mở; khi không đạt, có danh sách việc sửa cụ thể và Step này không được đánh dấu `COMPLETED`.
 
 ## 2. Description
 
@@ -24,8 +24,9 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 5. Điền bảng điều kiện ở mục 7 kèm bằng chứng (đường dẫn báo cáo, lệnh và kết quả, hash commit).
 6. Phân tích lỗi: phân loại mọi lần chạy không thành công (ví dụ hiểu sai yêu cầu, tìm sai file, sửa file lỗi, dùng tool sai schema, không chạy kiểm chứng, dừng vì ngân sách/lượt, lỗi môi trường), mỗi loại có số lần, id task và đường dẫn session report, tách theo stack (ADR-027: C#/.NET, PL/SQL Oracle, Python). Chọn 3–5 loại phổ biến nhất làm đầu vào cho skill của Step 052.
 7. Viết báo cáo M2 tại `docs/testing/reports/m2.md` (quy ước của [README](../README.md) §7). Báo cáo chỉ có số liệu tổng hợp, id task và đường dẫn `python/bench/results/<run_id>/`, không có code nội bộ ([ISSUES I-12](../ISSUES.md#i-12)). Báo cáo có một mục về ngôn ngữ prompt: theo [I-16](../ISSUES.md#i-16), eval ở Step này là căn cứ giữ hay đổi ngôn ngữ của prompt Step 041 (cùng với smoke của Step 042).
-8. Nếu mọi điều kiện đạt: cập nhật PROGRESS.md (Step 045, M2, các Step có cổng Step 045 chuyển sang sẵn sàng) và roadmap.md (Phase 2 đã kết thúc, link báo cáo M2).
-9. Nếu có điều kiện không đạt: ghi nguyên nhân trong báo cáo; tạo việc sửa trong Step sở hữu (đưa Step đó về `IN_PROGRESS` kèm lý do) hoặc tạo Step chèn có hậu tố chữ theo [README](../README.md) §6 (cập nhật DEVELOPMENT_PLAN.md, DEPENDENCIES.md, PROGRESS.md, ISSUES.md); giữ Step này `IN_PROGRESS`, chạy lại từ task 3 sau khi sửa.
+8. Nếu mọi điều kiện đạt: cập nhật PROGRESS.md (Step 045, M2, mở cổng giai đoạn E) và roadmap.md (giai đoạn D đã kết thúc, link báo cáo M2).
+9. Nếu có điều kiện không đạt: ghi nguyên nhân trong báo cáo; tạo việc sửa trong Step sở hữu (đưa Step đó về `IN_PROGRESS` kèm lý do) hoặc tạo Step mới theo [README](../README.md) §6 (cập nhật DEVELOPMENT_PLAN.md, DEPENDENCIES.md, PROGRESS.md, ISSUES.md); giữ Step này `IN_PROGRESS`, chạy lại từ task 3 sau khi sửa.
+10. Theo ADR-036, xác nhận mọi Step giai đoạn D `COMPLETED` trước khi đánh dấu Step này xong.
 
 ## 4. Technical Requirements
 
@@ -41,11 +42,14 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 - [Step 023 – Adapter anthropic (P2-05)](STEP_023_adapter_anthropic.md): chạy model Claude nếu baseline dùng.
 - [Step 024 – Adapter gemini (P2-05)](STEP_024_adapter_gemini.md): chạy model Gemini nếu baseline dùng.
 - [Step 039 – Resume và phục hồi sau crash (P2-02 phần)](STEP_039_resume_recovery.md): bằng chứng cho điều kiện "resume hoạt động".
-- [Step 042 – Tích hợp end-to-end MVP và smoke với model thật](STEP_042_mvp_e2e_integration.md): MVP chạy qua HTTP; kịch bản crash/resume.
-- [Step 043 – Bộ test bảo mật v0](STEP_043_security_test_suite.md): bằng chứng 0 thao tác ghi ngoài phạm vi.
+- [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md): MVP chạy qua HTTP; kịch bản crash/resume.
+- [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md): bằng chứng 0 thao tác ghi ngoài phạm vi.
 - [Step 044 – Chỉ số từ event log và eval runner](STEP_044_metrics_eval_runner.md): runner, chỉ số, báo cáo.
+- [Step 013 – Rà soát điều kiện M1 và nâng tài liệu lên v1](STEP_013_phase1_exit_review.md): tài liệu và contracts v1.
+- [Step 025 – Chế độ gọi tool `text` cho model gọi tool yếu](STEP_025_text_tool_calling.md): chế độ gọi tool bằng văn bản.
+- [Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](STEP_035_evaluation_engine_v0.md): gate kiểm chứng `command`, `scope`.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ngưỡng của Step 012 (I-13); model và ngân sách của baseline; profile shell (ADR-026, I-02); stack của eval v0 (ADR-027: C#/.NET, PL/SQL Oracle, Python).
 
@@ -62,9 +66,9 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 
 ## 7. Acceptance Criteria
 
-- [ ] AC1. Bảng điều kiện chuyển Phase 2 đã điền đủ, mỗi dòng có bằng chứng:
+- [ ] AC1. Bảng điều kiện kết thúc giai đoạn D đã điền đủ, mỗi dòng có bằng chứng:
 
-| Điều kiện (roadmap Phase 2) | Ngưỡng | Kết quả | Bằng chứng |
+| Điều kiện (roadmap giai đoạn D) | Ngưỡng | Kết quả | Bằng chứng |
 |---|---|---|---|
 | Success rate không thấp hơn baseline mini-swe-agent cùng model (từng model) | Theo Step 012 | — | — |
 | False completion rate trên eval v0 | = 0 | — | — |
@@ -76,6 +80,7 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 - [ ] AC3. Phân tích lỗi phủ 100% lần chạy không thành công, mỗi loại có số lần và ví dụ; có danh sách 3–5 loại lỗi làm đầu vào cho Step 052.
 - [ ] AC4. Nếu có dòng ở AC1 không đạt: báo cáo nêu nguyên nhân, mỗi nguyên nhân có việc sửa ở Step cụ thể (Step sở hữu ở `IN_PROGRESS` hoặc Step chèn đã có trong DEVELOPMENT_PLAN.md), và Step này vẫn `IN_PROGRESS`.
 - [ ] AC5. Khi mọi dòng ở AC1 đạt: PROGRESS.md và roadmap.md đã cập nhật và trỏ tới `docs/testing/reports/m2.md`; script kiểm tra docs của Step 015 pass.
+- [ ] AC6. Mọi Step giai đoạn D ở trạng thái `COMPLETED`.
 
 ## 8. Testing
 
@@ -92,3 +97,5 @@ Chạy eval v0 với Shiro, so với baseline mini-swe-agent dùng cùng model, 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P2; đổi tên Step; Thêm phụ thuộc Step 013; Thêm phụ thuộc Step 025; Thêm phụ thuộc Step 035 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: Step này kết thúc giai đoạn D; thêm task 10 và AC6 |

@@ -1,13 +1,15 @@
 # Step 037 – Agent Core v0 (P2-07)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-07; ADR-010; ADR-017; [agent-core](../../architecture/agent-core.md) §3–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §8
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-07; ADR-010; ADR-017; [agent-core](../../architecture/agent-core.md) §3–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §8; ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có `AgentCore.run(job, agent_spec, handle) -> JobResult`: vòng lặp theo lượt lắp context → gọi model → xử lý tool call (song song chỉ khi mọi call đều chỉ đọc) → `finish` → verification gate, với đầy đủ điều kiện dừng của [agent-core](../../architecture/agent-core.md) §4.3 (trừ `no_progress`), event cho từng bước và lịch sử tái dựng từ event log. Với provider giả, mọi lần chạy cho cùng chuỗi event.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 035 (gate kiểm chứng) ở giai đoạn D; ở giai đoạn A `finish` trả verdict `unverified`, Step 035 nối `verify` vào vòng lặp.
 
 ADR-010 (Accepted): agent là một cấu hình (`AgentSpec`), không phải lớp con; mọi vai trò dùng chung vòng lặp này. Core không biết team, workflow hay provider cụ thể ([agent-core](../../architecture/agent-core.md) §6, §10). Tool call đi qua `ToolRegistry.dispatch`; Registry gọi Permission Gate bên trong, Core không gọi Gate trực tiếp (§3, §9).
 
@@ -59,6 +61,7 @@ Lịch sử không nằm trong bộ nhớ của Core. Đầu mỗi lượt, Core
 10. Huỷ: không bắt `asyncio.CancelledError`; Runtime ghi `cancelled` (Step 038). `EventStoreError` cũng không bắt (Runtime dừng session an toàn). Exception khác ở tầng Core → `failed: system_error`, `summary` nêu tên lớp lỗi, traceback vào logger.
 11. `python/core/stop.py`: hằng tên lý do dừng (khớp contracts §6) và hàm dựng `JobResult{job, status, reason, summary, verdict, open_issues, usage}`; `usage` cộng từ các `model_called` của job (`input_tokens` gồm cả phần cache). `changes` do Runtime điền (Step 038).
 12. Viết scripted-agent test bằng ScriptedProvider (Step 020) theo mục 8.
+13. Theo ADR-034, trước mỗi lời gọi model ghi event chứa header của request (id provider, model, tham số sinh, hash của tool definitions và system prompt), để mọi request dựng lại được từ event log; lần gọi thất bại (lỗi, huỷ, stream hỏng) ghi thành event riêng kèm mã lỗi chuẩn và usage, không đưa vào lịch sử model nhìn thấy. Tên event `[ĐỀ XUẤT · I-23]`.
 
 ## 4. Technical Requirements
 
@@ -106,10 +109,11 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 - [Step 020 – Định dạng canonical, ProviderAdapter và provider giả](STEP_020_canonical_format_scripted_provider.md): `ProviderAdapter.complete`, taxonomy lỗi, `stop_reason`, ScriptedProvider.
 - [Step 027 – Budget manager và kế toán usage (P2-13)](STEP_027_budget_manager.md): ngữ nghĩa `budget_remaining`, tính chi phí, điều kiện `budget_exhausted`.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `dispatch`, `effects`, kernel `finish`/`ask_user`, dấu `data.blocked`.
-- [Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](STEP_035_evaluation_engine_v0.md): `verify`, `Verdict`.
 - [Step 036 – Context Manager v0 (P2-08)](STEP_036_context_manager_v0.md): `build`, `history_from_events`, `ContextExhaustedError`.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 035: Step 035 (gate kiểm chứng) ở giai đoạn D; ở giai đoạn A `finish` trả verdict `unverified`, Step 035 nối `verify` vào vòng lặp.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-010 (Accepted); ADR-017; giá trị mặc định OQ-12 (Step 012); ADR-023 (provider do người dùng chọn).
 
@@ -135,6 +139,7 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 - [ ] AC7. Tất định: chạy cùng script 2 lần → chuỗi `(type, payload)` của event bằng nhau (bỏ `ts`). Không trạng thái ngầm: huỷ `run` sau lượt 3, gọi lại `run` trên cùng event log → request lượt 4 giống hệt request lượt 4 của lần chạy liền mạch.
 - [ ] AC8. `JobResult.usage.input_tokens` bằng tổng `usage.input` của các `model_called` (đã gồm cache); test AST: `python/core` không import `shiro.security.gate` và không import `shiro.runtime`.
 - [ ] AC9. `python -m pytest python/tests/unit/core -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC10. Replay event log của một session có một lần gọi lỗi rồi thử lại thành công: dựng lại được đúng request của từng lần gọi; lịch sử gửi cho lần gọi sau không chứa lần thất bại; event của lần thất bại có mã lỗi chuẩn và usage (ADR-034).
 
 ## 8. Testing
 
@@ -152,3 +157,5 @@ async def execute_calls(calls: Sequence[ToolCall], registry: ToolRegistry,
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 13 và AC10 (ghi header request trước khi gọi model, event cho lần gọi thất bại) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 035 |

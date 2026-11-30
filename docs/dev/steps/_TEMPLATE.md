@@ -1,7 +1,7 @@
 # Step XXX – <Tên công việc>
 
-> **Phase:** Px — <tên phase> · **Phân loại:** Core | Important | Advanced · **Ánh xạ:** <task-breakdown ID, ADR, OQ, mục tài liệu>
-> **Cổng phase:** [Step YYY – <tên>](STEP_YYY_<tên>.md) | Không áp dụng (<lý do>) · **Cập nhật:** YYYY-MM-DD
+> **Giai đoạn:** A–E — <tên giai đoạn> · **Khối:** Px — <tên khối> · **Phân loại:** Core | Important | Advanced · **Ánh xạ:** <task-breakdown ID, ADR, OQ, mục tài liệu>
+> **Cổng giai đoạn:** [Step YYY – <tên>](STEP_YYY_<tên>.md) | Không áp dụng (<lý do>) · **Cập nhật:** YYYY-MM-DD
 
 ## 1. Objective
 
@@ -44,7 +44,7 @@
 **Step phụ thuộc:**
 - [Step NNN – <tên>](STEP_NNN_<tên>.md): <dùng gì từ Step đó>
 
-**Cổng phase:** <Step kết thúc phase trước, hoặc "Không áp dụng" + lý do>
+**Cổng giai đoạn:** <Step kết thúc giai đoạn trước (trong E: mốc của khối trước), hoặc "Không áp dụng" + lý do>
 
 **Quyết định cần có:** <OQ/ADR, hoặc "Không có">
 

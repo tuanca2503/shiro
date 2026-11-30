@@ -1,7 +1,7 @@
 # Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-06, T6, OQ-04 (ADR-026); [security](../../architecture/security.md) §4.1, §4.2, §4.5, §4.8, §10; [execution-engine](../../architecture/execution-engine.md) §4.1, §4.4, §8, §9; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-06, T6, OQ-04 (ADR-026); [security](../../architecture/security.md) §4.1, §4.2, §4.5, §4.8, §10; [execution-engine](../../architecture/execution-engine.md) §4.1, §4.4, §8, §9; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -83,7 +83,7 @@ Cột "Phân loại" dùng đúng kết quả của Gate ([security](../../archi
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-026 (đóng OQ-04: profile `powershell` chạy `powershell.exe` 5.1, `git_bash` tuỳ chọn; sandbox giai đoạn đầu là xin phép + Job Object) cho phạm vi shell của các bảng; ADR-023 (khối cập nhật: quy tắc I-22), ADR-024 (token HTTP API), ADR-025 (`~/.shiro/`) cho phần thử đọc token và bảng đọc file bí mật.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** ADR-022, ADR-023 (gồm quy tắc I-22), ADR-024 (token), ADR-025 (vị trí `~/.shiro/`), ADR-026 (shell và sandbox giai đoạn đầu) — đều đã có.
 
@@ -124,3 +124,4 @@ Cột "Phân loại" dùng đúng kết quả của Gate ([security](../../archi
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn C, khối P1 |

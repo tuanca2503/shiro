@@ -206,6 +206,8 @@ python/                     # package `shiro` (tên theo ADR-029, bố cục the
 - `cli/` và `posix/` không có `__init__.py` và không nằm trong danh sách package của `pyproject.toml`.
 - Package con mới phải thêm vào danh sách `packages` trong `python/pyproject.toml`; tên không được trùng module chuẩn của Python (ADR-030).
 - Dependency: `python/requirements.txt` (lúc chạy) và `python/requirements-dev.txt` (test, lint), ghim version và hash theo ADR-019.
+- Gần như mọi thứ là plugin `[THỐNG NHẤT · ADR-035]`. Lõi cố định gồm vòng lặp agent, event log, plugin loader và registry, cấu hình, HTTP API, Permission Gate, Redactor và xử lý secret; plugin chỉ thêm luật chặt hơn, không nới. Các loại plugin: `tool-group`, `team`, `skill`, `hook`, `workflow`, `provider`, `context-strategy`, `eval-gate`, `sandbox`.
+- Thứ tự xây theo giai đoạn A–E: lõi tối thiểu, plugin hoá và nhóm công việc, độ tin cậy, evals, nâng cao `[THỐNG NHẤT · ADR-036]` (`planning/roadmap.md`).
 
 ## 11. Open Questions
 

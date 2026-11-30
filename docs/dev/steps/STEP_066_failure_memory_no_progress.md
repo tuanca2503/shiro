@@ -1,7 +1,7 @@
 # Step 066 – Chữ ký lỗi, failure memory và phát hiện không tiến triển
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** [evaluation-engine](../../architecture/evaluation-engine.md) §4.4, §5; [context-and-memory](../../architecture/context-and-memory.md) §4.5; ADR-017; OQ-12
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** [evaluation-engine](../../architecture/evaluation-engine.md) §4.4, §5; [context-and-memory](../../architecture/context-and-memory.md) §4.5; ADR-017; OQ-12; ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -92,7 +92,7 @@ class AttemptLog:  # reducer, tái dựng từ attempt_recorded
 - [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): điều kiện dừng `escalated: no_progress`, luồng `finish` → `verify` → phản hồi.
 - [Step 065 – Baseline gate, regression gate và test flaky](STEP_065_baseline_regression_gates.md): nhãn quy trách nhiệm (`pre_existing`, `flaky`, `regression`, `new_failure`, `missing`), hàm chuẩn hoá id test.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** OQ-12 (ngưỡng không tiến triển, giá trị tạm ở Step 012; báo cáo T5 của Task 1 là đầu vào để hiệu chỉnh).
 
@@ -138,3 +138,4 @@ class AttemptLog:  # reducer, tái dựng từ attempt_recorded
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5 |

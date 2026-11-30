@@ -1,7 +1,7 @@
 # Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-12, T2, ADR-018; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §2, §4–§6; [ISSUES I-01](../ISSUES.md#i-01), [I-02](../ISSUES.md#i-02)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-12, T2, ADR-018; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §2, §4–§6; [ISSUES I-01](../ISSUES.md#i-01), [I-02](../ISSUES.md#i-02); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -68,7 +68,7 @@ Step nằm trên đường găng ([DEPENDENCIES](../DEPENDENCIES.md) §3: 009 �
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** Không bắt buộc. Chọn phương án (b) hoặc (c) cần ADR do chủ dự án duyệt.
 
@@ -109,3 +109,4 @@ Step nằm trên đường găng ([DEPENDENCIES](../DEPENDENCIES.md) §3: 009 �
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1 |

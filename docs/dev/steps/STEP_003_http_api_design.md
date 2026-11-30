@@ -1,7 +1,7 @@
 # Step 003 – Thiết kế HTTP API v0 và chọn stack HTTP
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** ADR-024 (đóng OQ-25), ADR-022, ADR-028 (OQ-11), ADR-019; ADR-023, ADR-025, ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-09](../ISSUES.md#i-09), [I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** ADR-024 (đóng OQ-25), ADR-022, ADR-028 (OQ-11), ADR-019; ADR-023, ADR-025, ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §5; [security](../../architecture/security.md) §4.1, §4.4, §4.5; [ISSUES I-09](../ISSUES.md#i-09), [I-10](../ISSUES.md#i-10), [I-21](../ISSUES.md#i-21); ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -52,6 +52,7 @@ Chọn stack theo ADR-019 và [ISSUES I-09](../ISSUES.md#i-09): server cần asy
 12. So sánh stack cho cả hai vai trò (server SSE, client async SSE): stdlib asyncio tự viết, aiohttp (có cả client và server, dùng lại được cho Step 021), Starlette + uvicorn (client cần thêm, ví dụ httpx), FastAPI (kéo theo pydantic). Tiêu chí: số gói kéo theo, đo bằng `pip install --dry-run --report <file>.json <gói>` trong venv tạm (không cài vào `python/.venv`); có wheel Windows x64 cho version Python của dự án ([ISSUES I-17](../ISSUES.md#i-17)); hỗ trợ SSE phía server và client; asyncio trên Windows; middleware hoặc hook để kiểm token và `Origin`/`Host` cho mọi route; giới hạn body và timeout có sẵn; lịch sử bảo mật; tình trạng bảo trì; giấy phép.
 13. Viết ADR mới (số kế tiếp trong decisions.md) chọn stack: quyết định, lý do, bảng so sánh, danh sách gói kéo theo kèm version tại ngày đo, có dùng cho client provider không và vì sao. Hash được ghim khi thêm vào `python/requirements.txt` ở Step 021/040. **Chủ dự án duyệt đặc tả và ADR stack.**
 14. Cập nhật tài liệu: thêm đường dẫn file token (nếu đặc tả chọn lưu file) vào danh sách mẫu file bí mật ở security §4.5; ở agent-runtime §5, đổi `design/http-api.md` thành link khi file đã có; thêm `design/http-api.md` vào cây "Cấu trúc" của [docs/README.md](../../README.md). Các nhãn OQ-25 ở agent-runtime §5, [overview](../../architecture/overview.md) §5, security §4.1 và §4.4 đã được đổi sang ADR-024 ngày 2026-11-28.
+15. Theo ADR-034, thêm vào bảng endpoint thao tác gửi tin cho session: `followup` (xếp cho lượt sau), `steer` (nhận ở ranh giới bước kế tiếp của job đang chạy), `inject` (thêm context, không đánh thức session đang rỗi); ghi hành vi khi session không có job đang chạy và khi job đã kết thúc. Ghi thêm hai quy định: cấu hình bind khác loopback bị từ chối ngay lúc nạp; mọi route, kể cả route thêm sau, mặc định yêu cầu token.
 
 ## 4. Technical Requirements
 
@@ -100,7 +101,7 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-023 (`status` trả provider và model), ADR-024 (token bắt buộc, bind, SSE, `POST` phê duyệt), ADR-025 và ADR-029 (file token trong `~/.shiro/`), ADR-028 (chế độ mặc định `ask`, các lựa chọn phê duyệt).
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-023 (gồm khối cập nhật I-19, I-20, I-22), ADR-024, ADR-025, ADR-028, ADR-029 — đều đã có. Step này chọn stack HTTP.
 
@@ -128,6 +129,7 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 - [ ] AC10. `git grep -n "OQ-25\]" -- docs/architecture docs/design docs/testing` → rỗng; agent-runtime §5 có link tới `design/http-api.md`; nếu đặc tả chọn lưu token ra file, security §4.5 có đường dẫn file đó trong danh sách mẫu file bí mật.
 - [ ] AC11. Mục Launcher liệt kê đóng các tham số; không có lệnh con hay tham số thao tác agent.
 - [ ] AC12. Bảng endpoint có các endpoint quản lý provider và key theo ADR-032; response mẫu của chúng không chứa giá trị key (chỉ tên và trạng thái đã đặt); đặc tả ghi rõ cách ghi file (file tạm rồi đổi tên, quyền chỉ cho user hiện tại) và việc không ghi body đặt key vào log hay event; mọi endpoint này yêu cầu token.
+- [ ] AC13. Bảng endpoint có `followup`, `steer`, `inject` kèm request, response mẫu và mã lỗi; đặc tả ghi rằng cấu hình bind khác loopback bị từ chối lúc nạp và route mới mặc định yêu cầu token (ADR-034).
 
 ## 8. Testing
 
@@ -145,3 +147,5 @@ data: {"seq":1043,"ts":"2026-11-28T09:54:12.345+07:00","session":"s1","job":"job
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | Theo ADR-031, ADR-032: thêm endpoint cho giao diện quản lý provider và key (`secrets.json`), AC12 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 15 và AC13 (followup/steer/inject, bind loopback, route mặc định cần token) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P1 |

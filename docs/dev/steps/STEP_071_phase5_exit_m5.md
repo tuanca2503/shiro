@@ -1,11 +1,11 @@
-# Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)
+# Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** M5; [roadmap](../../planning/roadmap.md) Phase 5; [benchmark](../../testing/benchmark-and-metrics.md) §5–§6
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** M5; [roadmap](../../planning/roadmap.md) Phase 5; [benchmark](../../testing/benchmark-and-metrics.md) §5–§6; ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có báo cáo M5 chứng minh bằng số đo: regression rate và repeated-fix rate (tỷ lệ lặp lại cách sửa đã thất bại) giảm so với Phase 4, và no-progress stop accuracy đã được đo. Mỗi điều kiện chuyển Phase 5 có bằng chứng; đạt hết thì cổng Phase 6 mở.
+Có báo cáo M5 chứng minh bằng số đo: regression rate và repeated-fix rate (tỷ lệ lặp lại cách sửa đã thất bại) giảm so với Phase 4, và no-progress stop accuracy đã được đo. Mỗi điều kiện của khối P5 có bằng chứng; đạt hết thì cổng khối P6 mở.
 
 ## 2. Description
 
@@ -46,7 +46,7 @@ Phase 4 chưa ghi `attempt_recorded` (có từ Step 066), nên repeated-fix rate
 - [Step 069 – Gate review tư vấn (needs_attention)](STEP_069_review_gate.md): gate review và số đo phát hiện đúng/báo nhầm.
 - [Step 070 – Thư viện skill v1 theo lỗi eval](STEP_070_skill_library_v1.md): thư viện skill đã đo trước/sau.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** ngưỡng tương đối cho P5 (Step 012); chấp nhận cách đo no-progress stop accuracy ở Task 5 `[ĐỀ XUẤT]`.
 
@@ -92,3 +92,4 @@ Phase 4 chưa ghi `attempt_recorded` (có từ Step 066), nên repeated-fix rate
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5; đổi tên Step |

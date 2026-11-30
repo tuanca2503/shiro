@@ -1,7 +1,7 @@
 # Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-09; [execution-engine](../../architecture/execution-engine.md) §4.1, §4.3, §5, §8; OQ-22; [ISSUES I-07](../ISSUES.md#i-07), [I-11](../ISSUES.md#i-11), [I-23](../ISSUES.md#i-23)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-09; [execution-engine](../../architecture/execution-engine.md) §4.1, §4.3, §5, §8; OQ-22; [ISSUES I-07](../ISSUES.md#i-07), [I-11](../ISSUES.md#i-11), [I-23](../ISSUES.md#i-23); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -117,7 +117,7 @@ class CheckpointManager:
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): thư mục session `~/.shiro/sessions/<id>/` (chứa index tạm), event store cho event checkpoint.
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): `run_argv` cho lệnh git, `decode_output`, `Platform` để bổ sung thao tác đường dẫn; qua Step 028 có bảng đặc thù đường dẫn của Step 007.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** checkpoint theo execution-engine §4.3 (`[ĐỀ XUẤT · OQ-22]`; commit/push chốt ở Step 063); cách hiểu I-11; `MIN_GIT_VERSION` (I-07); loại event cho checkpoint trong contracts v1 (nếu chưa có, đề xuất bổ sung contracts trước khi code).
 
@@ -166,3 +166,4 @@ class CheckpointManager:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

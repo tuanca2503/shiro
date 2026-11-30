@@ -1,8 +1,8 @@
-# Shiro — Tài liệu Planning Phase
+# Shiro Harness — Tài liệu Planning Phase
 
-> Phiên bản 0.1 (draft) · Cập nhật 2026-11-28 · Giai đoạn: Phase 1 — Research & Architecture
+> Phiên bản 0.1 (draft) · Cập nhật 2026-11-30 · Giai đoạn hiện tại: A — Lõi tối thiểu (ADR-036)
 
-Shiro là một Autonomous Coding Agent dùng nội bộ, dùng được nhiều model provider (Claude, GPT, Gemini, model tự host qua vLLM…). Giai đoạn hiện tại chạy trên Windows và giao tiếp qua HTTP API; CLI và hỗ trợ đa nền tảng có trong khung dài hạn nhưng chưa triển khai (ADR-022). Trọng tâm của dự án là **harness**: vòng lặp agent, tool, context, điều phối, kiểm chứng và bảo mật. Dự án không huấn luyện model.
+Shiro Harness (gọi tắt là Shiro, ADR-033) là một Autonomous Coding Agent dùng nội bộ, dùng được nhiều model provider (Claude, GPT, Gemini, model tự host qua vLLM…). Giai đoạn hiện tại chạy trên Windows và giao tiếp qua HTTP API; CLI và hỗ trợ đa nền tảng có trong khung dài hạn nhưng chưa triển khai (ADR-022). Trọng tâm của dự án là **harness**: vòng lặp agent, tool, context, điều phối, kiểm chứng và bảo mật. Dự án không huấn luyện model.
 
 ## Quy ước trạng thái
 
@@ -52,7 +52,8 @@ docs/
 │   └── task-breakdown.md           # Phân rã công việc Phase 1–3
 ├── research/
 │   ├── landscape.md                # Thị trường 11/2026, kế hoạch nghiên cứu T1–T10
-│   └── reference-systems.md        # Ghi chú từng hệ thống, bằng chứng tham khảo
+│   ├── reference-systems.md        # Ghi chú từng hệ thống, bằng chứng tham khảo
+│   └── dsh-comparison.md           # So sánh với DeepSeek Harness (ADR-034)
 └── testing/
     ├── strategy.md                 # Kiểm thử chính codebase Shiro
     └── benchmark-and-metrics.md    # Benchmark, eval nội bộ, chỉ số

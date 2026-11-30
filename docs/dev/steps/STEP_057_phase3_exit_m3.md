@@ -1,11 +1,11 @@
-# Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)
+# Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-05; M3; [roadmap](../../planning/roadmap.md) Phase 3; [testing/strategy](../../testing/strategy.md) §5 mục 5; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §5–§6; ADR-005
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-05; M3; [roadmap](../../planning/roadmap.md) Phase 3; [testing/strategy](../../testing/strategy.md) §5 mục 5; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §5–§6; ADR-005; ADR-036
+> **Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có bộ test chọn tool 20–30 yêu cầu cho mỗi tool group, chạy với model thật ít nhất 3 lần, đo tool selection accuracy và cache hit rate khi bật khám phá tool. Đối chiếu từng điều kiện chuyển Phase 3 với bằng chứng, chốt `pinned_extra` theo provider (phần theo dõi của ADR-005), ghi báo cáo M3 và mở cổng Phase 4.
+Có bộ test chọn tool 20–30 yêu cầu cho mỗi tool group, chạy với model thật ít nhất 3 lần, đo tool selection accuracy và cache hit rate khi bật khám phá tool. Đối chiếu từng điều kiện của khối P3 với bằng chứng, chốt `pinned_extra` theo provider (phần theo dõi của ADR-005), ghi báo cáo M3 và mở cổng khối P4.
 
 ## 2. Description
 
@@ -39,7 +39,7 @@ Bench chọn tool chỉ cần biết model chọn tool nào, không cần tool c
 7. Chạy `python -m shiro.tools.conformance` cho mọi tool group (4 group lõi, `build_test`, `package`, `dotnet_inspect`); lưu báo cáo JSON.
 8. Kiểm tính năng Phase 3 của roadmap: plugin loader (047), giao thức khám phá (048), runtime MCP (049), conformance (050), Hook Bus (051), skills + 3–5 skill (052), `build_test` (053); và Step 054, 055 đã `COMPLETED`.
 9. Viết báo cáo M3 tại `docs/testing/reports/m3.md` (quy ước [README](../README.md) §7; cùng định dạng với báo cáo M2 của Step 045), kết quả máy sinh ra tại `python/bench/results/`: cấu hình đầy đủ theo benchmark §6, bảng điều kiện ở mục 2 có cột bằng chứng đã điền, phân tích các yêu cầu chọn sai (theo group, theo provider) làm đầu vào cho Phase 4.
-10. Không đạt điều kiện nào: ghi nguyên nhân, tạo việc sửa trong Step liên quan hoặc Step chèn (hậu tố chữ, quy tắc [README](../README.md) §6), giữ Step này ở `IN_PROGRESS`. Đạt hết: cập nhật PROGRESS.md (mở cổng Phase 4) và trạng thái M3 trong roadmap.md.
+10. Không đạt điều kiện nào: ghi nguyên nhân, tạo việc sửa trong Step liên quan hoặc Step mới (quy tắc [README](../README.md) §6), giữ Step này ở `IN_PROGRESS`. Đạt hết: cập nhật PROGRESS.md (mở cổng khối P4) và trạng thái M3 trong roadmap.md.
 
 ## 4. Technical Requirements
 
@@ -62,7 +62,7 @@ Bench chọn tool chỉ cần biết model chọn tool nào, không cần tool c
 - [Step 055 – Tool group package](STEP_055_tools_package.md): group `package` trong bộ test chọn tool.
 - [Step 056 – Tool group mẫu ngoài repo lõi (C# qua MCP) và hướng dẫn viết plugin (P3-09)](STEP_056_external_plugin_sample_guide.md): bằng chứng cho đầu ra Phase 3, group `dotnet_inspect`.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md).
 
 **Quyết định cần có:** ngưỡng tool selection accuracy và biên dao động cache hit (Step 012); số M2 (Step 045).
 
@@ -77,7 +77,7 @@ Bench chọn tool chỉ cần biết model chọn tool nào, không cần tool c
 | Báo cáo | `docs/testing/reports/m3.md` | Bảng điều kiện có bằng chứng, accuracy, cache hit, `pinned_extra`, phân tích lỗi |
 | Kết quả | `python/bench/results/` | Kết quả máy sinh ra của runner chọn tool và eval v0 |
 | Cấu hình | Hồ sơ provider trong defaults config | `pinned_extra` đã chốt |
-| Tài liệu | `docs/dev/PROGRESS.md`, `docs/planning/roadmap.md` | Trạng thái M3, cổng Phase 4 |
+| Tài liệu | `docs/dev/PROGRESS.md`, `docs/planning/roadmap.md` | Trạng thái M3, cổng khối P4 |
 
 ## 7. Acceptance Criteria
 
@@ -106,3 +106,4 @@ Bench chọn tool chỉ cần biết model chọn tool nào, không cần tool c
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P3; đổi tên Step |

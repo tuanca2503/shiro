@@ -1,7 +1,7 @@
 # Step 033 – Tool group search và git chỉ đọc (P2-10 phần)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; OQ-07 (MVP); ADR-023; [tool-system](../../architecture/tool-system.md) §4.6, §9; [context-and-memory](../../architecture/context-and-memory.md) §4.4; [ISSUES I-07](../ISSUES.md#i-07)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; OQ-07 (MVP); ADR-023; [tool-system](../../architecture/tool-system.md) §4.6, §9; [context-and-memory](../../architecture/context-and-memory.md) §4.4; [ISSUES I-07](../ISSUES.md#i-07); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -91,7 +91,7 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): duyệt thư mục cho backend Python và `find_files`, resolve đường dẫn, version git tối thiểu.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolGroup`, `ToolContext`, giới hạn output và artifact.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** OQ-07 ở mức MVP (grep + đọc theo dải dòng); ADR-023 và danh sách mẫu file bí mật (Step 017); version git tối thiểu (Step 029, [ISSUES I-07](../ISSUES.md#i-07)).
 
@@ -134,3 +134,4 @@ def filter_secret_sections(diff_text: str, is_secret: Callable[[str], bool]) -> 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

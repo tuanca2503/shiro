@@ -1,15 +1,17 @@
-# Step 013 – Kết thúc Phase 1: kiểm tra điều kiện và nâng tài liệu lên v1 (M1)
+# Step 013 – Rà soát điều kiện M1 và nâng tài liệu lên v1
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** M1; [roadmap.md](../../planning/roadmap.md) Phase 1, Milestones; [task-breakdown](../../planning/task-breakdown.md) Phase 2; [ISSUES I-04](../ISSUES.md#i-04), [I-13](../ISSUES.md#i-13)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên; Step này là cổng mở Phase 2) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** M1; [roadmap.md](../../planning/roadmap.md) Phase 1, Milestones; [task-breakdown](../../planning/task-breakdown.md) Phase 2; [ISSUES I-04](../ISSUES.md#i-04), [I-13](../ISSUES.md#i-13); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Mỗi điều kiện chuyển Phase 1 được đối chiếu với bằng chứng kiểm chứng được, ghi trong bảng điều kiện M1. Tài liệu đã chốt có header v1. roadmap.md và [PROGRESS.md](../PROGRESS.md) phản ánh M1. Cổng Phase 2 chỉ mở khi mọi điều kiện đạt; nếu thiếu, điều kiện thiếu và Step chịu trách nhiệm được ghi rõ.
+Mỗi điều kiện chuyển Phase 1 được đối chiếu với bằng chứng kiểm chứng được, ghi trong bảng điều kiện M1. Tài liệu đã chốt có header v1. roadmap.md và [PROGRESS.md](../PROGRESS.md) phản ánh M1. Theo ADR-036, Step này không còn là cổng của giai đoạn nào; nếu thiếu điều kiện, điều kiện thiếu và Step chịu trách nhiệm được ghi rõ.
 
 ## 2. Description
 
-Step này là cổng phase của mọi Step P2 (dòng "Cổng phase: Step 013"); ngoại lệ đã ghi nhận là [Step 014](STEP_014_project_skeleton.md) ([ISSUES I-03](../ISSUES.md#i-03)). Điều kiện chuyển phase lấy từ [roadmap](../../planning/roadmap.md) Phase 1: OQ-01..05 đã đóng; ADR-005 và ADR-010 có trạng thái cuối; có số baseline trên eval v0; OQ-08, OQ-09 và OQ-25 đã đóng. Đầu ra của Phase 1 theo roadmap: tài liệu v1, contracts.md v1, eval v0, báo cáo baseline.
+**Theo ADR-036:** Step 006 (nghiên cứu context và repo lớn) ở giai đoạn E; điều kiện M1 không cần kết quả T4.
+
+Trước ADR-036, Step này là cổng của mọi Step P2; nay các Step đó thuộc giai đoạn A–C và làm trước. Step này rà lại điều kiện M1 sau khi đã có nghiên cứu và baseline ở giai đoạn D. Điều kiện chuyển phase lấy từ [roadmap](../../planning/roadmap.md) Phase 1: OQ-01..05 đã đóng; ADR-005 và ADR-010 có trạng thái cuối; có số baseline trên eval v0; OQ-08, OQ-09 và OQ-25 đã đóng. Đầu ra của Phase 1 theo roadmap: tài liệu v1, contracts.md v1, eval v0, báo cáo baseline.
 
 Hiện trạng ngày 2026-11-28: OQ-01..05, 11, 18, 25 đã đóng (ADR-005, 010, 023, 024, 026, 027, 028, 029); ADR-005 và ADR-010 `Accepted`. OQ-09 đã đóng bằng ADR-031 (2026-11-28). Còn thiếu: OQ-08 ([Step 004](STEP_004_research_agent_loop_state.md)), baseline ([Step 012](STEP_012_baseline_and_thresholds.md)); OQ-12 (Step 012) và ADR stack HTTP ([Step 003](STEP_003_http_api_design.md)) là tiền đề bổ sung. Step 001 và Step 002 đã `COMPLETED`. [ISSUES I-21](../ISSUES.md#i-21) đã xử lý bằng token (ADR-024); I-19, I-20, I-22 đã chốt trong ADR-023; I-26 không còn cần nhờ ADR-025. Cột "Hiện trạng" của bảng M1 (mục 4) ghi lại điểm xuất phát này; khi làm Step, điền cột bằng chứng theo thực tế lúc kiểm.
 
@@ -32,13 +34,13 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
    - Bảng đầu [decisions.md](../../design/decisions.md): ADR-005 và ADR-010 không còn `Proposed`.
    - Báo cáo baseline v0 tồn tại, có số cho cả 2 model trên version bộ task eval v0.
    - `docs/design/http-api.md` của Step 003 khớp ADR-024: mọi endpoint bắt buộc token, có cách sinh và phân phối token, có mục "Giới hạn đã biết" (I-21).
-4. Kiểm điều kiện bổ sung của kế hoạch: OQ-12 có "**Đã chốt**" và xác nhận lại dòng OQ-11 (ADR-028), OQ-18 (ADR-029) vẫn có "**Đã chốt**"; roadmap.md có ngưỡng định lượng P2–P3 và ngưỡng tương đối P4–P6; contracts.md có header v1 và nhật ký Step 010 ghi chủ dự án đã duyệt; decisions.md có ADR `Accepted` chọn stack HTTP (Step 003). Thiếu điều kiện bổ sung cũng không mở cổng, trừ khi **chủ dự án** quyết định mở và quyết định đó được ghi vào nhật ký mục 9 kèm lý do.
-5. Nếu có điều kiện chưa đạt: ghi điều kiện thiếu, Step chịu trách nhiệm và việc cần làm. Để Step này ở `IN_PROGRESS` nếu điều kiện thiếu thuộc một Step đang làm; ở `BLOCKED` nếu trở ngại nằm ngoài đồ thị phụ thuộc (ví dụ quyết định của chủ dự án bị treo), ghi lý do và điều kiện gỡ ([README](../README.md) §3). Không mở cổng.
+4. Kiểm điều kiện bổ sung của kế hoạch: OQ-12 có "**Đã chốt**" và xác nhận lại dòng OQ-11 (ADR-028), OQ-18 (ADR-029) vẫn có "**Đã chốt**"; roadmap.md có ngưỡng định lượng P2–P3 và ngưỡng tương đối P4–P6; contracts.md có header v1 và nhật ký Step 010 ghi chủ dự án đã duyệt; decisions.md có ADR `Accepted` chọn stack HTTP (Step 003). Thiếu điều kiện bổ sung thì ghi lại; **chủ dự án** quyết định có đóng M1 hay không, và quyết định đó được ghi vào nhật ký mục 9 kèm lý do.
+5. Nếu có điều kiện chưa đạt: ghi điều kiện thiếu, Step chịu trách nhiệm và việc cần làm. Để Step này ở `IN_PROGRESS` nếu điều kiện thiếu thuộc một Step đang làm; ở `BLOCKED` nếu trở ngại nằm ngoài đồ thị phụ thuộc (ví dụ quyết định của chủ dự án bị treo), ghi lý do và điều kiện gỡ ([README](../README.md) §3). Không đánh dấu M1 đạt.
 6. Nâng tài liệu lên v1 theo tiêu chí ở mục 4: tài liệu đạt tiêu chí đổi header từ "Draft 0.1 · …" thành "v1 · <ngày>"; [docs/README.md](../../README.md) đổi "Phiên bản 0.1 (draft)" và "Giai đoạn: Phase 1 — Research & Architecture" cho đúng. Tài liệu chưa đạt giữ version cũ; ghi lý do trong bảng tài liệu ở mục 9.
 7. Liệt kê các ADR còn `Proposed` mà Phase 2 dựa vào (ví dụ ADR-007, ADR-008, ADR-015, ADR-017 phần cơ chế, ADR-019) để chủ dự án chọn: chấp nhận cùng M1, hoặc giữ `Proposed` kèm Step sẽ chốt `[ĐỀ XUẤT]`. Ghi kết quả vào nhật ký.
 8. Cập nhật task-breakdown.md: cột "Phụ thuộc" của bảng Phase 2 khớp [DEPENDENCIES](../DEPENDENCIES.md) §6 (I-04), hoặc thay bằng một dòng dẫn tới DEPENDENCIES.md nếu không chép lại.
-9. Cập nhật roadmap.md: Phase 1 ghi "đã đạt M1" kèm ngày và link tới file Step này; Phase 2 ghi "(đang thực hiện)"; bảng Milestones ghi ngày đạt M1.
-10. Cập nhật PROGRESS.md: trạng thái Step 013 và bằng chứng; §3 "Sẵn sàng bắt đầu" thêm các Step P2 có mọi phụ thuộc đã `COMPLETED` (ví dụ 015, 016); nhật ký §6. Cập nhật cột "Trạng thái" trong [ISSUES.md](../ISSUES.md) cho các mục xử lý trong Phase 1 (I-01, I-02, I-04, I-09, I-12, I-13, I-15, I-23), theo kết quả thật của Step tương ứng; xác nhận I-19, I-20, I-21, I-22, I-26 vẫn khớp ADR-023, ADR-024, ADR-025.
+9. Cập nhật roadmap.md: bảng Milestones ghi ngày đạt M1 kèm link tới file Step này.
+10. Cập nhật PROGRESS.md: trạng thái Step 013 và bằng chứng; nhật ký §6. Cập nhật cột "Trạng thái" trong [ISSUES.md](../ISSUES.md) cho các mục xử lý trong Phase 1 (I-01, I-02, I-04, I-09, I-12, I-13, I-15, I-23), theo kết quả thật của Step tương ứng; xác nhận I-19, I-20, I-21, I-22, I-26 vẫn khớp ADR-023, ADR-024, ADR-025.
 
 ## 4. Technical Requirements
 
@@ -74,7 +76,6 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 - [Step 003 – Thiết kế HTTP API v0 và chọn stack HTTP](STEP_003_http_api_design.md): đặc tả HTTP API theo ADR-024 (token bắt buộc, cách phân phối token), ADR chọn stack HTTP (điều kiện 9).
 - [Step 004 – Nghiên cứu T1: vòng lặp agent và state; chốt OQ-08](STEP_004_research_agent_loop_state.md): ADR đóng OQ-08 (điều kiện 5).
 - [Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit](STEP_005_research_tool_interface_edit.md): báo cáo T3 và đề xuất OQ-06 (điều kiện 10).
-- [Step 006 – Nghiên cứu T4: context và repo lớn](STEP_006_research_context_large_repo.md): báo cáo T4, đề xuất OQ-07, OQ-24 (điều kiện 10).
 - [Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows](STEP_007_research_security_windows.md): báo cáo T6, security.md cập nhật (điều kiện 10).
 - [Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](STEP_008_research_provider_tool_calling.md): báo cáo T7 và dữ liệu hồ sơ provider (điều kiện 10).
 - [Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](STEP_009_research_evaluation_method.md): phương pháp eval, format task, kết luận I-01/I-02 (điều kiện 3, 4, 10).
@@ -82,7 +83,9 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 - [Step 011 – Xây eval v0: bộ task nội bộ (P1-08)](STEP_011_eval_v0_dataset.md): bộ task eval v0 và tài liệu mô tả (điều kiện 3).
 - [Step 012 – Baseline mini-swe-agent, ngưỡng chuyển phase và giá trị mặc định (P1-09, P1-11)](STEP_012_baseline_and_thresholds.md): báo cáo baseline, ngưỡng trong roadmap, ADR đóng OQ-12 (điều kiện 4, 7, 8).
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên; Step này là cổng mở Phase 2).
+**Phụ thuộc đã cắt (ADR-036):** Step 006: Step 006 (nghiên cứu context và repo lớn) ở giai đoạn E; điều kiện M1 không cần kết quả T4.
+
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** Toàn bộ quyết định ở bảng điều kiện M1; chủ dự án quyết định về các ADR `Proposed` còn lại (Task 7) và về việc mở cổng nếu thiếu điều kiện bổ sung (Task 4).
 
@@ -94,18 +97,18 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 |---|---|---|
 | Tài liệu | `docs/dev/steps/STEP_013_phase1_exit_review.md` | Mục 9: bảng điều kiện M1 đã điền, bảng tài liệu và version |
 | Tài liệu | Các file trong `docs/` (trừ `docs/dev/`) | Header v1 cho tài liệu đạt tiêu chí |
-| Tài liệu | `docs/planning/roadmap.md`, `docs/planning/task-breakdown.md` | M1 đạt; Phase 2 đang thực hiện; cột "Phụ thuộc" P2 |
+| Tài liệu | `docs/planning/roadmap.md`, `docs/planning/task-breakdown.md` | M1 đạt; cột "Phụ thuộc" P2 |
 | Tài liệu | `docs/dev/PROGRESS.md`, `docs/dev/ISSUES.md` | Trạng thái Step 013, Step P2 sẵn sàng, trạng thái các mục ISSUES của Phase 1 |
 
 ## 7. Acceptance Criteria
 
 - [ ] AC1. Bảng điều kiện M1 có đủ 10 dòng, mỗi dòng có bằng chứng kiểm chứng được và kết quả; bản đã điền nằm ở mục 9 của file này.
-- [ ] AC2. Cả 10 điều kiện đạt (hoặc điều kiện bổ sung 7–9 được chủ dự án cho mở cổng, có dòng nhật ký ghi quyết định và lý do).
+- [ ] AC2. Cả 10 điều kiện đạt (hoặc chủ dự án quyết định đóng M1 khi thiếu điều kiện bổ sung 7–9, có dòng nhật ký ghi quyết định và lý do).
 - [ ] AC3. `git grep -n -E "^\| OQ-(0[1-5]|08|09|11|12|18|25) .*\*\*Đã chốt" -- docs/open-questions.md` → đủ 11 dòng: OQ-01, 02, 03, 04, 05, 08, 09, 11, 12, 18, 25.
 - [ ] AC4. Bảng đầu decisions.md: ADR-005 và ADR-010 không ở trạng thái `Proposed`, ADR-024 `Accepted`; `docs/design/http-api.md` khớp ADR-024 (token mọi endpoint, cách phân phối token, mục "Giới hạn đã biết").
 - [ ] AC5. Mục 9 có bảng liệt kê mọi tài liệu trong `docs/` (trừ `docs/dev/`) với version sau Step này; tài liệu giữ version cũ có lý do; tài liệu lên v1 đạt tiêu chí ở mục 4.
 - [ ] AC6. roadmap.md ghi M1 đạt (ngày, link file Step này); task-breakdown.md P2 khớp DEPENDENCIES.md §6; các mục ISSUES liệt kê ở Task 10 có trạng thái mới đúng thực tế.
-- [ ] AC7. PROGRESS.md: Step 013 `COMPLETED` với bằng chứng; §3 liệt kê các Step P2 sẵn sàng; bảng §5 khớp mục 9 của các file Step 001–013.
+- [ ] AC7. PROGRESS.md: Step 013 `COMPLETED` với bằng chứng; bảng §5 khớp mục 9 của các file Step 001–013.
 
 ## 8. Testing
 
@@ -122,3 +125,4 @@ Kế hoạch bổ sung các điều kiện mà các Step P2 cần trực tiếp:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1; đổi tên Step; Bỏ phụ thuộc Step 006 |

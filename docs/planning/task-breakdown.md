@@ -2,6 +2,7 @@
 
 > Draft 0.1 · 2026-11-28 · Chi tiết cho Phase 1–2; Phase 3 ở mức thô. Các phase sau sẽ được phân rã khi tới gần.
 > Bản chi tiết hoá thành Step cho mọi phase, kèm ánh xạ task → Step: [docs/dev/](../dev/README.md) (xem DEPENDENCIES.md §6).
+> Từ 2026-11-30, thứ tự xây theo giai đoạn A–E (ADR-036, [roadmap](roadmap.md)); các bảng Phase dưới đây chỉ còn dùng để ánh xạ task → Step.
 
 ## Phase 1
 

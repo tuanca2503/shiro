@@ -1,7 +1,7 @@
 # Step 072 – delegate, await_jobs và job con (P6a)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; ADR-009; ADR-010; ADR-012; [multi-agent](../../architecture/multi-agent.md) §4.5, §4.8, §5
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; ADR-009; ADR-010; ADR-012; [multi-agent](../../architecture/multi-agent.md) §4.5, §4.8, §5; ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -73,6 +73,7 @@ Hệ quả của quy tắc giao quyền (multi-agent §4.8, mục "Quyền khác
 13. Event `job_created` có payload `{parent, agent, depth, scope, gates, context_refs, budget, mode}`, `parent = null` ở job gốc. Đăng ký reducer cây job vào registry của Step 019 để replay dựng lại quan hệ cha–con. Mở rộng `resume` của Step 039 cho cây có job con: con đang `running` về `ready` từ lượt cuối; cha đang chờ trong `await_jobs` tiếp tục chờ; tool call có hiệu ứng chưa có kết quả của con được xử lý như Step 039 (đánh dấu `unknown`, không tự chạy lại); ngân sách đã cấp cho con được tái dựng theo Step 027.
 14. Chế độ không giám sát: `ask` trong job con → `blocked: needs_human` như job gốc (security §4.3). Client dựng chuỗi cha–con từ các event `job_created`.
 15. Cập nhật multi-agent §4.8 và agent-runtime §5 theo quyết định ở task 1 trong cùng thay đổi. Viết test theo mục 8.
+16. Theo ADR-034, JobSpec có thể khai `output_schema`; kết quả job con được validate theo schema, sai thì kết quả lỗi `invalid_output`. Ghi interface `[ĐỀ XUẤT]` để agent bên ngoài (ví dụ Claude Code, Codex qua ACP) làm job con vào multi-agent.md; chưa hiện thực.
 
 ## 4. Technical Requirements
 
@@ -134,8 +135,9 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 - [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): vòng lặp dùng chung cho cha và con; tool kernel đi qua `ToolRegistry.dispatch`.
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): state machine của job, `RuntimeHandle`, huỷ job, chế độ không giám sát, stream event.
 - [Step 039 – Resume và phục hồi sau crash (P2-02 phần)](STEP_039_resume_recovery.md): `resume(session_id)` dựng lại cây job từ event log, xử lý tool call có hiệu ứng chưa có kết quả; Step này mở rộng cho job con và cha đang chờ `await_jobs`.
+- [Step 093 – Delegate một cấp, chạy tuần tự](STEP_093_delegate_single_level.md): delegate một cấp; bản đầy đủ mở rộng từ đây.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** ADR-010 (Accepted, đóng OQ-03); ba điểm cần bổ sung của ADR-010 (chốt trong Step này, task 1); giá trị tạm cho `max_children`, `max_active_jobs` (OQ-12, Step 012).
 
@@ -168,6 +170,7 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 - [ ] AC10. `job_created` của job con có `parent` và `depth` đúng; của job gốc có `parent = null`; replay fixture event dựng lại cây job bằng cây mong đợi. Hai job con chạy tuần tự: `model_called` đầu tiên của con thứ hai có `seq` lớn hơn event trạng thái cuối của con thứ nhất.
 - [ ] AC11. E2E qua HTTP API (ScriptedProvider): job gốc giao 2 việc, chờ, `finish` → `succeeded`; danh sách tool gửi provider không đổi giữa các lượt của từng agent. Kill process khi con thứ nhất đang chạy rồi `resume` → cây job được dựng lại, con thứ nhất về `ready`, cha vẫn chờ, phiên chạy tới trạng thái cuối.
 - [ ] AC12. `python -m pytest python/tests/unit/multi_agent python/tests/unit/runtime python/tests/e2e -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/multi_agent` không import `python/runtime` hay `python/interfaces`).
+- [ ] AC13. Job con có `output_schema` trả kết quả sai schema → `invalid_output`; multi-agent.md có interface cho agent bên ngoài (ADR-034).
 
 ## 8. Testing
 
@@ -185,3 +188,5 @@ Ví dụ input của `delegate` (minh hoạ theo contracts §6):
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 16 và AC13 (output_schema cho job con, interface agent bên ngoài) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6; Thêm phụ thuộc Step 093 |

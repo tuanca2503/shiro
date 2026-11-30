@@ -1,7 +1,7 @@
 # Step 074 – Scheduler song song theo DAG và tập file sở hữu (P6a)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; OQ-14; [agent-runtime](../../architecture/agent-runtime.md) §4.5; [multi-agent](../../architecture/multi-agent.md) §4.6
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; OQ-14; [agent-runtime](../../architecture/agent-runtime.md) §4.5; [multi-agent](../../architecture/multi-agent.md) §4.6; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -105,7 +105,7 @@ def may_overlap(a: Sequence[str], b: Sequence[str], files: Iterable[str]) -> boo
 - [Step 072 – delegate, await_jobs và job con (P6a)](STEP_072_delegate_subjobs.md): `spawn_child`, `await_jobs`, bộ chạy tuần tự được thay bằng scheduler, cách chuẩn hoá glob.
 - [Step 073 – Worktree cho job ghi (P6a)](STEP_073_worktree_lifecycle.md): job ghi chỉ chạy song song khi có worktree riêng; danh sách file của nhánh tích hợp.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** OQ-14 (chốt trong Step này bằng ADR); giá trị mặc định ngân sách và giới hạn (OQ-12, Step 012).
 
@@ -153,3 +153,4 @@ def may_overlap(a: Sequence[str], b: Sequence[str], files: Iterable[str]) -> boo
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

@@ -1,13 +1,15 @@
 # Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-04; ADR-007; ADR-023; [model-provider](../../architecture/model-provider.md) §4.1; [ISSUES I-20](../ISSUES.md#i-20)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-04; ADR-007; ADR-023; [model-provider](../../architecture/model-provider.md) §4.1; [ISSUES I-20](../ISSUES.md#i-20); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 `OpenAICompatibleAdapter` hiện thực `ProviderAdapter` cho OpenAI và mọi endpoint tương thích, gồm model local qua vLLM. Adapter chọn Chat Completions hoặc Responses theo cấu hình của provider, gọi tool native (kể cả nhiều tool call song song), chuẩn hoá usage theo quy ước của Shiro và hỗ trợ stream. Mọi hành vi được kiểm bằng cassette replay, không gọi mạng.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 008 (đo khả năng gọi tool) ở giai đoạn D; adapter theo API OpenAI-compatible chuẩn, số đo của Step 008 bổ sung sau.
 
 ADR-023: cấu hình là danh sách provider, mỗi provider có `base_url`, `model` và đúng một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME`; model local chỉ là một provider. Phần cập nhật 2026-11-28 của ADR-023 chốt trường `adapter` với mặc định `openai_compatible`, vì phần lớn model local và nhiều dịch vụ cloud có endpoint tương thích ([ISSUES I-20](../ISSUES.md#i-20)). Vì vậy adapter này là đường chính cho cả OpenAI lẫn vLLM nội bộ. [model-provider](../../architecture/model-provider.md) §10 lưu ý parser tool call của vLLM phụ thuộc chat template của từng model; model gọi tool yếu dùng chế độ `text` ([Step 025](STEP_025_text_tool_calling.md)).
 
@@ -90,10 +92,11 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-023 (danh sách provider, model local là một provider, người dùng chọn provider).
-- [Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](STEP_008_research_provider_tool_calling.md): năng lực đo được (song song, strict, cache) của model OpenAI và vLLM; model nào cần chế độ `text`.
 - [Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](STEP_021_provider_transport.md): `Transport`, `with_retry`, `SseParser`, `default_status_error`, cassette.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 008: Step 008 (đo khả năng gọi tool) ở giai đoạn D; adapter theo API OpenAI-compatible chuẩn, số đo của Step 008 bổ sung sau.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-023 (đã chốt, gồm trường `adapter` mặc định `openai_compatible` và một `api_key` mỗi provider); `adapter_options` theo contracts v1 (`[ĐỀ XUẤT]`); ADR-007.
 
@@ -136,3 +139,4 @@ class OpenAICompatibleAdapter:            # hiện thực ProviderAdapter (Step 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 008 |

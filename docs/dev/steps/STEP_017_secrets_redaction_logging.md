@@ -1,7 +1,7 @@
 # Step 017 – Secrets, redaction và logging có cấu trúc
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [security](../../architecture/security.md) §4.5; [agent-runtime](../../architecture/agent-runtime.md) §9; ADR-023 (file bí mật); ADR-024 (token); ADR-025 (vị trí log); [ISSUES I-19](../ISSUES.md#i-19), [I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [security](../../architecture/security.md) §4.5; [agent-runtime](../../architecture/agent-runtime.md) §9; ADR-023 (file bí mật); ADR-024 (token); ADR-025 (vị trí log); [ISSUES I-19](../ISSUES.md#i-19), [I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -137,7 +137,7 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 - [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): package `python/security`, `python/runtime`, công cụ test.
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): quy tắc phân lớp (security L1, runtime L6), `canonical_json`, `RecordingEventSink` cho test.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-023 (đã chốt: mặc định bỏ qua file bí mật; output của mọi tool đi qua Redactor; I-22); quy tắc truyền key cho process con theo execution-engine §9 (mặc định loại, cấu hình rõ từng biến, token HTTP không bao giờ); nguồn của `pass_through` chỉ là cấu hình người dùng ở phía agent (ADR-025); token bắt buộc của HTTP API (ADR-024; cách lưu và phân phối token ở đặc tả của Step 003); vị trí log và state trong `~/.shiro/` (ADR-025). Danh sách mẫu file bí mật mặc định và cách mở ngoại lệ còn `[ĐỀ XUẤT]` ([security](../../architecture/security.md) §4.5). Danh sách allowlist env và mẫu key bổ sung lấy từ kết quả Step 007 khi có. Theo ADR-032, key thứ hai đến từ `~/.shiro/secrets.json` (`secret:NAME`); không dùng kho bí mật chỉ có trên một hệ điều hành.
 
@@ -190,3 +190,4 @@ def log_context(*, session: str | None = None, job: str | None = None) -> Contex
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | Theo ADR-032: thêm `secret:NAME` và `FileSecretStore` đọc `~/.shiro/secrets.json`; bỏ hướng keychain của hệ điều hành |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

@@ -1,4 +1,4 @@
-# Chiến lược kiểm thử codebase Shiro
+# Chiến lược kiểm thử codebase Shiro Harness
 
 > Draft 0.1 · 2026-11-28
 > Tài liệu này nói về kiểm thử chính phần mềm Shiro.
@@ -57,6 +57,8 @@ Mọi tool group phải qua bộ kiểm tra sau trước khi được nạp:
 - Mọi job đều kết thúc ở một trạng thái cuối, trong giới hạn đã đặt.
 - Không bao giờ có `pass` khi thiếu bằng chứng thực thi.
 - Secrets không xuất hiện trong event log hay context.
+- Kiểm lại thực tế sau mỗi test e2e: chạy lại lệnh kiểm chứng, đọc lại file đích, file không liên quan giữ nguyên từng byte `[THỐNG NHẤT · ADR-034]`.
+- Có bộ replay từ session đã ghi, chạy không cần key, cho kết quả giống lần ghi `[THỐNG NHẤT · ADR-034]`.
 
 ## 7. Môi trường
 

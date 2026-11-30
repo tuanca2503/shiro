@@ -1,7 +1,7 @@
 # Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-07, T7, OQ-01, OQ-16, ADR-008; ADR-005, ADR-023; [model-provider](../../architecture/model-provider.md) §4.2–§4.6, §10; [contracts](../../design/contracts.md) §7
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-07, T7, OQ-01, OQ-16, ADR-008; ADR-005, ADR-023; [model-provider](../../architecture/model-provider.md) §4.2–§4.6, §10; [contracts](../../design/contracts.md) §7; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -68,7 +68,7 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-023 (OQ-01 đã chốt: cấu hình là danh sách provider, model local là một provider, người dùng chọn provider); ADR-005 `Accepted` (meta-tool cố định, nhóm tool lõi, theo dõi `pinned_extra`) cho kịch bản khám phá.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** ADR-023, ADR-005 (đã có). OQ-16 chỉ nhận đầu vào từ Step này; chốt ở Step 079.
 
@@ -109,3 +109,4 @@ Prompt thăm dò dùng dữ liệu tổng hợp, không chứa code nội bộ. 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1 |

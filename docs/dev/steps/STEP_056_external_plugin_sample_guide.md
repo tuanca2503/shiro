@@ -1,7 +1,7 @@
 # Step 056 – Tool group mẫu ngoài repo lõi (C# qua MCP) và hướng dẫn viết plugin (P3-09)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-09; ADR-004, ADR-006; ADR-027 (đóng OQ-05); OQ-15; [roadmap](../../planning/roadmap.md) Phase 3 (đầu ra); [tool-system](../../architecture/tool-system.md) §4.1, §4.4
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-09; ADR-004, ADR-006; ADR-027 (đóng OQ-05); OQ-15; [roadmap](../../planning/roadmap.md) Phase 3 (đầu ra); [tool-system](../../architecture/tool-system.md) §4.1, §4.4; ADR-036
+> **Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -104,7 +104,7 @@ tools:
 - [Step 049 – Runtime MCP qua stdio (P3-03)](STEP_049_mcp_runtime.md): chạy server MCP, env allowlist, `${plugin_dir}`, dọn process.
 - [Step 050 – Bộ conformance cho plugin (P3-04)](STEP_050_plugin_conformance.md): module `python -m shiro.tools.conformance`, mã kiểm C1–C14.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Cổng giai đoạn:** [Step 045 – Kết thúc giai đoạn D: eval v0 so với baseline (P2-15, M2)](STEP_045_phase2_exit_m2.md).
 
 **Quyết định cần có:** ADR OQ-15 (nguồn plugin, bản ghim); ADR-027 (C#/.NET là stack MVP); định dạng manifest JSON (ADR-031).
 
@@ -147,3 +147,4 @@ tools:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P3 |

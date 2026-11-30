@@ -1,7 +1,7 @@
 # Step 090 – Tài liệu người dùng, vận hành và phát triển plugin
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -67,7 +67,7 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 - [Step 056 – Tool group mẫu ngoài repo lõi (C# qua MCP) và hướng dẫn viết plugin (P3-09)](STEP_056_external_plugin_sample_guide.md): `docs/guides/plugin-authoring.md` và plugin C# mẫu để mở rộng.
 - [Step 078 – Workflow large_project và workflow plugin (P6b)](STEP_078_workflow_large_project.md): workflow plugin, team template và luồng cấp 2 để viết `workflow-authoring.md`, `team-authoring.md`.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** ADR-026 (shell, sandbox giai đoạn đầu); ADR-027 (stack MVP); ADR-028 (chế độ mặc định `ask`); ADR-029 (tên và thư mục); ADR-024 (token; cách phân phối cụ thể theo đặc tả Step 003); ADR-025 (cấu hình và state chỉ ở `~/.shiro/`; cách định danh dự án theo [ISSUES I-23](../ISSUES.md#i-23)); danh sách mẫu file bí mật (security §4.5); `api_key` dạng `env:NAME` hoặc `secret:NAME` và `adapter` đã chốt trong ADR-023.
 
@@ -110,3 +110,4 @@ Tài liệu ghi theo trạng thái thật lúc làm Step: chỗ nào quyết đ�
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

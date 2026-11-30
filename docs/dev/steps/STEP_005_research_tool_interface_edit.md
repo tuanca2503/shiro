@@ -1,7 +1,7 @@
 # Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-04, T3, OQ-06; [tool-system](../../architecture/tool-system.md) §4.2, §4.6; [contracts](../../design/contracts.md) §1, §3; [landscape](../../research/landscape.md) §3
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-04, T3, OQ-06; [tool-system](../../architecture/tool-system.md) §4.2, §4.6; [contracts](../../design/contracts.md) §1, §3; [landscape](../../research/landscape.md) §3; ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -37,6 +37,7 @@ ADR-005 đã `Accepted` (2026-11-28): meta-tool cố định + nhóm tool lõi n
 7. Đề xuất tool cụ thể cho nhóm tool lõi nạp sẵn: phủ đủ các chức năng ADR-005 đã chốt (đọc, ghi, sửa file, chạy lệnh, tìm kiếm), số tool ít nhất đủ dùng; tool ngoài các chức năng này (ví dụ `list_dir`) phải có lý do. Mỗi tool kèm tần suất dùng quan sát được ở các hệ thống tham chiếu; so với danh sách ở tool-system §4.6. Liệt kê riêng ứng viên `pinned_extra` (ví dụ `git.status`, `search.find_files`), đối chiếu với số đo khám phá tool của Step 008 nếu đã có; [Step 048](STEP_048_tool_discovery.md) dùng danh sách này.
 8. Mã lỗi: dùng bộ mã chuẩn của contracts §3 (`invalid_arguments`, `execution_failed`…) với chi tiết trong `error.hint`. Nếu cần mã riêng (ví dụ cho "không khớp" và "khớp nhiều chỗ"), ghi `[ĐỀ XUẤT]` để [Step 010](STEP_010_contracts_v1_config_format.md) xem xét trong contracts v1.
 9. Ghi vào dòng OQ-06 của [open-questions.md](../../open-questions.md): "Đề xuất tạm: … — xem t3-tool-interface.md; chốt ở Step 061". Không đóng OQ-06. Nếu đề xuất khác tool-system §4.6, ghi `[ĐỀ XUẤT]` trong tool-system.md, không đổi quyết định.
+10. Theo ADR-034, đưa hai định dạng sửa file của DeepSeek Harness vào danh sách so sánh: `edit` (`old_string` phải khớp đúng một lần, `replace_all` tuỳ chọn) và `apply_patch` (khối `*** Begin Patch` … `*** End Patch` với các mục Add/Update/Delete File và hunk `@@`).
 
 ## 4. Technical Requirements
 
@@ -70,7 +71,7 @@ ADR-005 đã `Accepted` (2026-11-28): meta-tool cố định + nhóm tool lõi n
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** Không có. Đầu vào đã có: ADR-005 `Accepted` (chức năng của nhóm tool lõi), ADR-023 (bỏ qua file bí mật), ADR-026 (`powershell.exe` 5.1 mặc định, Git Bash tuỳ chọn), nên Task 2 so sánh cho cả hai profile.
 
@@ -94,6 +95,7 @@ ADR-005 đã `Accepted` (2026-11-28): meta-tool cố định + nhóm tool lõi n
 - [ ] AC6. Có danh sách tool cụ thể cho nhóm tool lõi, phủ đủ 5 chức năng của ADR-005 (đọc, ghi, sửa file, chạy lệnh, tìm kiếm), mỗi tool có lý do; có danh sách ứng viên `pinned_extra` riêng.
 - [ ] AC7. Dòng OQ-06 trong open-questions.md trỏ tới đề xuất và ghi "chốt ở Step 061"; dòng này không có "**Đã chốt**".
 - [ ] AC8. Đặc tả có hành vi của `read` và `edit` với file khớp mẫu bí mật, và bảng ca kiểm thử có ít nhất một ca cho mỗi tool này.
+- [ ] AC9. Báo cáo T3 có số đo (tỷ lệ áp dụng thành công, token, số lần thử lại) cho `edit` kiểu khớp đúng một lần và `apply_patch`, bên cạnh các phương án khác (ADR-034).
 
 ## 8. Testing
 
@@ -110,3 +112,5 @@ ADR-005 đã `Accepted` (2026-11-28): meta-tool cố định + nhóm tool lõi n
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 10 và AC9 (thêm `edit` khớp đúng một lần và `apply_patch` vào so sánh) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1 |

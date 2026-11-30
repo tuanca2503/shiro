@@ -1,7 +1,7 @@
 # Step 062 – Tool group code_intel (OQ-07)
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Important · **Ánh xạ:** OQ-07; T4; [tool-system](../../architecture/tool-system.md) §4.6; [context-and-memory](../../architecture/context-and-memory.md) §4.4; [benchmark](../../testing/benchmark-and-metrics.md) §5
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Important · **Ánh xạ:** OQ-07; T4; [tool-system](../../architecture/tool-system.md) §4.6; [context-and-memory](../../architecture/context-and-memory.md) §4.4; [benchmark](../../testing/benchmark-and-metrics.md) §5; ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -46,6 +46,7 @@ Mọi dependency mới theo ADR-019: ghim version và hash, một dòng lý do. 
 12. Dependency: ghim version và hash trong `python/requirements.txt` kèm dòng lý do; kiểm `pip install --require-hashes -r python/requirements.txt` trên Windows. Công cụ ngoài (LSP server) được phát hiện lúc khởi động với version tối thiểu; thiếu thì group `tool_unavailable` kèm hướng dẫn cài, các group khác không bị ảnh hưởng.
 13. Ánh xạ test ↔ file (nếu phương án hỗ trợ, ví dụ qua import graph hoặc `references`): hiện thực Protocol `TestMapper.related_tests(changed_files) -> Mapping[str, set[str]]` đặt trong `python/contracts` `[ĐỀ XUẤT]`, để Evaluation (Step 067) dùng mà không import plugin. Không hỗ trợ thì ghi trong ADR.
 14. Đo lần cuối: chạy lại bộ câu hỏi với bản hiện thực chính thức so với G (≥2 model × ≥3 lần) và bổ sung vào báo cáo.
+15. Theo ADR-034, phương án LSP dùng tập thao tác tối thiểu: định nghĩa, tham chiếu, hiện thực, hover; khi transport lỗi thì gọi lại đúng một lần trên process mới.
 
 ## 4. Technical Requirements
 
@@ -88,7 +89,7 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, validate tham số, dispatch qua Permission Gate, `ToolResult`, `ToolContext`.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest tool group, kích hoạt lười, cấu trúc `python/tools/builtin/`.
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** OQ-07 (chốt trong Step này); ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python); ADR-019 cho dependency mới; version Python của dự án ([ISSUES I-17](../ISSUES.md#i-17)); vị trí cache `~/.shiro/cache/<project>/` và cách định danh dự án (ADR-025, [ISSUES I-23](../ISSUES.md#i-23)).
 
@@ -119,6 +120,7 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 - [ ] AC9. Nếu ADR nói có ánh xạ test ↔ file: `related_tests` trên repo fixture trả đúng tập test kỳ vọng; nếu không, ADR ghi rõ và Step 067 dùng quy ước tên và import graph.
 - [ ] AC10. Dependency mới (nếu có) có version, hash và dòng lý do; `pip install --require-hashes -r python/requirements.txt` thành công trên Windows.
 - [ ] AC11. `python -m pytest python/tests/unit/tools/code_intel -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC12. Báo cáo OQ-07 có kết quả cho phương án LSP với 4 thao tác tối thiểu, gồm hành vi khi language server lỗi (ADR-034).
 
 ## 8. Testing
 
@@ -137,3 +139,5 @@ class TestMapper(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 15 và AC12 (tập thao tác LSP tối thiểu) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |

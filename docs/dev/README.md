@@ -1,6 +1,6 @@
-# Tài liệu phát triển Shiro (`docs/dev/`)
+# Tài liệu phát triển Shiro Harness (`docs/dev/`)
 
-> Cập nhật 2026-11-28 · Áp dụng cho toàn bộ quá trình đưa Shiro từ trạng thái hiện tại (tài liệu planning 0.1 + khung code) tới bản phát hành v1.0.
+> Cập nhật 2026-11-30 · Áp dụng cho toàn bộ quá trình đưa Shiro từ trạng thái hiện tại (tài liệu planning 0.1 + khung code) tới bản phát hành v1.0.
 
 Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc nằm ở các thư mục khác của `docs/`; ở đây chỉ trả lời: *làm gì, theo thứ tự nào, khi nào là xong, đã xong tới đâu*.
 
@@ -9,15 +9,15 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 | File | Nội dung | Khi nào dùng |
 |---|---|---|
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | Hiện trạng dự án và danh sách toàn bộ Step theo thứ tự triển khai | Xem bức tranh tổng, chọn Step tiếp theo |
-| [PHASES.md](PHASES.md) | 7 phase, mục tiêu, điều kiện chuyển phase và Step kiểm tra | Lập kế hoạch theo giai đoạn, nghiệm thu milestone |
-| [DEPENDENCIES.md](DEPENDENCIES.md) | Phụ thuộc kỹ thuật, cổng phase, quyết định (OQ) ↔ Step, đường găng, sơ đồ Mermaid | Trước khi bắt đầu một Step; khi muốn làm song song |
+| [PHASES.md](PHASES.md) | 5 giai đoạn A–E, mục tiêu, điều kiện kết thúc giai đoạn và Step kiểm tra | Lập kế hoạch theo giai đoạn, nghiệm thu milestone |
+| [DEPENDENCIES.md](DEPENDENCIES.md) | Phụ thuộc kỹ thuật, cổng giai đoạn, quyết định (OQ) ↔ Step, đường găng, sơ đồ Mermaid | Trước khi bắt đầu một Step; khi muốn làm song song |
 | [PROGRESS.md](PROGRESS.md) | Trạng thái từng Step, Step sẵn sàng, nhật ký thay đổi | Hằng ngày |
 | [ISSUES.md](ISSUES.md) | Vấn đề phát hiện khi lập kế hoạch và phương án đề xuất | Trước khi làm Step bị ảnh hưởng; khi chủ dự án ra quyết định |
 | [steps/](steps/) | Một file cho mỗi Step (`STEP_XXX_<tên>.md`) theo [template](steps/_TEMPLATE.md) | Khi triển khai Step |
 
 ## 2. Quy trình làm một Step
 
-1. **Chọn Step.** Lấy từ [PROGRESS.md](PROGRESS.md) §3 "Sẵn sàng bắt đầu": mọi Step phụ thuộc đã `COMPLETED` và cổng phase đã mở.
+1. **Chọn Step.** Lấy từ [PROGRESS.md](PROGRESS.md) §3 "Sẵn sàng bắt đầu": mọi Step phụ thuộc đã `COMPLETED` và cổng giai đoạn đã mở.
 2. **Đọc.** File Step, các tài liệu kiến trúc ở dòng "Ánh xạ", ADR/OQ liên quan, và [ISSUES.md](ISSUES.md) nếu Step được nhắc tới.
 3. **Bắt đầu.** Đổi Status sang `IN_PROGRESS` trong file Step và PROGRESS.md.
 4. **Làm.** Theo mục 3 (Tasks), đáp ứng mục 4 (Technical Requirements). Test viết cùng lúc với code.
@@ -46,18 +46,19 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 | **Important** | Nâng năng lực rõ rệt; thiếu thì agent vẫn chạy nhưng kém hơn |
 | **Advanced** | Năng lực nâng cao, làm sau khi nền tảng đã vững. Một số vẫn là yêu cầu đã thống nhất (đa tác nhân — ADR-009), nên Advanced không có nghĩa là tuỳ chọn |
 
-## 5. Cổng phase và phụ thuộc
+## 5. Giai đoạn, cổng và phụ thuộc
 
-- Phase và điều kiện chuyển phase lấy từ [roadmap](../planning/roadmap.md). Mỗi phase kết thúc bằng một Step kiểm tra điều kiện (M1–M7).
-- Step thuộc phase N có dòng "Cổng phase" trỏ tới Step kết thúc phase N-1. Step nghiên cứu không cần cổng.
+- Thứ tự triển khai theo 5 giai đoạn A–E của [roadmap](../planning/roadmap.md) (ADR-036). Mỗi giai đoạn kết thúc bằng một Step kiểm điều kiện kèm demo: A — 042, B — 094, C — 043, D — 045, E — 091.
+- Phase P1–P7 cũ giữ làm "khối" chức năng (dòng "Khối" ở đầu file Step). Trong giai đoạn E, Step của mỗi khối chờ mốc của khối trước: 057 (P3), 064 (P4), 071 (P5), 083 (P6).
+- Step có dòng "Cổng giai đoạn" trỏ tới Step kết thúc giai đoạn trước (hoặc mốc khối trước trong E). Step của giai đoạn A và Step nghiên cứu không cần cổng.
 - Chủ dự án có thể cho làm sớm một Step khi mọi phụ thuộc kỹ thuật đã xong. Khi đó ghi rõ quyết định này vào nhật ký của Step (đã có tiền lệ: Step 014).
 - Step phụ thuộc Step 002 (hoặc 013) chỉ vì một số OQ có thể bắt đầu khi chính các OQ đó đã đóng, không cần chờ cả Step 002 xong ([DEPENDENCIES.md](DEPENDENCIES.md) §1, §5). Ghi vào nhật ký của Step.
-- Mọi phụ thuộc của Step N có số nhỏ hơn N.
+- Mọi phụ thuộc của một Step nằm ở giai đoạn trước, hoặc cùng giai đoạn và đứng trước trong thứ tự triển khai (DEVELOPMENT_PLAN.md §4). Số Step không còn là thứ tự triển khai.
 
 ## 6. Thêm, tách hoặc bỏ Step
 
 - **Không đánh số lại** Step đã có: các file khác tham chiếu theo số.
-- Step chèn thêm dùng hậu tố chữ để giữ thứ tự: `Step 037A` nằm giữa 037 và 038. Ghi lý do trong DEVELOPMENT_PLAN.md và ISSUES.md.
+- Step mới lấy số kế tiếp chưa dùng (sau 094 là 095); vị trí trong thứ tự triển khai do giai đoạn và phụ thuộc quyết định. Ghi lý do trong nhật ký của Step và trong ADR hoặc ISSUES.md nếu đổi phạm vi.
 - Step bị bỏ: giữ file, đổi tiêu đề thành `[ĐÃ BỎ]`, ghi lý do và Step thay thế (nếu có).
 - Mọi thay đổi phụ thuộc phải sửa đồng thời file Step, DEVELOPMENT_PLAN.md, DEPENDENCIES.md và PROGRESS.md (Step 015 sẽ kiểm tự động).
 
@@ -75,13 +76,13 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 
 ## 8. Quy chuẩn một file Step
 
-Mỗi file Step có phần đầu (Phase, Phân loại, Ánh xạ, Cổng phase) và đúng 9 mục theo thứ tự:
+Mỗi file Step có phần đầu (Giai đoạn, Khối, Phân loại, Ánh xạ, Cổng giai đoạn) và đúng 9 mục theo thứ tự:
 
 1. **Objective**: kết quả cần đạt.
 2. **Description**: bối cảnh, phạm vi trong/ngoài, cách tiếp cận.
 3. **Tasks**: danh sách việc đánh số, đủ rõ để một AI coding agent làm mà không phải đoán.
 4. **Technical Requirements**: interface, contract, hành vi, xử lý lỗi, bảo mật, giới hạn.
-5. **Dependencies**: Step phụ thuộc, cổng phase, quyết định cần có.
+5. **Dependencies**: Step phụ thuộc, cổng giai đoạn, quyết định cần có.
 6. **Expected Deliverables**: module, file, test, tài liệu.
 7. **Acceptance Criteria**: điều kiện kiểm chứng được (lệnh, con số, file, hành vi quan sát được). Không dùng tiêu chí kiểu "hoạt động tốt".
 8. **Testing**: cách kiểm thử và lệnh chạy.

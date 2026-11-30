@@ -1,13 +1,15 @@
 # Step 053 – Tool group build_test (P3-08)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** P3-08; ADR-027 (đóng OQ-05), ADR-026 (đóng OQ-04); [tool-system](../../architecture/tool-system.md) §4.6; [evaluation-engine](../../architecture/evaluation-engine.md) §10
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** P3-08; ADR-027 (đóng OQ-05), ADR-026 (đóng OQ-04); [tool-system](../../architecture/tool-system.md) §4.6; [evaluation-engine](../../architecture/evaluation-engine.md) §10; ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Agent build, test và lint được dự án theo các stack ưu tiên mà không phải tự đoán lệnh hay đọc log thô: `build_test.detect_commands` tìm lệnh (thiết lập dự án của người dùng trong `~/.shiro/` và `AGENTS.md` trước, suy luận sau); `run_tests` trả kết quả có cấu trúc `{passed, failed[{id, message, file?}], skipped, duration}`; `run_build`, `run_lint` chạy lệnh tương ứng. Parser kết quả test là module dùng chung, để Evaluation Engine (Step 065) đọc cùng định dạng.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 035 ở giai đoạn D; parser kết quả test do Step này viết, Step 035 dùng lại.
 
 [tool-system](../../architecture/tool-system.md) §4.6 xếp `build_test` là tool group Important, effects `exec`, không pinned. [evaluation-engine](../../architecture/evaluation-engine.md) §10: lệnh test chuẩn lấy từ cấu hình hoặc `AGENTS.md` trước, chỉ tự suy khi không có.
 
@@ -100,12 +102,13 @@ def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 
 **Step phụ thuộc:**
 - [Step 034 – Tool shell.run (P2-10 phần)](STEP_034_tools_shell_run.md): chạy lệnh qua shell profile, timeout, giới hạn output, kiểm destructive qua Gate.
-- [Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](STEP_035_evaluation_engine_v0.md): thứ tự nguồn lệnh test, định dạng evidence mà parser dùng chung phải khớp.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest của group builtin, kích hoạt lười.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 035: Step 035 ở giai đoạn D; parser kết quả test do Step này viết, Step 035 dùng lại.
 
-**Quyết định cần có:** ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python); ADR-026 (shell profile, `powershell.exe` 5.1 mặc định); lệnh trích từ `AGENTS.md` của Context Manager (Step 036, có qua cổng phase); ADR-025 (thiết lập dự án chỉ ở `~/.shiro/`, cách định danh dự án còn ở mức đề xuất).
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
+
+**Quyết định cần có:** ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python); ADR-026 (shell profile, `powershell.exe` 5.1 mặc định); lệnh trích từ `AGENTS.md` của Context Manager (Step 036, có từ giai đoạn A); ADR-025 (thiết lập dự án chỉ ở `~/.shiro/`, cách định danh dự án còn ở mức đề xuất).
 
 **Công cụ / môi trường:** Windows; Python + pytest; .NET SDK cho fixture `dotnet_xunit` (test đánh dấu `requires_dotnet`, bỏ qua khi máy không có SDK); Oracle Database dev và công cụ test đã chọn cho test chạy thật của PL/SQL (đánh dấu `requires_oracle`, bỏ qua mặc định); không cần mạng nếu fixture .NET đã restore sẵn hoặc dùng feed cục bộ.
 
@@ -149,3 +152,4 @@ def parse_trx(files: Sequence[bytes]) -> TestReport: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3; Bỏ phụ thuộc Step 035 |

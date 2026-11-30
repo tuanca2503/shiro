@@ -1,7 +1,7 @@
 # Step 073 – Worktree cho job ghi (P6a)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; ADR-013; [execution-engine](../../architecture/execution-engine.md) §4.2
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; ADR-013; [execution-engine](../../architecture/execution-engine.md) §4.2; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -113,7 +113,7 @@ class WorktreeManager:
 - [Step 039 – Resume và phục hồi sau crash (P2-02 phần)](STEP_039_resume_recovery.md): luồng `resume(session_id)` dựng lại cây job từ event log; Step này thêm bước gắn lại worktree cho job chưa kết thúc.
 - [Step 072 – delegate, await_jobs và job con (P6a)](STEP_072_delegate_subjobs.md): `spawn_child` là nơi gán worktree cho job con ghi; cây job cho biết session và job.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** state chỉ ở `~/.shiro/` (ADR-025); tên theo ADR-029 (`~/.shiro/`, nhánh `shiro/<session>/<job>`, ref `refs/shiro/…`); version git tối thiểu (Step 029, [ISSUES I-07](../ISSUES.md#i-07)); chính sách commit (OQ-22, Step 063) cho `finalize`.
 
@@ -160,3 +160,4 @@ class WorktreeManager:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

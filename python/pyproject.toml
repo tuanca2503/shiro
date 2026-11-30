@@ -4,9 +4,10 @@ requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "shiro"
+name = "shiro-harness"
 version = "0.0.1"
-description = "Harness cho autonomous coding agent dùng nội bộ"
+description = "Shiro Harness: harness cho autonomous coding agent dùng nội bộ"
+readme = "README.md"
 requires-python = ">=3.15"
 # Dependency được ghim version và hash trong requirements.txt / requirements-dev.txt (ADR-019).
 dependencies = []

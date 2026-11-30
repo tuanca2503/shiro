@@ -1,7 +1,7 @@
 # Step 067 – Gate tests_selected: chọn test liên quan
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Important · **Ánh xạ:** [evaluation-engine](../../architecture/evaluation-engine.md) §4.2 (`tests_selected`), §10; OQ-07
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Important · **Ánh xạ:** [evaluation-engine](../../architecture/evaluation-engine.md) §4.2 (`tests_selected`), §10; OQ-07; ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -79,7 +79,7 @@ def select_tests(changed_files: Sequence[str], mappers: Sequence[TestMapper],
 - [Step 062 – Tool group code_intel (OQ-07)](STEP_062_code_intel.md): ADR OQ-07 và `related_tests` (nếu phương án hỗ trợ).
 - [Step 065 – Baseline gate, regression gate và test flaky](STEP_065_baseline_regression_gates.md): baseline theo test, phân loại, xử lý flaky, id test chuẩn hoá.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** ADR đóng OQ-07 (Step 062); ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python); cấu hình `final` `[ĐỀ XUẤT]`.
 
@@ -123,3 +123,4 @@ def select_tests(changed_files: Sequence[str], mappers: Sequence[TestMapper],
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5 |

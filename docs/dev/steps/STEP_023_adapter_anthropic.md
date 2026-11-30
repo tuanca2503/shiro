@@ -1,7 +1,7 @@
 # Step 023 – Adapter anthropic (P2-05)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-05; ADR-005; ADR-007; [model-provider](../../architecture/model-provider.md) §4.2, §4.6
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-05; ADR-005; ADR-007; [model-provider](../../architecture/model-provider.md) §4.2, §4.6; ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -79,7 +79,7 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 **Step phụ thuộc:**
 - [Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](STEP_021_provider_transport.md): `Transport`, `with_retry`, `SseParser`, `default_status_error`, cassette; qua Step 021 có kiểu canonical, `ToolNameCodec` của Step 020.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
 **Quyết định cần có:** ADR-005 (Accepted); ADR-007; ADR-023 (trường `adapter`, một `api_key` mỗi provider); `adapter_options` theo contracts v1 (`[ĐỀ XUẤT]`).
 
@@ -122,3 +122,4 @@ def build_messages_body(request: CanonicalRequest, profile: ProviderProfile,
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P2 |

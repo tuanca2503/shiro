@@ -123,6 +123,7 @@ Yêu cầu → PM → quyết định cấp → workflow → stage → job của
 
 - Bắt đầu với hai workflow cố định (`small_task`, `large_project`) trước khi mở cho plugin.
 - Mỗi tiêu chí hoàn thành nên được chuyển thành một gate thực thi được, nếu có thể.
+- TaskGraph có `revision` tăng mỗi lần sửa; cập nhật nhận `expected_revision` và bị từ chối khi lệch (compare-and-set), để hai agent không ghi đè nhau `[THỐNG NHẤT · ADR-034]`.
 
 ## 11. Open Questions
 

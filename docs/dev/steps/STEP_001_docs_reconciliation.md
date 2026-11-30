@@ -1,7 +1,7 @@
 # Step 001 – Rà soát nhất quán bộ tài liệu planning (P1-01)
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-01; [docs/README.md](../../README.md) (quy tắc cập nhật)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-01; [docs/README.md](../../README.md) (quy tắc cập nhật); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (đã hoàn thành) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -58,7 +58,7 @@ Việc rà soát đã làm trong ngày 2026-11-28: đọc toàn bộ 24 file tro
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (đã hoàn thành).
 
 **Quyết định cần có:** Không có.
 
@@ -93,3 +93,4 @@ Việc rà soát đã làm trong ngày 2026-11-28: đọc toàn bộ 24 file tro
 |---|---|---|
 | 2026-11-28 | IN_PROGRESS | Rà soát chéo nội bộ 24 file docs xong (commit f9d5576) |
 | 2026-11-28 | COMPLETED | Các quyết định ADR-022 đến ADR-029 đã ghi vào tài liệu (commit f9d5576, ce3a41c); vấn đề còn lại ghi ở ISSUES.md |
+| 2026-11-30 | COMPLETED | Theo ADR-036: giai đoạn A, khối P1 |

@@ -1,7 +1,7 @@
 # Step 048 – Giao thức khám phá tool: meta-tool và tool_search (P3-02)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-02; ADR-004, ADR-005 (Accepted, đóng OQ-02); [tool-system](../../architecture/tool-system.md) §4.2, §4.3; [contracts](../../design/contracts.md) §2, §7; [context-and-memory](../../architecture/context-and-memory.md) §4.1
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-02; ADR-004, ADR-005 (Accepted, đóng OQ-02); [tool-system](../../architecture/tool-system.md) §4.2, §4.3; [contracts](../../design/contracts.md) §2, §7; [context-and-memory](../../architecture/context-and-memory.md) §4.1; ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -96,9 +96,9 @@ def tokenize(text: str) -> list[str]: ...
 - [Step 036 – Context Manager v0 (P2-08)](STEP_036_context_manager_v0.md): tầng L0–L5, L2 danh mục nhóm, đóng khung tool result, assertion bytes L0–L3.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): registry đóng băng theo session, metadata từ manifest.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
-**Quyết định cần có:** ADR-005 (Accepted); trường `pinned_extra` trong contracts v1 §7 (Step 010); dữ liệu gọi tool theo model (Step 008) và chỉ số từ event log (Step 044), cả hai đã có qua cổng phase.
+**Quyết định cần có:** ADR-005 (Accepted); trường `pinned_extra` trong contracts v1 §7 (Step 010); dữ liệu gọi tool theo model (Step 008) và chỉ số từ event log (Step 044) ở giai đoạn D, sau Step này; Step này đặt `pinned_extra` tạm, Step 057 hiệu chỉnh theo số đo (ADR-036).
 
 **Công cụ / môi trường:** ScriptedProvider (Step 020) cho test tất định; model thật của các provider đã cấu hình cho đo ở Task 11.
 
@@ -146,3 +146,4 @@ def tokenize(text: str) -> list[str]: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3 |

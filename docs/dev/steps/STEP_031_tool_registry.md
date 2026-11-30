@@ -1,13 +1,15 @@
 # Step 031 – Tool Registry v0 và tool kernel cơ bản
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10 (phần); ADR-004; ADR-005; [tool-system](../../architecture/tool-system.md) §3–§5, §8; [contracts](../../design/contracts.md) §1, §3; [security](../../architecture/security.md) §7; [ISSUES I-25](../ISSUES.md#i-25), [I-27](../ISSUES.md#i-27)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10 (phần); ADR-004; ADR-005; [tool-system](../../architecture/tool-system.md) §3–§5, §8; [contracts](../../design/contracts.md) §1, §3; [security](../../architecture/security.md) §7; [ISSUES I-25](../ISSUES.md#i-25), [I-27](../ISSUES.md#i-27); ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có `ToolRegistry` chạy trong process: mô tả tool bằng `ToolSpec`, đăng ký tool group bằng code, validate tham số theo JSON Schema, dispatch qua Permission Gate (điểm gọi Gate duy nhất cho tool call của model), trả `ToolResult` chuẩn, phát event `tool_called`/`tool_result`, và có hai tool kernel `finish`, `ask_user`. Step 032–034 đăng ký tool group vào Registry này; Agent Core (Step 037) chỉ gọi `dispatch`.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 030 (Gate đầy đủ) ở giai đoạn C; dispatch gọi guard tối thiểu của Step 092 qua cùng interface, Step 030 thay phần hiện thực.
 
 Theo [tool-system](../../architecture/tool-system.md) §3 mục 7 và [security](../../architecture/security.md) §7, Registry là nơi duy nhất gọi `PermissionGate.check` cho tool call của model, vì chỉ Registry biết effects của tool thật. Agent Core không gọi Gate. Plugin chỉ truy cập hệ thống qua `ctx` (§5), không tự gọi subprocess hay filesystem.
 
@@ -60,6 +62,7 @@ Pipeline của `dispatch` (thứ tự bắt buộc):
 15. Trong `python/tools/kernel.py`, hiện thực group dành riêng `kernel`: `finish{summary}` (`summary` bắt buộc, ≤ 4000 ký tự) trả `ok=True`, `data={"finish": true, "summary": ...}`; Core nhận dạng và chạy verify (Step 037). `ask_user{question}` (≤ 2000 ký tự) gọi `await ctx.ask_user(question)`; trả lời → `ok=True`, `content` là câu trả lời đã đóng khung nguồn "user"; từ chối/hết hạn/không giám sát → ánh xạ như bước 11. Cả hai khai báo effects `[read]` (không tác động hệ thống) `[ĐỀ XUẤT]`, nên vẫn đi qua Gate đúng một lần và được `allow` ở mọi chế độ.
 16. Trong `python/tools/context.py`, định nghĩa `ToolContext` (frozen dataclass) với các trường ở mục 4.
 17. Viết test theo mục 8.
+18. Theo ADR-034, áp nguyên tắc cho pipeline dispatch: hook và bước kiểm tra trước khi chạy không sửa được tham số (chỉ cho phép, từ chối, hỏi hoặc huỷ); bước đứng sau một lần từ chối không mở lại được; `timeout_s` của tool không đưa vào tool definition gửi model; nhiều lời gọi trong cùng một lượt chỉ chạy song song khi mọi tool liên quan khai `concurrency_safe: true`, kết quả trả theo thứ tự model gọi.
 
 ## 4. Technical Requirements
 
@@ -145,9 +148,11 @@ class ToolContext:
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): `ToolResult`, `ArtifactRef`, `PermissionRequest`, `Decision`, Protocol `EventSink`/`ArtifactStore`, validator JSON Schema, serialize tất định, test phân lớp.
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): `EventStore` (phát `tool_called`, `tool_result`, `policy_denied`), `ArtifactStore` cho output lớn, giới hạn payload.
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): API workspace và resolve đường dẫn để dựng `PathTarget`.
-- [Step 030 – Permission Gate v0 (P2-11)](STEP_030_permission_gate.md): `check`, `PermissionPolicy`, `SessionRule`.
+- [Step 092 – Guard tối thiểu cho giai đoạn A](STEP_092_guard_minimal.md): interface quyết định quyền mà dispatch gọi, cùng bản tối thiểu; Gate đầy đủ (Step 030) thay phần hiện thực ở giai đoạn C.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 030: Step 030 (Gate đầy đủ) ở giai đoạn C; dispatch gọi guard tối thiểu của Step 092 qua cùng interface, Step 030 thay phần hiện thực.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-004, ADR-005 (Accepted: meta-tool cố định + nhóm tool lõi nạp sẵn); contracts v1 mục ToolResult, manifest, Permission request (Step 010); thư viện JSON Schema (Step 016, [ISSUES I-18](../ISSUES.md#i-18)).
 
@@ -176,6 +181,7 @@ class ToolContext:
 - [ ] AC9. `tool_definitions(pinned=[...6 tool lõi...], extra=["operating_system.glob", "nope.tool"], events=sink)`: kết quả có `operating_system.glob`, không có `nope.tool`, `dropped_extra == ("nope.tool",)`, `sink` nhận đúng 1 event cảnh báo nêu `nope.tool`; thay một tên trong `pinned` bằng `operating_system.missing` → `ToolRegistrationError`.
 - [ ] AC10. Tool giả trả `content` và `data` chứa secret đã đăng ký với Redactor → `ToolResult` trả về từ `dispatch` và event `tool_result` không chứa secret (so chuỗi).
 - [ ] AC11. `python -m pytest python/tests/unit/tools -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/tools` không import `shiro.core`, `shiro.runtime`, `shiro.interfaces`).
+- [ ] AC12. Test: hook cố sửa tham số → lỗi; một bước cho phép sau bước từ chối không làm lời gọi chạy; tool definition gửi model không chứa `timeout_s`; hai lời gọi tool `concurrency_safe` chạy chồng thời gian, có một tool không khai cờ thì chạy tuần tự; thứ tự kết quả đúng thứ tự model (ADR-034).
 
 ## 8. Testing
 
@@ -193,3 +199,5 @@ class ToolContext:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 18 và AC12 (nguyên tắc pipeline, concurrency_safe) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 030; Thêm phụ thuộc Step 092 |

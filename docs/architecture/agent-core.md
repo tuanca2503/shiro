@@ -140,6 +140,7 @@ Lịch sử hội thoại của agent được tái dựng từ event log; Core 
 - Ngoài lời gọi model, vòng lặp phải tất định để kiểm thử được bằng provider giả.
 - Lịch sử lưu ở định dạng message trung lập; việc chuyển đổi sang định dạng của từng provider nằm trong adapter.
 - Không đặt logic chọn team hay workflow trong Core.
+- Trước mỗi lần gọi model, ghi header của request (provider, model, tham số, hash của tool definitions và system prompt) vào event log, để request dựng lại được từ log; lần gọi thất bại ghi thành event riêng kèm mã lỗi và usage, không vào lịch sử model nhìn thấy `[THỐNG NHẤT · ADR-034]`.
 
 ## 11. Open Questions
 

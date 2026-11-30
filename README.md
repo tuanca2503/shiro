@@ -1,4 +1,4 @@
-# shiro
+# Shiro Harness
 
 Harness cho autonomous coding agent dùng nội bộ. Giai đoạn hiện tại: Windows + HTTP API (ADR-022).
 

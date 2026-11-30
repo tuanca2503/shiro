@@ -1,7 +1,7 @@
 # Step 027 – Budget manager và kế toán usage (P2-13)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-13; [agent-runtime](../../architecture/agent-runtime.md) §4.6; [agent-core](../../architecture/agent-core.md) §4.3; [ISSUES I-04](../ISSUES.md#i-04)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-13; [agent-runtime](../../architecture/agent-runtime.md) §4.6; [agent-core](../../architecture/agent-core.md) §4.3; [ISSUES I-04](../ISSUES.md#i-04); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -98,7 +98,7 @@ class BudgetManager:
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): event `model_called`, `job_state_changed`; `ReducerRegistry` và `replay`; qua Step 019 có `Clock`, `EventSink`, `Budget` của Step 016.
 - [Step 026 – Model Registry v0 (P2-06)](STEP_026_model_registry.md): `cost_usd` theo giá trong hồ sơ provider (có giá `cache_read` riêng).
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** OQ-12 (giá trị mặc định của ngân sách, chốt tạm ở Step 012); trường `cost_usd` trong payload `model_called` của contracts v1 (I-23). Cách đo `tokens` và `time` là `[ĐỀ XUẤT]`, cần chủ dự án chấp nhận.
 
@@ -138,3 +138,4 @@ class BudgetManager:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

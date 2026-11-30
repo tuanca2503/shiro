@@ -1,7 +1,7 @@
 # Step 068 – Luồng escalate và phản hồi của người
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 5 (luồng escalate); [agent-core](../../architecture/agent-core.md) §4.3; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2; [contracts](../../design/contracts.md) §6
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Core · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 5 (luồng escalate); [agent-core](../../architecture/agent-core.md) §4.3; [lifecycle-and-data-flow](../../design/lifecycle-and-data-flow.md) §2; [contracts](../../design/contracts.md) §6; ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -103,7 +103,7 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 - [Step 059 – Workflow engine và workflow small_task](STEP_059_workflow_engine_small_task.md): `NextAction` `escalate` và kết quả của job gốc.
 - [Step 066 – Chữ ký lỗi, failure memory và phát hiện không tiến triển](STEP_066_failure_memory_no_progress.md): `AttemptLog`, lý do `no_progress`, lỗi còn mở theo chữ ký.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** ADR-028 (đóng OQ-11: chế độ mặc định `ask`, UX phê duyệt qua HTTP); ADR-024 (token bắt buộc cho mọi endpoint; cách phân phối token ở Step 003, [ISSUES I-21](../ISSUES.md#i-21)); event cho `question`/`feedback` ([ISSUES I-23](../ISSUES.md#i-23), Step 010); kind artifact và trường `follow_up_of` `[ĐỀ XUẤT]`.
 
@@ -149,3 +149,4 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5 |

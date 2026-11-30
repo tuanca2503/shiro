@@ -1,7 +1,7 @@
 # Step 035 – Evaluation Engine v0: gate command và scope (P2-12)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-12; ADR-017; ADR-025; [evaluation-engine](../../architecture/evaluation-engine.md) §4, §8–§10; [contracts](../../design/contracts.md) §6; [security](../../architecture/security.md) §7
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-12; ADR-017; ADR-025; [evaluation-engine](../../architecture/evaluation-engine.md) §4, §8–§10; [contracts](../../design/contracts.md) §6; [security](../../architecture/security.md) §7; ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -51,6 +51,7 @@ Gate `scope` không chứng minh công việc đúng, nên một mình nó khôn
 6. Gate `scope` (`python/evaluation/scope.py`): lấy danh sách file đã đổi từ checkpoint đầu tiên của job (API diff của Step 029, gồm file mới chưa track và file bị xoá). Mỗi đường dẫn phải khớp ít nhất một glob của `job.scope.write` (dạng `/`, không phân biệt hoa thường). `protect_tests=True` → file đổi khớp `evaluation.test_globs` (mặc định ví dụ `tests/**`, `**/test_*.py`, `**/*Tests/**`) là vi phạm. Có vi phạm → `Failure{gate: "scope", violations}`. Không có checkpoint (repo không phải git) → `inconclusive`, `reason="no_checkpoint"`. `Evidence{gate: "scope", changed_files, checkpoint}`.
 7. `verify` chạy gate theo thứ tự khai báo, không dừng sớm (để có đủ bằng chứng), gộp theo bảng ở mục 2, rồi phát `verdict_recorded{job, result, reason, failures, evidence}` qua `EventSink`.
 8. Viết test theo mục 8, gồm property test liệt kê tổ hợp kết quả gate.
+9. Nối `verify` vào vòng lặp (ADR-036): ở giai đoạn A, `finish` của Agent Core (Step 037) trả verdict `unverified`; Step này cho `finish` gọi `verify` của JobSpec và trả verdict theo kết quả gate, cập nhật test của Step 037 cho hành vi mới.
 
 ## 4. Technical Requirements
 
@@ -112,8 +113,9 @@ class EvaluationEngine:
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): chạy lệnh gate theo shell profile, timeout, output đầy đủ thành artifact.
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): diff so với checkpoint cho gate `scope`, `workspace_root`.
 - [Step 030 – Permission Gate v0 (P2-11)](STEP_030_permission_gate.md): `check` cho lệnh gate.
+- [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): `finish` gọi `verify` từ Step này (ADR-036).
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ADR-017 (nguyên tắc Accepted, cơ chế Proposed); ADR-025 (gate không đọc từ repo đích; thiết lập theo dự án nằm ở `~/.shiro/`, cách định danh dự án theo Step 018); contracts v1 mục JobSpec/JobResult (Step 010).
 
@@ -139,6 +141,7 @@ class EvaluationEngine:
 - [ ] AC6. `resolve_gates`: JobSpec có gate → chỉ dùng gate của JobSpec; JobSpec rỗng → gate trong thiết lập theo dự án của người dùng (`source == "user_project_settings"`); cả hai rỗng → lệnh từ `AGENTS.md` với `source == "agents_md"`; không có gì → `()`. File gate đặt trong `<repo>/.shiro/` của repo đích không ảnh hưởng kết quả (ADR-025). Chữ ký `verify` không nhận tham số nào từ tool call (kiểm bằng `inspect.signature`).
 - [ ] AC7. Mỗi `verify` phát đúng một `verdict_recorded` chứa `result` và `evidence`.
 - [ ] AC8. `python -m pytest python/tests/unit/evaluation -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/evaluation` không import `shiro.context`, `shiro.tools`, `shiro.core`, `shiro.runtime`).
+- [ ] AC9. Sau Step này, `finish` của job có gate chạy `verify` và trả verdict theo gate; job không có gate vẫn trả `unverified`; test của Step 037 pass với hành vi mới.
 
 ## 8. Testing
 
@@ -156,3 +159,5 @@ class EvaluationEngine:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P2 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: thêm task 9 và AC9 (nối verify vào Agent Core); thêm phụ thuộc Step 037 |

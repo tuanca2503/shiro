@@ -1,7 +1,7 @@
 # Step 077 – PM agent và quyết định cấp điều phối (P6b)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-009; ADR-011; [planning-engine](../../architecture/planning-engine.md) §4.2
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-009; ADR-011; [planning-engine](../../architecture/planning-engine.md) §4.2; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -91,7 +91,7 @@ def resolve_delegate_targets(spec: AgentSpec, teams: TeamRegistry,
 - [Step 059 – Workflow engine và workflow small_task](STEP_059_workflow_engine_small_task.md): `record_decision`, `OrchestrationDecision`, `start_workflow`, workflow `small_task`.
 - [Step 076 – Team Registry và team plugin (P6b)](STEP_076_team_registry_plugins.md): danh mục team, đích `team:<name>`, template team `code` cho `small_task`.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** ADR-023 (Accepted: danh sách provider, người dùng chọn provider); ADR-025 (Accepted: cấu hình chỉ ở `~/.shiro/`, không đọc từ repo); ADR-010 (Accepted: PM là template); ADR-011 có trạng thái cuối (hoặc chủ dự án chấp nhận dùng trạng thái Proposed, ghi vào nhật ký); ngôn ngữ prompt (Step 041).
 
@@ -138,3 +138,4 @@ def resolve_delegate_targets(spec: AgentSpec, teams: TeamRegistry,
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

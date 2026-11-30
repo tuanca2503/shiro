@@ -1,7 +1,7 @@
 # Step 070 – Thư viện skill v1 theo lỗi eval
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Important · **Ánh xạ:** [skills-system](../../architecture/skills-system.md) §4.4, §10; OQ-05 (ADR-027); ADR-016
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Important · **Ánh xạ:** [skills-system](../../architecture/skills-system.md) §4.4, §10; OQ-05 (ADR-027); ADR-016; ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -62,7 +62,7 @@ Stack theo ADR-027 (đóng OQ-05): C#/.NET, PL/SQL Oracle và Python; ở MVP da
 - [Step 044 – Chỉ số từ event log và eval runner](STEP_044_metrics_eval_runner.md): eval runner, chỉ số theo task và nhãn, đếm `skill_load`.
 - [Step 052 – Skills loader và bộ skill đầu tiên (P3-06)](STEP_052_skills_system.md): loader, `skill_list` / `skill_load`, giới hạn theo vai trò, cách đo của bộ skill đầu tiên.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** ADR-027 (stack MVP: C#/.NET, PL/SQL Oracle, Python; danh sách eval và skill trùng nhau ở MVP); OQ-15 (nguồn skill tin cậy, Step 046).
 
@@ -104,3 +104,4 @@ Stack theo ADR-027 (đóng OQ-05): C#/.NET, PL/SQL Oracle và Python; ở MVP da
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5 |

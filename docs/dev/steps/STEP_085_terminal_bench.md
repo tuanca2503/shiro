@@ -1,7 +1,7 @@
 # Step 085 – Chạy Terminal-Bench 2.0 qua Harbor (tham khảo)
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Advanced · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §3
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Advanced · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §3; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -47,7 +47,7 @@ Có số tham khảo của Shiro trên Terminal-Bench 2.0 chạy qua Harbor đ�
 - [Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](STEP_009_research_evaluation_method.md): kết luận về cách chạy Harbor/Terminal-Bench khi Shiro chỉ chạy trên Windows; format task tương thích Harbor.
 - [Step 084 – Eval nội bộ v1](STEP_084_eval_v1.md): eval runner và giao thức đo đã ổn định trên eval v1 để so sánh cùng cấu hình.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** ADR mở phạm vi cho eval (phương án (b) hoặc (c) của [ISSUES I-01](../ISSUES.md#i-01)), hoặc kết luận khác của Step 009.
 
@@ -85,3 +85,4 @@ Có số tham khảo của Shiro trên Terminal-Bench 2.0 chạy qua Harbor đ�
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | BLOCKED | Bị chặn bởi ADR-022 (chỉ Windows); Terminal-Bench/Harbor cần môi trường Linux ([ISSUES I-01](../ISSUES.md#i-01)). Điều kiện gỡ: ADR mở phạm vi hoặc kết luận khác từ Step 009 |
+| 2026-11-30 | BLOCKED | Theo ADR-036: giai đoạn E, khối P7 |

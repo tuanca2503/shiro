@@ -1,7 +1,7 @@
 # Step 061 – Thử nghiệm và chốt định dạng edit (OQ-06)
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** OQ-06; [roadmap](../../planning/roadmap.md) Phase 4; [tool-system](../../architecture/tool-system.md) §4.6; [benchmark](../../testing/benchmark-and-metrics.md) §5–§6
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** OQ-06; [roadmap](../../planning/roadmap.md) Phase 4; [tool-system](../../architecture/tool-system.md) §4.6; [benchmark](../../testing/benchmark-and-metrics.md) §5–§6; ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -95,7 +95,7 @@ class EditFormat(Protocol):
 - [Step 032 – Tool group operating_system (P2-10 phần)](STEP_032_tools_operating_system.md): `operating_system.edit` với định dạng tạm, workspace API, test hiện có.
 - [Step 044 – Chỉ số từ event log và eval runner](STEP_044_metrics_eval_runner.md): eval runner, tool call error rate, success rate, token và chi phí theo task.
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** OQ-06 (chốt trong Step này); số task tối thiểu của nhóm và cách tính khoảng dao động (Step 012).
 
@@ -138,3 +138,4 @@ class EditFormat(Protocol):
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |

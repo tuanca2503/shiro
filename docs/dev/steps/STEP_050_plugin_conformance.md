@@ -1,13 +1,15 @@
 # Step 050 – Bộ conformance cho plugin (P3-04)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-04; [testing/strategy](../../testing/strategy.md) §5; [tool-system](../../architecture/tool-system.md) §5, §9, §10; [security](../../architecture/security.md) §4.1; [ISSUES I-10](../ISSUES.md#i-10)
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-04; [testing/strategy](../../testing/strategy.md) §5; [tool-system](../../architecture/tool-system.md) §5, §9, §10; [security](../../architecture/security.md) §4.1; [ISSUES I-10](../ISSUES.md#i-10); ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Mọi tool group, Python hay MCP, phải qua một bộ kiểm tra bắt buộc trước khi được coi là dùng được: manifest và JSON Schema hợp lệ, mỗi tool có ít nhất một ví dụ kèm kết quả mong đợi, effects thực tế khi chạy ví dụ không vượt effects đã khai báo, lỗi luôn trả về `ToolResult` có cấu trúc. Bộ kiểm tra chạy được bằng pytest và bằng một module dev, không phải CLI sản phẩm. Bốn tool group lõi đều pass.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 049 (MCP) ở giai đoạn E; conformance cho plugin MCP thêm ở Step 049.
 
 [testing/strategy](../../testing/strategy.md) §5 liệt kê 5 kiểm tra; Step này làm mục 1–4, mục 5 (test chọn tool với model thật) thuộc [Step 057](STEP_057_phase3_exit_m3.md). [tool-system](../../architecture/tool-system.md) §9 coi khai báo sai effects là lỗi nghiêm trọng, vì Permission Gate quyết định theo effects đã khai báo. Đây cũng là biện pháp cho mối đe doạ "plugin độc hại" ở [security](../../architecture/security.md) §4.1.
 
@@ -107,9 +109,10 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 
 **Step phụ thuộc:**
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): validate manifest (`python/tools/manifest.py`), digest, manifest của 4 group lõi.
-- [Step 049 – Runtime MCP qua stdio (P3-03)](STEP_049_mcp_runtime.md): chạy group MCP, server giả, Job Object của server.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 049: Step 049 (MCP) ở giai đoạn E; conformance cho plugin MCP thêm ở Step 049.
+
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
 **Quyết định cần có:** định dạng `examples` trong manifest (contracts v1, Step 010; bổ sung nếu thiếu).
 
@@ -152,3 +155,4 @@ def run_conformance(plugin_dir: Path, *, timeout_s: float = 300.0) -> Conformanc
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3; Bỏ phụ thuộc Step 049 |

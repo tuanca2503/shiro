@@ -1,7 +1,7 @@
 # Step 089 – Quyết định ngôn ngữ dài hạn của lõi (OQ-20)
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** OQ-20; ADR-003
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** OQ-20; ADR-003; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -45,7 +45,7 @@ Lưu ý: plugin `runtime: python` chạy trong process của lõi. Nếu lõi đ
 - [Step 084 – Eval nội bộ v1](STEP_084_eval_v1.md): tập task để thu event log đo overhead và lỗi hệ thống.
 - [Step 086 – Tối ưu cache, chi phí và hiệu chỉnh Model Registry](STEP_086_cost_cache_registry_calibration.md): cấu hình đã tối ưu làm điểm đo; số liệu độ trễ theo provider.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** tiêu chí quyết định của chủ dự án (task 1); OQ-20 (chốt trong Step này).
 
@@ -83,3 +83,4 @@ Lưu ý: plugin `runtime: python` chạy trong process của lõi. Nếu lõi đ
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

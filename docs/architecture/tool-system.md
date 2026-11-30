@@ -148,6 +148,9 @@ Manifest → Registry → model khám phá → `tool_call` → validate → Perm
 - Mô tả ngắn chính là bộ định tuyến. Mỗi plugin cần kèm bộ kiểm thử chọn tool (`testing/strategy.md` §5).
 - Giới hạn độ dài: `summary` ≤ 120 ký tự.
 - Nhóm tool lõi đã chốt theo chức năng (ADR-005). Tool cụ thể trong nhóm được rà lại theo số liệu sử dụng thực tế sau Phase 2.
+- Nguyên tắc pipeline: hook và bước kiểm tra không sửa được tham số của lời gọi; bước đứng sau một lần từ chối không mở lại được; `timeout_s` của tool không gửi cho model; nhiều lời gọi chỉ chạy song song khi mọi tool liên quan khai `concurrency_safe`, kết quả trả theo thứ tự model gọi `[THỐNG NHẤT · ADR-034]`.
+- Đọc trước khi sửa, bật mặc định: sửa hay ghi đè file đã có chỉ được khi file đã được đọc trong session và chưa đổi từ lần đọc đó; tạo file mới yêu cầu file chưa tồn tại `[THỐNG NHẤT · ADR-034]`.
+- Giai đoạn hiện tại chỉ có tool group Python chạy trong process; runtime MCP làm ở giai đoạn E `[THỐNG NHẤT · ADR-035, ADR-036]`. Tool group chỉ import `shiro.contracts`, nên phát triển và test được độc lập với lõi.
 
 ## 11. Open Questions
 

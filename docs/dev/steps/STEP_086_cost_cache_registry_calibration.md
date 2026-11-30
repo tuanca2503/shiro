@@ -1,7 +1,7 @@
 # Step 086 – Tối ưu cache, chi phí và hiệu chỉnh Model Registry
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; ADR-005; ADR-008
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** [roadmap](../../planning/roadmap.md) Phase 7; ADR-005; ADR-008; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -54,7 +54,7 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 - [Step 048 – Giao thức khám phá tool: meta-tool và tool_search (P3-02)](STEP_048_tool_discovery.md): meta-tool, nhóm tool lõi nạp sẵn, tool nạp thêm theo provider (`pinned_extra`).
 - [Step 084 – Eval nội bộ v1](STEP_084_eval_v1.md): tập task để đo trước/sau.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** ngưỡng tương đối về success rate (Step 012); giá trị tạm của OQ-12 (Step 012); ADR-005 (Accepted); tệp dữ liệu eval theo model ([ISSUES I-23](../ISSUES.md#i-23), chốt ở contracts v1).
 
@@ -96,3 +96,4 @@ Mỗi thay đổi là một thí nghiệm: đo trước, đổi đúng một y�
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

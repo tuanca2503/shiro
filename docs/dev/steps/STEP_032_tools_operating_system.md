@@ -1,13 +1,15 @@
 # Step 032 – Tool group operating_system (P2-10 phần)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; OQ-06 (định dạng tạm); ADR-005; ADR-023; ADR-025; [tool-system](../../architecture/tool-system.md) §4.6, §9; [security](../../architecture/security.md) §4.5
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; OQ-06 (định dạng tạm); ADR-005; ADR-023; ADR-025; [tool-system](../../architecture/tool-system.md) §4.6, §9; [security](../../architecture/security.md) §4.5; ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có tool group `operating_system` gồm `read` (theo dải dòng), `write`, `edit` (định dạng tạm từ T3), `list_dir`, `glob`, `move`, `delete`, đăng ký vào Tool Registry (Step 031). Mọi truy cập file đi qua API workspace của Step 029. Tool không bao giờ trả nội dung file bí mật (ADR-023). Bốn tool `read`, `write`, `edit`, `list_dir` thuộc nhóm tool lõi nạp sẵn (ADR-005).
 
 ## 2. Description
+
+**Theo ADR-036:** Step 005 (định dạng edit) ở giai đoạn D; `edit` dùng kiểu `old_string` khớp đúng một lần (ADR-034), Step 005 và 061 chốt định dạng sau.
 
 Đây là các tool agent dùng nhiều nhất, nên độ tin cậy khi sửa file quyết định chất lượng của cả hệ thống. Định dạng `edit` là định dạng tạm theo đề xuất của Step 005; định dạng cuối chốt ở [Step 061](STEP_061_edit_format_final.md) (OQ-06). Mô tả dưới đây giả định định dạng search/replace (khớp chính xác và duy nhất), đúng với các ràng buộc bắt buộc. Nếu Step 005 đề xuất định dạng khác, giữ nguyên các bất biến: nguyên tử, giữ CRLF/BOM, lỗi kèm vị trí ứng viên, file không đổi khi lỗi.
 
@@ -50,6 +52,7 @@ File bí mật (ADR-023, [security](../../architecture/security.md) §4.5): so k
 12. Viết `description` (tầng 3) bằng tiếng Anh cho từng tool: ràng buộc, giới hạn, ví dụ một lời gọi. Đăng ký group trong hàm `register_builtin(registry)` để Runtime gọi khi dựng session (Step 038).
 13. Test AST `python/tests/unit/tools/operating_system/test_no_direct_io.py`: package không import `os`, `io`, `shutil`, `subprocess`, không gọi `open(`, không dùng `pathlib.Path` (chỉ cho `PurePosixPath`/`PureWindowsPath`).
 14. Viết test theo mục 8, gọi qua `ToolRegistry.dispatch` với Gate thật (Step 030) và workspace thật trong thư mục tạm.
+15. Theo ADR-034, bật mặc định quy tắc đọc trước khi sửa: `edit` và `write` lên file đã có chỉ chạy khi file đã được `read` trong session và hash nội dung chưa đổi từ lần đọc đó; `write` tạo file mới yêu cầu file chưa tồn tại. Vi phạm → `ToolResult` lỗi `not_read` hoặc `stale_file` kèm gợi ý đọc lại. Tắt được bằng cấu hình người dùng.
 
 ## 4. Technical Requirements
 
@@ -96,11 +99,12 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit](STEP_005_research_tool_interface_edit.md): định dạng `edit` tạm, danh sách tool pinned ban đầu.
 - [Step 029 – Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2)](STEP_029_workspace_path_checkpoint.md): API file của workspace, resolve đường dẫn, ghi nguyên tử.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolGroup`, `ToolContext`, `dispatch`.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 005: Step 005 (định dạng edit) ở giai đoạn D; `edit` dùng kiểu `old_string` khớp đúng một lần (ADR-034), Step 005 và 061 chốt định dạng sau.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** đề xuất OQ-06 của Step 005 (định dạng tạm); ADR-005 (nhóm tool lõi nạp sẵn); ADR-023 và danh sách mẫu file bí mật (Step 017).
 
@@ -128,6 +132,7 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 - [ ] AC8. Effects và `pinned_candidate` của 7 tool đúng bảng mục 2 (test so với bảng); đường dẫn `..\outside.txt` và `C:\Windows\win.ini` qua `dispatch` với Gate thật → `permission_denied`.
 - [ ] AC9. Test AST của task 13 pass.
 - [ ] AC10. `python -m pytest python/tests/unit/tools/operating_system -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC11. `edit` file chưa đọc → `not_read`; đọc, sửa file từ bên ngoài, rồi `edit` → `stale_file`; đọc rồi `edit` → thành công; `write` lên file đã tồn tại mà chưa đọc → `not_read` (ADR-034).
 
 ## 8. Testing
 
@@ -145,3 +150,5 @@ def encode(original: TextFile, new_text: str) -> bytes: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 15 và AC11 (đọc trước khi sửa, bật mặc định) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 005 |

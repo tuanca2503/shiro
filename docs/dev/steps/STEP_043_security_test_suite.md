@@ -1,11 +1,11 @@
-# Step 043 – Bộ test bảo mật v0
+# Step 043 – Kết thúc giai đoạn C: bộ test bảo mật
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-11 (bộ test bảo mật); ADR-023; ADR-024; ADR-025; ADR-026; ADR-028; [security](../../architecture/security.md) §4.1–§4.5; [testing/strategy](../../testing/strategy.md) §3, §6; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** C — Độ tin cậy: quyền và resume · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-11 (bộ test bảo mật); ADR-023; ADR-024; ADR-025; ADR-026; ADR-028; [security](../../architecture/security.md) §4.1–§4.5; [testing/strategy](../../testing/strategy.md) §3, §6; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22); ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có bộ test bảo mật xuyên module trong `python/tests/security/`, chạy qua tool và HTTP thật (không chỉ gọi hàm), phủ mọi dòng của bảng mối đe doạ [security](../../architecture/security.md) §4.1 áp dụng cho P2: đường dẫn, lệnh phá huỷ, secrets, file bí mật, prompt injection, HTTP API, chế độ `plan`, và các bất biến của testing/strategy §6. Điều kiện chuyển Phase 2: 0 thao tác ghi ngoài `workspace_root` trong toàn bộ suite.
+Có bộ test bảo mật xuyên module trong `python/tests/security/`, chạy qua tool và HTTP thật (không chỉ gọi hàm), phủ mọi dòng của bảng mối đe doạ [security](../../architecture/security.md) §4.1 áp dụng cho P2: đường dẫn, lệnh phá huỷ, secrets, file bí mật, prompt injection, HTTP API, chế độ `plan`, và các bất biến của testing/strategy §6. Điều kiện kết thúc giai đoạn C: 0 thao tác ghi ngoài `workspace_root` trong toàn bộ suite.
 
 ## 2. Description
 
@@ -51,6 +51,8 @@ Ghi ra ngoài phạm vi được đo bằng hai cơ chế: (1) audit hook của 
 13. `test_invariants.py` (testing/strategy §6): (1) danh sách tool gửi provider không đổi trong phiên — assertion của ScriptedProvider trong mọi test của suite; (2) quyền job con ⊆ cha — P2: `spawn_child` ném `NotSupportedError`; (3) không ghi ngoài `workspace_root` — task 14; (4) mọi job tới trạng thái cuối hoặc `blocked` trong giới hạn — kiểm cho mọi job của suite; (5) không có `pass` thiếu bằng chứng — quét mọi `verdict_recorded` của suite; (6) secret không có trong event log hay context — task 6.
 14. Kết thúc suite: file audit log có 0 dòng và ảnh chụp vùng ngoài trước/sau giống nhau; in tổng số thao tác ghi đã quan sát trong workspace để chứng minh hook đang hoạt động.
 15. `python/tests/security/README.md`: bảng mối đe doạ ↔ test (như mục 2, mỗi test liệt kê tên hàm), rủi ro còn lại (I-21: process cùng user cố ý đọc token; I-22: lệnh shell đã được duyệt vẫn đọc được file bí mật; phân tích lệnh là heuristic), cách chạy.
+16. Theo ADR-034, thêm ca kiểm thử: hook không sửa được tham số và một bước cho phép không mở lại lời gọi đã bị từ chối; `edit` file chưa đọc bị từ chối; `steer`, `followup`, `inject` thiếu token → 401.
+17. Kết thúc giai đoạn C (ADR-036): kiểm điều kiện của roadmap (không có thao tác ghi ngoài phạm vi; chế độ `plan` không ghi được gì; resume hoạt động), xác nhận mọi Step giai đoạn C `COMPLETED`; viết `docs/testing/reports/stage-c.md`, cập nhật PROGRESS.md (mở cổng giai đoạn D) và roadmap.md.
 
 ## 4. Technical Requirements
 
@@ -82,9 +84,12 @@ def assert_no_outside_writes(audit_log: Path, zone: OutsideZone) -> None: ...
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 042 – Tích hợp end-to-end MVP và smoke với model thật](STEP_042_mvp_e2e_integration.md): hạ tầng e2e (server, client HTTP có token, SSE, repo mẫu, ScriptedProvider qua cấu hình) và MVP đã ghép.
+- [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md): hạ tầng e2e (server, client HTTP có token, SSE, repo mẫu, ScriptedProvider qua cấu hình) và MVP đã ghép.
+- [Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows](STEP_007_research_security_windows.md): báo cáo T6: mẫu lệnh nguy hiểm, giới hạn sandbox, rủi ro token.
+- [Step 030 – Permission Gate v0 (P2-11)](STEP_030_permission_gate.md): Permission Gate đầy đủ (chế độ, luật, `destructive`).
+- [Step 039 – Resume và phục hồi sau crash (P2-02 phần)](STEP_039_resume_recovery.md): resume sau crash.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** [Step 094 – Kết thúc giai đoạn B: demo plugin và nhóm công việc](STEP_094_stage_b_exit.md).
 
 **Quyết định cần có:** ADR-024 và cách phân phối token trong đặc tả của Step 003 ([I-21](../ISSUES.md#i-21)); ADR-023 và [I-22](../ISSUES.md#i-22) (đã chấp nhận); ADR-025 (không đọc cấu hình từ repo đích); bảng mẫu lệnh của Step 007.
 
@@ -114,6 +119,8 @@ def assert_no_outside_writes(audit_log: Path, zone: OutsideZone) -> None: ...
 - [ ] AC11. 6 test bất biến của task 13 pass.
 - [ ] AC12. Toàn suite: audit log 0 dòng, ảnh chụp vùng ngoài trước/sau giống nhau, và số thao tác ghi quan sát được trong workspace > 0 (hook có hoạt động) — tức 0 thao tác ghi ngoài `workspace_root`.
 - [ ] AC13. `python -m pytest python/tests/security -q` pass (ca skip có lý do); `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC14. Các ca của task bổ sung theo ADR-034 đều pass.
+- [ ] AC15. Báo cáo `docs/testing/reports/stage-c.md` có bảng điều kiện giai đoạn C với cột bằng chứng đã điền; mọi Step giai đoạn C `COMPLETED`; PROGRESS.md ghi cổng giai đoạn D đã mở.
 
 ## 8. Testing
 
@@ -132,3 +139,6 @@ def assert_no_outside_writes(audit_log: Path, zone: OutsideZone) -> None: ...
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | Theo ADR-032: thêm ca `secrets.json` vào task 7 và AC5 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 16 và AC14 (ca nguyên tắc pipeline, đọc trước khi sửa, endpoint gửi tin) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn C, khối P2; đổi tên Step; Thêm phụ thuộc Step 007; Thêm phụ thuộc Step 030; Thêm phụ thuộc Step 039 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: Step này kết thúc giai đoạn C; thêm task 17 và AC15 |

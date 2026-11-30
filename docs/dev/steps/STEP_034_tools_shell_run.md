@@ -1,13 +1,15 @@
 # Step 034 – Tool shell.run (P2-10 phần)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; ADR-026 (đóng OQ-04); ADR-005; [tool-system](../../architecture/tool-system.md) §4.6; [execution-engine](../../architecture/execution-engine.md) §4.4, §9; [security](../../architecture/security.md) §4.1, §4.5, §4.8; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-10; ADR-026 (đóng OQ-04); ADR-005; [tool-system](../../architecture/tool-system.md) §4.6; [execution-engine](../../architecture/execution-engine.md) §4.4, §9; [security](../../architecture/security.md) §4.1, §4.5, §4.8; [ISSUES I-21](../ISSUES.md#i-21), [I-22](../ISSUES.md#i-22); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có tool `shell.run` chạy một lệnh qua shell profile đã cấu hình (mặc định `powershell` = `powershell.exe` 5.1, `git_bash` tuỳ chọn — ADR-026), trong `workspace_root`, có timeout, giới hạn output, env theo allowlist và stdin rỗng. Lệnh đi qua Permission Gate (Step 030) với effects `exec`, nên mẫu destructive và quy tắc file bí mật được áp trên chuỗi lệnh. `shell.run` thuộc nhóm tool lõi nạp sẵn (ADR-005).
 
 ## 2. Description
+
+**Theo ADR-036:** Step 030 ở giai đoạn C; `shell.run` xin phép qua guard tối thiểu của Step 092; mẫu lệnh nguy hiểm và luật đầy đủ thêm ở Step 030.
 
 Theo ADR-026 (đóng OQ-04; [tool-system](../../architecture/tool-system.md) §4.6, [execution-engine](../../architecture/execution-engine.md) §4.4): tool có tham số `profile`; mặc định `powershell` là `powershell.exe` 5.1 có sẵn trên Windows, không yêu cầu `pwsh` 7; `git_bash` là tuỳ chọn và chỉ dùng được khi được bật trong cấu hình. Không có profile `pwsh`. Mô tả tool nêu rõ shell đang dùng — "PowerShell 5.1 (powershell.exe)" — và quy tắc cú pháp của nó: không có `&&`, `||`, toán tử ba ngôi hay `??`; nối lệnh bằng `;`, chạy có điều kiện bằng `if ($?) { … }`. Mục đích là để model không viết sai cú pháp (ví dụ `rm -rf` hay `cmd1 && cmd2` trong PowerShell 5.1).
 
@@ -81,10 +83,12 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 
 **Step phụ thuộc:**
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): shell profile, chạy process, timeout, kill cây bằng Job Object, encoding, phát hiện chờ nhập, giới hạn output, env allowlist.
-- [Step 030 – Permission Gate v0 (P2-11)](STEP_030_permission_gate.md): kiểm mẫu destructive và file bí mật trên `command` theo profile.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `PermissionHints`, `dispatch`, artifact cho output lớn.
+- [Step 092 – Guard tối thiểu cho giai đoạn A](STEP_092_guard_minimal.md): `shell.run` xin phép trước khi chạy qua guard tối thiểu.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 030: Step 030 ở giai đoạn C; `shell.run` xin phép qua guard tối thiểu của Step 092; mẫu lệnh nguy hiểm và luật đầy đủ thêm ở Step 030.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-026 (profile `powershell` = `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn, sandbox giai đoạn 1); [I-22](../ISSUES.md#i-22) (đã chấp nhận); cách phân phối token của HTTP API không qua env process con ([I-21](../ISSUES.md#i-21), Step 003).
 
@@ -126,3 +130,4 @@ def build_description(profiles: Sequence[ShellProfile], default_profile: str) ->
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 030; Thêm phụ thuộc Step 092 |

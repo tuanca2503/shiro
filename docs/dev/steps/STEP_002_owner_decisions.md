@@ -1,7 +1,7 @@
 # Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-02; OQ-01..OQ-05, OQ-11, OQ-18; ADR-005, ADR-010; [open-questions](../../open-questions.md) §A, §B; [decisions](../../design/decisions.md)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-02; OQ-01..OQ-05, OQ-11, OQ-18; ADR-005, ADR-010; [open-questions](../../open-questions.md) §A, §B; [decisions](../../design/decisions.md); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (đã hoàn thành) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -72,7 +72,7 @@ Cột "Step dùng quyết định" lấy theo [DEPENDENCIES](../DEPENDENCIES.md)
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (đã hoàn thành).
 
 **Quyết định cần có:** Đây là Step chốt quyết định; chủ dự án đã trả lời đủ 7 OQ trong phạm vi ngày 2026-11-28.
 
@@ -117,3 +117,4 @@ Cột "Step dùng quyết định" lấy theo [DEPENDENCIES](../DEPENDENCIES.md)
 | 2026-11-28 | IN_PROGRESS | Chủ dự án chốt OQ-25 bằng ADR-024 (đặc tả HTTP API ở Step 003) và vị trí cấu hình/state ở `~/.shiro/` bằng ADR-025 (I-26 không còn cần); commit ce3a41c |
 | 2026-11-28 | IN_PROGRESS | Khảo sát máy team (PowerShell, Git) và khảo sát stack được bỏ: chủ dự án quyết định trực tiếp ngày 2026-11-28, không cần khảo sát. Các tiêu chí về khảo sát được thay bằng AC3 (kết quả quyết định) |
 | 2026-11-28 | COMPLETED | OQ-04 → ADR-026, OQ-05 → ADR-027, OQ-11 → ADR-028, OQ-18 → ADR-029. Mọi OQ trong phạm vi đã đóng; bằng chứng: bảng ADR trong decisions.md, các dòng "Đã chốt" trong open-questions.md, lệnh `git grep` ở AC4, AC5 (commit ce3a41c) |
+| 2026-11-30 | COMPLETED | Theo ADR-036: giai đoạn A, khối P1 |

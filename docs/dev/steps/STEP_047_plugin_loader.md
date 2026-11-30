@@ -1,13 +1,15 @@
 # Step 047 – Plugin loader và validate manifest (P3-01)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-01; ADR-004, ADR-006; [agent-runtime](../../architecture/agent-runtime.md) §4.4, §9; [contracts](../../design/contracts.md) §1; [tool-system](../../architecture/tool-system.md) §3, §4.4, §5
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-01; ADR-004, ADR-006; [agent-runtime](../../architecture/agent-runtime.md) §4.4, §9; [contracts](../../design/contracts.md) §1; [tool-system](../../architecture/tool-system.md) §3, §4.4, §5; ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Khi session bắt đầu, lõi tìm plugin chỉ trong các thư mục được phép, đọc và validate manifest (schema và `shiro_api`), kiểm tin cậy theo ADR của Step 046, rồi đăng ký metadata vào registry mà không import code và không khởi động process nào. Module Python của plugin chỉ được import ở lần dùng đầu tiên. Bốn tool group lõi (`operating_system`, `search`, `git`, `shell`) chuyển từ đăng ký bằng code (Step 031) sang manifest trong `python/tools/builtin/*/`, hành vi không đổi.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 010 ở giai đoạn D; schema manifest do Step này định nghĩa theo contracts.md §1 bản hiện tại, ADR-031 và ADR-035.
 
 [agent-runtime](../../architecture/agent-runtime.md) §4.4 quy định: quét thư mục được phép → đọc manifest → validate schema và version → đăng ký metadata; không import code, không khởi động MCP server cho tới lần dùng đầu; manifest lỗi bị bỏ qua kèm cảnh báo, lõi vẫn chạy. [security](../../architecture/security.md) §4.6 và ADR đóng OQ-15 (Step 046) quy định nguồn được phép, ghi version và cảnh báo khi plugin đổi. Theo ADR-025, cấu hình và state chỉ nằm ở phía agent (`~/.shiro/`): thư mục plugin chỉ đến từ thư mục builtin của Shiro và `plugins.dirs` trong cấu hình người dùng; Shiro không đọc cấu hình từ repo đích nên repo không thêm được thư mục plugin.
 
@@ -92,12 +94,13 @@ class KindHandler(Protocol):
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 010 – Contracts v1 và schema cấu hình (P1-10)](STEP_010_contracts_v1_config_format.md): bảng trường manifest §1, quy tắc version `shiro_api`, định dạng file manifest.
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): khoá `plugins.dirs`, hàm đọc JSON (ADR-031), chặn request ghi đè khoá nhạy cảm.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `ToolSpec`, `ToolRegistry`, `ToolContext`, dispatch qua Gate.
 - [Step 046 – Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15](STEP_046_research_extension_trust.md): ADR tin cậy, cấu trúc thư mục, tên file manifest, cách tính digest.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 010: Step 010 ở giai đoạn D; schema manifest do Step này định nghĩa theo contracts.md §1 bản hiện tại, ADR-031 và ADR-035.
+
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
 **Quyết định cần có:** ADR đóng OQ-15 (Step 046); ADR-031 (JSON, đã chốt).
 
@@ -144,3 +147,4 @@ class KindHandler(Protocol):
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3; Bỏ phụ thuộc Step 010 |

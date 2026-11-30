@@ -1,7 +1,7 @@
 # Step 046 – Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-10; T9; OQ-15, OQ-13; ADR-006, ADR-016; [ISSUES I-08](../ISSUES.md#i-08); [security](../../architecture/security.md) §4.6; [agent-runtime](../../architecture/agent-runtime.md) §4.4
-> **Cổng phase:** Không áp dụng (Step nghiên cứu, làm được bất cứ lúc nào trước Step 047) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Core · **Ánh xạ:** P3-10; T9; OQ-15, OQ-13; ADR-006, ADR-016; [ISSUES I-08](../ISSUES.md#i-08); [security](../../architecture/security.md) §4.6; [agent-runtime](../../architecture/agent-runtime.md) §4.4; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -61,7 +61,7 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng (Step nghiên cứu; [README](../README.md) §5).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** Không bắt buộc. ADR-025 (cấu hình và state chỉ ở `~/.shiro/`) là ràng buộc đầu vào, không phải câu hỏi nghiên cứu. Ví dụ manifest viết bằng JSON (ADR-031).
 
@@ -103,3 +103,4 @@ Step này chỉ nghiên cứu và chốt quyết định. Không viết code tro
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3 |

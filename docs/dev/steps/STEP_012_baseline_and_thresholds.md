@@ -1,7 +1,7 @@
 # Step 012 – Baseline mini-swe-agent, ngưỡng chuyển phase và giá trị mặc định (P1-09, P1-11)
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-09, P1-11, OQ-12, ADR-018; [roadmap](../../planning/roadmap.md); [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §2, §5, §6; [ISSUES I-13](../ISSUES.md#i-13)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-09, P1-11, OQ-12, ADR-018; [roadmap](../../planning/roadmap.md); [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §2, §5, §6; [ISSUES I-13](../ISSUES.md#i-13); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -66,7 +66,7 @@ Giá trị OQ-12 được [Step 027](STEP_027_budget_manager.md) (ngân sách), 
 - [Step 009 – Nghiên cứu T2: phương pháp đánh giá và cách chạy eval trên Windows](STEP_009_research_evaluation_method.md): runner, giao thức chạy, quy tắc kết luận khác biệt, cách chạy mini-swe-agent trên Windows.
 - [Step 011 – Xây eval v0: bộ task nội bộ (P1-08)](STEP_011_eval_v0_dataset.md): bộ task eval v0 đã kiểm, version, held-out, smoke, danh sách provider được phép chạy bộ task.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ADR-023 (đã có); phương án runner (Step 009). Step này chốt OQ-12 (giá trị tạm).
 
@@ -106,3 +106,4 @@ Giá trị OQ-12 được [Step 027](STEP_027_budget_manager.md) (ngân sách), 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1 |

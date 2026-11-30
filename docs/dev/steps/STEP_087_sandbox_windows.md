@@ -1,7 +1,7 @@
 # Step 087 – Nâng cấp cô lập (sandbox) trên Windows
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Advanced · **Ánh xạ:** OQ-04 (sandbox; đã đóng bằng ADR-026); [security](../../architecture/security.md) §4.8
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Advanced · **Ánh xạ:** OQ-04 (sandbox; đã đóng bằng ADR-026); [security](../../architecture/security.md) §4.8; ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -35,6 +35,7 @@ Lưu ý môi trường: máy dev là Windows 10 Home, không có Windows Sandbox
 7. Mở rộng `python/tests/security/`: test gọi runner trực tiếp (bỏ qua Gate) với lệnh ghi file ngoài workspace, ghi registry HKCU, kết nối mạng khi bị cấm, đọc file token của HTTP API, mở process server với quyền đọc bộ nhớ, đọc file mẫu bí mật → bị OS chặn khi bật sandbox (theo đúng những gì ADR cam kết); thêm dòng vào bảng mối đe doạ ↔ test (`python/tests/security/README.md`).
 8. Đo overhead: thời gian khởi động process và thời gian chạy bộ gate mẫu khi bật/tắt, ≥3 lần; ghi vào báo cáo của Step.
 9. Cập nhật security §4.8, execution-engine §9 và mục "Giới hạn bảo mật đã biết" của tài liệu hướng dẫn (Step 090, nếu đã có) trong cùng thay đổi.
+10. Theo ADR-034, sandbox báo mức áp dụng `full` hoặc `partial` trong event của từng lệnh; thiếu backend thì từ chối với `sandbox_unavailable`, không bao giờ chạy lệnh mà không cô lập; nới quyền cho một lệnh cần phê duyệt.
 
 ## 4. Technical Requirements
 
@@ -71,9 +72,9 @@ class ProcessLauncher(Protocol):
 **Step phụ thuộc:**
 - [Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows](STEP_007_research_security_windows.md): so sánh cơ chế cô lập trên Windows native, đánh giá rủi ro còn lại của I-21 (process cùng user đọc token hoặc bộ nhớ server).
 - [Step 028 – Process runner trên Windows (P2-09 phần 1)](STEP_028_process_runner_windows.md): runner, Job Object, interface `python/platforms/base.py` nơi áp `SandboxProfile`.
-- [Step 043 – Bộ test bảo mật v0](STEP_043_security_test_suite.md): bộ test phải pass khi bật sandbox; bảng mối đe doạ ↔ test để mở rộng.
+- [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md): bộ test phải pass khi bật sandbox; bảng mối đe doạ ↔ test để mở rộng.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) — có thể kéo sớm theo điều kiện kích hoạt ở mục 2.
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** ADR-026 (Accepted: điểm xuất phát của sandbox và shell mặc định); cơ chế nâng cấp (chốt trong Step này bằng ADR mới); ADR-027 (stack cần chạy được trong sandbox); ADR-024 (token bắt buộc) và cách phân phối token cụ thể trong đặc tả Step 003 ([ISSUES I-21](../ISSUES.md#i-21)) — cần biết vị trí file token để chặn đọc.
 
@@ -99,6 +100,7 @@ class ProcessLauncher(Protocol):
 - [ ] AC6. Báo cáo overhead có số đo bật/tắt (≥3 lần mỗi bên).
 - [ ] AC7. Máy không hỗ trợ cơ chế đã chọn (giả lập bằng lỗi khởi tạo) → hành vi đúng phương án dự phòng của ADR.
 - [ ] AC8. `python -m pytest python/tests/integration/execution python/tests/security -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 và thư mục dự trù chỉ có `README.md` (không có code mới trong `python/platforms/posix/`).
+- [ ] AC9. Tắt backend (giả lập) → lệnh bị từ chối với `sandbox_unavailable`; event của mỗi lệnh có mức `full`/`partial`; lệnh xin nới quyền tạo yêu cầu phê duyệt (ADR-034).
 
 ## 8. Testing
 
@@ -116,3 +118,5 @@ class ProcessLauncher(Protocol):
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 10 và AC9 (mức áp dụng sandbox, sandbox_unavailable) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

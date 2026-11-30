@@ -1,7 +1,7 @@
 # Step 020 – Định dạng canonical, ProviderAdapter và provider giả
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-04 (phần), P2-07 (provider giả); [model-provider](../../architecture/model-provider.md) §4.2, §5; [testing/strategy](../../testing/strategy.md) §4
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-04 (phần), P2-07 (provider giả); [model-provider](../../architecture/model-provider.md) §4.2, §5; [testing/strategy](../../testing/strategy.md) §4; ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -45,6 +45,7 @@ Tên tool đầy đủ có dạng `group.tool` ([tool-system](../../architecture
    - `stream()` phát sự kiện từ phản hồi của bước (chia text thành đoạn 16 ký tự) và kết thúc bằng `StreamCompleted`.
    - `from_file(path)` đọc kịch bản JSON `[ĐỀ XUẤT]`, dùng cho e2e (Step 042).
 9. Viết test theo mục 8.
+10. Theo ADR-034, định nghĩa bộ mã lỗi chuẩn cho lời gọi model trong định dạng canonical: `context_window_exceeded`, `empty_response`, `timeout`, `rate_limited`, `auth_failed`, `aborted`, `provider_error`. ScriptedProvider phát được từng mã; adapter (Step 022–025) ánh xạ lỗi của provider sang bộ mã này.
 
 ## 4. Technical Requirements
 
@@ -118,7 +119,7 @@ class ProviderAdapter(Protocol):
 **Step phụ thuộc:**
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): `Usage`, `ProviderProfile` và `ModelCapabilities`, `canonical_json`, quy tắc phân lớp (providers ở L2).
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-005 (Accepted: danh sách tool cố định trong phiên); ADR-023 (provider do người dùng cấu hình); tên trường usage thống nhất trong contracts v1 (Step 010).
 
@@ -145,6 +146,7 @@ class ProviderAdapter(Protocol):
 - [ ] AC7. `ToolNameCodec`: `operating_system.write` mã hoá rồi giải mã về đúng tên; tên đã mã hoá khớp `^[a-zA-Z0-9_-]{1,64}$`; hai tên `x_.y` và `x._y` (cùng thành `x___y`) → `ValueError` khi dựng codec; tên lạ được giải mã nguyên văn.
 - [ ] AC8. `heuristic_estimate_tokens` không nhỏ hơn `số ký tự / 4` trên mọi fixture request (ước lượng thừa).
 - [ ] AC9. `python -m pytest python/tests/unit/providers -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/providers` không import lớp L2 trở lên ngoài chính nó).
+- [ ] AC10. Mỗi mã lỗi chuẩn có ít nhất một kịch bản ScriptedProvider và một test cho thấy lớp gọi nhận đúng mã (ADR-034).
 
 ## 8. Testing
 
@@ -161,3 +163,5 @@ class ProviderAdapter(Protocol):
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 10 và AC10 (bộ mã lỗi chuẩn cho lời gọi model) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

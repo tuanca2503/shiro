@@ -1,7 +1,7 @@
 # Step 004 – Nghiên cứu T1: vòng lặp agent và state; chốt OQ-08
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-03, T1, OQ-08, ADR-015; [landscape](../../research/landscape.md) §3, §4; [agent-core](../../architecture/agent-core.md) §4.2–§4.4; [agent-runtime](../../architecture/agent-runtime.md) §4.2, §7, §8
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-03, T1, OQ-08, ADR-015; [landscape](../../research/landscape.md) §3, §4; [agent-core](../../architecture/agent-core.md) §4.2–§4.4; [agent-runtime](../../architecture/agent-runtime.md) §4.2, §7, §8; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -72,7 +72,7 @@ class Store(Protocol):
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** Không có. Step này chốt OQ-08.
 
@@ -113,3 +113,4 @@ class Store(Protocol):
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P1 |

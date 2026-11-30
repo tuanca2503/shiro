@@ -1,7 +1,7 @@
 # Step 078 – Workflow large_project và workflow plugin (P6b)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-014; [planning-engine](../../architecture/planning-engine.md) §4.3
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-014; [planning-engine](../../architecture/planning-engine.md) §4.3; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -95,7 +95,7 @@ def progress_made(prev: frozenset[str], curr: frozenset[str], threshold: int) ->
 - [Step 076 – Team Registry và team plugin (P6b)](STEP_076_team_registry_plugins.md): team `analysis`, `code`, `test`; `team_of`; quyền theo team.
 - [Step 077 – PM agent và quyết định cấp điều phối (P6b)](STEP_077_pm_agent_orchestration.md): cấp 2 gọi `start_workflow("large_project")`; PM nhận báo cáo escalate.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** ADR-031 (workflow là JSON, đã chốt); ngưỡng không tiến triển và giá trị vòng lặp (OQ-12, Step 012).
 
@@ -140,3 +140,4 @@ def progress_made(prev: frozenset[str], curr: frozenset[str], threshold: int) ->
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

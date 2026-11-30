@@ -1,7 +1,7 @@
 # Step 063 – Hoàn tác qua checkpoint và chính sách commit/push (OQ-22)
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Important · **Ánh xạ:** OQ-22; [execution-engine](../../architecture/execution-engine.md) §4.3; [roadmap](../../planning/roadmap.md) Phase 4 (hoàn tác); [ISSUES I-11](../ISSUES.md#i-11)
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Important · **Ánh xạ:** OQ-22; [execution-engine](../../architecture/execution-engine.md) §4.3; [roadmap](../../planning/roadmap.md) Phase 4 (hoàn tác); [ISSUES I-11](../ISSUES.md#i-11); ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -101,7 +101,7 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 - [Step 033 – Tool group search và git chỉ đọc (P2-10 phần)](STEP_033_tools_search_git_read.md): group `git` để thêm `commit`, cách chạy git qua runner và giới hạn output.
 - [Step 040 – HTTP API v0 (P2-14)](STEP_040_http_api_v0.md): server, quy ước endpoint, bind `127.0.0.1`, bắt buộc token và kiểm tra `Origin`/`Host`.
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** OQ-22 và cách hiểu I-11 (chốt trong Step này, bởi chủ dự án); ADR-024 (token bắt buộc cho mọi endpoint; cách sinh và phân phối token ở Step 003, [ISSUES I-21](../ISSUES.md#i-21)); event khôi phục và cách xử lý hook git ([ISSUES I-23](../ISSUES.md#i-23), Step 010).
 
@@ -149,3 +149,4 @@ class Runtime:  # bổ sung vào Runtime API (Step 038)
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |

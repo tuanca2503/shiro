@@ -1,13 +1,15 @@
 # Step 076 – Team Registry và team plugin (P6b)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-009; ADR-010; OQ-19; [contracts](../../design/contracts.md) §5
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6b; ADR-009; ADR-010; OQ-19; [contracts](../../design/contracts.md) §5; ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Team trở thành một loại plugin (`kind: team`) do plugin loader nạp, và `TeamRegistry` cho biết các team đang có. Shiro đi kèm bốn team mẫu `analysis`, `code`, `test`, `review` dưới dạng **template cấu hình** (team manifest, AgentSpec mẫu, prompt, skill), không có lớp code riêng cho vai trò nào (ADR-010). OQ-19 được chốt bằng ADR. Thêm team mới chỉ bằng plugin, không sửa dòng code lõi nào; team không nâng được quyền. Step 077 (PM), 078 (`large_project`) và 079 (chọn model theo vai trò) dùng registry này.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 072 (delegate đầy đủ) ở giai đoạn E; team được gọi qua delegate một cấp của Step 093.
 
 ADR-009 (Accepted): đa tác nhân phân cấp, team là plugin, người dùng chỉ định được team. Đây là yêu cầu đã thống nhất dù năng lực được xếp Advanced. ADR-010 (Accepted 2026-11-28): agent là đơn vị duy nhất; lõi không cứng hoá PM/team/worker, chỉ cung cấp template cấu hình ([multi-agent](../../architecture/multi-agent.md) §4.1–§4.2). Một team chỉ là một nhóm AgentSpec trong đó manager là agent có `delegate_targets`. Code của Step này là phần chung (loader, registry, phân giải `team:<name>`, áp `write_access`); mọi thứ riêng của từng vai trò nằm trong dữ liệu template.
 
@@ -116,9 +118,11 @@ class TeamRegistry:
 **Step phụ thuộc:**
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): quét thư mục plugin, validate `shiro_api`, kiểm tin cậy, đăng ký handler theo `kind`, kích hoạt lười.
 - [Step 052 – Skills loader và bộ skill đầu tiên (P3-06)](STEP_052_skills_system.md): nạp `skills_dir`, giới hạn skill theo vai trò.
-- [Step 072 – delegate, await_jobs và job con (P6a)](STEP_072_delegate_subjobs.md): `spawn_child`, quy tắc kế thừa quyền và giới hạn của multi-agent §4.8, cấp ngân sách; mở rộng với đích `team:<name>`.
+- [Step 093 – Delegate một cấp, chạy tuần tự](STEP_093_delegate_single_level.md): team được gọi qua `delegate` một cấp.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 072: Step 072 (delegate đầy đủ) ở giai đoạn E; team được gọi qua delegate một cấp của Step 093.
+
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
 **Quyết định cần có:** OQ-19 (chốt trong Step này bằng ADR); tên team (chủ dự án, multi-agent §4.2); ADR-010 (Accepted: chỉ template, không code theo vai trò); định dạng manifest JSON (ADR-031); ngôn ngữ prompt vai trò (Step 041).
 
@@ -167,3 +171,4 @@ class TeamRegistry:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P6; Bỏ phụ thuộc Step 072; Thêm phụ thuộc Step 093 |

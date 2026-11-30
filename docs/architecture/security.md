@@ -138,6 +138,7 @@ Tài liệu này là chính sách tổng. Mỗi tài liệu thành phần có m�
 - Gate được viết dưới dạng hàm thuần để kiểm thử bằng bảng tình huống.
 - Phân tích lệnh shell chỉ là heuristic, không thay thế được sandbox. Cần ghi rõ giới hạn này trong tài liệu.
 - Shiro không đọc cấu hình từ repo đích và không ghi state vào đó (ADR-025), nên repo đích không cần thêm gì vào `.gitignore`. Chỉ có ref checkpoint và metadata worktree nằm trong `.git` của repo.
+- Cấu hình `http.bind` khác địa chỉ loopback bị từ chối ngay lúc nạp; mọi route HTTP, kể cả route thêm sau, mặc định yêu cầu token `[THỐNG NHẤT · ADR-024, ADR-034]`.
 
 ## 11. Open Questions
 

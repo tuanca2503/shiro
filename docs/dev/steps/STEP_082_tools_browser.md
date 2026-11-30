@@ -1,7 +1,7 @@
 # Step 082 – Tool group browser cho kiểm thử UI
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (browser)
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (browser); ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -70,7 +70,7 @@ def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá
 - [Step 050 – Bộ conformance cho plugin (P3-04)](STEP_050_plugin_conformance.md): bộ kiểm tra bắt buộc cho manifest `browser` (effects khai báo cho mọi tool, ví dụ, lỗi có cấu trúc).
 - [Step 054 – Quản lý process nền](STEP_054_background_processes.md): chạy dev server nền, đọc output tăng dần, tự dừng khi job kết thúc.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** ADR-027 (MVP chưa có stack UI) và một ADR mới đưa stack UI vào phạm vi, hoặc chỉ định của chủ dự án, trước khi làm (task 1); chi tiết HTTP API (ADR-024, đặc tả Step 003, [ISSUES I-21](../ISSUES.md#i-21)) để biết origin và vị trí file token cần chặn.
 
@@ -113,3 +113,4 @@ def job_profile_dir(session: str, job: str) -> Path: ...     # tạo mới, xoá
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | ADR-027: MVP chưa có stack UI mục tiêu (React/React Native hoãn). Giữ thiết kế; Step có thể hoãn tới khi có ADR mới đưa stack UI vào phạm vi |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

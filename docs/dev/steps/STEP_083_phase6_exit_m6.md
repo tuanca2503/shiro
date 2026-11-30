@@ -1,11 +1,11 @@
-# Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)
+# Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** M6; [roadmap](../../planning/roadmap.md) Phase 6; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §7; OQ-23
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** M6; [roadmap](../../planning/roadmap.md) Phase 6; [benchmark-and-metrics](../../testing/benchmark-and-metrics.md) §7; OQ-23; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
-Có số đo cấp 0, 1 và 2 trên cùng tập task song song hoá được; kết luận từng điều kiện chuyển Phase 6 bằng bằng chứng; quyết định có bật đa tác nhân làm mặc định hay không; chốt OQ-23 bằng ADR. Khi mọi điều kiện đạt, cổng Phase 7 mở cho Step 084–091.
+Có số đo cấp 0, 1 và 2 trên cùng tập task song song hoá được; kết luận từng điều kiện của khối P6 bằng bằng chứng; quyết định có bật đa tác nhân làm mặc định hay không; chốt OQ-23 bằng ADR. Khi mọi điều kiện đạt, cổng khối P7 mở cho Step 084–091.
 
 ## 2. Description
 
@@ -63,7 +63,7 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 - [Step 078 – Workflow large_project và workflow plugin (P6b)](STEP_078_workflow_large_project.md): chạy cấp 2 đầu–cuối.
 - [Step 079 – Chọn model theo vai trò từ registry; chốt OQ-16 (P6b)](STEP_079_model_routing.md): cấu hình model theo vai trò cố định và ghi rõ cho từng lần chạy.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** ngưỡng tương đối cho P6 (Step 012, [ISSUES I-13](../ISSUES.md#i-13)); OQ-23 (chốt trong Step này); quyết định mặc định của `orchestration.mode` (trong Step này).
 
@@ -106,3 +106,4 @@ Ngưỡng "thắng" và "chi phí chấp nhận được" dùng dạng tương �
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6; đổi tên Step |

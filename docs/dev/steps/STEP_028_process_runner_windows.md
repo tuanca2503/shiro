@@ -1,13 +1,15 @@
 # Step 028 – Process runner trên Windows (P2-09 phần 1)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-09; [execution-engine](../../architecture/execution-engine.md) §3, §4.4, §8; ADR-022; ADR-026 (đóng OQ-04)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-09; [execution-engine](../../architecture/execution-engine.md) §3, §4.4, §8; ADR-022; ADR-026 (đóng OQ-04); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Shiro chạy được process trên Windows một cách có kiểm soát: lệnh ngắn qua shell profile đã cấu hình, với timeout, huỷ được, kill được cả cây bằng Job Object, giới hạn output, decode đúng encoding, phát hiện lệnh chờ nhập từ bàn phím; và process sống lâu (MCP server, dev server) qua `spawn`, đọc output tăng dần, tự bị kill khi đóng handle. Output đầy đủ thành artifact, caller nhận bản rút gọn, lệnh (đã che secret) vào event log. Process con không nhận key provider của Shiro trừ biến được người dùng cấu hình rõ, và không bao giờ nhận token của HTTP API. Step 029, 033, 034, 035, 049, 054 và 087 chạy process qua runner này.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 007 (nghiên cứu bảo mật Windows) ở giai đoạn C; giới hạn Job Object dùng mặc định thận trọng, Step 007 xác nhận sau.
 
 [execution-engine](../../architecture/execution-engine.md) §4.4: lõi trừu tượng hoá shell thành "shell profile"; mọi lời gọi phụ thuộc OS (spawn, kill cây process, encoding, đường dẫn) nằm trong `platforms/windows/` (ADR-022); mỗi lệnh ghi `cwd`, env theo allowlist, timeout, giới hạn output, mã thoát, thời gian chạy; process nền đọc output tăng dần và tự dừng khi job kết thúc. §8: timeout → kill cả cây, trả output một phần; lệnh chờ nhập → kill, báo `interactive_prompt_detected`. §10: kill cây process trên Windows cần Job Object; chuẩn hoá encoding (UTF-8 và code page); ghi lệnh đầy đủ vào event log.
 
@@ -139,12 +141,13 @@ class ProcessHandle:
 
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-026 đóng OQ-04 (profile `powershell` chạy `powershell.exe` 5.1, `git_bash` tuỳ chọn, sandbox giai đoạn đầu).
-- [Step 007 – Nghiên cứu T6: bảo mật và sandbox trên Windows](STEP_007_research_security_windows.md): đặc thù Windows (Job Object, encoding, prompt tương tác), mẫu cho `PROMPT_PATTERNS`.
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): `ArtifactRef`, Protocol `ArtifactStore`/`EventSink`/`Clock`, quy tắc phân lớp.
 - [Step 017 – Secrets, redaction và logging có cấu trúc](STEP_017_secrets_redaction_logging.md): `child_env`, `Redactor`, `StreamRedactor`, `SecretStore.referenced_names()`.
 - [Step 019 – Session store: event log, artifact store và replay (P2-02)](STEP_019_session_store.md): `ArtifactStore.put` lưu output đầy đủ, thư mục session cho file log tạm, event store.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 007: Step 007 (nghiên cứu bảo mật Windows) ở giai đoạn C; giới hạn Job Object dùng mặc định thận trọng, Step 007 xác nhận sau.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-026 (đã chốt: `powershell.exe` 5.1 mặc định, `git_bash` tuỳ chọn, sandbox giai đoạn đầu là phê duyệt + Job Object); ADR-024 (token HTTP bắt buộc, không bao giờ tới process con); ADR-025 (file tạm và state trong `~/.shiro/`); loại event cho process trong contracts v1.
 
@@ -193,3 +196,4 @@ class ProcessHandle:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 007 |

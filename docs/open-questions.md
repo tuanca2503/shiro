@@ -29,7 +29,7 @@
 | OQ-15 | Cơ chế tin cậy cho plugin và skill: allowlist thư mục hay ký số? | Security | Allowlist đường dẫn + ghim version cho MVP |
 | OQ-16 | Thứ tự ưu tiên khi chọn model cho một vai trò | Provider, Multi-Agent | Người dùng trong phiên > cấu hình theo dự án của người dùng (trong `~/.shiro/`, ADR-025) > team manifest > gợi ý từ registry |
 | OQ-17 | Có hỗ trợ ACP/IDE sau này không? | Runtime API | Ngoài MVP; giữ lõi tách khỏi lớp giao diện (HTTP hiện tại, CLI sau này) |
-| OQ-18 | Đặt tên package và thư mục state (`shiro`, `.shiro/`) | Toàn bộ | **Đã chốt** (ADR-029): dùng tên repo — package Python `shiro`, thư mục cấu hình và state `~/.shiro/` (vị trí theo ADR-025) |
+| OQ-18 | Đặt tên package và thư mục state (`shiro`, `.shiro/`) | Toàn bộ | **Đã chốt** (ADR-029): dùng tên repo — package Python `shiro`, thư mục cấu hình và state `~/.shiro/` (vị trí theo ADR-025). Tên sản phẩm "Shiro Harness" theo ADR-033; tên kỹ thuật giữ nguyên |
 | OQ-19 | Team phân tích và team review có quyền ghi không? | Security, Multi-Agent | Chỉ đọc, cộng quyền ghi vào thư mục artifact |
 | OQ-20 | Ngôn ngữ dài hạn của lõi sau giai đoạn Python | Toàn bộ | Quyết định sau Phase 3 dựa trên số đo |
 | OQ-21 | Cách merge kết quả worker (rebase/merge/squash); ai giải quyết conflict? | Execution, Multi-Agent | Manager nhóm giải quyết; không tự giải được thì escalate |

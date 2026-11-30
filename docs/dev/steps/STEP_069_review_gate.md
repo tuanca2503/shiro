@@ -1,7 +1,7 @@
 # Step 069 – Gate review tư vấn (needs_attention)
 
-> **Phase:** P5 — Testing & Self-Correction · **Phân loại:** Important · **Ánh xạ:** ADR-017 (cơ chế); [evaluation-engine](../../architecture/evaluation-engine.md) §4.1–§4.3; ADR-010, ADR-023
-> **Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P5 — Testing & Self-Correction · **Phân loại:** Important · **Ánh xạ:** ADR-017 (cơ chế); [evaluation-engine](../../architecture/evaluation-engine.md) §4.1–§4.3; ADR-010, ADR-023; ADR-036
+> **Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -81,7 +81,7 @@ class ReviewRunner(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 - [Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](STEP_035_evaluation_engine_v0.md): `Verdict`, `verify`, evidence, bất biến không `pass` khi thiếu evidence.
 - [Step 037 – Agent Core v0 (P2-07)](STEP_037_agent_core_v0.md): vòng lặp để chạy AgentSpec reviewer, `finish`, điều kiện dừng.
 
-**Cổng phase:** [Step 064 – Kết thúc Phase 4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
+**Cổng giai đoạn:** [Step 064 – Kết thúc khối P4: task nhiều file và task dài (M4)](STEP_064_phase4_exit_m4.md).
 
 **Quyết định cần có:** ADR-017 (cơ chế, Proposed); ADR-023 (chọn provider); Protocol `ReviewRunner` ([ISSUES I-23](../ISSUES.md#i-23), Step 010); ngưỡng mức độ, mặc định bật/tắt và `revise_rounds` `[ĐỀ XUẤT]`.
 
@@ -129,3 +129,4 @@ class ReviewRunner(Protocol):  # [ĐỀ XUẤT], trong python/contracts
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P5 |

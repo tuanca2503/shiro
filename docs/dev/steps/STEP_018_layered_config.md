@@ -1,13 +1,15 @@
 # Step 018 – Cấu hình nhiều lớp (P2-03)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-03; [agent-runtime](../../architecture/agent-runtime.md) §4.3; OQ-09; ADR-023 (mục `providers`); ADR-024 (mục `http`); ADR-025; ADR-026, ADR-028, ADR-029 (giá trị mặc định và tên)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-03; [agent-runtime](../../architecture/agent-runtime.md) §4.3; OQ-09; ADR-023 (mục `providers`); ADR-024 (mục `http`); ADR-025; ADR-026, ADR-028, ADR-029 (giá trị mặc định và tên); ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Runtime có một đối tượng `Config` bất biến, gộp từ 4 lớp ở phía agent, được validate theo schema và biết lớp (và file) nào đặt từng khoá. Shiro không đọc file cấu hình nào trong repo đích. Cấu hình chứa danh sách provider do người dùng khai báo (ADR-023) và provider được chọn cho session; options gửi kèm request chỉ đổi được các khoá trong allowlist; không lớp nào chứa giá trị secret, kể cả `api_key` và token của HTTP API. Step 026, 030, 036, 038, 041 và 047 đọc cấu hình qua đối tượng này.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 010 ở giai đoạn D; định dạng JSON đã chốt ở ADR-031, khoá cấu hình theo contracts.md bản hiện tại và ADR-032, Step 010 đối chiếu lại sau.
 
 ADR-025: cấu hình và state chỉ nằm ở phía agent, trong `~/.shiro/` (tên thư mục, tên package `shiro` và tiền tố env `SHIRO_` theo ADR-029). Shiro không đọc cấu hình từ repo đích, nên không còn lớp `<repo>/.shiro/`. Thứ tự lớp ([agent-runtime](../../architecture/agent-runtime.md) §4.3, lớp sau ghi đè lớp trước):
 
@@ -75,6 +77,7 @@ Theo quy tắc phân lớp (Step 016), `python/runtime/config.py` ở L6. Thành
 10. `ensure_user_dir(user_dir) -> UserDirReport`: tạo `user_dir`, `user_dir/projects/` và `user_dir/sessions/` nếu chưa có, với DACL được bảo vệ chỉ gồm SID của user hiện tại (hàm `create_private_dir` mới trong `python/platforms/windows/acl.py`, ctypes: `GetTokenInformation(TokenUser)`, `SetEntriesInAclW`, `SetNamedSecurityInfoW` với `PROTECTED_DACL_SECURITY_INFORMATION`) `[ĐỀ XUẤT]`. Thư mục đã có mà DACL cho phép principal khác đọc → cảnh báo, không tự sửa. Không bao giờ tạo thư mục hay file nào trong repo đích.
 11. Cập nhật overview §10 cho thư mục mới `python/runtime/defaults/` ([ISSUES I-06](../ISSUES.md#i-06)).
 12. Viết test theo mục 8.
+13. Theo ADR-024 và ADR-034: khi nạp, `http.bind` không phải địa chỉ loopback (ví dụ `0.0.0.0`, `::`, IP của card mạng) ở bất kỳ lớp nào → `ConfigError(non_loopback_bind)`. Ghi thêm khoá `transport.timeouts.stream_idle_s` (mặc định 300 `[ĐỀ XUẤT]`) và `execution.background.max_per_session` (mặc định 10 `[ĐỀ XUẤT]`) vào schema.
 
 ## 4. Technical Requirements
 
@@ -125,11 +128,12 @@ def ensure_user_dir(user_dir: Path) -> UserDirReport: ...          # created, pr
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 010 – Contracts v1 và schema cấu hình (P1-10)](STEP_010_contracts_v1_config_format.md): định dạng file cấu hình, trường provider §7.
 - [Step 016 – Contracts as code và quy tắc phân lớp package](STEP_016_contracts_as_code.md): `validate` JSON Schema, schema `provider_config.json`, quy tắc phân lớp.
 - [Step 017 – Secrets, redaction và logging có cấu trúc](STEP_017_secrets_redaction_logging.md): cú pháp `SecretRef` (`env:NAME`, `secret:NAME`), mẫu của `Redactor`, mẫu file bí mật mặc định, logging.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 010: Step 010 ở giai đoạn D; định dạng JSON đã chốt ở ADR-031, khoá cấu hình theo contracts.md bản hiện tại và ADR-032, Step 010 đối chiếu lại sau.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-031 (JSON, đóng OQ-09) và ADR-032 (`secret:NAME`, bố cục `~/.shiro/`), đã chốt; ADR-023 (gồm I-19, I-20), ADR-024, ADR-025, ADR-026 (shell mặc định `powershell.exe` 5.1), ADR-028 (chế độ mặc định `ask`), ADR-029 (tên `shiro`, `~/.shiro/`, tiền tố env `SHIRO_`) đều đã chốt. Các điểm `[ĐỀ XUẤT]` (allowlist options, cách định danh dự án và tên khoá `session.*` theo I-23, `extra_patterns`, ACL của `~/.shiro/`) cần chủ dự án chấp nhận.
 
@@ -161,6 +165,7 @@ def ensure_user_dir(user_dir: Path) -> UserDirReport: ...          # created, pr
 - [ ] AC10. `project_id` cho cùng id với `D:\Work\Repo` và `d:\work\repo`, id khác cho hai repo khác nhau, chỉ chứa `[a-z0-9_-]`. `ensure_user_dir` trên thư mục tạm tạo `projects/` và `sessions/`; DACL được bảo vệ và chỉ có SID của user hiện tại (đọc lại bằng `GetNamedSecurityInfoW` trong test integration).
 - [ ] AC11. Gán vào kết quả của `section("budget")` → `TypeError`.
 - [ ] AC12. `python -m pytest python/tests/unit/runtime/test_config.py python/tests/integration/runtime/test_user_dir_acl.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC13. `http.bind` là `0.0.0.0` hoặc `::` ở lớp `~/.shiro/config.json`, env hay request → `ConfigError(non_loopback_bind)`; `127.0.0.1` và `::1` hợp lệ (ADR-034).
 
 ## 8. Testing
 
@@ -179,3 +184,5 @@ def ensure_user_dir(user_dir: Path) -> UserDirReport: ...          # created, pr
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | Theo ADR-031 (JSON) và ADR-032 (`secret:NAME`, `~/.shiro/config.json`): bỏ bảng chọn định dạng, tên file là `config.json` |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 13 và AC13 (từ chối bind khác loopback; khoá stream_idle_s và giới hạn process nền) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 010 |

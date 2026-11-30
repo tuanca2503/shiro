@@ -36,6 +36,10 @@
 | ADR-030 | Bố cục repo: project Python đặt phẳng trong `python/`, tên import vẫn là `shiro` | Accepted (2026-11-28) |
 | ADR-031 | JSON cho cấu hình, manifest và artifact có cấu trúc | Accepted (đóng OQ-09, 2026-11-28) |
 | ADR-032 | Bố cục `~/.shiro/`; API key trong `secrets.json`, tham chiếu `secret:NAME`; không khoá vào một hệ điều hành | Accepted (2026-11-28) |
+| ADR-033 | Tên sản phẩm "Shiro Harness"; tên kỹ thuật giữ `shiro` | Accepted (2026-11-30) |
+| ADR-034 | Tiếp thu một số cơ chế từ DeepSeek Harness | Accepted (2026-11-30) |
+| ADR-035 | Gần như mọi thứ là plugin; lõi nhỏ cố định | Accepted (2026-11-30) |
+| ADR-036 | Thứ tự xây theo giai đoạn A–E | Accepted (2026-11-30) |
 
 ---
 
@@ -249,7 +253,7 @@
 - **Quyết định (2026-11-28, đóng OQ-18, theo đề xuất):**
   - Package Python: `shiro`.
   - Thư mục cấu hình và state: `~/.shiro/` (vị trí theo ADR-025).
-- **Hệ quả:** tên package giữ nguyên; bố cục thư mục theo ADR-030. Các tên dẫn xuất dùng cùng gốc: tiền tố biến môi trường `SHIRO_`, ref checkpoint `refs/shiro/…`, nhánh worktree `shiro/<session>/<job>`.
+- **Hệ quả:** tên package giữ nguyên; bố cục thư mục theo ADR-030; tên sản phẩm "Shiro Harness" theo ADR-033. Các tên dẫn xuất dùng cùng gốc: tiền tố biến môi trường `SHIRO_`, ref checkpoint `refs/shiro/…`, nhánh worktree `shiro/<session>/<job>`.
 
 ### ADR-030 — Bố cục repo: project Python đặt phẳng trong `python/` · Accepted
 
@@ -309,3 +313,63 @@
   - Key nằm trong file dạng chữ thường. Rủi ro còn lại: process cùng user cố ý đọc file, giống rủi ro của token (I-21 trong `dev/ISSUES.md`); giảm bằng Gate, Redactor và sandbox (Step 087).
   - Có thể thêm sau một kiểu lưu mã hoá bằng mật khẩu nhập lúc khởi động (cần gói `cryptography`) mà không đổi `config.json` hay giao diện.
   - Đặc tả endpoint quản lý key thuộc Step 003; đọc tham chiếu ở Step 018 và 026; endpoint ở Step 040; test bảo mật ở Step 043.
+
+### ADR-033 — Tên sản phẩm "Shiro Harness"; tên kỹ thuật giữ `shiro` · Accepted
+
+- **Bối cảnh:** chủ dự án đổi tên dự án thành "Shiro Harness" và đổi tên repo GitHub thành `tuanca2503/shiro-harness` (2026-11-30).
+- **Quyết định (2026-11-30):**
+  - Tên đầy đủ của sản phẩm là **Shiro Harness**, gọi tắt là **Shiro** trong tài liệu.
+  - Tên gói cài đặt (trường `name` trong `python/pyproject.toml`) là `shiro-harness`.
+  - Các tên kỹ thuật của ADR-029 giữ nguyên: tên import `shiro`, thư mục `~/.shiro/`, tiền tố biến môi trường `SHIRO_`, ref `refs/shiro/…`, nhánh `shiro/<session>/<job>`.
+- **Hệ quả:** không đổi tên thư mục hay module nào. Remote cục bộ trỏ sang `https://github.com/tuanca2503/shiro-harness.git` sau khi đổi tên repo; GitHub tự chuyển hướng URL cũ.
+
+### ADR-034 — Tiếp thu một số cơ chế từ DeepSeek Harness · Accepted
+
+- **Bối cảnh:** so sánh với DeepSeek Harness (dsh) ngày 2026-11-30, dựa trên tài liệu của dự án đó: [research/dsh-comparison.md](../research/dsh-comparison.md). Chủ dự án chọn đưa các cơ chế mạnh và có lợi vào kế hoạch.
+- **Quyết định (2026-11-30):** đưa vào các cơ chế sau; chi tiết còn ghi `[ĐỀ XUẤT]` được chốt ở Step tương ứng.
+  1. Ghi header của request (provider, model, tham số, hash của tool definitions và system prompt) vào event log trước mỗi lần gọi model, để mọi request dựng lại được từ log; lần gọi thất bại ghi thành event riêng, không vào lịch sử model nhìn thấy (Step 037).
+  2. Event có cờ `ignorable`; event log có version định dạng, đổi không tương thích thì tạo file thế hệ mới, không sửa file cũ (Step 019). Khôi phục sau crash ghi thêm event đóng `interrupted`, không xoá event nào (Step 039).
+  3. Bộ mã lỗi chuẩn cho lời gọi model (`context_window_exceeded`, `empty_response`, `timeout`, `rate_limited`, `auth_failed`, `aborted`, `provider_error`) và timeout khi stream đứng im (Step 020, 021).
+  4. Nguyên tắc pipeline của tool: hook không sửa được tham số; bước sau một lần từ chối không mở lại được; timeout của tool không gửi cho model; chạy song song chỉ với tool khai `concurrency_safe` (Step 031, 043).
+  5. Đọc trước khi sửa, bật mặc định: sửa hay ghi đè file đã có chỉ được khi file đã được đọc trong session và chưa đổi từ lần đọc đó (Step 032).
+  6. Gửi tin cho session đang chạy qua HTTP API: `followup` (lượt sau), `steer` (ranh giới bước kế tiếp), `inject` (thêm context, không đánh thức) (Step 003, 038, 040).
+  7. Từ chối cấu hình bind khác loopback ngay lúc nạp; mọi route mặc định yêu cầu token (Step 003, 018, 040).
+  8. Test kiểm lại thực tế (chạy lại lệnh, đọc lại file, file không liên quan giữ nguyên từng byte) và replay session đã ghi không cần key (Step 042, 043).
+  9. Nén context không phá dữ liệu: bản tóm tắt thay một đoạn trong phần model nhìn thấy, event gốc vẫn nằm trong log; cắt output tool lớn trước khi tóm tắt; nén cả khi provider báo tràn context (Step 060).
+  10. Đưa hai định dạng `edit` (khớp đúng một lần, `replace_all`) và `apply_patch` vào nghiên cứu OQ-06 (Step 005); tập thao tác LSP tối thiểu vào nghiên cứu OQ-07 (Step 062); giới hạn mặc định cho process nền (Step 054).
+  11. TaskGraph có `revision` và cập nhật kiểu compare-and-set (Step 058); JobSpec có `output_schema` cho kết quả job con và interface để agent bên ngoài (qua ACP) làm job con (Step 072).
+  12. Sandbox báo mức áp dụng `full` hoặc `partial`; thiếu backend thì từ chối (`sandbox_unavailable`), không bao giờ chạy lệnh mà không cô lập (Step 087).
+- **Không tiếp thu:** lõi dựng trên framework kiểu Cordis, nơi cả vòng lặp, event log và Gate đều thay được (trái ADR-001); mô hình plugin được mở rộng theo ADR-035, với một lõi nhỏ cố định; gửi session log về nhà cung cấp model (trái ADR-023); plan mode chỉ là hướng dẫn (Shiro giữ `plan` do Gate thực thi, ADR-028); webhook, lịch chạy, kênh chat, ứng dụng Desktop ở giai đoạn này (ngoài phạm vi ADR-022).
+- **Hoãn:** cho model viết chương trình gọi tool (`run_code`), chỉ xét lại khi đã có sandbox thật (Step 087).
+- **Hệ quả:** các bổ sung contract (event mới, trường `ignorable`, `concurrency_safe`, `output_schema`, `revision`) đưa vào danh sách I-23 để chốt ở contracts v1 (Step 010).
+
+### ADR-035 — Gần như mọi thứ là plugin; lõi nhỏ cố định · Accepted
+
+- **Bối cảnh:** chủ dự án muốn hệ thống mở rộng được, không bị bó buộc, như DeepSeek Harness: nhóm công việc (code, test, phân tích) bật, tắt hoặc thêm mới được như tool; các phần tách rời phát triển độc lập được (2026-11-30).
+- **Quyết định (2026-11-30, bổ sung ADR-004, ADR-006, ADR-009):**
+  - Lõi nhỏ cố định, không tắt được và không thay bằng plugin: vòng lặp agent, event log, plugin loader và registry, cấu hình, HTTP API, Permission Gate, Redactor và xử lý secret. Plugin chỉ được thêm luật chặt hơn, không được nới (ADR-034). Lý do: nếu Gate là plugin thì một plugin lỗi hay độc có thể tắt toàn bộ lớp bảo vệ.
+  - Mọi phần khác là plugin, chia theo loại (`kind`): `tool-group`, `team`, `skill`, `hook`, `workflow`, `provider` (model adapter), `context-strategy` (cắt và nén context), `eval-gate` (gate kiểm chứng), `sandbox` (backend cô lập process). Mỗi loại có interface trong `shiro.contracts`; bản mặc định đi kèm Shiro cũng là plugin.
+  - Mỗi plugin là một thư mục có `manifest.json` (`kind`, `name`, `version`, `shiro_api`, `enabled_by_default`, `depends_on`), code và test riêng. Plugin đi kèm đặt theo loại: tool group ở `python/tools/builtin/<group>/`, skill ở `python/skills/builtin/<name>/`, team ở `python/multi_agent/teams/<team>/`, provider ở `python/providers/<adapter>/`. Plugin của người dùng nằm ở thư mục khai trong `plugins.dirs` của `~/.shiro/config.json` (ADR-025).
+  - Bật, tắt bằng cấu hình: `plugins.disabled` và `plugins.enabled` nhận tên dạng `<kind>:<name>` (ví dụ `team:analysis`), ghi đè `enabled_by_default`. Thêm plugin là thêm thư mục, không sửa lõi. Danh sách plugin cố định trong một session (ADR-005).
+  - Plugin chỉ import `shiro.contracts`, không import code lõi; bộ conformance kiểm từng loại plugin. Plugin phát triển, test và nâng version độc lập, khai tương thích bằng `shiro_api`.
+  - Giai đoạn hiện tại chỉ có plugin Python chạy trong process. Runtime MCP để giai đoạn E (ADR-036).
+  - Nhóm công việc ban đầu là ba plugin `team`: `code`, `test`, `analysis`.
+- **Hệ quả:**
+  - ADR-006 thu hẹp: runtime Python trong process làm trước; MCP làm sau.
+  - Loader (Step 047) nạp đủ các loại trên; loại `context-strategy`, `eval-gate`, `sandbox` có interface từ Step 016 và bản mặc định ở Step tương ứng (036, 035, 028).
+  - Danh sách I-23 thêm trường manifest `enabled_by_default`, `depends_on` và khoá cấu hình `plugins.enabled`, `plugins.disabled`.
+
+### ADR-036 — Thứ tự xây theo giai đoạn A–E · Accepted
+
+- **Bối cảnh:** chủ dự án muốn bắt đầu từ ba phần tối thiểu (vòng lặp agent, vài tool cơ bản, quản lý context), rồi bổ sung sandbox, quyền và eval khi cần độ tin cậy cao hơn (2026-11-30). Roadmap 7 phase đặt nghiên cứu và eval trước khi viết code.
+- **Quyết định (2026-11-30):**
+  - Triển khai theo 5 giai đoạn: **A** lõi tối thiểu; **B** plugin hoá và nhóm công việc; **C** độ tin cậy (quyền đầy đủ, resume, bộ test bảo mật); **D** evals (bộ task, baseline, gate kiểm chứng); **E** nâng cao (đa tác nhân đầy đủ, MCP, nén context, code intel, sandbox nâng cấp, phát hành).
+  - Mỗi giai đoạn kết thúc bằng một Step kiểm điều kiện kèm demo: A — Step 042; B — Step 094; C — Step 043; D — Step 045; E — Step 091. Trong E, các Step 057, 064, 071, 083 vẫn là mốc của từng khối.
+  - Giai đoạn A có an toàn tối thiểu: chỉ đọc, ghi trong workspace; hỏi trước khi chạy lệnh hay ghi file; tool bỏ qua file bí mật; che secret trong output và log; HTTP API có token (Step 017, 029, 040, 092). Cuối A có smoke eval 5–10 task (Step 042).
+  - Nghiên cứu (Step 004–009, 046) không chặn việc viết code; mỗi nghiên cứu làm trước Step cần kết quả của nó. contracts.md bản hiện tại và các ADR là đầu vào cho code; Step 010 nâng contracts lên v1 ở giai đoạn D, đối chiếu với code đã có.
+  - Giữ số Step. Mỗi Step có trường "Giai đoạn"; phase P1–P7 cũ giữ thành "khối" để chỉ nhóm chức năng. Thứ tự triển khai: theo giai đoạn, trong một giai đoạn theo thứ tự phụ thuộc. Step mới lấy số kế tiếp (092, 093, 094…), không còn dùng hậu tố chữ.
+  - Runtime MCP và các tool dựa vào MCP (Step 049, 056, 081, 082) ở giai đoạn E.
+- **Hệ quả:**
+  - Roadmap viết lại theo giai đoạn; PHASES, DEPENDENCIES, PROGRESS sinh lại theo giai đoạn.
+  - Một số phụ thuộc bị cắt để Step giai đoạn trước không chờ Step giai đoạn sau; mỗi chỗ cắt ghi lý do trong mục 5 của Step.
+  - Step mới: 092 (guard tối thiểu, A), 093 (delegate một cấp, B), 094 (kết thúc giai đoạn B). Step 042, 043, 045 trở thành Step kết thúc giai đoạn; Step 013 không còn là cổng.

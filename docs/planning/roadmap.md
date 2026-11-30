@@ -1,154 +1,110 @@
 # Roadmap
 
-> Draft 0.1 · 2026-11-28
-> Cấu trúc 7 phase lấy theo tài liệu gốc của dự án `[THỐNG NHẤT]`. Nội dung và điều kiện chuyển phase là `[ĐỀ XUẤT]`.
-> Ngưỡng định lượng sẽ được đặt sau khi có số liệu baseline (P1-09); không đặt trước.
+> Draft 0.2 · 2026-11-30
+> Thứ tự xây theo 5 giai đoạn A–E `[THỐNG NHẤT · ADR-036]`. Kiến trúc plugin theo ADR-035. Nội dung và điều kiện kết thúc giai đoạn là `[ĐỀ XUẤT]`.
+> Ngưỡng định lượng đặt sau khi có số liệu baseline (Step 012, giai đoạn D); không đặt trước.
 > Kế hoạch thực thi chi tiết theo Step và tiến độ: [docs/dev/](../dev/README.md).
 
 ## Nguyên tắc
 
-- Xây một hệ thống nhỏ chạy tốt trước khi mở rộng.
+- Xây một hệ thống nhỏ chạy được trước, rồi mở rộng: bắt đầu từ vòng lặp agent, vài tool cơ bản và quản lý context.
+- Gần như mọi thứ là plugin; lõi nhỏ cố định, gồm cả Permission Gate (ADR-035).
+- An toàn tối thiểu có từ giai đoạn đầu; quyền đầy đủ, sandbox và eval thêm khi cần độ tin cậy cao hơn.
 - Agent đơn phải tốt trước khi làm đa tác nhân, vì mỗi worker bản chất là một agent đơn.
-- Eval chạy xuyên suốt từ Phase 1, không chỉ ở Phase 7.
+- Có số đo từ sớm: smoke eval cuối giai đoạn A, eval đầy đủ ở giai đoạn D.
 
 ```mermaid
 flowchart LR
-  P1[P1 Research & Architecture] --> P2[P2 Core Runtime]
-  P2 --> P3[P3 Tools & Skills]
-  P3 --> P4[P4 Coding Workflow]
-  P4 --> P5[P5 Testing & Self-Correction]
-  P5 --> P6[P6 Multi-Agent]
-  P6 --> P7[P7 Benchmark & Optimization]
-  E[(Eval nội bộ)] -.-> P2 & P3 & P4 & P5 & P6 & P7
+  A[A Lõi tối thiểu] --> B[B Plugin hoá và nhóm công việc]
+  B --> C[C Độ tin cậy]
+  C --> D[D Evals]
+  D --> E[E Nâng cao]
+  R[(Nghiên cứu theo nhu cầu)] -.-> A & B & C & D & E
 ```
 
-## Phase 1 — Research & Architecture (đang thực hiện)
+Phase P1–P7 của bản 0.1 được giữ làm "khối" chức năng để nhóm Step; khối P3–P7 phần lớn nằm trong giai đoạn E.
 
-- **Mục tiêu:** chốt kiến trúc và hợp đồng; có số đo baseline.
-- **Tính năng / công việc:**
-  - Bộ tài liệu này.
-  - Trả lời OQ-01..OQ-05; chốt ADR-005 và ADR-010.
-  - Nghiên cứu T1, T2, T3, T4, T6, T7.
-  - Eval v0 (20–30 task).
-  - Chạy baseline.
-- **Phụ thuộc:** —
-- **Đầu ra:** tài liệu v1, `contracts.md` v1, eval v0, báo cáo baseline.
-- **Điều kiện chuyển phase:**
-  - OQ-01..05 đã đóng.
-  - ADR-005 và ADR-010 có trạng thái cuối.
-  - Có số baseline trên eval v0.
-  - OQ-08, OQ-09 và OQ-25 đã đóng.
+## Giai đoạn A — Lõi tối thiểu
 
-## Phase 2 — Core Runtime (MVP agent đơn, cấp 0)
-
-- **Mục tiêu:** một agent đơn sửa được code thật, có kiểm soát và có bằng chứng.
+- **Mục tiêu:** một agent đơn sửa được code thật trên Windows qua HTTP API, với an toàn tối thiểu.
 - **Tính năng:**
-  - Event log và resume.
-  - Cấu hình nhiều lớp.
-  - Định dạng canonical; adapter `openai_compatible`, rồi `anthropic` và `gemini`.
-  - Model Registry v0.
-  - Agent Core với đầy đủ điều kiện dừng.
-  - Context Manager v0 (các tầng, cắt output, đọc `AGENTS.md`).
-  - Execution Engine v0 (process, đường dẫn, checkpoint).
-  - Tool lõi in-process: `operating_system`, `search`, `shell`, `git` (đọc).
-  - Permission Gate với các chế độ `plan` / `ask` / `auto`.
-  - Evaluation v0 (gate `command` + `scope`).
-  - Budget manager.
-  - HTTP API v0. Chưa làm CLI (ADR-022).
-  - Chỉ chạy trên Windows.
-- **Phụ thuộc:** Phase 1.
-- **Đầu ra:** agent cấp 0 chạy được trên eval v0.
-- **Điều kiện chuyển phase:**
-  - Tỷ lệ thành công không thấp hơn baseline mini-swe-agent khi dùng cùng model.
-  - False completion rate = 0 trên eval v0.
+  - Vòng lặp agent với điều kiện dừng và ngân sách tối thiểu (số lượt, token).
+  - Event log JSONL; cấu hình `~/.shiro/config.json`, key trong `secrets.json`.
+  - Một provider `openai_compatible` và provider giả để test; Model Registry v0.
+  - Tool cơ bản dạng plugin: file (đọc, ghi, sửa), tìm kiếm, git đọc, `shell.run` (PowerShell 5.1).
+  - Context Manager v0: các tầng, cắt output lớn, đọc `AGENTS.md`.
+  - An toàn tối thiểu: chỉ trong workspace, hỏi trước khi chạy lệnh hay ghi file, bỏ qua file bí mật, che secret, HTTP API có token.
+  - HTTP API rút gọn: gửi việc, stream event, phê duyệt, gửi tin cho job đang chạy.
+- **Điều kiện kết thúc (Step 042):**
+  - Agent sửa được một bug trong repo Python mẫu bằng model thật, qua HTTP API.
+  - Smoke eval 5–10 task có kết quả ghi lại.
+  - Không có thao tác ghi nào ra ngoài workspace trong test e2e.
+
+## Giai đoạn B — Plugin hoá và nhóm công việc
+
+- **Mục tiêu:** mở rộng bằng plugin mà không sửa lõi; nhóm công việc bật, tắt được.
+- **Tính năng:**
+  - Plugin loader đầy đủ (manifest, `shiro_api`, tin cậy thư mục, bật/tắt), bộ conformance.
+  - Provider `anthropic`, `gemini` dạng plugin; giao thức khám phá tool.
+  - Hook Bus; skills loader.
+  - Team `code`, `test`, `analysis` dạng plugin; `delegate` một cấp, chạy tuần tự.
+  - Tool group `build_test`; process nền.
+- **Điều kiện kết thúc (Step 094):**
+  - Tắt một team hay một tool group bằng cấu hình, không sửa code.
+  - Một tool group viết ở thư mục riêng được nạp mà không sửa lõi.
+  - Bộ conformance pass cho mọi plugin đi kèm.
+
+## Giai đoạn C — Độ tin cậy: quyền và resume
+
+- **Mục tiêu:** chạy được ở chế độ tự chủ có kiểm soát.
+- **Tính năng:**
+  - Permission Gate đầy đủ: chế độ `plan` / `ask` / `auto`, luật, phân loại `destructive`, hỏi lại khi lệnh nhắc tới file bí mật.
+  - Resume sau crash; sandbox giai đoạn 1 (xin phép + Job Object, ADR-026).
+  - Bộ test bảo mật.
+- **Điều kiện kết thúc (Step 043):**
   - Không có thao tác ghi ra ngoài phạm vi trong bộ test bảo mật.
+  - Chế độ `plan` không ghi được gì.
   - Resume hoạt động.
 
-## Phase 3 — Tool System & Skills
+## Giai đoạn D — Evals
 
-- **Mục tiêu:** mở rộng được bằng plugin mà không phải sửa lõi.
+- **Mục tiêu:** đo được chất lượng và so được với baseline.
 - **Tính năng:**
-  - Plugin loader và validate manifest.
-  - Giao thức khám phá (ADR-005).
-  - Runtime MCP.
-  - Bộ conformance cho plugin và test chọn tool.
-  - Skills loader cùng 3–5 skill đầu tiên.
-  - Hook Bus.
-  - Tool group `build_test`.
-- **Phụ thuộc:** Phase 2.
-- **Đầu ra:** ít nhất một tool group phát triển bên ngoài repo lõi (ví dụ viết bằng C# qua MCP) được nạp mà không sửa lõi.
-- **Điều kiện chuyển phase:**
-  - Độ chính xác chọn tool đạt ngưỡng được đặt sau baseline.
-  - Tỷ lệ cache hit không giảm khi bật khám phá tool.
+  - Phương pháp eval, bộ task eval v0 (20–30 task), baseline mini-swe-agent, ngưỡng.
+  - Eval runner, chỉ số; Evaluation Engine (gate `command`, `scope`).
+  - Nghiên cứu cần số đo: định dạng `edit` (OQ-06), gọi tool theo provider; chế độ gọi tool bằng văn bản.
+  - contracts v1 đối chiếu với code đã có; tài liệu v1.
+- **Điều kiện kết thúc (Step 045, M2):**
+  - Tỷ lệ thành công không thấp hơn baseline mini-swe-agent khi dùng cùng model.
+  - False completion rate = 0 trên eval v0.
 
-## Phase 4 — Coding Workflow
+## Giai đoạn E — Nâng cao
 
-- **Mục tiêu:** làm tốt các tác vụ nhiều file và kéo dài.
-- **Tính năng:**
-  - Artifact Requirements, Plan và TaskGraph.
-  - Workflow `small_task` (một agent, cấp 0).
-  - Chốt định dạng `edit` (OQ-06).
-  - Hiểu repo lớn (OQ-07, `code_intel`).
-  - Nén context.
-  - Hoàn tác qua checkpoint.
-- **Phụ thuộc:** Phase 3.
-- **Đầu ra:** cải thiện đo được trên nhóm task nhiều file và task dài.
-- **Điều kiện chuyển phase:**
-  - Không mất mục tiêu sau khi nén context, kiểm tra bằng các task dài trong eval.
+Các khối của bản 0.1, mỗi khối kết thúc bằng một mốc:
 
-## Phase 5 — Testing & Self-Correction
+- **Khối P3 (Step 057, M3):** runtime MCP, tool group mẫu ngoài repo qua MCP, tool `package`, test chọn tool. Điều kiện: độ chính xác chọn tool đạt ngưỡng; cache hit không giảm khi bật khám phá tool.
+- **Khối P4 (Step 064, M4):** artifact Requirements, Plan, TaskGraph; workflow `small_task`; chốt định dạng `edit`; `code_intel`; nén context; hoàn tác qua checkpoint. Điều kiện: không mất mục tiêu sau khi nén context.
+- **Khối P5 (Step 071, M5):** baseline gate, regression gate, failure memory, phát hiện không tiến triển, chọn test, escalate. Điều kiện: regression rate và tỷ lệ lặp lại cách sửa đã thất bại giảm so với M4.
+- **Khối P6 (Step 083, M6):** `delegate` đầy đủ, worktree, chạy song song, merge, PM, workflow `large_project`, model routing, tool web, database, browser. Điều kiện: cấp 1 hoặc 2 thắng cấp 0 trên nhóm task song song hoá được, với chi phí chấp nhận được; không có conflict nào không được xử lý.
+- **Khối P7 (Step 091, M7):** eval v1, Terminal-Bench 2.0 (tham khảo), tối ưu cache và chi phí, sandbox nâng cấp, memory dài hạn, quyết định OQ-20, tài liệu và phát hành v1.0.
 
-- **Mục tiêu:** tự sửa lỗi hiệu quả và biết lúc dừng.
-- **Tính năng:**
-  - Baseline gate và regression gate.
-  - Failure memory.
-  - Phát hiện không tiến triển.
-  - Chọn test liên quan.
-  - Xử lý test flaky.
-  - Luồng escalate rõ ràng.
-- **Phụ thuộc:** Phase 4.
-- **Điều kiện chuyển phase:**
-  - Regression rate và tỷ lệ "lặp lại cách sửa đã thất bại" giảm so với Phase 4.
-
-## Phase 6 — Multi-Agent & Advanced Capabilities
-
-- **6a:**
-  - `delegate` + `await_jobs`.
-  - Worktree.
-  - Hợp đồng job.
-  - Chạy song song có tập file sở hữu.
-- **6b:**
-  - Team plugin (`analysis`, `code`, `test`, `review`).
-  - PM và quyết định cấp điều phối.
-  - Workflow `large_project`.
-  - Model routing dựa trên registry.
-- **Phụ thuộc:** Phase 5.
-- **Điều kiện chuyển phase:**
-  - Trên nhóm task song song hoá được, cấp 1 hoặc 2 thắng cấp 0 về tỷ lệ thành công hoặc thời gian, với chi phí chấp nhận được.
-  - Không có conflict nào không được xử lý.
-
-## Phase 7 — Benchmark & Optimization
-
-- Chạy Terminal-Bench 2.0 qua Harbor (tham khảo).
-- Mở rộng eval nội bộ lên v1.
-- Tối ưu cache và chi phí.
-- Hiệu chỉnh Model Registry.
-- Quyết định OQ-20.
-
-## Dự trù, chưa xếp phase `[THỐNG NHẤT · ADR-022]`
+## Dự trù, chưa xếp giai đoạn `[THỐNG NHẤT · ADR-022]`
 
 - CLI: một client nữa của Runtime API, dùng lại tập thao tác ở `agent-runtime.md` §5.
 - Hỗ trợ đa nền tảng: Linux, macOS, WSL2, hiện thực trong `platforms/posix/`.
-- Hiện chỉ giữ thư mục dự trù có README cảnh báo. Muốn đưa vào phase nào thì cần một ADR mới.
+- Hiện chỉ giữ thư mục dự trù có README cảnh báo. Muốn đưa vào giai đoạn nào thì cần một ADR mới.
 
 ## Milestones
 
-| Mã | Nội dung | Kết thúc phase |
+| Mã | Nội dung | Step |
 |---|---|---|
-| M1 | Kiến trúc v1 và baseline | P1 |
-| M2 | Agent đơn MVP | P2 |
-| M3 | Hệ sinh thái plugin | P3 |
-| M4 | Tác vụ dài và nhiều file | P4 |
-| M5 | Tự sửa lỗi có kiểm soát | P5 |
-| M6 | Đa tác nhân | P6 |
-| M7 | Báo cáo benchmark và tối ưu | P7 |
+| A | Lõi tối thiểu chạy được, smoke eval | 042 |
+| B | Plugin và nhóm công việc bật/tắt được | 094 |
+| C | Quyền đầy đủ, resume, bộ test bảo mật | 043 |
+| M1 | Tài liệu và contracts v1 sau nghiên cứu | 013 |
+| M2 | Agent đơn đạt baseline | 045 |
+| M3 | Hệ sinh thái plugin (MCP, chọn tool) | 057 |
+| M4 | Tác vụ dài và nhiều file | 064 |
+| M5 | Tự sửa lỗi có kiểm soát | 071 |
+| M6 | Đa tác nhân | 083 |
+| M7 | Báo cáo benchmark, tối ưu, phát hành | 091 |

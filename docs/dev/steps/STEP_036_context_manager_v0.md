@@ -1,7 +1,7 @@
 # Step 036 – Context Manager v0 (P2-08)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-08; ADR-005; ADR-020; ADR-023; ADR-025; [context-and-memory](../../architecture/context-and-memory.md) §4–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §4.6
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-08; ADR-005; ADR-020; ADR-023; ADR-025; [context-and-memory](../../architecture/context-and-memory.md) §4–§5, §8–§10; [model-provider](../../architecture/model-provider.md) §4.6; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -96,7 +96,7 @@ class ContextExhaustedError(Exception): ...
 - [Step 026 – Model Registry v0 (P2-06)](STEP_026_model_registry.md): `context_window`, `max_output` của provider đang dùng.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): `tool_definitions` cho L0 và danh mục group cho L2 (truyền vào dưới dạng dữ liệu).
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-005 (Accepted), ADR-020, ADR-023; ngưỡng cắt mặc định theo OQ-12 (Step 012).
 
@@ -143,3 +143,4 @@ class ContextExhaustedError(Exception): ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

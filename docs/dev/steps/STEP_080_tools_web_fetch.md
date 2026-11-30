@@ -1,7 +1,7 @@
 # Step 080 – Tool group web (fetch)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (web); [security](../../architecture/security.md) §4.1
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (web); [security](../../architecture/security.md) §4.1; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -76,7 +76,7 @@ def html_to_text(html: str) -> str: ...
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): manifest tool group, nạp lười, đăng ký metadata.
 - [Step 050 – Bộ conformance cho plugin (P3-04)](STEP_050_plugin_conformance.md): bộ kiểm tra bắt buộc cho group `web` (manifest, schema, ví dụ, kiểm chứng effects `network` thực tế, lỗi có cấu trúc).
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** stack HTTP (Step 003); địa chỉ bind và cổng của HTTP API (ADR-024, đặc tả Step 003) để biết cổng cần chặn.
 
@@ -118,3 +118,4 @@ def html_to_text(html: str) -> str: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

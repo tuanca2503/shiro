@@ -1,7 +1,7 @@
 # Step 014 – Khung project và công cụ phát triển (P2-01)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-01; ADR-019; ADR-022; [overview](../../architecture/overview.md) §10
-> **Cổng phase:** Không áp dụng (làm trước cổng [Step 013](STEP_013_phase1_exit_review.md) theo yêu cầu chủ dự án ngày 2026-11-28 — [ISSUES I-03](../ISSUES.md#i-03)) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-01; ADR-019; ADR-022; [overview](../../architecture/overview.md) §10; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (đã hoàn thành) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -59,7 +59,7 @@ Khung chỉ có cấu trúc, không có logic nghiệp vụ. Mỗi thành phần
 
 **Step phụ thuộc:** Không có.
 
-**Cổng phase:** Không áp dụng. Step thuộc P2 nhưng đã làm trước cổng [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) theo yêu cầu chủ dự án ([ISSUES I-03](../ISSUES.md#i-03)).
+**Cổng giai đoạn:** Không áp dụng (đã hoàn thành).
 
 **Quyết định cần có:** Không có. Áp dụng ADR-019 và ADR-022. Tên package `shiro` và thư mục `~/.shiro/` đã được xác nhận bằng ADR-029 (đóng OQ-18, 2026-11-28), nên khung giữ nguyên tên.
 
@@ -106,3 +106,4 @@ Khung chỉ có cấu trúc, không có logic nghiệp vụ. Mỗi thành phần
 | 2026-11-28 | COMPLETED | Tạo file Step ghi lại hiện trạng. Sau 11:03 `.venv` hỏng ([ISSUES I-17](../ISSUES.md#i-17)); trạng thái giữ nguyên, chờ chạy lại kiểm tra khi dựng lại `.venv` |
 | 2026-11-28 | COMPLETED | Theo ADR-025 (cấu hình và state ở `~/.shiro/`): sửa chú thích mục state trong `.gitignore`; dòng `.shiro/sessions/` giữ lại để phòng hờ, AC6 vẫn đúng |
 | 2026-11-28 | COMPLETED | ADR-030: chủ dự án chuyển khung vào `python/` (bố cục phẳng), bỏ `tests/test_skeleton.py`, chọn Python 3.15; `platform/` đổi thành `platforms/`, `python/pyproject.toml` khai `package-dir = {"shiro" = "."}`. Kiểm lại trong venv tạm (Python 3.14 có sẵn setuptools 80.9.0, không tải gói): cài editable → `import shiro` trỏ vào `python/__init__.py`, module chuẩn `platform` không bị che; wheel có đủ 16 package. AC1, AC2, AC7 là bằng chứng tại ba6fac9, không chạy lại được vì test đã bỏ |
+| 2026-11-30 | COMPLETED | Theo ADR-036: giai đoạn A, khối P2 |

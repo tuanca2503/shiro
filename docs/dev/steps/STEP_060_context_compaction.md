@@ -1,7 +1,7 @@
 # Step 060 – Nén context và handoff; chốt OQ-24
 
-> **Phase:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [context-and-memory](../../architecture/context-and-memory.md) §4.3, §8; OQ-12, OQ-24; ADR-016, ADR-023
-> **Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P4 — Coding Workflow · **Phân loại:** Core · **Ánh xạ:** [context-and-memory](../../architecture/context-and-memory.md) §4.3, §8; OQ-12, OQ-24; ADR-016, ADR-023; ADR-034; ADR-036
+> **Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -47,6 +47,7 @@ Tóm tắt gửi lịch sử (có code) tới một model. Theo ADR-023, ngườ
 11. Resume (Step 039): L4 dựng lại từ `context_compacted` và artifact tóm tắt; không gọi lại model tóm tắt.
 12. Lời gọi model tóm tắt phát `model_called` có `purpose: compaction` và tính vào ngân sách của job (Step 027). Bổ sung vào session report của Step 044: số lần nén, token trước/sau, chi phí tóm tắt, số lần fallback, số handoff.
 13. Viết test theo mục 8.
+14. Theo ADR-034, nén không phá dữ liệu: bản tóm tắt thay một đoạn trong phần model nhìn thấy, event gốc vẫn nằm trong log và được tham chiếu; trước khi tóm tắt, cắt output tool lớn theo đầu, giữa, cuối; nén khi gần đầy context và khi provider trả `context_window_exceeded` (nén rồi thử lại đúng một lần); ghi event bắt đầu và kết thúc nén để crash giữa chừng phát hiện được khi resume.
 
 ## 4. Technical Requirements
 
@@ -100,7 +101,7 @@ class ContextManager:  # mở rộng Step 036
 - [Step 036 – Context Manager v0 (P2-08)](STEP_036_context_manager_v0.md): tầng L0–L5, ước lượng token, đóng khung dữ liệu, cắt cơ học.
 - [Step 044 – Chỉ số từ event log và eval runner](STEP_044_metrics_eval_runner.md): eval runner cho thí nghiệm, chỉ số và session report.
 
-**Cổng phase:** [Step 057 – Kết thúc Phase 3: test chọn tool và điều kiện chuyển phase (P3-05, M3)](STEP_057_phase3_exit_m3.md).
+**Cổng giai đoạn:** [Step 057 – Kết thúc khối P3: test chọn tool và điều kiện của khối (P3-05, M3)](STEP_057_phase3_exit_m3.md).
 
 **Quyết định cần có:** OQ-12 (ngưỡng nén, số handoff tối đa, Step 012); OQ-24 (chốt trong Step này); trường `handoff_to` và `continuation_of` ([ISSUES I-23](../ISSUES.md#i-23), Step 010 chốt trước khi code).
 
@@ -132,6 +133,7 @@ class ContextManager:  # mở rộng Step 036
 - [ ] AC10. Registry không có tool nào liên quan tới nén; model giả gọi `compact` nhận `unknown_tool`, và việc nén vẫn diễn ra đúng lượt k.
 - [ ] AC11. Session report của fixture có số lần nén, token trước/sau, chi phí tóm tắt; chi phí này có trong usage của job.
 - [ ] AC12. `python -m pytest python/tests/unit/context python/tests/integration/context -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass.
+- [ ] AC13. Sau nén, event gốc vẫn đọc được trong log và request kế tiếp dùng bản tóm tắt; lỗi `context_window_exceeded` giả lập dẫn tới đúng một lần nén và một lần thử lại; crash giữa lúc nén để lại dấu phát hiện được khi resume (ADR-034).
 
 ## 8. Testing
 
@@ -150,3 +152,5 @@ class ContextManager:  # mở rộng Step 036
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 14 và AC13 (nén không phá dữ liệu, nén khi tràn context) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P4 |

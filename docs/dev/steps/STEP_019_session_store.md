@@ -1,7 +1,7 @@
 # Step 019 – Session store: event log, artifact store và replay (P2-02)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-02; ADR-015; OQ-08; [contracts](../../design/contracts.md) §3, §9; [agent-runtime](../../architecture/agent-runtime.md) §4.2
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-02; ADR-015; OQ-08; [contracts](../../design/contracts.md) §3, §9; [agent-runtime](../../architecture/agent-runtime.md) §4.2; ADR-034; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -62,6 +62,7 @@ Siêu dữ liệu của session (thời điểm tạo, workspace, version schema
     - Facade `SessionStore`: `create(workspace) -> SessionHandle` (tạo thư mục, ghi `session_started`), `open(session_id)`, `list()`.
 13. Nếu tên file hoặc bố cục thư mục khác với [lifecycle](../../design/lifecycle-and-data-flow.md) §6 hoặc agent-runtime §4.1–§4.2, cập nhật hai tài liệu đó trong cùng thay đổi.
 14. Viết test theo mục 8.
+15. Theo ADR-034: (a) envelope event có cờ `ignorable` (mặc định `false`); reader gặp loại event không biết mà không có `ignorable: true` thì từ chối đọc với lỗi riêng, khác lỗi hỏng file; có cờ thì bỏ qua. (b) File event log ghi version định dạng; thay đổi không tương thích tạo file thế hệ mới bên cạnh và chuyển đổi một lần, không sửa file cũ. (c) Không có thao tác nào xoá event đầy đủ khỏi log; chỉ dòng cuối bị cắt dở mới được bỏ theo chính sách của Step 004.
 
 ## 4. Technical Requirements
 
@@ -113,7 +114,7 @@ def replay(events: Iterable[Event], reducers: ReducerRegistry, initial: State | 
 - [Step 016 – Contracts as code](STEP_016_contracts_as_code.md): kiểu `Event`, `ArtifactRef`, Protocol `ArtifactStore`/`EventSink`/`Clock`/`IdGenerator`, serialize tất định, tập loại event.
 - [Step 017 – Secrets, redaction và logging](STEP_017_secrets_redaction_logging.md): `Redactor`.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** OQ-08 (Step 004); contracts v1 gồm danh sách loại event và payload (Step 010); vị trí và tên thư mục state đã chốt: `~/.shiro/` (ADR-025, ADR-029).
 
@@ -143,6 +144,7 @@ def replay(events: Iterable[Event], reducers: ReducerRegistry, initial: State | 
 - [ ] AC8. `subscribe(from_seq=k)` có producer ghi đồng thời: consumer nhận đúng chuỗi `seq` từ k tới cuối, không lặp, không thiếu (so sánh với `read()`).
 - [ ] AC9. File JSONL (nếu backend là JSONL) chỉ dùng `\n`, không có `\r\n` (kiểm byte).
 - [ ] AC10. `python -m pytest python/tests/unit/runtime python/tests/integration/runtime -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (module trong `python/runtime` không bị lớp thấp hơn import).
+- [ ] AC11. Event loại lạ có `ignorable: true` bị bỏ qua khi đọc; loại lạ không có cờ → từ chối đọc với lỗi riêng; mở file có version cũ hơn tạo file thế hệ mới, file cũ giữ nguyên từng byte (ADR-034).
 
 ## 8. Testing
 
@@ -160,3 +162,5 @@ def replay(events: Iterable[Event], reducers: ReducerRegistry, initial: State | 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-034: thêm task 15 và AC11 (cờ ignorable, version định dạng event log, không xoá event) |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |

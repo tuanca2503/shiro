@@ -1,13 +1,15 @@
 # Step 016 – Contracts as code và quy tắc phân lớp package
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [contracts](../../design/contracts.md) v1 §12; ADR-003; ADR-019; ADR-023 (kiểu provider); [ISSUES I-05](../ISSUES.md#i-05), [I-18](../ISSUES.md#i-18)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [contracts](../../design/contracts.md) v1 §12; ADR-003; ADR-019; ADR-023 (kiểu provider); [ISSUES I-05](../ISSUES.md#i-05), [I-18](../ISSUES.md#i-18); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Mọi kiểu dữ liệu đi qua ranh giới giữa các thành phần trong contracts v1 có mặt trong `python/contracts/` dưới dạng dataclass bất biến kèm JSON Schema 2020-12, có serialize tất định và hàm validate. Một test AST bắt buộc quy tắc phân lớp import trên toàn bộ `python/`. Từ Step 017 trở đi, mọi Step dùng kiểu dùng chung từ đây thay vì tự định nghĩa.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 010 (contracts v1) ở giai đoạn D; Step này dùng contracts.md bản hiện tại và các ADR, Step 010 đối chiếu lại với code sau.
 
 [contracts](../../design/contracts.md) §12 nói chữ ký Python được viết ở Phase 2 nhưng không nói đặt ở đâu. Nếu đặt kiểu trong package sở hữu (JobSpec ở runtime, ToolResult ở tools…) sẽ sinh vòng import. Đề xuất `[ĐỀ XUẤT — ISSUES I-05]`: package trung lập `python/contracts/`, chỉ phụ thuộc stdlib và thư viện JSON Schema, cộng quy tắc phân lớp có test tự động. Ranh giới thành phần không đổi. Đề xuất này phải được chủ dự án chấp nhận, hoặc có ADR mới (số kế tiếp trong decisions.md), trước khi viết code (Task 1).
 
@@ -126,11 +128,12 @@ def from_jsonable(cls: type[T], data: Any) -> T: ...
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 010 – Contracts v1 và schema cấu hình (P1-10)](STEP_010_contracts_v1_config_format.md): bảng trường đầy đủ của mọi contract, danh sách loại event, version schema.
 - [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): khung package, pytest, ruff, quy tắc requirements.
 - [Step 015 – CI trên Windows, script kiểm tra và kiểm tra tài liệu](STEP_015_ci_and_checks.md): version Python đã chốt ([ISSUES I-17](../ISSUES.md#i-17)), vì hash của wheel biên dịch (`rpds-py`) phụ thuộc version đó; CI chạy test của Step này.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 010: Step 010 (contracts v1) ở giai đoạn D; Step này dùng contracts.md bản hiện tại và các ADR, Step 010 đối chiếu lại với code sau.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** chấp nhận đề xuất I-05 hoặc ADR mới; thư viện JSON Schema (I-18, chốt trong Step này kèm dòng lý do); version Python (I-17, chốt ở Step 015) để ghim hash wheel biên dịch; các bổ sung contract gom ở [ISSUES I-23](../ISSUES.md#i-23) (tên trường usage, `adapter_options`, `cache_write_per_mtok`); trường provider theo ADR-023 (đã chốt, gồm `api_key` dạng `env:NAME` hoặc `secret:NAME` và trường `adapter` mặc định `openai_compatible` — I-19, I-20); `adapter_options` và `cache_write_per_mtok` còn `[ĐỀ XUẤT]`, chốt ở contracts v1 (Step 010).
 
@@ -178,3 +181,4 @@ def from_jsonable(cls: type[T], data: Any) -> T: ...
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 010 |

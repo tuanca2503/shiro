@@ -1,7 +1,7 @@
 # Step 010 – Contracts v1 và schema cấu hình (P1-10)
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-10, ADR-031 (đóng OQ-09), ADR-032, [design/contracts.md](../../design/contracts.md) §1–§12; ADR-023, ADR-025, ADR-026, ADR-028, ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §4.3, §4.4; [ISSUES I-15](../ISSUES.md#i-15), [I-23](../ISSUES.md#i-23)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** D — Evals · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-10, ADR-031 (đóng OQ-09), ADR-032, [design/contracts.md](../../design/contracts.md) §1–§12; ADR-023, ADR-025, ADR-026, ADR-028, ADR-029; [agent-runtime](../../architecture/agent-runtime.md) §4.3, §4.4; [ISSUES I-15](../ISSUES.md#i-15), [I-23](../ISSUES.md#i-23); ADR-036
+> **Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -83,7 +83,7 @@ ADR-031: JSON (UTF-8, `.json`) cho config, manifest và artifact có cấu trúc
 - [Step 004 – Nghiên cứu T1: vòng lặp agent và state; chốt OQ-08](STEP_004_research_agent_loop_state.md): backend event log, chính sách fsync, cách xử lý đuôi hỏng — ảnh hưởng envelope và loại event §9.
 - [Step 005 – Nghiên cứu T3: giao diện tool và định dạng edit](STEP_005_research_tool_interface_edit.md): đề xuất tham số `edit`/`read`, mã lỗi ToolResult, tool cụ thể của nhóm tool lõi, ứng viên `pinned_extra`.
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** [Step 043 – Kết thúc giai đoạn C: bộ test bảo mật](STEP_043_security_test_suite.md).
 
 **Quyết định cần có:** ADR-005, ADR-010, ADR-023, ADR-024, ADR-025, ADR-026, ADR-028, ADR-029 (đã có, Step 002); ADR-031 (JSON, đóng OQ-09) và ADR-032 (`~/.shiro/`, `secrets.json`), đã chốt ngày 2026-11-28; đặc tả HTTP API (Step 003); OQ-08 (Step 004). Cách định danh dự án chốt cùng I-23 trong Step này.
 
@@ -126,3 +126,4 @@ ADR-031: JSON (UTF-8, `.json`) cho config, manifest và artifact có cấu trúc
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | OQ-09 đóng bằng ADR-031 (JSON) và có ADR-032 (`~/.shiro/`, `secrets.json`): bỏ việc chọn định dạng, thêm schema `secrets.json` và việc chuyển ví dụ sang JSON; đổi tên Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn D, khối P1 |

@@ -1,13 +1,15 @@
 # Step 026 – Model Registry v0 (P2-06)
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-06; ADR-008; ADR-023; ADR-025; OQ-16; [contracts](../../design/contracts.md) §7; [model-provider](../../architecture/model-provider.md) §4.4, §4.5, §9
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-06; ADR-008; ADR-023; ADR-025; OQ-16; [contracts](../../design/contracts.md) §7; [model-provider](../../architecture/model-provider.md) §4.4, §4.5, §9; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 `ModelRegistry` dựng từ danh sách provider do người dùng cấu hình (ADR-023): mỗi provider được validate thành `ProviderProfile` đầy đủ, selector được phân giải theo id hoặc tier/role, provider dự phòng cùng tier chỉ lấy trong các provider người dùng đã cho phép, adapter được tạo theo trường `adapter` với key đọc qua SecretStore, chi phí được tính từ giá. `active()` cho biết provider và model đang dùng để Runtime hiển thị cho người dùng.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 008 ở giai đoạn D; catalog model v0 lấy từ tài liệu của provider, hiệu chỉnh bằng số đo của Step 008 sau.
 
 ADR-023 (đóng OQ-01): agent chạy cục bộ; cấu hình là danh sách provider (`base_url`, `model`, `api_key`); model local chỉ là một provider; người dùng chọn provider và qua đó kiểm soát việc gửi code ra ngoài. Không có `data_policy`, registry không lọc theo chính sách dữ liệu. Provider và model đang dùng phải hiện trong `status()`, trong event `model_called` và khi bắt đầu session ([model-provider](../../architecture/model-provider.md) §9). Phần cập nhật 2026-11-28 của ADR-023 chốt hai điểm: mỗi provider đúng một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME`, giá trị literal bị từ chối ở mọi lớp cấu hình ([ISSUES I-19](../ISSUES.md#i-19)); mỗi provider có trường `adapter`, vắng thì là `openai_compatible` ([ISSUES I-20](../ISSUES.md#i-20)). ADR-008: chọn model dựa trên dữ liệu trong registry, không dựa trên hiểu biết của model.
 
@@ -103,11 +105,12 @@ class ModelRegistry:
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 008 – Nghiên cứu T7: khả năng gọi tool của các model dự kiến](STEP_008_research_provider_tool_calling.md): bảng hồ sơ đo được cho `model_catalog`.
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): mục `providers`, `model_catalog`, `session.provider`, `session.fallback_providers`, `transport`; tham chiếu `api_key` đã kiểm (qua Step 018 có SecretStore, Redactor của Step 017).
 - [Step 020 – Định dạng canonical, ProviderAdapter và provider giả](STEP_020_canonical_format_scripted_provider.md): Protocol `ProviderAdapter`, `ScriptedProvider` để test factory.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 008: Step 008 ở giai đoạn D; catalog model v0 lấy từ tài liệu của provider, hiệu chỉnh bằng số đo của Step 008 sau.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** ADR-023 (đã chốt, gồm `api_key` dạng `env:NAME` hoặc `secret:NAME` và `adapter` mặc định `openai_compatible`); ADR-008; OQ-16 phần v0 (id > tier/role), đầy đủ ở Step 079. Các điểm `[ĐỀ XUẤT]` (catalog, cảnh báo khi thiếu `adapter`, giá ghi cache, `session.fallback_providers`) cần chủ dự án chấp nhận.
 
@@ -150,3 +153,4 @@ class ModelRegistry:
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 008 |

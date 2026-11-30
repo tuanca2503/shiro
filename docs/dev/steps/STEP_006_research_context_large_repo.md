@@ -1,7 +1,7 @@
 # Step 006 – Nghiên cứu T4: context và repo lớn
 
-> **Phase:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-05, T4, OQ-07, OQ-24; ADR-027; [context-and-memory](../../architecture/context-and-memory.md) §4.3, §4.4; [tool-system](../../architecture/tool-system.md) §4.6 (`code_intel`)
-> **Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P1 — Research & Architecture · **Phân loại:** Core · **Ánh xạ:** P1-05, T4, OQ-07, OQ-24; ADR-027; [context-and-memory](../../architecture/context-and-memory.md) §4.3, §4.4; [tool-system](../../architecture/tool-system.md) §4.6 (`code_intel`); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -57,7 +57,7 @@ Lựa chọn phụ thuộc stack: grammar tree-sitter và LSP server khác nhau 
 **Step phụ thuộc:**
 - [Step 002 – Chủ dự án chốt các quyết định trước Phase 2 (P1-02)](STEP_002_owner_decisions.md): ADR-027 (đóng OQ-05: C#/.NET, PL/SQL Oracle, Python là các stack để so sánh và đo); ADR-023 (người dùng chọn provider nhận code khi đo; bỏ qua file bí mật).
 
-**Cổng phase:** Không áp dụng (Phase 1 là phase đầu tiên).
+**Cổng giai đoạn:** Không áp dụng (Step nghiên cứu, làm trước Step cần kết quả).
 
 **Quyết định cần có:** ADR-027, ADR-023 (đã có, Step 002).
 
@@ -95,3 +95,4 @@ Lựa chọn phụ thuộc stack: grammar tree-sitter và LSP server khác nhau 
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P1 |

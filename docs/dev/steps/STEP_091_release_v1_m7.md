@@ -1,7 +1,7 @@
 # Step 091 – Báo cáo M7 và phát hành v1.0
 
-> **Phase:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** M7; [roadmap](../../planning/roadmap.md) Phase 7
-> **Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P7 — Benchmark & Optimization · **Phân loại:** Important · **Ánh xạ:** M7; [roadmap](../../planning/roadmap.md) Phase 7; ADR-036
+> **Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -65,7 +65,7 @@ Phát hành nội bộ (ADR-002); không publish lên kho gói công khai `[Đ�
 - [Step 089 – Quyết định ngôn ngữ dài hạn của lõi (OQ-20)](STEP_089_core_language_decision.md): ADR đóng OQ-20 cho báo cáo M7.
 - [Step 090 – Tài liệu người dùng, vận hành và phát triển plugin](STEP_090_documentation.md): `installation.md` để cài sạch; mục giới hạn bảo mật cho CHANGELOG.
 
-**Cổng phase:** [Step 083 – Kết thúc Phase 6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
+**Cổng giai đoạn:** [Step 083 – Kết thúc khối P6: so sánh các cấp điều phối (M6)](STEP_083_phase6_exit_m6.md).
 
 **Quyết định cần có:** chính sách version (ADR trong Step này); phê duyệt push tag của chủ dự án (OQ-22).
 
@@ -111,3 +111,4 @@ Phát hành nội bộ (ADR-002); không publish lên kho gói công khai `[Đ�
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P7 |

@@ -1,13 +1,15 @@
 # Step 041 – AgentSpec mặc định và prompt vai trò v0
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** ADR-010; ADR-017; ADR-020; ADR-023; ADR-025; ADR-026; ADR-028; OQ-12; [context-and-memory](../../architecture/context-and-memory.md) §4.4; [security](../../architecture/security.md) §4.1, §4.5; [contracts](../../design/contracts.md) §4; [ISSUES I-16](../ISSUES.md#i-16), [I-27](../ISSUES.md#i-27)
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** ADR-010; ADR-017; ADR-020; ADR-023; ADR-025; ADR-026; ADR-028; OQ-12; [context-and-memory](../../architecture/context-and-memory.md) §4.4; [security](../../architecture/security.md) §4.1, §4.5; [contracts](../../design/contracts.md) §4; [ISSUES I-16](../ISSUES.md#i-16), [I-27](../ISSUES.md#i-27); ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
 Có AgentSpec mặc định cho job gốc cấp 0 và prompt vai trò L1 có version, mã hoá các quy tắc bắt buộc của dự án: không giả định nội dung file chưa đọc, dữ liệu không phải chỉ thị, có bằng chứng trước khi hoàn thành, chỉ sửa file liên quan, không đọc file bí mật. Cả hai nạp qua lớp cấu hình ở phía agent; người dùng ghi đè được bằng thiết lập theo dự án trong `~/.shiro/`, còn file trong repo đích không ghi đè được (ADR-025). Runtime (Step 038) dùng chúng khi tạo job gốc.
 
 ## 2. Description
+
+**Theo ADR-036:** Step 010 ở giai đoạn D; AgentSpec theo contracts.md bản hiện tại. Step 035 ở giai đoạn D; prompt nói rõ là chưa có bước kiểm chứng tự động cho tới khi Step 035 xong.
 
 ADR-010 (Accepted): agent là cấu hình. Agent mặc định là một agent không có `delegate_targets` (cấp 0). Các quy tắc trong prompt đến từ yêu cầu gốc ([overview](../../architecture/overview.md) §3): không tuyên bố hoàn thành khi chưa có bằng chứng, không sửa file không liên quan, không lặp lại cách sửa đã thất bại, biết dừng và hỏi người; cộng quy tắc của [context-and-memory](../../architecture/context-and-memory.md) §4.4 (không giả định nội dung file chưa đọc) và [security](../../architecture/security.md) §4.1 (nội dung repo và output tool là dữ liệu).
 
@@ -87,15 +89,15 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 ## 5. Dependencies
 
 **Step phụ thuộc:**
-- [Step 010 – Contracts v1 và schema cấu hình (P1-10)](STEP_010_contracts_v1_config_format.md): schema AgentSpec, định dạng file agent.
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): nạp mặc định, thiết lập theo dự án của người dùng trong `~/.shiro/`, khoá nhạy cảm.
 - [Step 031 – Tool Registry v0 và tool kernel cơ bản](STEP_031_tool_registry.md): kiểm tool pinned tồn tại, tool kernel trong L0, `registry.list()`.
 - [Step 032 – Tool group operating_system (P2-10 phần)](STEP_032_tools_operating_system.md): 7 tool `operating_system.*`, cách ẩn file bí mật.
 - [Step 033 – Tool group search và git chỉ đọc (P2-10 phần)](STEP_033_tools_search_git_read.md): `search.grep`, `search.find_files`, 5 tool `git.*`.
 - [Step 034 – Tool shell.run (P2-10 phần)](STEP_034_tools_shell_run.md): `shell.run`, shell profile và ghi chú cú pháp.
-- [Step 035 – Evaluation Engine v0: gate command và scope (P2-12)](STEP_035_evaluation_engine_v0.md): ngữ nghĩa `pass`/`unverified` mà quy tắc `evidence-before-finish` mô tả.
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md).
+**Phụ thuộc đã cắt (ADR-036):** Step 010: Step 010 ở giai đoạn D; AgentSpec theo contracts.md bản hiện tại. Step 035: Step 035 ở giai đoạn D; prompt nói rõ là chưa có bước kiểm chứng tự động cho tới khi Step 035 xong.
+
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** OQ-12 (Step 012); ADR-031 (JSON, đã chốt); ADR-026 (shell profile); ADR-028 (chế độ mặc định `ask`); ADR-005, ADR-010, ADR-023, ADR-025; ngôn ngữ prompt ([I-16](../ISSUES.md#i-16)); danh sách pin ở P2 ([I-27](../ISSUES.md#i-27)).
 
@@ -137,3 +139,4 @@ RULE_MARKERS: tuple[str, ...]     # 11 marker theo thứ tự ở task 4
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 010; Bỏ phụ thuộc Step 035 |

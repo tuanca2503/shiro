@@ -1,7 +1,7 @@
 # Step 075 – Merge kết quả worker và integration gate; chốt OQ-21 (P6a)
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; ADR-013; OQ-21; [execution-engine](../../architecture/execution-engine.md) §4.2
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** Phase 6a; ADR-013; OQ-21; [execution-engine](../../architecture/execution-engine.md) §4.2; ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -113,7 +113,7 @@ async def integrate(job: JobRecord, ctx: IntegrationContext) -> IntegrationResul
 - [Step 073 – Worktree cho job ghi (P6a)](STEP_073_worktree_lifecycle.md): nhánh job, nhánh tích hợp, `finalize`, `remove`/`keep`, worktree tích hợp và worktree cho job sửa.
 - [Step 074 – Scheduler song song theo DAG và tập file sở hữu (P6a)](STEP_074_parallel_scheduler.md): các job ghi song song cần merge; job sửa conflict được xếp lịch như job thường.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** OQ-21 (chốt trong Step này bằng ADR); chính sách commit/push (OQ-22, Step 063).
 
@@ -160,3 +160,4 @@ async def integrate(job: JobRecord, ctx: IntegrationContext) -> IntegrationResul
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

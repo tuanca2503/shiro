@@ -1,7 +1,7 @@
 # Step 051 – Hook Bus (P3-07)
 
-> **Phase:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** P3-07; ADR-015; [agent-runtime](../../architecture/agent-runtime.md) §4.7; [security](../../architecture/security.md) §4.2; [ISSUES I-15](../ISSUES.md#i-15)
-> **Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** B — Plugin hoá và nhóm công việc · **Khối:** P3 — Tool System & Skills · **Phân loại:** Important · **Ánh xạ:** P3-07; ADR-015; [agent-runtime](../../architecture/agent-runtime.md) §4.7; [security](../../architecture/security.md) §4.2; [ISSUES I-15](../ISSUES.md#i-15); ADR-036
+> **Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -102,7 +102,7 @@ class ToolCallInterceptor(Protocol):                     # python/contracts
 - [Step 038 – Agent Runtime v0: session, job và phê duyệt](STEP_038_agent_runtime_v0.md): state machine job/session để phát `job_started`, `job_finished`, `session_end`; luồng phê duyệt; event sink.
 - [Step 047 – Plugin loader và validate manifest (P3-01)](STEP_047_plugin_loader.md): quét và kiểm tin cậy plugin `kind: hook`, `KindHandler`.
 
-**Cổng phase:** [Step 045 – Kết thúc Phase 2](STEP_045_phase2_exit_m2.md).
+**Cổng giai đoạn:** [Step 042 – Kết thúc giai đoạn A: demo end-to-end và smoke eval](STEP_042_mvp_e2e_integration.md).
 
 **Quyết định cần có:** tên điểm `session_end` / event `session_ended` theo contracts v1 (I-15); ADR OQ-15 về nguồn hook (Step 046); loại event `hook_executed` trong contracts §9.
 
@@ -146,3 +146,4 @@ class ToolCallInterceptor(Protocol):                     # python/contracts
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn B, khối P3 |

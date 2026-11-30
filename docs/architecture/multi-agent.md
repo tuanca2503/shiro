@@ -148,6 +148,8 @@ Agent Core, Runtime, Planning Engine, Execution Engine, Model Registry, Evaluati
 
 - Làm theo hai bước: Phase 6a là delegate một tầng; Phase 6b là team và PM.
 - Trước khi bật đa tác nhân làm mặc định, đo cấp 0 so với cấp 1 và 2 trên cùng tập task.
+- JobSpec có thể khai `output_schema`; kết quả job con được validate theo schema. Có interface để agent bên ngoài (ví dụ Claude Code, Codex qua ACP) làm job con; chỉ là interface, hiện thực sau `[ĐỀ XUẤT · ADR-034]`.
+- Nhóm công việc là plugin `team`: ban đầu có `code`, `test`, `analysis`; bật, tắt bằng `plugins.disabled`, thêm team mới bằng một thư mục có `manifest.json` `[THỐNG NHẤT · ADR-035]`. Giai đoạn B chỉ có `delegate` một cấp chạy tuần tự (Step 093); điều phối đầy đủ ở giai đoạn E `[THỐNG NHẤT · ADR-036]`.
 
 ## 11. Open Questions
 

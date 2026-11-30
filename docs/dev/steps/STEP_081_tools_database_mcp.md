@@ -1,7 +1,7 @@
 # Step 081 – Tool group database qua MCP
 
-> **Phase:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (database); OQ-05 (đã đóng bằng ADR-027)
-> **Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** E — Nâng cao · **Khối:** P6 — Multi-Agent & Advanced Capabilities · **Phân loại:** Advanced · **Ánh xạ:** [tool-system](../../architecture/tool-system.md) §4.6 (database); OQ-05 (đã đóng bằng ADR-027); ADR-036
+> **Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -78,7 +78,7 @@ EffectsClassifier = Callable[[str, Mapping[str, Any]], frozenset[str]]   # (tool
 - [Step 049 – Runtime MCP qua stdio (P3-03)](STEP_049_mcp_runtime.md): một MCP server = một tool group, khởi động lười, env allowlist, xử lý crash và timeout.
 - [Step 050 – Bộ conformance cho plugin (P3-04)](STEP_050_plugin_conformance.md): bộ kiểm tra bắt buộc cho manifest `database` (schema, ví dụ, kiểm chứng effects thực tế, lỗi có cấu trúc) với server giả.
 
-**Cổng phase:** [Step 071 – Kết thúc Phase 5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
+**Cổng giai đoạn:** [Step 071 – Kết thúc khối P5: tự sửa lỗi có kiểm soát (M5)](STEP_071_phase5_exit_m5.md).
 
 **Quyết định cần có:** ADR-027 (Accepted: Oracle trước, PostgreSQL hoãn); OQ-13 (transport MCP, Step 049); trường manifest `effects_classifier` ([ISSUES I-23](../ISSUES.md#i-23), chốt ở contracts v1).
 
@@ -122,3 +122,4 @@ EffectsClassifier = Callable[[str, Mapping[str, Any]], frozenset[str]]   # (tool
 | Ngày | Trạng thái | Ghi chú / bằng chứng |
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn E, khối P6 |

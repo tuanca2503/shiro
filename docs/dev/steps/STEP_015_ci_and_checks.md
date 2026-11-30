@@ -1,7 +1,7 @@
 # Step 015 – CI trên Windows, script kiểm tra và kiểm tra tài liệu
 
-> **Phase:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [testing/strategy](../../testing/strategy.md) §7; ADR-019
-> **Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md) · **Cập nhật:** 2026-11-28
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** [testing/strategy](../../testing/strategy.md) §7; ADR-019; ADR-036
+> **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
 
@@ -11,11 +11,11 @@ Mỗi push và pull request lên GitHub chạy bộ kiểm tra trên runner Wind
 
 [testing/strategy](../../testing/strategy.md) §7 yêu cầu CI có runner Windows (ADR-022) và không dùng key thật. ADR-019 đòi giảm rủi ro supply chain, nên action của GitHub được ghim theo commit SHA, và mọi gói được cài bằng `--require-hashes`. [README của docs/dev](../README.md) §6 giao cho Step này kiểm tự động sự khớp nhau giữa file Step, DEVELOPMENT_PLAN.md, DEPENDENCIES.md và PROGRESS.md.
 
-Remote là `github.com/tuanca2503/shiro`. Để các bước ở CI và ở máy dev không lệch nhau, workflow gọi chính `python/scripts/check.ps1` `[ĐỀ XUẤT]`: danh sách bước chỉ có một nguồn.
+Remote là `github.com/tuanca2503/shiro-harness`. Để các bước ở CI và ở máy dev không lệch nhau, workflow gọi chính `python/scripts/check.ps1` `[ĐỀ XUẤT]`: danh sách bước chỉ có một nguồn.
 
 Version Python đã chốt là 3.15 (ADR-030, đóng [ISSUES I-17](../ISSUES.md#i-17)); chủ dự án đã dựng `python/.venv` bằng 3.15.2. CI và máy dev dùng cùng version này. Theo ADR-030, project Python nằm trong `python/` (bố cục phẳng), package `shiro` được cài editable và mọi lệnh chạy ở gốc repo.
 
-Cổng phase: Step thuộc P2 nhưng không phụ thuộc quyết định nào của P1, nên có thể làm sớm nếu chủ dự án đồng ý, như Step 014 ([ISSUES I-03](../ISSUES.md#i-03), [DEPENDENCIES](../DEPENDENCIES.md) §2). Khi làm sớm, ghi quyết định vào nhật ký ở mục 9.
+Step thuộc giai đoạn A, không cần cổng (ADR-036).
 
 **Trong phạm vi:**
 - Cài dev requirements và package `shiro` (editable) vào `python/.venv`; ghim setuptools cho bước cài editable.
@@ -45,7 +45,7 @@ Cổng phase: Step thuộc P2 nhưng không phụ thuộc quyết định nào c
 5. Viết `python/scripts/check_docs.py`, chỉ dùng stdlib. Gọi `python python/scripts/check_docs.py [--root <thư mục repo>]`. Mỗi quy tắc là một hàm trả `list[Finding]`:
    - **R1** — mọi `ADR-\d{3}` và `OQ-\d{2}` xuất hiện trong `docs/**/*.md` và `README.md` phải có trong bảng của `docs/design/decisions.md` và `docs/open-questions.md`.
    - **R2** — link markdown tương đối (cả link thường và link ảnh) trỏ tới file hoặc thư mục tồn tại. Bỏ qua `http(s)://`, `mailto:`, link chỉ có `#anchor`; bỏ phần `#...` và `?...` trước khi kiểm; bỏ qua nội dung trong khối code fenced và trong `code` inline.
-   - **R3** — với mỗi `docs/dev/steps/STEP_*.md` (trừ `_TEMPLATE.md`): tên file khớp `^STEP_(\d{3}[A-Z]?)_[a-z0-9_]+\.md$`; dòng H1 `# Step <ID> – ` (gạch ngang dài) cùng ID; phần đầu có `**Phase:**`, `**Phân loại:**` thuộc {Core, Important, Advanced}, `**Ánh xạ:**`, `**Cổng phase:**`, `**Cập nhật:**`; có đúng 9 heading `## 1. Objective` … `## 9. Status` đúng thứ tự; `**Trạng thái:**` thuộc {NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETED}; `**Bằng chứng:**` khác `—` khi trạng thái là IN_PROGRESS, BLOCKED hoặc COMPLETED; dòng cuối của bảng nhật ký có cùng trạng thái; mọi link Step trong khối `**Step phụ thuộc:**` trỏ tới file Step tồn tại và có ID nhỏ hơn (so sánh `(số, hậu tố)`, ví dụ 037 < 037A < 038).
+   - **R3** — với mỗi `docs/dev/steps/STEP_*.md` (trừ `_TEMPLATE.md`): tên file khớp `^STEP_(\d{3}[A-Z]?)_[a-z0-9_]+\.md$`; dòng H1 `# Step <ID> – ` (gạch ngang dài) cùng ID; phần đầu có `**Giai đoạn:**` thuộc {A, B, C, D, E}, `**Khối:**`, `**Phân loại:**` thuộc {Core, Important, Advanced}, `**Ánh xạ:**`, `**Cổng giai đoạn:**`, `**Cập nhật:**`; có đúng 9 heading `## 1. Objective` … `## 9. Status` đúng thứ tự; `**Trạng thái:**` thuộc {NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETED}; `**Bằng chứng:**` khác `—` khi trạng thái là IN_PROGRESS, BLOCKED hoặc COMPLETED; dòng cuối của bảng nhật ký có cùng trạng thái; mọi link Step trong khối `**Step phụ thuộc:**` trỏ tới file Step tồn tại, nằm ở giai đoạn trước hoặc cùng giai đoạn và đứng trước trong thứ tự triển khai ở bảng §4 của `DEVELOPMENT_PLAN.md` (ADR-036).
    - **R4** — bảng §5 của `docs/dev/PROGRESS.md` có đúng một dòng cho mỗi file Step, trạng thái khớp mục 9 của file đó; số liệu bảng §1 khớp số đếm thực tế.
    - **R5** — đồ thị phụ thuộc dựng từ R3 không có chu trình (Kahn); khi có, báo một chu trình cụ thể.
    - **R6** — bảng §4 của `DEVELOPMENT_PLAN.md` và bảng §7 của `DEPENDENCIES.md`: tập Step, cột phụ thuộc và cột trạng thái khớp file Step (yêu cầu của README docs/dev §6).
@@ -95,11 +95,11 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 **Step phụ thuộc:**
 - [Step 014 – Khung project và công cụ phát triển (P2-01)](STEP_014_project_skeleton.md): `python/pyproject.toml`, requirements ghim hash, pytest + ruff (bố cục theo ADR-030).
 
-**Cổng phase:** [Step 013 – Kết thúc Phase 1](STEP_013_phase1_exit_review.md). Có thể làm sớm nếu chủ dự án đồng ý ([ISSUES I-03](../ISSUES.md#i-03)).
+**Cổng giai đoạn:** Không áp dụng (giai đoạn A).
 
 **Quyết định cần có:** sự đồng ý của chủ dự án nếu làm trước cổng. Version Python đã chốt bằng ADR-030.
 
-**Công cụ / môi trường:** quyền cấu hình GitHub Actions trên `tuanca2503/shiro`; runner `windows-latest`; Windows PowerShell 5.1 trên máy dev; Python 3.15 (ADR-030); mạng tới PyPI để lấy version và hash của setuptools.
+**Công cụ / môi trường:** quyền cấu hình GitHub Actions trên `tuanca2503/shiro-harness`; runner `windows-latest`; Windows PowerShell 5.1 trên máy dev; Python 3.15 (ADR-030); mạng tới PyPI để lấy version và hash của setuptools.
 
 ## 6. Expected Deliverables
 
@@ -125,7 +125,7 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 
 ## 8. Testing
 
-- **Unit:** từng quy tắc của `check_docs.py` trên cây docs mẫu; tách khối code fenced và `code` inline; so sánh ID có hậu tố (`037A`); `find_cycles`; đọc `ci.yml` để kiểm AC1.
+- **Unit:** từng quy tắc của `check_docs.py` trên cây docs mẫu; tách khối code fenced và `code` inline; thứ tự theo giai đoạn (phụ thuộc không trỏ sang giai đoạn sau); `find_cycles`; đọc `ci.yml` để kiểm AC1.
 - **Integration:** `python python/scripts/check_docs.py` trên repo thật; `.\python\scripts\check.ps1` trên máy dev; lần chạy CI thật trên GitHub.
 - **Lệnh:** `python -m pytest python/tests/unit/scripts -q`; `python python/scripts/check_docs.py`; `.\python\scripts\check.ps1 -Install`.
 - **Kiểm tra thủ công:** mở trang Actions, xác nhận log có các nhóm bước và không có secret; xác nhận lần chạy cố ý sai lint fail ở đúng bước.
@@ -140,3 +140,4 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-28 | NOT_STARTED | Cập nhật theo ADR-030: Python 3.15, project trong `python/`, cài editable, ghim setuptools; bỏ việc chạy lại test khung của Step 014 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2 |
