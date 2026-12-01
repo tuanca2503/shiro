@@ -154,7 +154,7 @@ id: "<registry-id>"
 base_url: "<URL API của provider>"   # API cloud, hoặc URL vLLM / model local
 model: "<tên model của provider>"
 api_key: "env:<TÊN_BIẾN>"            # mỗi provider một key, chỉ nhận tham chiếu env:NAME hoặc secret:NAME, không ghi giá trị (ADR-023, ADR-032)
-adapter: openai_compatible           # openai_compatible (mặc định) | anthropic | gemini (ADR-023, ADR-007)
+adapter: openai_compatible           # tên một plugin provider đang bật: openai_compatible (mặc định), anthropic, gemini hoặc plugin khác (ADR-023, ADR-039)
 tier: large                    # large | medium | small
 roles: [planning, review, coding]
 context_window: 0              # điền theo tài liệu của provider

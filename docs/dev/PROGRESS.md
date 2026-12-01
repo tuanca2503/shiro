@@ -14,8 +14,8 @@
 
 | Giai đoạn | Số Step | COMPLETED | IN_PROGRESS | BLOCKED | Step kết thúc giai đoạn |
 |---|---|---|---|---|---|
-| A — Lõi tối thiểu | 29 | 3 | 0 | 0 | [042](steps/STEP_042_mvp_e2e_integration.md) |
-| B — Plugin hoá và nhóm công việc | 13 | 0 | 0 | 0 | [094](steps/STEP_094_stage_b_exit.md) |
+| A — Lõi tối thiểu | 30 | 3 | 0 | 0 | [042](steps/STEP_042_mvp_e2e_integration.md) |
+| B — Plugin hoá và nhóm công việc | 12 | 0 | 0 | 0 | [094](steps/STEP_094_stage_b_exit.md) |
 | C — Độ tin cậy: quyền và resume | 4 | 0 | 0 | 0 | [043](steps/STEP_043_security_test_suite.md) |
 | D — Evals | 11 | 0 | 0 | 0 | [045](steps/STEP_045_phase2_exit_m2.md) |
 | E — Nâng cao | 38 | 0 | 0 | 1 | [091](steps/STEP_091_release_v1_m7.md) |
@@ -54,18 +54,19 @@ Step chưa bắt đầu có mọi phụ thuộc đã COMPLETED:
 | [014](steps/STEP_014_project_skeleton.md) | Khung project và công cụ phát triển (P2-01) | A | Core | COMPLETED | 2026-11-28 | Commit ba6fac9 (2026-11-28). Kiểm lại 2026-11-28: `python -m pytest` → 18 passed; `ruff check .` → All checks passed; `ruff format --check .` → sạch; `pip install --require-hashes -r requirements-dev.txt` thành công. |
 | [015](steps/STEP_015_ci_and_checks.md) | CI trên Windows, script kiểm tra và kiểm tra tài liệu | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [016](steps/STEP_016_contracts_as_code.md) | Contracts as code và quy tắc phân lớp package | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [017](steps/STEP_017_secrets_redaction_logging.md) | Secrets, redaction và logging có cấu trúc | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [018](steps/STEP_018_layered_config.md) | Cấu hình nhiều lớp (P2-03) | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [020](steps/STEP_020_canonical_format_scripted_provider.md) | Định dạng canonical, ProviderAdapter và provider giả | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [017](steps/STEP_017_secrets_redaction_logging.md) | Secrets, redaction và logging có cấu trúc | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [021](steps/STEP_021_provider_transport.md) | Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [018](steps/STEP_018_layered_config.md) | Cấu hình nhiều lớp (P2-03) | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [026](steps/STEP_026_model_registry.md) | Model Registry v0 (P2-06) | A | Core | NOT_STARTED | 2026-11-28 | — |
+| [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [027](steps/STEP_027_budget_manager.md) | Budget manager và kế toán usage (P2-13) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [028](steps/STEP_028_process_runner_windows.md) | Process runner trên Windows (P2-09 phần 1) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [029](steps/STEP_029_workspace_path_checkpoint.md) | Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [092](steps/STEP_092_guard_minimal.md) | Guard tối thiểu cho giai đoạn A | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool điều khiển cơ bản | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [032](steps/STEP_032_tools_operating_system.md) | Tool group operating_system (P2-10 phần) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [033](steps/STEP_033_tools_search_git_read.md) | Tool group search và git chỉ đọc (P2-10 phần) | A | Core | NOT_STARTED | 2026-11-28 | — |
@@ -76,7 +77,6 @@ Step chưa bắt đầu có mọi phụ thuộc đã COMPLETED:
 | [040](steps/STEP_040_http_api_v0.md) | HTTP API v0 (P2-14) | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [041](steps/STEP_041_default_agent_prompt.md) | AgentSpec mặc định và prompt vai trò v0 | A | Core | NOT_STARTED | 2026-11-28 | — |
 | [042](steps/STEP_042_mvp_e2e_integration.md) | Kết thúc giai đoạn A: demo end-to-end và smoke eval | A | Core | NOT_STARTED | 2026-11-28 | — |
-| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | B | Core | NOT_STARTED | 2026-11-28 | — |
 | [024](steps/STEP_024_adapter_gemini.md) | Adapter gemini (P2-05) | B | Important | NOT_STARTED | 2026-11-28 | — |
 | [046](steps/STEP_046_research_extension_trust.md) | Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15 | B | Core | NOT_STARTED | 2026-11-28 | — |
 | [047](steps/STEP_047_plugin_loader.md) | Plugin loader và validate manifest (P3-01) | B | Core | NOT_STARTED | 2026-11-28 | — |

@@ -6,8 +6,8 @@
 
 | Giai đoạn | Mục tiêu | Số Step | Core | Important | Advanced | Kết thúc |
 |---|---|---|---|---|---|---|
-| A — Lõi tối thiểu | Một agent đơn sửa được code thật trên Windows bằng các tool có sẵn (file, tìm kiếm, git đọc, shell), viết dưới dạng plugin tool: vòng lặp agent, tool cơ bản, quản lý context, với an toàn tối thiểu. Lõi không chứa code của tool nào (ADR-037). HTTP API chỉ là lớp kết nối giữa backend và giao diện. | 29 | 29 | 0 | 0 | [042](steps/STEP_042_mvp_e2e_integration.md) |
-| B — Plugin hoá và nhóm công việc | Mở rộng bằng plugin mà không sửa lõi; team code, test, analysis và tool group bật, tắt được bằng cấu hình (ADR-035). | 13 | 7 | 5 | 1 | [094](steps/STEP_094_stage_b_exit.md) |
+| A — Lõi tối thiểu | Một agent đơn sửa được code thật trên Windows bằng các tool có sẵn (file, tìm kiếm, git đọc, shell), viết dưới dạng plugin tool: vòng lặp agent, tool cơ bản, quản lý context, với an toàn tối thiểu. Lõi không chứa code của tool nào (ADR-037). HTTP API chỉ là lớp kết nối giữa backend và giao diện. | 30 | 30 | 0 | 0 | [042](steps/STEP_042_mvp_e2e_integration.md) |
+| B — Plugin hoá và nhóm công việc | Mở rộng bằng plugin mà không sửa lõi; team code, test, analysis và tool group bật, tắt được bằng cấu hình (ADR-035). | 12 | 6 | 5 | 1 | [094](steps/STEP_094_stage_b_exit.md) |
 | C — Độ tin cậy: quyền và resume | Chạy được ở chế độ tự chủ có kiểm soát: Permission Gate đầy đủ, resume, bộ test bảo mật. | 4 | 4 | 0 | 0 | [043](steps/STEP_043_security_test_suite.md) |
 | D — Evals | Đo được chất lượng và so được với baseline: bộ task eval, baseline, gate kiểm chứng; contracts và tài liệu v1. | 11 | 10 | 1 | 0 | [045](steps/STEP_045_phase2_exit_m2.md) |
 | E — Nâng cao | Nâng cao theo các khối của bản 0.1: MCP và chọn tool (P3), tác vụ dài (P4), tự sửa lỗi (P5), đa tác nhân (P6), benchmark và phát hành (P7). | 38 | 13 | 11 | 14 | [091](steps/STEP_091_release_v1_m7.md) |
@@ -32,7 +32,7 @@ Quy tắc cổng: Step của giai đoạn sau chờ Step kết thúc giai đoạ
 | Không có thao tác ghi nào ra ngoài workspace trong test e2e | [042](steps/STEP_042_mvp_e2e_integration.md), [092](steps/STEP_092_guard_minimal.md) |
 | Lõi không chứa code tool: mọi tool, kể cả finish và ask_user, nạp từ python/plugins/ qua loader | [095](steps/STEP_095_plugin_loader_v0.md), [042](steps/STEP_042_mvp_e2e_integration.md) |
 
-**Làm song song:** Ba nhánh song song sau Step 016–019: provider (020–022, 026–027), execution (028–029, 092), tool (095, 031–034). Hội tụ ở Context Manager (036), Agent Core (037) và Runtime (038). Step 003, 004 làm trước Step dùng kết quả (021, 019).
+**Làm song song:** Nhánh provider làm trước (ADR-039): 095 → 020 → 021 → 022, 023 → 026, mốc gọi được Claude thật qua plugin trước khi làm Agent Core. Sau đó execution (028–029, 092), tool (031–034), ngân sách (027). Hội tụ ở Context Manager (036), Agent Core (037) và Runtime (038). Step 003, 004 làm trước Step dùng kết quả (021, 019).
 
 **Rủi ro liên quan:** [I-05](ISSUES.md#i-05), [I-07](ISSUES.md#i-07), [I-09](ISSUES.md#i-09), [I-10](ISSUES.md#i-10), [I-18](ISSUES.md#i-18)
 
@@ -45,18 +45,19 @@ Quy tắc cổng: Step của giai đoạn sau chờ Step kết thúc giai đoạ
 | [014](steps/STEP_014_project_skeleton.md) | Khung project và công cụ phát triển (P2-01) | P2 | Core | COMPLETED |
 | [015](steps/STEP_015_ci_and_checks.md) | CI trên Windows, script kiểm tra và kiểm tra tài liệu | P2 | Core | NOT_STARTED |
 | [016](steps/STEP_016_contracts_as_code.md) | Contracts as code và quy tắc phân lớp package | P2 | Core | NOT_STARTED |
-| [017](steps/STEP_017_secrets_redaction_logging.md) | Secrets, redaction và logging có cấu trúc | P2 | Core | NOT_STARTED |
-| [018](steps/STEP_018_layered_config.md) | Cấu hình nhiều lớp (P2-03) | P2 | Core | NOT_STARTED |
-| [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | P2 | Core | NOT_STARTED |
 | [020](steps/STEP_020_canonical_format_scripted_provider.md) | Định dạng canonical, ProviderAdapter và provider giả | P2 | Core | NOT_STARTED |
+| [017](steps/STEP_017_secrets_redaction_logging.md) | Secrets, redaction và logging có cấu trúc | P2 | Core | NOT_STARTED |
 | [021](steps/STEP_021_provider_transport.md) | Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay | P2 | Core | NOT_STARTED |
+| [018](steps/STEP_018_layered_config.md) | Cấu hình nhiều lớp (P2-03) | P2 | Core | NOT_STARTED |
+| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | P2 | Core | NOT_STARTED |
+| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | P2 | Core | NOT_STARTED |
+| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | P2 | Core | NOT_STARTED |
 | [026](steps/STEP_026_model_registry.md) | Model Registry v0 (P2-06) | P2 | Core | NOT_STARTED |
+| [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | P2 | Core | NOT_STARTED |
 | [027](steps/STEP_027_budget_manager.md) | Budget manager và kế toán usage (P2-13) | P2 | Core | NOT_STARTED |
 | [028](steps/STEP_028_process_runner_windows.md) | Process runner trên Windows (P2-09 phần 1) | P2 | Core | NOT_STARTED |
 | [029](steps/STEP_029_workspace_path_checkpoint.md) | Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2) | P2 | Core | NOT_STARTED |
 | [092](steps/STEP_092_guard_minimal.md) | Guard tối thiểu cho giai đoạn A | P2 | Core | NOT_STARTED |
-| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | P2 | Core | NOT_STARTED |
-| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | P2 | Core | NOT_STARTED |
 | [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool điều khiển cơ bản | P2 | Core | NOT_STARTED |
 | [032](steps/STEP_032_tools_operating_system.md) | Tool group operating_system (P2-10 phần) | P2 | Core | NOT_STARTED |
 | [033](steps/STEP_033_tools_search_git_read.md) | Tool group search và git chỉ đọc (P2-10 phần) | P2 | Core | NOT_STARTED |
@@ -84,13 +85,12 @@ Quy tắc cổng: Step của giai đoạn sau chờ Step kết thúc giai đoạ
 | Một tool group viết ở thư mục riêng được nạp mà không sửa lõi | [094](steps/STEP_094_stage_b_exit.md) |
 | Bộ conformance pass cho mọi plugin đi kèm | [050](steps/STEP_050_plugin_conformance.md), [094](steps/STEP_094_stage_b_exit.md) |
 
-**Làm song song:** Sau plugin loader (047): conformance (050), Hook Bus (051), skills (052), build_test (053), process nền (054), provider plugin (023, 024), khám phá tool (048) song song; delegate một cấp (093) rồi team (076).
+**Làm song song:** Sau plugin loader (047): conformance (050), Hook Bus (051), skills (052), build_test (053), process nền (054), provider plugin gemini (024), khám phá tool (048) song song; delegate một cấp (093) rồi team (076).
 
 **Rủi ro liên quan:** [I-08](ISSUES.md#i-08), [I-10](ISSUES.md#i-10)
 
 | Step | Tên | Khối | Phân loại | Trạng thái |
 |---|---|---|---|---|
-| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | P2 | Core | NOT_STARTED |
 | [024](steps/STEP_024_adapter_gemini.md) | Adapter gemini (P2-05) | P2 | Important | NOT_STARTED |
 | [046](steps/STEP_046_research_extension_trust.md) | Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15 | P3 | Core | NOT_STARTED |
 | [047](steps/STEP_047_plugin_loader.md) | Plugin loader và validate manifest (P3-01) | P3 | Core | NOT_STARTED |

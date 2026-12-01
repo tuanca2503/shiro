@@ -42,6 +42,7 @@
 | ADR-036 | Thứ tự xây theo giai đoạn A–E | Accepted (2026-11-30) |
 | ADR-037 | Lõi không chứa code tool; tool và plugin đi kèm nằm ở `python/plugins/` | Accepted (2026-11-30) |
 | ADR-038 | Tiếp thu một số cơ chế từ OpenCode | Accepted (2026-11-30) |
+| ADR-039 | Plugin provider làm trước; mỗi provider một key, nhiều key để sau | Accepted (2026-11-30) |
 
 ---
 
@@ -187,7 +188,7 @@
   - Tool đọc, liệt kê và tìm kiếm mặc định bỏ qua file bí mật theo danh sách mẫu cấu hình được (`architecture/security.md` §4.5).
 - **Cập nhật 2026-11-28 (chủ dự án chấp nhận các đề xuất I-19, I-20, I-22 trong `dev/ISSUES.md`):**
   - Mỗi provider một `api_key` dạng tham chiếu `env:NAME`. Giá trị literal bị từ chối ở mọi lớp cấu hình (giữ quy tắc của security.md §4.5). Bổ sung bởi ADR-032: thêm tham chiếu `secret:NAME`, trỏ vào `~/.shiro/secrets.json`.
-  - Mỗi provider có trường `adapter`: `openai_compatible` (mặc định), `anthropic` hoặc `gemini` (ADR-007), vì chỉ từ `base_url` không biết định dạng API.
+  - Mỗi provider có trường `adapter`: `openai_compatible` (mặc định), `anthropic` hoặc `gemini` (ADR-007), vì chỉ từ `base_url` không biết định dạng API. Bổ sung bởi ADR-039: giá trị là tên một plugin `provider` đang bật, không còn danh sách cố định.
   - Lệnh shell nhắc tới tên file bí mật thì Gate hỏi lại, và luật allow không ghi đè được; output của mọi lệnh luôn đi qua bước che secret (security.md §4.2, §4.5).
 
 ### ADR-024 — HTTP API: bind localhost, token bắt buộc, SSE, phê duyệt bằng POST · Accepted
@@ -423,3 +424,28 @@
 - **Hệ quả:**
   - Các Step trên có thêm task và AC.
   - Danh sách I-23 thêm event `model_retry_scheduled`, `resume_attempted`; trường `delivery` của lỗi model; `message_id` của tin; lý do `sibling_denied`, `resume_limit`; khoá `runtime.cancel_grace_s`, `runtime.max_resume_per_turn`.
+
+### ADR-039 — Plugin provider làm trước; mỗi provider một key, nhiều key để sau · Accepted
+
+- **Bối cảnh:** chủ dự án (2026-11-30): phần kết nối với LLM bên ngoài là plugin và phải làm trước; mỗi vendor (Claude, Gemini, vendor khác) là một plugin riêng để mở rộng không phải sửa lõi. Trước mắt mỗi provider một key; plugin hỗ trợ nhiều key để sau. Bản trước có hai chỗ chặn:
+  - Trường `adapter` là danh sách cố định ba giá trị, và Model Registry nạp adapter theo tên module trong lõi.
+  - Plugin Claude (Step 023) nằm ở giai đoạn B.
+- **Quyết định (2026-11-30, bổ sung ADR-023, ADR-035, ADR-036, ADR-037):**
+  - Mỗi vendor LLM là một plugin `provider` riêng ở `python/plugins/provider/<tên>/`. Trường `adapter` của mỗi provider trong cấu hình là tên một plugin `provider` đang bật; không còn danh sách cố định. Thêm vendor là thêm plugin, không sửa lõi.
+  - Model Registry (lõi) nhận bảng plugin provider đã nạp từ loader v0 (Step 095) và tạo adapter từ đó. Tên không khớp plugin nào, hoặc plugin đang tắt, là lỗi khi tạo session; thông báo nêu tên plugin.
+  - Giữ ADR-023: mỗi provider đúng một `api_key` (`env:NAME` hoặc `secret:NAME`). Lõi đọc giá trị, đăng ký với Redactor rồi đưa cho plugin; API không bao giờ trả key (ADR-032).
+  - Muốn dùng nhiều key thì khai nhiều mục provider, mỗi mục một key (ví dụ `claude-a`, `claude-b`), và chỉ định id provider cho từng job hay worker.
+  - Ưu tiên trong giai đoạn A: nhánh provider làm trước, theo thứ tự loader v0 (095), định dạng canonical (020), transport (021), plugin `openai_compatible` (022) và plugin Claude `anthropic` (023, chuyển từ giai đoạn B lên A), Model Registry (026).
+  - Mốc trước khi làm Agent Core: gọi được Claude thật qua plugin và registry (test `live` của Step 026). Gemini (024) vẫn ở giai đoạn B.
+- **Hoãn:** plugin provider nhiều key, làm khi cần chạy song song nhiều worker (khối P6, giai đoạn E). Phạm vi dự kiến:
+  - plugin khai danh sách key trong manifest;
+  - chọn key theo job và giữ cố định trong một job, để giữ cache và tính đúng rate limit;
+  - đổi key khi bị rate limit;
+  - event ghi tên key, không ghi giá trị.
+
+  Khi làm thì mở rộng interface của plugin provider và tăng `shiro_api`.
+- **Hệ quả:**
+  - Step 023 chuyển sang giai đoạn A.
+  - Step 026 nhận `provider_plugins` thay cho bảng tên module, phụ thuộc thêm Step 023 và 095, và có test `live` gọi Claude thật.
+  - Thứ tự triển khai có danh sách ưu tiên trong từng giai đoạn: khi nhiều Step cùng sẵn sàng, Step trong danh sách làm trước. Giai đoạn A: 095, 020, 021, 022, 023, 026.
+  - contracts §7, model-provider.md, Step 010 và 016 bỏ `enum` của `adapter`.

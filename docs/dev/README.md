@@ -54,6 +54,7 @@ Thư mục này là **bản đồ điều hướng triển khai**. Kiến trúc 
 - Chủ dự án có thể cho làm sớm một Step khi mọi phụ thuộc kỹ thuật đã xong. Khi đó ghi rõ quyết định này vào nhật ký của Step (đã có tiền lệ: Step 014).
 - Step phụ thuộc Step 002 (hoặc 013) chỉ vì một số OQ có thể bắt đầu khi chính các OQ đó đã đóng, không cần chờ cả Step 002 xong ([DEPENDENCIES.md](DEPENDENCIES.md) §1, §5). Ghi vào nhật ký của Step.
 - Mọi phụ thuộc của một Step nằm ở giai đoạn trước, hoặc cùng giai đoạn và đứng trước trong thứ tự triển khai (DEVELOPMENT_PLAN.md §4). Số Step không còn là thứ tự triển khai.
+- Trong một giai đoạn, khi nhiều Step cùng sẵn sàng, Step trong danh sách ưu tiên làm trước, còn lại theo số. Giai đoạn A ưu tiên nhánh provider: 095, 020, 021, 022, 023, 026 (ADR-039).
 
 ## 6. Thêm, tách hoặc bỏ Step
 

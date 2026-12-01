@@ -30,7 +30,7 @@ Phase P1–P7 của bản 0.1 được giữ làm "khối" chức năng để nh
 - **Tính năng:**
   - Vòng lặp agent với điều kiện dừng và ngân sách tối thiểu (số lượt, token).
   - Event log JSONL; cấu hình `~/.shiro/config.json`, key trong `secrets.json`.
-  - Một provider `openai_compatible` và provider giả để test; Model Registry v0.
+  - Plugin provider làm trước (ADR-039): Claude (`anthropic`) và `openai_compatible`, mỗi provider một key; provider giả để test; Model Registry v0. Mốc: gọi được Claude thật qua plugin trước khi làm Agent Core.
   - Plugin loader v0: nạp plugin đi kèm từ `python/plugins/` theo manifest, bật, tắt bằng cấu hình (Step 095).
   - Tool cơ bản dạng plugin: file (đọc, ghi, sửa), tìm kiếm, git đọc, `shell.run` (PowerShell 5.1); `finish` và `ask_user` cũng là plugin (`tool-group:agent`).
   - Context Manager v0: các tầng, cắt output lớn, đọc `AGENTS.md`.
@@ -47,7 +47,7 @@ Phase P1–P7 của bản 0.1 được giữ làm "khối" chức năng để nh
 - **Mục tiêu:** mở rộng bằng plugin mà không sửa lõi; nhóm công việc bật, tắt được.
 - **Tính năng:**
   - Plugin loader đầy đủ (manifest, `shiro_api`, tin cậy thư mục, bật/tắt), bộ conformance.
-  - Provider `anthropic`, `gemini` dạng plugin; giao thức khám phá tool.
+  - Provider `gemini` dạng plugin; giao thức khám phá tool.
   - Hook Bus; skills loader.
   - Team `code`, `test`, `analysis` dạng plugin; `delegate` một cấp, chạy tuần tự.
   - Tool group `build_test`; process nền.
@@ -87,7 +87,7 @@ Các khối của bản 0.1, mỗi khối kết thúc bằng một mốc:
 - **Khối P3 (Step 057, M3):** runtime MCP, tool group mẫu ngoài repo qua MCP, tool `package`, test chọn tool. Điều kiện: độ chính xác chọn tool đạt ngưỡng; cache hit không giảm khi bật khám phá tool.
 - **Khối P4 (Step 064, M4):** artifact Requirements, Plan, TaskGraph; workflow `small_task`; chốt định dạng `edit`; `code_intel`; nén context; hoàn tác qua checkpoint. Điều kiện: không mất mục tiêu sau khi nén context.
 - **Khối P5 (Step 071, M5):** baseline gate, regression gate, failure memory, phát hiện không tiến triển, chọn test, escalate. Điều kiện: regression rate và tỷ lệ lặp lại cách sửa đã thất bại giảm so với M4.
-- **Khối P6 (Step 083, M6):** `delegate` đầy đủ, worktree, chạy song song, merge, PM, workflow `large_project`, model routing, tool web, database, browser. Điều kiện: cấp 1 hoặc 2 thắng cấp 0 trên nhóm task song song hoá được, với chi phí chấp nhận được; không có conflict nào không được xử lý.
+- **Khối P6 (Step 083, M6):** `delegate` đầy đủ, worktree, chạy song song, merge, PM, workflow `large_project`, model routing, plugin provider nhiều key (ADR-039), tool web, database, browser. Điều kiện: cấp 1 hoặc 2 thắng cấp 0 trên nhóm task song song hoá được, với chi phí chấp nhận được; không có conflict nào không được xử lý.
 - **Khối P7 (Step 091, M7):** eval v1, Terminal-Bench 2.0 (tham khảo), tối ưu cache và chi phí, sandbox nâng cấp, memory dài hạn, quyết định OQ-20, tài liệu và phát hành v1.0.
 
 ## Dự trù, chưa xếp giai đoạn `[THỐNG NHẤT · ADR-022]`

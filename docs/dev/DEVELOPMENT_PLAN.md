@@ -58,18 +58,19 @@
 | [014](steps/STEP_014_project_skeleton.md) | Khung project và công cụ phát triển (P2-01) | A | P2 | Core | — | — | COMPLETED |
 | [015](steps/STEP_015_ci_and_checks.md) | CI trên Windows, script kiểm tra và kiểm tra tài liệu | A | P2 | Core | [014](steps/STEP_014_project_skeleton.md) | — | NOT_STARTED |
 | [016](steps/STEP_016_contracts_as_code.md) | Contracts as code và quy tắc phân lớp package | A | P2 | Core | [014](steps/STEP_014_project_skeleton.md), [015](steps/STEP_015_ci_and_checks.md) | — | NOT_STARTED |
-| [017](steps/STEP_017_secrets_redaction_logging.md) | Secrets, redaction và logging có cấu trúc | A | P2 | Core | [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md) | — | NOT_STARTED |
-| [018](steps/STEP_018_layered_config.md) | Cấu hình nhiều lớp (P2-03) | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | NOT_STARTED |
-| [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | A | P2 | Core | [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | NOT_STARTED |
 | [020](steps/STEP_020_canonical_format_scripted_provider.md) | Định dạng canonical, ProviderAdapter và provider giả | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md) | — | NOT_STARTED |
+| [017](steps/STEP_017_secrets_redaction_logging.md) | Secrets, redaction và logging có cấu trúc | A | P2 | Core | [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md) | — | NOT_STARTED |
 | [021](steps/STEP_021_provider_transport.md) | Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay | A | P2 | Core | [003](steps/STEP_003_http_api_design.md), [017](steps/STEP_017_secrets_redaction_logging.md), [020](steps/STEP_020_canonical_format_scripted_provider.md) | — | NOT_STARTED |
-| [026](steps/STEP_026_model_registry.md) | Model Registry v0 (P2-06) | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md) | — | NOT_STARTED |
+| [018](steps/STEP_018_layered_config.md) | Cấu hình nhiều lớp (P2-03) | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | NOT_STARTED |
+| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md) | — | NOT_STARTED |
+| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | P2 | Core | [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | A | P2 | Core | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [026](steps/STEP_026_model_registry.md) | Model Registry v0 (P2-06) | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [023](steps/STEP_023_adapter_anthropic.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
+| [019](steps/STEP_019_session_store.md) | Session store: event log, artifact store và replay (P2-02) | A | P2 | Core | [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | NOT_STARTED |
 | [027](steps/STEP_027_budget_manager.md) | Budget manager và kế toán usage (P2-13) | A | P2 | Core | [019](steps/STEP_019_session_store.md), [026](steps/STEP_026_model_registry.md) | — | NOT_STARTED |
 | [028](steps/STEP_028_process_runner_windows.md) | Process runner trên Windows (P2-09 phần 1) | A | P2 | Core | [002](steps/STEP_002_owner_decisions.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [019](steps/STEP_019_session_store.md) | — | NOT_STARTED |
 | [029](steps/STEP_029_workspace_path_checkpoint.md) | Workspace, chính sách đường dẫn và checkpoint (P2-09 phần 2) | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md) | — | NOT_STARTED |
 | [092](steps/STEP_092_guard_minimal.md) | Guard tối thiểu cho giai đoạn A | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [029](steps/STEP_029_workspace_path_checkpoint.md) | — | NOT_STARTED |
-| [095](steps/STEP_095_plugin_loader_v0.md) | Plugin loader v0: nạp plugin đi kèm từ manifest | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md) | — | NOT_STARTED |
-| [022](steps/STEP_022_adapter_openai_compatible.md) | Adapter openai_compatible (OpenAI, vLLM) (P2-04) | A | P2 | Core | [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
 | [031](steps/STEP_031_tool_registry.md) | Tool Registry v0 và tool điều khiển cơ bản | A | P2 | Core | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
 | [032](steps/STEP_032_tools_operating_system.md) | Tool group operating_system (P2-10 phần) | A | P2 | Core | [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
 | [033](steps/STEP_033_tools_search_git_read.md) | Tool group search và git chỉ đọc (P2-10 phần) | A | P2 | Core | [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | NOT_STARTED |
@@ -80,7 +81,6 @@
 | [040](steps/STEP_040_http_api_v0.md) | HTTP API v0 (P2-14) | A | P2 | Core | [003](steps/STEP_003_http_api_design.md), [038](steps/STEP_038_agent_runtime_v0.md) | — | NOT_STARTED |
 | [041](steps/STEP_041_default_agent_prompt.md) | AgentSpec mặc định và prompt vai trò v0 | A | P2 | Core | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md) | — | NOT_STARTED |
 | [042](steps/STEP_042_mvp_e2e_integration.md) | Kết thúc giai đoạn A: demo end-to-end và smoke eval | A | P2 | Core | [022](steps/STEP_022_adapter_openai_compatible.md), [040](steps/STEP_040_http_api_v0.md), [041](steps/STEP_041_default_agent_prompt.md) | — | NOT_STARTED |
-| [023](steps/STEP_023_adapter_anthropic.md) | Adapter anthropic (P2-05) | B | P2 | Core | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | NOT_STARTED |
 | [024](steps/STEP_024_adapter_gemini.md) | Adapter gemini (P2-05) | B | P2 | Important | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | NOT_STARTED |
 | [046](steps/STEP_046_research_extension_trust.md) | Nghiên cứu T9: ranh giới mở rộng và tin cậy plugin; chốt OQ-15 | B | P3 | Core | — | — | NOT_STARTED |
 | [047](steps/STEP_047_plugin_loader.md) | Plugin loader và validate manifest (P3-01) | B | P3 | Core | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | NOT_STARTED |
@@ -149,7 +149,7 @@
 
 ## 5. Tóm tắt theo giai đoạn
 
-### A — Lõi tối thiểu (29 Step, kết thúc ở Step 042)
+### A — Lõi tối thiểu (30 Step, kết thúc ở Step 042)
 
 - **[Step 001 – Rà soát nhất quán bộ tài liệu planning (P1-01)](steps/STEP_001_docs_reconciliation.md)** · Core · khối P1 · phụ thuộc: —  
   Rà soát chéo toàn bộ tài liệu planning, sửa mâu thuẫn giữa các tài liệu và ghi phần chưa rõ thành OQ hoặc mục ISSUES.  
@@ -172,24 +172,33 @@
 - **[Step 016 – Contracts as code và quy tắc phân lớp package](steps/STEP_016_contracts_as_code.md)** · Core · khối P2 · phụ thuộc: [014](steps/STEP_014_project_skeleton.md), [015](steps/STEP_015_ci_and_checks.md)  
   Hiện thực contracts v1 thành dataclass + JSON Schema trong `python/contracts/`, chọn thư viện validate, và test tự động cho quy tắc phân lớp import.  
   *Đầu ra:* python/contracts/ (types, ids, schemas/*.json, serialization); python/tests/unit/test_layering.py; python/requirements.txt (thư viện JSON Schema)
-- **[Step 017 – Secrets, redaction và logging có cấu trúc](steps/STEP_017_secrets_redaction_logging.md)** · Core · khối P2 · phụ thuộc: [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md)  
-  Nguồn secret từ env, Redactor che secret ở mọi đầu ra, lọc env cho process con theo allowlist, logging JSON đã che secret.  
-  *Đầu ra:* python/security/secrets.py; python/security/redaction.py; python/security/env.py; python/runtime/logging.py; python/tests/unit/security/
-- **[Step 018 – Cấu hình nhiều lớp (P2-03)](steps/STEP_018_layered_config.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
-  Nạp và gộp cấu hình 4 lớp ở phía agent (không đọc cấu hình từ repo đích — ADR-025), có schema, có nguồn gốc từng khoá, chặn request ghi đè khoá nhạy cảm, chặn secret literal.  
-  *Đầu ra:* python/runtime/config.py; python/runtime/defaults/config.json; schema config; python/tests/unit/runtime/test_config.py
-- **[Step 019 – Session store: event log, artifact store và replay (P2-02)](steps/STEP_019_session_store.md)** · Core · khối P2 · phụ thuộc: [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
-  Event log append-only là nguồn sự thật của session, artifact store cho output lớn, và replay dựng lại trạng thái từ chuỗi event.  
-  *Đầu ra:* python/runtime/events.py; python/runtime/artifacts.py; python/runtime/session_store.py; python/tests/unit/runtime/
 - **[Step 020 – Định dạng canonical, ProviderAdapter và provider giả](steps/STEP_020_canonical_format_scripted_provider.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md)  
   Định nghĩa message/request/response canonical, interface ProviderAdapter, taxonomy lỗi provider và ScriptedProvider để kiểm thử mọi tầng trên mà không gọi model thật.  
   *Đầu ra:* python/providers/canonical.py; python/providers/base.py; python/providers/scripted.py; python/tests/unit/providers/
+- **[Step 017 – Secrets, redaction và logging có cấu trúc](steps/STEP_017_secrets_redaction_logging.md)** · Core · khối P2 · phụ thuộc: [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md)  
+  Nguồn secret từ env, Redactor che secret ở mọi đầu ra, lọc env cho process con theo allowlist, logging JSON đã che secret.  
+  *Đầu ra:* python/security/secrets.py; python/security/redaction.py; python/security/env.py; python/runtime/logging.py; python/tests/unit/security/
 - **[Step 021 – Provider transport: HTTP client, retry, lỗi chuẩn hoá, SSE, record/replay](steps/STEP_021_provider_transport.md)** · Core · khối P2 · phụ thuộc: [003](steps/STEP_003_http_api_design.md), [017](steps/STEP_017_secrets_redaction_logging.md), [020](steps/STEP_020_canonical_format_scripted_provider.md)  
   Lớp HTTP dùng chung cho mọi adapter: client async, timeout, retry có backoff và jitter, tôn trọng retry-after, chuẩn hoá lỗi, parser SSE, fixture record/replay không chứa key.  
   *Đầu ra:* python/providers/transport.py; python/tests/fixtures/providers/; python/tests/unit/providers/test_transport.py; python/requirements.txt (HTTP client)
-- **[Step 026 – Model Registry v0 (P2-06)](steps/STEP_026_model_registry.md)** · Core · khối P2 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md)  
+- **[Step 018 – Cấu hình nhiều lớp (P2-03)](steps/STEP_018_layered_config.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
+  Nạp và gộp cấu hình 4 lớp ở phía agent (không đọc cấu hình từ repo đích — ADR-025), có schema, có nguồn gốc từng khoá, chặn request ghi đè khoá nhạy cảm, chặn secret literal.  
+  *Đầu ra:* python/runtime/config.py; python/runtime/defaults/config.json; schema config; python/tests/unit/runtime/test_config.py
+- **[Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](steps/STEP_095_plugin_loader_v0.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md)  
+  Tìm, validate và nạp plugin đi kèm ở python/plugins/<kind>/<name>/ từ manifest.json; bật, tắt bằng cấu hình, kiểm depends_on, cấp controls; test phân lớp giữa lõi và plugin.  
+  *Đầu ra:* python/runtime/plugins.py; python/runtime/schemas/plugin_manifest.json; python/plugins/; python/tests/unit/runtime/test_plugins_v0.py
+- **[Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](steps/STEP_022_adapter_openai_compatible.md)** · Core · khối P2 · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
+  Adapter cho OpenAI và endpoint tương thích (vLLM): Chat Completions hoặc Responses theo cấu hình, tool calling native, usage, stream.  
+  *Đầu ra:* python/plugins/provider/openai_compatible/; cassette fixtures; python/tests/unit/providers/test_openai_compatible.py
+- **[Step 023 – Adapter anthropic (P2-05)](steps/STEP_023_adapter_anthropic.md)** · Core · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
+  Adapter Claude (Messages API): tool use, cache breakpoint trên prefix ổn định L0–L3, usage gộp cache, stream.  
+  *Đầu ra:* python/plugins/provider/anthropic/; cassette fixtures; python/tests/unit/providers/test_anthropic.py
+- **[Step 026 – Model Registry v0 (P2-06)](steps/STEP_026_model_registry.md)** · Core · khối P2 · phụ thuộc: [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [023](steps/STEP_023_adapter_anthropic.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   Registry dựng từ danh sách provider do người dùng cấu hình (ADR-023): phân giải selector theo id/tier/role, provider dự phòng cùng tier, factory adapter, giá, cho biết provider đang dùng.  
   *Đầu ra:* python/providers/registry.py; dữ liệu hồ sơ v0 (từ Step 008) trong defaults config; python/tests/unit/providers/test_registry.py
+- **[Step 019 – Session store: event log, artifact store và replay (P2-02)](steps/STEP_019_session_store.md)** · Core · khối P2 · phụ thuộc: [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md)  
+  Event log append-only là nguồn sự thật của session, artifact store cho output lớn, và replay dựng lại trạng thái từ chuỗi event.  
+  *Đầu ra:* python/runtime/events.py; python/runtime/artifacts.py; python/runtime/session_store.py; python/tests/unit/runtime/
 - **[Step 027 – Budget manager và kế toán usage (P2-13)](steps/STEP_027_budget_manager.md)** · Core · khối P2 · phụ thuộc: [019](steps/STEP_019_session_store.md), [026](steps/STEP_026_model_registry.md)  
   Theo dõi và áp ngân sách token, chi phí, thời gian, số lượt theo job; cấp ngân sách cho job con; cảnh báo 80%; tái dựng khi resume.  
   *Đầu ra:* python/runtime/budget.py; python/tests/unit/runtime/test_budget.py
@@ -202,12 +211,6 @@
 - **[Step 092 – Guard tối thiểu cho giai đoạn A](steps/STEP_092_guard_minimal.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [029](steps/STEP_029_workspace_path_checkpoint.md)  
   Hiện thực interface quyết định quyền mà Tool Registry gọi, ở mức tối thiểu: chỉ trong workspace, hỏi trước khi chạy lệnh hay ghi file, chặn file bí mật, chặn mạng.  
   *Đầu ra:* python/security/guard.py; python/tests/unit/security/test_guard.py
-- **[Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](steps/STEP_095_plugin_loader_v0.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md)  
-  Tìm, validate và nạp plugin đi kèm ở python/plugins/<kind>/<name>/ từ manifest.json; bật, tắt bằng cấu hình, kiểm depends_on, cấp controls; test phân lớp giữa lõi và plugin.  
-  *Đầu ra:* python/runtime/plugins.py; python/runtime/schemas/plugin_manifest.json; python/plugins/; python/tests/unit/runtime/test_plugins_v0.py
-- **[Step 022 – Adapter openai_compatible (OpenAI, vLLM) (P2-04)](steps/STEP_022_adapter_openai_compatible.md)** · Core · khối P2 · phụ thuộc: [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
-  Adapter cho OpenAI và endpoint tương thích (vLLM): Chat Completions hoặc Responses theo cấu hình, tool calling native, usage, stream.  
-  *Đầu ra:* python/plugins/provider/openai_compatible/; cassette fixtures; python/tests/unit/providers/test_openai_compatible.py
 - **[Step 031 – Tool Registry v0 và tool điều khiển cơ bản](steps/STEP_031_tool_registry.md)** · Core · khối P2 · phụ thuộc: [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   ToolSpec, đăng ký tool in-process, validate JSON Schema, dispatch qua Permission Gate (điểm gọi duy nhất), ToolResult chuẩn, tool điều khiển finish và ask_user.  
   *Đầu ra:* python/tools/spec.py; python/tools/registry.py; python/contracts/tools.py; python/plugins/tool_group/agent/; python/tools/context.py (ToolContext); python/tests/unit/tools/
@@ -239,11 +242,8 @@
   Ghép toàn bộ MVP cấp 0: agent sửa code bằng tool, client gửi việc và phê duyệt qua HTTP API; 9 kịch bản end-to-end với ScriptedProvider chạy trong CI và smoke với model thật.  
   *Đầu ra:* python/tests/e2e/ (kịch bản + client HTTP); python/tests/e2e/README.md (cách chạy smoke thủ công); fixture event log đã redact
 
-### B — Plugin hoá và nhóm công việc (13 Step, kết thúc ở Step 094)
+### B — Plugin hoá và nhóm công việc (12 Step, kết thúc ở Step 094)
 
-- **[Step 023 – Adapter anthropic (P2-05)](steps/STEP_023_adapter_anthropic.md)** · Core · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
-  Adapter Claude (Messages API): tool use, cache breakpoint trên prefix ổn định L0–L3, usage gộp cache, stream.  
-  *Đầu ra:* python/plugins/provider/anthropic/; cassette fixtures; python/tests/unit/providers/test_anthropic.py
 - **[Step 024 – Adapter gemini (P2-05)](steps/STEP_024_adapter_gemini.md)** · Important · khối P2 · phụ thuộc: [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md)  
   Adapter Gemini: function calling, chuyển JSON Schema sang tập con được hỗ trợ, usage, stream.  
   *Đầu ra:* python/plugins/provider/gemini/; cassette fixtures; python/tests/unit/providers/test_gemini.py

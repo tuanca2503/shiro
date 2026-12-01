@@ -31,6 +31,8 @@ Cho phép dùng nhiều provider và model, đổi model theo vai trò hoặc nh
 | `anthropic` | Claude | Hỗ trợ cache breakpoint; có thể ánh xạ khám phá tool sang cơ chế tool search/defer loading |
 | `gemini` | Gemini | |
 
+Mỗi adapter là một plugin `provider` riêng (ADR-037). Trường `adapter` của provider là tên plugin, không phải danh sách cố định; vendor khác là một plugin mới, không sửa lõi `[THỐNG NHẤT · ADR-039]`.
+
 Không dùng thư viện gộp nhiều provider. Lý do:
 - Giảm bề mặt tấn công supply chain (xem sự cố LiteLLM 3/2026 trong `research/reference-systems.md`).
 - Kiểm soát chi tiết caching và định dạng tool.
@@ -104,7 +106,7 @@ SDK chính thức của từng hãng hoặc HTTP client (ghim version). Secrets 
 
 - API key không bao giờ xuất hiện trong context, event log hay artifact.
 - Người dùng chọn provider và qua đó quyết định code được gửi tới đâu (ADR-023). Shiro không tự lọc theo chính sách dữ liệu, nhưng luôn hiển thị provider và model đang dùng: trong `status()`, trong event `model_called` và khi bắt đầu session.
-- Mỗi provider một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME` (khoá trong `~/.shiro/secrets.json`); giá trị literal trong cấu hình bị từ chối (ADR-023, ADR-032). Mỗi provider có trường `adapter` (mặc định `openai_compatible`).
+- Mỗi provider một `api_key` dạng tham chiếu `env:NAME` hoặc `secret:NAME` (khoá trong `~/.shiro/secrets.json`); giá trị literal trong cấu hình bị từ chối (ADR-023, ADR-032). Mỗi provider có trường `adapter` là tên một plugin `provider` đang bật (mặc định `openai_compatible`) `[THỐNG NHẤT · ADR-039]`. Plugin nhiều key để sau (ADR-039); trước mắt muốn dùng nhiều key thì khai nhiều mục provider, mỗi mục một key.
 
 ## 10. Implementation Considerations
 

@@ -1,6 +1,6 @@
 # Step 026 – Model Registry v0 (P2-06)
 
-> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-06; ADR-008; ADR-023; ADR-025; OQ-16; [contracts](../../design/contracts.md) §7; [model-provider](../../architecture/model-provider.md) §4.4, §4.5, §9; ADR-036
+> **Giai đoạn:** A — Lõi tối thiểu · **Khối:** P2 — Core Runtime (MVP agent đơn, cấp 0) · **Phân loại:** Core · **Ánh xạ:** P2-06; ADR-008; ADR-023; ADR-025; OQ-16; [contracts](../../design/contracts.md) §7; [model-provider](../../architecture/model-provider.md) §4.4, §4.5, §9; ADR-036; ADR-039
 > **Cổng giai đoạn:** Không áp dụng (giai đoạn A) · **Cập nhật:** 2026-11-30
 
 ## 1. Objective
@@ -19,7 +19,7 @@ Nguồn dữ liệu (cấu hình của Step 018):
 - `session.provider` (provider được chọn) và `session.fallback_providers` (provider người dùng cho phép dùng thay khi lỗi); tên khoá chốt cùng contracts v1 ([ISSUES I-23](../ISSUES.md#i-23)).
 - Các khoá trên chỉ nằm trong cấu hình ở phía agent: Shiro không đọc cấu hình từ repo đích (ADR-025), nên repo không đặt được provider hay chọn nơi code bị gửi tới.
 
-Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `shiro.runtime.config`; Runtime truyền các mục trên dưới dạng dữ liệu thuần. Adapter cụ thể (Step 022–024) không phải phụ thuộc của Step này: factory nạp chúng lười theo tên module, và test thay chúng bằng `ScriptedProvider` (Step 020).
+Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `shiro.runtime.config`; Runtime truyền các mục trên dưới dạng dữ liệu thuần. Adapter là plugin `provider` (ADR-037, ADR-039): registry nhận bảng `provider_plugins` (tên plugin → factory) do loader v0 (Step 095) dựng, không nạp module theo tên. Test thay plugin bằng `ScriptedProvider` (Step 020). Step 023 (Claude) là phụ thuộc vì test `live` của Step này gọi Claude thật qua plugin, là mốc của ADR-039.
 
 **Trong phạm vi:**
 - Dựng và validate `ProviderProfile` (gộp catalog, `adapter` mặc định), `get`, `list`, `resolve`, `fallback`, `active`, `switch_active`.
@@ -32,7 +32,7 @@ Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `s
 
 ## 3. Tasks
 
-1. `python/providers/registry.py`: `ModelRegistry.from_config(providers, catalog, *, selected, fallbacks, secrets, transport_factory, adapter_factories=None)`. `selected` bắt buộc; thiếu → `RegistryError(no_provider_selected)` nêu khoá `session.provider`.
+1. `python/providers/registry.py`: `ModelRegistry.from_config(providers, catalog, *, selected, fallbacks, secrets, transport_factory, provider_plugins)`. `selected` bắt buộc; thiếu → `RegistryError(no_provider_selected)` nêu khoá `session.provider`.
 2. Dựng hồ sơ cho từng provider theo thứ tự khai báo:
    - Lấy mục catalog có `model` trùng khớp chính xác; trường khai ở provider thắng trường của catalog. Không có mục catalog và thiếu trường bắt buộc → `RegistryError(invalid_profile)` liệt kê các trường thiếu.
    - `adapter` vắng → `openai_compatible` (ADR-023). Nếu khi đó host của `base_url` là `api.anthropic.com` hoặc `generativelanguage.googleapis.com`, ghi cảnh báo gợi ý khai báo `adapter: anthropic` hoặc `gemini` để dùng được cache và tính năng riêng `[ĐỀ XUẤT]`; không tự đổi giá trị.
@@ -49,11 +49,12 @@ Theo quy tắc phân lớp, `python/providers/registry.py` (L2) không import `s
 9. `adapter_for(id) -> ProviderAdapter`, cache theo id:
    - `secrets.get(profile.api_key)` (Step 017; giá trị được đăng ký với Redactor ngay khi đọc). Biến thiếu → `RegistryError(secret_missing)` chỉ nêu tên biến.
    - Tạo transport bằng `transport_factory(profile)` (Runtime truyền vào cùng `RetryPolicy`, `Timeouts` từ mục `transport` của cấu hình).
-   - Chọn constructor trong `adapter_factories` theo `profile.adapter`. Mặc định là bảng tên module nạp lười: `openai_compatible` → `shiro.providers.openai_compatible:OpenAICompatibleAdapter`, `anthropic` → `shiro.providers.anthropic:AnthropicAdapter`, `gemini` → `shiro.providers.gemini:GeminiAdapter`. Không nạp được → `RegistryError(adapter_unavailable)`.
+   - Chọn factory trong `provider_plugins` theo `profile.adapter`. Tên không có trong bảng (không có plugin đó, hoặc plugin đang tắt) → `RegistryError(adapter_unavailable)` nêu tên plugin và gợi ý bật nó trong `plugins.enabled` (ADR-039).
    - `tool_calling: text` → bọc bằng `wrap_text_mode` của Step 025.
 10. `cost_usd(id, usage) -> float` = `((input − cache_read − cache_write) × input_per_mtok + cache_read × cache_read_per_mtok + cache_write × cache_write_per_mtok + output × output_per_mtok) / 1_000_000`; `cache_write_per_mtok` vắng → bằng `input_per_mtok` `[ĐỀ XUẤT]`. Provider local có giá 0 thì chi phí 0; ngân sách token và thời gian vẫn áp dụng (Step 027).
 11. Thêm `model_catalog` v0 vào `python/runtime/defaults/config.json` (file của Step 018) từ bảng của Step 008; mỗi mục có `source` ghi nguồn số liệu ("đo ngày …" hoặc "tài liệu provider ngày …") `[ĐỀ XUẤT]`. Cập nhật schema của Step 018 cho `model_catalog` nếu cần.
 12. Viết test theo mục 8.
+13. Theo ADR-039: Runtime (Step 038) truyền `provider_plugins` lấy từ `load_bundled` của Step 095. Thêm test `live` (`@pytest.mark.live`, chạy tay, cần key Claude dạng `env:` hoặc `secret:`): dựng registry từ cấu hình có một provider `adapter: anthropic`, tạo adapter qua plugin `anthropic` (Step 023) và gửi một request ngắn tới Claude thật. Test này là mốc phải đạt trước khi làm Agent Core (Step 037).
 
 ## 4. Technical Requirements
 
@@ -75,7 +76,7 @@ class ModelRegistry:
     def from_config(cls, providers: Sequence[Mapping[str, Any]], catalog: Sequence[Mapping[str, Any]], *,
                     selected: str, fallbacks: Sequence[str], secrets: SecretStore,
                     transport_factory: Callable[[ProviderProfile], Transport],
-                    adapter_factories: Mapping[str, AdapterFactory] | None = None) -> ModelRegistry: ...
+                    provider_plugins: Mapping[str, AdapterFactory]) -> ModelRegistry: ...
     def get(self, id: str) -> ProviderProfile: ...
     def list(self, *, tier: str | None = None, role: str | None = None,
              adapter: str | None = None) -> list[ProviderProfile]: ...
@@ -107,6 +108,8 @@ class ModelRegistry:
 **Step phụ thuộc:**
 - [Step 018 – Cấu hình nhiều lớp (P2-03)](STEP_018_layered_config.md): mục `providers`, `model_catalog`, `session.provider`, `session.fallback_providers`, `transport`; tham chiếu `api_key` đã kiểm (qua Step 018 có SecretStore, Redactor của Step 017).
 - [Step 020 – Định dạng canonical, ProviderAdapter và provider giả](STEP_020_canonical_format_scripted_provider.md): Protocol `ProviderAdapter`, `ScriptedProvider` để test factory.
+- [Step 023 – Adapter anthropic (P2-05)](STEP_023_adapter_anthropic.md): plugin Claude cho test `live` (mốc ADR-039).
+- [Step 095 – Plugin loader v0: nạp plugin đi kèm từ manifest](STEP_095_plugin_loader_v0.md): bảng `provider_plugins` từ `load_bundled`.
 
 **Phụ thuộc đã cắt (ADR-036):** Step 008: Step 008 ở giai đoạn D; catalog model v0 lấy từ tài liệu của provider, hiệu chỉnh bằng số đo của Step 008 sau.
 
@@ -133,10 +136,11 @@ class ModelRegistry:
 - [ ] AC4. `resolve(Selector(id="b"))` trả `b` khi `b` nằm trong `session_providers()`; `b` đã cấu hình nhưng không được chọn và không có trong `fallbacks` → `provider_not_allowed`; `Selector(tier="medium", role="coding")` trả phần tử đầu thoả điều kiện theo thứ tự của `session_providers()`; không có → `no_model_available`.
 - [ ] AC5. `fallback`: trả provider cùng tier trong `fallbacks`; không có → `None`. Thử 200 cấu hình sinh ngẫu nhiên (seed cố định): kết quả của `fallback` và `resolve` luôn thuộc `session_providers()`.
 - [ ] AC6. `active()` trả provider được chọn; sau `switch_active("fb", reason="rate_limit")` trả `fb`; `switch_active` với id ngoài `session_providers()` → `provider_not_allowed`. `ActiveProvider` không có trường nào chứa giá trị key, `base_url` không có thông tin đăng nhập.
-- [ ] AC7. `adapter_for` với `adapter_factories` giả: chọn đúng constructor theo `adapter`; sau lời gọi, Redactor che giá trị của biến `X`; biến thiếu → `secret_missing`, thông báo có `X`, không có giá trị; gọi hai lần cùng id trả cùng instance; hồ sơ `tool_calling: text` nhận adapter đã bọc khi có module của Step 025.
+- [ ] AC7. `adapter_for` với `provider_plugins` giả: chọn đúng constructor theo `adapter`; sau lời gọi, Redactor che giá trị của biến `X`; biến thiếu → `secret_missing`, thông báo có `X`, không có giá trị; gọi hai lần cùng id trả cùng instance; hồ sơ `tool_calling: text` nhận adapter đã bọc khi có module của Step 025.
 - [ ] AC8. `cost_usd` với `Usage(input=1_000_000, cache_read=400_000, cache_write=100_000, output=10_000)` và giá cho trước bằng đúng giá trị tính tay ghi trong test; vắng `cache_write_per_mtok` thì dùng giá input.
 - [ ] AC9. Mọi mục `model_catalog` trong cấu hình mặc định validate được, có `source`, `context_window > 0`.
 - [ ] AC10. `python -m pytest python/tests/unit/providers/test_registry.py -q` pass; `ruff check .` và `ruff format --check .` sạch; test phân lớp của Step 016 pass (`python/providers` không import `shiro.runtime`).
+- [ ] AC11. Test `live` gọi Claude thật qua plugin `anthropic` và registry, nhận response có usage; log không chứa key. `adapter: not_installed` → `RegistryError(adapter_unavailable)` nêu tên; tắt plugin `provider:anthropic` bằng `plugins.disabled` → cùng lỗi, thông báo gợi ý `plugins.enabled` (ADR-039).
 
 ## 8. Testing
 
@@ -154,3 +158,4 @@ class ModelRegistry:
 |---|---|---|
 | 2026-11-28 | NOT_STARTED | Tạo Step |
 | 2026-11-30 | NOT_STARTED | Theo ADR-036: giai đoạn A, khối P2; Bỏ phụ thuộc Step 008 |
+| 2026-11-30 | NOT_STARTED | Theo ADR-039: `provider_plugins` thay bảng tên module; thêm task 13, AC11 (gọi Claude thật qua plugin); thêm phụ thuộc Step 023, 095 |

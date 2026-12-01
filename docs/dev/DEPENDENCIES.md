@@ -18,8 +18,8 @@ Phụ thuộc một phần: Step 002 gom nhiều quyết định và chỉ xong 
 
 ```mermaid
 flowchart LR
-  A["A Lõi tối thiểu<br/>29 Step<br/>kết thúc: Step 042"]
-  B["B Plugin hoá và nhóm công việc<br/>13 Step<br/>kết thúc: Step 094"]
+  A["A Lõi tối thiểu<br/>30 Step<br/>kết thúc: Step 042"]
+  B["B Plugin hoá và nhóm công việc<br/>12 Step<br/>kết thúc: Step 094"]
   A --> B
   C["C Độ tin cậy: quyền và resume<br/>4 Step<br/>kết thúc: Step 043"]
   B --> C
@@ -52,18 +52,19 @@ flowchart TB
   S014["014 · Khung project"]:::done
   S015["015 · CI + check_docs"]:::todo
   S016["016 · Contracts as code"]:::todo
-  S017["017 · Secrets + redaction + logging"]:::todo
-  S018["018 · Config nhiều lớp"]:::todo
-  S019["019 · Session store"]:::todo
   S020["020 · Canonical + scripted provider"]:::todo
+  S017["017 · Secrets + redaction + logging"]:::todo
   S021["021 · Provider transport"]:::todo
+  S018["018 · Config nhiều lớp"]:::todo
+  S095["095 · Loader v0"]:::todo
+  S022["022 · Adapter openai_compatible"]:::todo
+  S023["023 · Adapter anthropic"]:::todo
   S026["026 · Model Registry v0"]:::todo
+  S019["019 · Session store"]:::todo
   S027["027 · Budget manager"]:::todo
   S028["028 · Process runner Windows"]:::todo
   S029["029 · Workspace + checkpoint"]:::todo
   S092["092 · Guard tối thiểu"]:::todo
-  S095["095 · Loader v0"]:::todo
-  S022["022 · Adapter openai_compatible"]:::todo
   S031["031 · Tool Registry"]:::todo
   S032["032 · Tools operating_system"]:::todo
   S033["033 · Tools search + git đọc"]:::todo
@@ -77,16 +78,20 @@ flowchart TB
   S002 --> S003
   S014 --> S015
   S015 --> S016
-  S016 --> S017
-  S017 --> S018
-  S004 --> S019
-  S017 --> S019
   S016 --> S020
+  S016 --> S017
   S003 --> S021
   S017 --> S021
   S020 --> S021
-  S018 --> S026
-  S020 --> S026
+  S017 --> S018
+  S018 --> S095
+  S021 --> S022
+  S095 --> S022
+  S021 --> S023
+  S095 --> S023
+  S023 --> S026
+  S004 --> S019
+  S017 --> S019
   S019 --> S027
   S026 --> S027
   S002 --> S028
@@ -94,9 +99,6 @@ flowchart TB
   S028 --> S029
   S018 --> S092
   S029 --> S092
-  S018 --> S095
-  S021 --> S022
-  S095 --> S022
   S092 --> S031
   S095 --> S031
   S031 --> S032
@@ -107,7 +109,6 @@ flowchart TB
   S027 --> S037
   S036 --> S037
   S037 --> S038
-  S003 --> S040
   S038 --> S040
   S032 --> S041
   S033 --> S041
@@ -132,7 +133,6 @@ flowchart TB
   S036(["036 · Context Manager v0"]):::ext
   S038(["038 · Agent Runtime v0"]):::ext
   S095(["095 · Loader v0"]):::ext
-  S023["023 · Adapter anthropic"]:::todo
   S024["024 · Adapter gemini"]:::todo
   S046["046 · T9 extension + OQ-15"]:::todo
   S047["047 · Plugin loader"]:::todo
@@ -145,8 +145,6 @@ flowchart TB
   S093["093 · Delegate một cấp"]:::todo
   S076["076 · Team registry"]:::todo
   S094["094 · Kết thúc B"]:::todo
-  S021 --> S023
-  S095 --> S023
   S021 --> S024
   S095 --> S024
   S031 --> S047
@@ -167,7 +165,6 @@ flowchart TB
   S047 --> S093
   S052 --> S076
   S093 --> S076
-  S023 --> S094
   S024 --> S094
   S048 --> S094
   S050 --> S094
@@ -218,7 +215,6 @@ flowchart TB
   S004(["004 · T1 + OQ-08 event store"]):::ext
   S007(["007 · T6 bảo mật Windows"]):::ext
   S022(["022 · Adapter openai_compatible"]):::ext
-  S023(["023 · Adapter anthropic"]):::ext
   S024(["024 · Adapter gemini"]):::ext
   S030(["030 · Permission Gate"]):::ext
   S037(["037 · Agent Core v0"]):::ext
@@ -255,7 +251,6 @@ flowchart TB
   S011 --> S044
   S040 --> S044
   S013 --> S045
-  S023 --> S045
   S024 --> S045
   S025 --> S045
   S035 --> S045
@@ -274,7 +269,6 @@ flowchart TB
 flowchart TB
   S002(["002 · Quyết định của chủ dự án"]):::ext
   S005(["005 · T3 tool & edit format"]):::ext
-  S023(["023 · Adapter anthropic"]):::ext
   S030(["030 · Permission Gate"]):::ext
   S031(["031 · Tool Registry"]):::ext
   S032(["032 · Tools operating_system"]):::ext
@@ -412,7 +406,6 @@ flowchart TB
   S079 --> S083
   S044 --> S084
   S084 --> S085
-  S023 --> S086
   S048 --> S086
   S084 --> S086
   S043 --> S087
@@ -524,24 +517,25 @@ Thay đổi thứ tự phụ thuộc so với task-breakdown, kèm lý do ([ISSU
 | Step | Phụ thuộc kỹ thuật | Cổng | Được cần bởi |
 |---|---|---|---|
 | [001](steps/STEP_001_docs_reconciliation.md) Rà soát tài liệu | — | — | [013](steps/STEP_013_phase1_exit_review.md) |
-| [002](steps/STEP_002_owner_decisions.md) Quyết định của chủ dự án | — | — | [003](steps/STEP_003_http_api_design.md), [028](steps/STEP_028_process_runner_windows.md), [022](steps/STEP_022_adapter_openai_compatible.md), [048](steps/STEP_048_tool_discovery.md), [007](steps/STEP_007_research_security_windows.md), [030](steps/STEP_030_permission_gate.md), [008](steps/STEP_008_research_provider_tool_calling.md), [010](steps/STEP_010_contracts_v1_config_format.md), [011](steps/STEP_011_eval_v0_dataset.md), [012](steps/STEP_012_baseline_and_thresholds.md), [013](steps/STEP_013_phase1_exit_review.md), [006](steps/STEP_006_research_context_large_repo.md) |
+| [002](steps/STEP_002_owner_decisions.md) Quyết định của chủ dự án | — | — | [003](steps/STEP_003_http_api_design.md), [022](steps/STEP_022_adapter_openai_compatible.md), [028](steps/STEP_028_process_runner_windows.md), [048](steps/STEP_048_tool_discovery.md), [007](steps/STEP_007_research_security_windows.md), [030](steps/STEP_030_permission_gate.md), [008](steps/STEP_008_research_provider_tool_calling.md), [010](steps/STEP_010_contracts_v1_config_format.md), [011](steps/STEP_011_eval_v0_dataset.md), [012](steps/STEP_012_baseline_and_thresholds.md), [013](steps/STEP_013_phase1_exit_review.md), [006](steps/STEP_006_research_context_large_repo.md) |
 | [003](steps/STEP_003_http_api_design.md) Thiết kế HTTP API | [002](steps/STEP_002_owner_decisions.md) | — | [021](steps/STEP_021_provider_transport.md), [040](steps/STEP_040_http_api_v0.md), [010](steps/STEP_010_contracts_v1_config_format.md), [013](steps/STEP_013_phase1_exit_review.md) |
 | [004](steps/STEP_004_research_agent_loop_state.md) T1 + OQ-08 event store | — | — | [019](steps/STEP_019_session_store.md), [010](steps/STEP_010_contracts_v1_config_format.md), [013](steps/STEP_013_phase1_exit_review.md) |
 | [014](steps/STEP_014_project_skeleton.md) Khung project | — | — | [015](steps/STEP_015_ci_and_checks.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) |
 | [015](steps/STEP_015_ci_and_checks.md) CI + check_docs | [014](steps/STEP_014_project_skeleton.md) | — | [016](steps/STEP_016_contracts_as_code.md), [045](steps/STEP_045_phase2_exit_m2.md), [090](steps/STEP_090_documentation.md) |
-| [016](steps/STEP_016_contracts_as_code.md) Contracts as code | [014](steps/STEP_014_project_skeleton.md), [015](steps/STEP_015_ci_and_checks.md) | — | [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md), [031](steps/STEP_031_tool_registry.md), [037](steps/STEP_037_agent_core_v0.md), [030](steps/STEP_030_permission_gate.md), [035](steps/STEP_035_evaluation_engine_v0.md), [058](steps/STEP_058_planning_artifacts.md), [072](steps/STEP_072_delegate_subjobs.md) |
-| [017](steps/STEP_017_secrets_redaction_logging.md) Secrets + redaction + logging | [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md) | — | [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [021](steps/STEP_021_provider_transport.md), [028](steps/STEP_028_process_runner_windows.md), [092](steps/STEP_092_guard_minimal.md), [049](steps/STEP_049_mcp_runtime.md) |
-| [018](steps/STEP_018_layered_config.md) Config nhiều lớp | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | [026](steps/STEP_026_model_registry.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md), [036](steps/STEP_036_context_manager_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md), [030](steps/STEP_030_permission_gate.md) |
-| [019](steps/STEP_019_session_store.md) Session store | [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | [027](steps/STEP_027_budget_manager.md), [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [036](steps/STEP_036_context_manager_v0.md), [037](steps/STEP_037_agent_core_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [039](steps/STEP_039_resume_recovery.md), [035](steps/STEP_035_evaluation_engine_v0.md), [044](steps/STEP_044_metrics_eval_runner.md), [058](steps/STEP_058_planning_artifacts.md) |
+| [016](steps/STEP_016_contracts_as_code.md) Contracts as code | [014](steps/STEP_014_project_skeleton.md), [015](steps/STEP_015_ci_and_checks.md) | — | [020](steps/STEP_020_canonical_format_scripted_provider.md), [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [095](steps/STEP_095_plugin_loader_v0.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [031](steps/STEP_031_tool_registry.md), [037](steps/STEP_037_agent_core_v0.md), [030](steps/STEP_030_permission_gate.md), [035](steps/STEP_035_evaluation_engine_v0.md), [058](steps/STEP_058_planning_artifacts.md), [072](steps/STEP_072_delegate_subjobs.md) |
 | [020](steps/STEP_020_canonical_format_scripted_provider.md) Canonical + scripted provider | [016](steps/STEP_016_contracts_as_code.md) | — | [021](steps/STEP_021_provider_transport.md), [026](steps/STEP_026_model_registry.md), [036](steps/STEP_036_context_manager_v0.md), [037](steps/STEP_037_agent_core_v0.md) |
+| [017](steps/STEP_017_secrets_redaction_logging.md) Secrets + redaction + logging | [014](steps/STEP_014_project_skeleton.md), [016](steps/STEP_016_contracts_as_code.md) | — | [021](steps/STEP_021_provider_transport.md), [018](steps/STEP_018_layered_config.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md), [092](steps/STEP_092_guard_minimal.md), [049](steps/STEP_049_mcp_runtime.md) |
 | [021](steps/STEP_021_provider_transport.md) Provider transport | [003](steps/STEP_003_http_api_design.md), [017](steps/STEP_017_secrets_redaction_logging.md), [020](steps/STEP_020_canonical_format_scripted_provider.md) | — | [022](steps/STEP_022_adapter_openai_compatible.md), [023](steps/STEP_023_adapter_anthropic.md), [024](steps/STEP_024_adapter_gemini.md) |
-| [026](steps/STEP_026_model_registry.md) Model Registry v0 | [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md) | — | [027](steps/STEP_027_budget_manager.md), [036](steps/STEP_036_context_manager_v0.md), [060](steps/STEP_060_context_compaction.md), [069](steps/STEP_069_review_gate.md), [077](steps/STEP_077_pm_agent_orchestration.md), [079](steps/STEP_079_model_routing.md), [086](steps/STEP_086_cost_cache_registry_calibration.md) |
+| [018](steps/STEP_018_layered_config.md) Config nhiều lớp | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | [095](steps/STEP_095_plugin_loader_v0.md), [026](steps/STEP_026_model_registry.md), [092](steps/STEP_092_guard_minimal.md), [036](steps/STEP_036_context_manager_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md), [030](steps/STEP_030_permission_gate.md) |
+| [095](steps/STEP_095_plugin_loader_v0.md) Loader v0 | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md) | — | [022](steps/STEP_022_adapter_openai_compatible.md), [023](steps/STEP_023_adapter_anthropic.md), [026](steps/STEP_026_model_registry.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md), [038](steps/STEP_038_agent_runtime_v0.md), [024](steps/STEP_024_adapter_gemini.md), [047](steps/STEP_047_plugin_loader.md) |
+| [022](steps/STEP_022_adapter_openai_compatible.md) Adapter openai_compatible | [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [042](steps/STEP_042_mvp_e2e_integration.md), [025](steps/STEP_025_text_tool_calling.md) |
+| [023](steps/STEP_023_adapter_anthropic.md) Adapter anthropic | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [026](steps/STEP_026_model_registry.md), [094](steps/STEP_094_stage_b_exit.md), [045](steps/STEP_045_phase2_exit_m2.md), [086](steps/STEP_086_cost_cache_registry_calibration.md) |
+| [026](steps/STEP_026_model_registry.md) Model Registry v0 | [018](steps/STEP_018_layered_config.md), [020](steps/STEP_020_canonical_format_scripted_provider.md), [023](steps/STEP_023_adapter_anthropic.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [027](steps/STEP_027_budget_manager.md), [036](steps/STEP_036_context_manager_v0.md), [060](steps/STEP_060_context_compaction.md), [069](steps/STEP_069_review_gate.md), [077](steps/STEP_077_pm_agent_orchestration.md), [079](steps/STEP_079_model_routing.md), [086](steps/STEP_086_cost_cache_registry_calibration.md) |
+| [019](steps/STEP_019_session_store.md) Session store | [004](steps/STEP_004_research_agent_loop_state.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md) | — | [027](steps/STEP_027_budget_manager.md), [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [036](steps/STEP_036_context_manager_v0.md), [037](steps/STEP_037_agent_core_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [039](steps/STEP_039_resume_recovery.md), [035](steps/STEP_035_evaluation_engine_v0.md), [044](steps/STEP_044_metrics_eval_runner.md), [058](steps/STEP_058_planning_artifacts.md) |
 | [027](steps/STEP_027_budget_manager.md) Budget manager | [019](steps/STEP_019_session_store.md), [026](steps/STEP_026_model_registry.md) | — | [037](steps/STEP_037_agent_core_v0.md), [038](steps/STEP_038_agent_runtime_v0.md), [072](steps/STEP_072_delegate_subjobs.md) |
 | [028](steps/STEP_028_process_runner_windows.md) Process runner Windows | [002](steps/STEP_002_owner_decisions.md), [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [019](steps/STEP_019_session_store.md) | — | [029](steps/STEP_029_workspace_path_checkpoint.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md), [054](steps/STEP_054_background_processes.md), [035](steps/STEP_035_evaluation_engine_v0.md), [049](steps/STEP_049_mcp_runtime.md), [087](steps/STEP_087_sandbox_windows.md) |
 | [029](steps/STEP_029_workspace_path_checkpoint.md) Workspace + checkpoint | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [028](steps/STEP_028_process_runner_windows.md) | — | [092](steps/STEP_092_guard_minimal.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [039](steps/STEP_039_resume_recovery.md), [035](steps/STEP_035_evaluation_engine_v0.md), [063](steps/STEP_063_undo_and_commit_policy.md), [073](steps/STEP_073_worktree_lifecycle.md) |
 | [092](steps/STEP_092_guard_minimal.md) Guard tối thiểu | [016](steps/STEP_016_contracts_as_code.md), [017](steps/STEP_017_secrets_redaction_logging.md), [018](steps/STEP_018_layered_config.md), [029](steps/STEP_029_workspace_path_checkpoint.md) | — | [031](steps/STEP_031_tool_registry.md), [034](steps/STEP_034_tools_shell_run.md), [038](steps/STEP_038_agent_runtime_v0.md), [030](steps/STEP_030_permission_gate.md) |
-| [095](steps/STEP_095_plugin_loader_v0.md) Loader v0 | [016](steps/STEP_016_contracts_as_code.md), [018](steps/STEP_018_layered_config.md) | — | [022](steps/STEP_022_adapter_openai_compatible.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md), [038](steps/STEP_038_agent_runtime_v0.md), [023](steps/STEP_023_adapter_anthropic.md), [024](steps/STEP_024_adapter_gemini.md), [047](steps/STEP_047_plugin_loader.md) |
-| [022](steps/STEP_022_adapter_openai_compatible.md) Adapter openai_compatible | [002](steps/STEP_002_owner_decisions.md), [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [042](steps/STEP_042_mvp_e2e_integration.md), [025](steps/STEP_025_text_tool_calling.md) |
 | [031](steps/STEP_031_tool_registry.md) Tool Registry | [016](steps/STEP_016_contracts_as_code.md), [019](steps/STEP_019_session_store.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [092](steps/STEP_092_guard_minimal.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md), [036](steps/STEP_036_context_manager_v0.md), [037](steps/STEP_037_agent_core_v0.md), [041](steps/STEP_041_default_agent_prompt.md), [047](steps/STEP_047_plugin_loader.md), [058](steps/STEP_058_planning_artifacts.md), [062](steps/STEP_062_code_intel.md) |
 | [032](steps/STEP_032_tools_operating_system.md) Tools operating_system | [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [041](steps/STEP_041_default_agent_prompt.md), [061](steps/STEP_061_edit_format_final.md) |
 | [033](steps/STEP_033_tools_search_git_read.md) Tools search + git đọc | [028](steps/STEP_028_process_runner_windows.md), [029](steps/STEP_029_workspace_path_checkpoint.md), [031](steps/STEP_031_tool_registry.md), [095](steps/STEP_095_plugin_loader_v0.md) | — | [041](steps/STEP_041_default_agent_prompt.md), [063](steps/STEP_063_undo_and_commit_policy.md) |
@@ -552,7 +546,6 @@ Thay đổi thứ tự phụ thuộc so với task-breakdown, kèm lý do ([ISSU
 | [040](steps/STEP_040_http_api_v0.md) HTTP API v0 | [003](steps/STEP_003_http_api_design.md), [038](steps/STEP_038_agent_runtime_v0.md) | — | [042](steps/STEP_042_mvp_e2e_integration.md), [039](steps/STEP_039_resume_recovery.md), [044](steps/STEP_044_metrics_eval_runner.md), [063](steps/STEP_063_undo_and_commit_policy.md), [068](steps/STEP_068_escalation_flow.md), [090](steps/STEP_090_documentation.md) |
 | [041](steps/STEP_041_default_agent_prompt.md) Default agent + prompt | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [032](steps/STEP_032_tools_operating_system.md), [033](steps/STEP_033_tools_search_git_read.md), [034](steps/STEP_034_tools_shell_run.md) | — | [042](steps/STEP_042_mvp_e2e_integration.md) |
 | [042](steps/STEP_042_mvp_e2e_integration.md) Kết thúc A | [022](steps/STEP_022_adapter_openai_compatible.md), [040](steps/STEP_040_http_api_v0.md), [041](steps/STEP_041_default_agent_prompt.md) | — | [043](steps/STEP_043_security_test_suite.md), [045](steps/STEP_045_phase2_exit_m2.md) |
-| [023](steps/STEP_023_adapter_anthropic.md) Adapter anthropic | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | [094](steps/STEP_094_stage_b_exit.md), [045](steps/STEP_045_phase2_exit_m2.md), [086](steps/STEP_086_cost_cache_registry_calibration.md) |
 | [024](steps/STEP_024_adapter_gemini.md) Adapter gemini | [021](steps/STEP_021_provider_transport.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | [094](steps/STEP_094_stage_b_exit.md), [045](steps/STEP_045_phase2_exit_m2.md) |
 | [046](steps/STEP_046_research_extension_trust.md) T9 extension + OQ-15 | — | — | [047](steps/STEP_047_plugin_loader.md), [094](steps/STEP_094_stage_b_exit.md) |
 | [047](steps/STEP_047_plugin_loader.md) Plugin loader | [018](steps/STEP_018_layered_config.md), [031](steps/STEP_031_tool_registry.md), [046](steps/STEP_046_research_extension_trust.md), [095](steps/STEP_095_plugin_loader_v0.md) | Step 042 | [048](steps/STEP_048_tool_discovery.md), [050](steps/STEP_050_plugin_conformance.md), [051](steps/STEP_051_hook_bus.md), [052](steps/STEP_052_skills_system.md), [053](steps/STEP_053_tools_build_test.md), [054](steps/STEP_054_background_processes.md), [093](steps/STEP_093_delegate_single_level.md), [076](steps/STEP_076_team_registry_plugins.md), [094](steps/STEP_094_stage_b_exit.md), [049](steps/STEP_049_mcp_runtime.md), [055](steps/STEP_055_tools_package.md), [062](steps/STEP_062_code_intel.md), [080](steps/STEP_080_tools_web_fetch.md) |
